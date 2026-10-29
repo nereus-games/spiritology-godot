@@ -162,7 +162,9 @@ func _known_ids() -> Array[StringName]:
 	var ids: Array[StringName] = []
 	for id in Catalog.known_for_duo():
 		ids.append(id)
-	ids.sort()
+	# Alphabetical by text: a StringName compares by address, which follows the order the names
+	# were first seen in, not their spelling.
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	return ids
 
 

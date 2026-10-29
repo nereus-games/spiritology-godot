@@ -444,6 +444,51 @@ msgstr "Un rival seul attend près de l'entrée, deux groupes apparaissent sur d
 msgid "DUNGEON_DEV_RIVALS_NAME"
 msgstr "Salle de test des rivaux"
 
+msgid "SCENARIO_DARK_TITLE"
+msgstr "Dans le noir : vue d'une case"
+
+msgid "SCENARIO_DARK_DESC"
+msgstr "Un donjon sombre à PSY 0 : tu ne vois que ta case et les quatre autour. Deux rivaux se cachent dans la salle ; l'un est annoncé par un message quand il passe à portée d'oreille, avec un point cardinal. Méditer montre tous les rivaux pendant 2 déplacements. Vérifie que les rivaux cachés bougent toujours, te rattrapent toujours, et qu'une bombe fumigène marche encore."
+
+msgid "SCENARIO_PSY_MID_TITLE"
+msgstr "PSY 35 : l'échelle jusqu'à 30"
+
+msgid "SCENARIO_PSY_MID_DESC"
+msgstr "La salle des rivaux avec un PSY forcé à 35. La fuite te dépose plus loin, le groupe en face, et sa chance de Parler baisse ; la densité d'un rival est cachée dans l'ordre des tours. Après une rencontre, une étrangeté peut commencer (icônes échangées dans l'encyclopédie, depuis le menu) ; sur le bureau d'assemblage, les fragments abîmés cassent plus souvent et chaque lot apporte un faux fragment de plus. Le donjon n'est pas sombre : c'est au-dessus de 40."
+
+msgid "SCENARIO_PSY_HIGH_TITLE"
+msgstr "PSY 45 : tout ce qui dépasse 40"
+
+msgid "SCENARIO_PSY_HIGH_DESC"
+msgstr "PSY forcé à 45, donc le donjon est sombre. Marche sur le piège à poison, puis essaie de Méditer ou d'utiliser un objet (refusé avec un avertissement) jusqu'à ce qu'une goutte de thé te soigne. Les rivaux n'ont pas de tour de repos sur la carte. À la première rencontre, ton équipier refuse ta première action, puis une action sur cinq. L'encyclopédie refuse de s'ouvrir tant que tu es empoisonné."
+
+msgid "SCENARIO_AFFLICTIONS_TITLE"
+msgstr "Afflictions portées en rencontre"
+
+msgid "SCENARIO_AFFLICTIONS_DESC"
+msgstr "Un piège à poison, puis un piège de désarroi, puis un rival, tous révélés. Traverse les deux et laisse le rival te rattraper : le poison agit une fois par tour de table en rencontre et peut y mettre fin, et le désarroi change certaines de tes actions en une autre, annoncé dans le journal. Une goutte de thé guérit le poison, sur la carte ou en rencontre. Ce que la rencontre dépense est dépensé aussi sur la carte."
+
+msgid "SCENARIO_FORLORN_OBJECTS_TITLE"
+msgstr "Rivaux Forlorn et objets portés"
+
+msgid "SCENARIO_FORLORN_OBJECTS_DESC"
+msgstr "La salle des rivaux, avec les probabilités forcées à 100 % : chaque groupe est Forlorn et porte des objets. Examiner révèle les objets (le journal les nomme), Voler (équipier granop) en prend un, Altruisme en détruit un. Camouflage statique montre les groupes sur la carte, les membres Forlorn marqués. Regarde ensuite l'onglet Forlorn de l'encyclopédie."
+
+msgid "SCENARIO_COAL_VETCH_TITLE"
+msgstr "La Coal Vetch en donjon"
+
+msgid "SCENARIO_COAL_VETCH_DESC"
+msgstr "Un couloir de 20 cases. Un agent arrive au fond au tour 8, un autre au tour 20, et chacun prend le plus court chemin vers toi et enlève 20 DEN à chacun du duo. L'agent corruptible se tient à côté du couloir : fais-lui face pour payer des objets et retarder les agents à venir ; le prix monte de un à chaque fois. En rencontre, examine plusieurs fois un même rival : un agent peut apparaître, divisant ton gain d'Examine par deux, et Voler peut échouer."
+
+msgid "DUNGEON_DEV_DARK_NAME"
+msgstr "Salle de test sombre"
+
+msgid "DUNGEON_DEV_FORLORN_NAME"
+msgstr "Salle de test Forlorn"
+
+msgid "DUNGEON_DEV_COAL_VETCH_NAME"
+msgstr "Couloir de test de la Coal Vetch"
+
 # --- The encounter log ---------------------------------------------------------------
 # One line per thing an action or an ability effect does, as the LOG panel shows it. The
 # manager prefixes each with the individual's name, so these lines start mid-sentence and

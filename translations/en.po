@@ -441,6 +441,51 @@ msgstr "A lone rival waits near the entrance, two groups appear on spawn points 
 msgid "DUNGEON_DEV_RIVALS_NAME"
 msgstr "Rival test room"
 
+msgid "SCENARIO_DARK_TITLE"
+msgstr "In the Dark: sight of one tile"
+
+msgid "SCENARIO_DARK_DESC"
+msgstr "A dark dungeon at PSY 0: you only see your own tile and the four around it. Two rivals are hidden in the room; one is announced by a message when it comes within earshot, in compass terms. Meditate shows every rival for 2 moves. Check that hidden rivals still move, still catch you, and that a smoke bomb still works."
+
+msgid "SCENARIO_PSY_MID_TITLE"
+msgstr "PSY 35: the ladder up to 30"
+
+msgid "SCENARIO_PSY_MID_DESC"
+msgstr "The rival room with PSY forced to 35. Flight lands you off with the group facing you, and its Talk chance is lowered; a rival's density is hidden in the turn order. After an encounter an oddity may begin (swapped icons in the encyclopaedia, from the menu); on the assembly desk damaged fragments break more often and each batch brings an extra wrong fragment. The dungeon is not dark: that is above 40."
+
+msgid "SCENARIO_PSY_HIGH_TITLE"
+msgstr "PSY 45: everything above 40"
+
+msgid "SCENARIO_PSY_HIGH_DESC"
+msgstr "PSY forced to 45, so the dungeon is dark. Step on the poison trap, then try to Meditate or use an object (refused with a warning) until a tea drop cures you. Rivals have no cooldown turn on the map. In the first encounter your teammate refuses your first action, then one action in five. The encyclopaedia refuses to open while you are poisoned."
+
+msgid "SCENARIO_AFFLICTIONS_TITLE"
+msgstr "Afflictions carried into the encounter"
+
+msgid "SCENARIO_AFFLICTIONS_DESC"
+msgstr "A poison trap, then a disarray trap, then a rival, all revealed. Walk through both and let the rival catch you: poison ticks once a round in the encounter and can end it, and disarray turns some of your actions into another kind, announced in the log. A tea drop cures the poison, on the map or in the encounter. What the encounter spends is spent on the map too."
+
+msgid "SCENARIO_FORLORN_OBJECTS_TITLE"
+msgstr "Forlorn rivals and objects carried"
+
+msgid "SCENARIO_FORLORN_OBJECTS_DESC"
+msgstr "The rival room, with the odds forced to 100 %: every group is Forlorn and carries objects. Examine reveals the objects (the log names them), Steal (a granop teammate) takes one, Altruism destroys one. Static Camouflage shows the groups on the map, Forlorn members marked. Check the Forlorn tab of the encyclopaedia afterwards."
+
+msgid "SCENARIO_COAL_VETCH_TITLE"
+msgstr "The Coal Vetch in a dungeon"
+
+msgid "SCENARIO_COAL_VETCH_DESC"
+msgstr "A corridor 20 tiles long. An agent arrives at the far end on turn 8, another on turn 20, and each walks the shortest path to you and takes 20 DEN from each of the duo. The corruptible agent stands by the corridor: face it to pay objects and delay the agents still to come; the price rises by one each time. In an encounter, Examine one rival repeatedly: an agent may appear, halving your Examine yield, and Steal can fail."
+
+msgid "DUNGEON_DEV_DARK_NAME"
+msgstr "Dark test room"
+
+msgid "DUNGEON_DEV_FORLORN_NAME"
+msgstr "Forlorn test room"
+
+msgid "DUNGEON_DEV_COAL_VETCH_NAME"
+msgstr "Coal Vetch test corridor"
+
 # --- The encounter log ---------------------------------------------------------------
 # One line per thing an action or an ability effect does, as the LOG panel shows it. The
 # manager prefixes each with the individual's name, so these lines start mid-sentence and

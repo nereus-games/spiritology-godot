@@ -311,6 +311,24 @@ msgstr "Poison clouds your mind: you cannot Meditate or use objects."
 # PSY above 40 while poisoned: shown in place of the map, encyclopaedia and team views.
 msgid "UI_PSY_POISON_FORBIDS_VIEW"
 msgstr "Poison clouds your mind: you cannot make sense of this right now."
+# The Coal Vetch, in a dungeon.
+msgid "UI_ACTION_BRIBE_AGENT"
+msgstr "Corrupt the agent"
+
+msgid "UI_VETCH_ARRIVES"
+msgstr "An agent of the Coal Vetch has arrived."
+
+# %d = DEN taken from each of the duo.
+msgid "UI_VETCH_CAUGHT"
+msgstr "An agent of the Coal Vetch caught up with you and took %d DEN."
+
+# %d = the price in objects.
+msgid "UI_VETCH_BRIBE_POOR"
+msgstr "The agent wants %d objects."
+
+# %d = objects paid, %d = turns the other agents are delayed by.
+msgid "UI_VETCH_BRIBE_PAID"
+msgstr "You paid %d objects: the other agents are delayed by %d turns."
 
 # %d = the moves still affected.
 msgid "UI_STATUS_DISARRAY"
@@ -735,6 +753,12 @@ msgstr "steals from %s and takes: %s."
 # %s = who is robbed.
 msgid "LOG_STEAL_NOTHING"
 msgstr "finds nothing to steal from %s."
+msgid "LOG_VETCH_APPEARS"
+msgstr "A member of the Coal Vetch appears."
+
+# %s = who is stolen from.
+msgid "LOG_STEAL_FAILS_VETCH"
+msgstr "tries to steal from %s, but the Coal Vetch gets in the way."
 
 # Run Away: the character leaves, its teammate stays. In LOG_FLEE_NO_ETH, %d = the ETH a
 # talent charges for it.

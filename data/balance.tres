@@ -58,3 +58,7 @@ qte_period = 1.2
 qte_zone_center = 0.5
 qte_zone_width = 0.3
 qte_time_limit = 3.0
+forlorn_chance = 0.01
+forlorn_den_factor = 1.25
+forlorn_eth_factor = 1.25
+camouflage_forlorn_weight = 4

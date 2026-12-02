@@ -99,8 +99,7 @@ func _check_entry_with_talent() -> void:
 	_check(hidden != null and _drawn(hidden), "the revealed trap is drawn in 3D")
 	var expected := TranslationServer.translate(&"UI_TRAPS_REVEALED") % 1
 	_check(
-		_hud_message(ctx) == expected,
-		"the HUD shows the reveal message (%s)" % _hud_message(ctx)
+		_hud_message(ctx) == expected, "the HUD shows the reveal message (%s)" % _hud_message(ctx)
 	)
 	await _teardown(ctx)
 

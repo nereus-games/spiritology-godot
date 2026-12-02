@@ -65,6 +65,14 @@ static var teammate_species: StringName = &"razel"
 ## values by hand. 0 keeps the rival's own default.
 static var rival_den_override := 0
 
+## DEV: the variety every rival of the scenario is forced to, picked on the selection screen to
+## try one variety's abilities. Empty keeps the scenario's own draw and placements.
+static var rival_species_override := &""
+
+## DEV: the PSY every scenario starts with, set with a slider on the selection screen. In the
+## real game it builds up over the play-through.
+static var psy_score := 0
+
 const SCENARIO_DIR := "res://data/scenarios/"
 
 ## The scenario records, in the selection screen's order. The directory is read alphabetically,
@@ -109,6 +117,8 @@ static func build(id: StringName, dm) -> Vector3i:
 	_reset_session()
 	var record := find(id)
 	dm.config = record.dungeon if record != null else null
+	if dm.config != null and rival_species_override != &"":
+		dm.config = _config_forced_to(dm.config, rival_species_override)
 	match id:
 		&"movement":
 			return _movement(dm)
@@ -169,6 +179,17 @@ static func _override_balance(property: StringName, value) -> void:
 	if not _balance_originals.has(property):
 		_balance_originals[property] = balance.get(property)
 	balance.set(property, value)
+## A copy of `config` whose every rival is of `species`: the draw has only that variety, and the
+## preset and fixed groups take it too. The resource on disk is left as it is.
+static func _config_forced_to(config: DungeonConfig, species: StringName) -> DungeonConfig:
+	var forced := config.duplicate(true) as DungeonConfig
+	forced.possible_species = [species]
+	forced.common_species = []
+	forced.rare_species = []
+	for group in forced.special_compositions + forced.fixed_groups:
+		for member in group.members:
+			member.species_id = species
+	return forced
 
 
 static func _reset_session() -> void:
@@ -185,6 +206,7 @@ static func _reset_session() -> void:
 	GameSession.restore_party_eth()
 	GameSession.main_character = main_species
 	GameSession.teammate = teammate_species
+	GameSession.psy_score = psy_score
 
 
 static func _floor_rect(dm, x0: int, z0: int, w: int, d: int) -> void:
@@ -217,7 +239,7 @@ static func _place(dm, script, tile: Vector3i, props: Dictionary = {}) -> Node:
 
 static func _spawn_rival(dm, species: StringName, tile: Vector3i) -> Node:
 	var r = RIVAL_SCENE.instantiate()
-	r.species_id = species
+	r.species_id = rival_species_override if rival_species_override != &"" else species
 	if rival_den_override > 0:
 		r.max_den = rival_den_override  # set BEFORE entering the tree, since _ready reads it
 	r.position = dm.tile_to_world(tile)
@@ -278,6 +300,9 @@ static func _gates(dm) -> Vector3i:
 	# examine and recycle actions are not offered. They appear once it opens.
 	_place(dm, Litter, Vector3i(1, 0, 10))
 	GameSession.add_object(&"spade", 2)  # enough to open the locked gateway
+	# A rival behind the grey gateway: it cannot see the player through it while it is closed,
+	# and comes once it opens (rivals see no further than walls and closed gateways).
+	_spawn_rival(dm, &"ravbak", Vector3i(1, 0, 5))
 	return Vector3i(1, 0, 0)
 
 
@@ -540,7 +565,8 @@ static func _elevator_safeguards(dm) -> Vector3i:
 
 
 static func _abilities(dm) -> Vector3i:
-	_floor_rect(dm, 0, 0, 3, 10)
+	# A wide room, so that a chase — and the moment it stops — can be watched from a distance.
+	_floor_rect(dm, 0, 0, 9, 16)
 	# Granted abilities plus exploration objects in the inventory.
 	AbilityCatalog.dev_granted = [&"fog_mantel", &"static_camouflage"]
 	GameSession.add_object(&"tea_drop", 1)
@@ -548,9 +574,9 @@ static func _abilities(dm) -> Vector3i:
 	GameSession.add_object(&"torment_veil", 1)
 	GameSession.add_object(&"smoke_bomb", 1)  # must stay unavailable during exploration
 	# A poison trap to test tea_drop, and a chasing rival to test fog mantel and torment veil.
-	_place(dm, Trap, Vector3i(1, 0, 2), {"kind": Trap.Kind.POISON, "revealed": true})
-	_spawn_rival(dm, &"ravbak", Vector3i(1, 0, 8))
-	return Vector3i(1, 0, 0)
+	_place(dm, Trap, Vector3i(4, 0, 2), {"kind": Trap.Kind.POISON, "revealed": true})
+	_spawn_rival(dm, &"ravbak", Vector3i(4, 0, 14))
+	return Vector3i(4, 0, 0)
 
 
 ## Rival groups under a dungeon's spawn rules (`data/dungeons/dev_rivals.tres`): a room with six
@@ -562,6 +588,10 @@ static func _rivals(dm) -> Vector3i:
 	for pillar in [Vector3i(2, 0, 4), Vector3i(6, 0, 4), Vector3i(4, 0, 9)]:
 		dm.layout.remove_floor(pillar)
 	GameSession.add_object(&"smoke_bomb", 3)
+	# Hidden things for Trick to Reveal (érzélak): an encounter ended on an effective Talk reveals
+	# the closest one on the map.
+	_place(dm, Chest, Vector3i(0, 0, 12))
+	_place(dm, Trap, Vector3i(8, 0, 12), {"kind": Trap.Kind.POISON})
 	return Vector3i(4, 0, 0)
 
 

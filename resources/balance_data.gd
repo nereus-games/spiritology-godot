@@ -58,6 +58,29 @@ extends Resource
 ## drop (`loot` in its data). The doc lists "Potential Loot" per variety and no odds, so this is a
 ## placeholder, rolled once per potential object when the rival is spawned.
 @export_range(0.0, 1.0) var rival_object_chance: float = 0.5
+## RIVAL DECISIONS. How a rival chooses its action (`scripts/encounter/agents/rival_tactics.gd`).
+## Only the existence of a default Talk chance, raised by the variety's Talker chance, comes from
+## the design doc; every figure below is a placeholder, and the scoring itself is invented.
+##
+## Default chance a rival opens a dialogue on its turn, and the share of its variety's Talker
+## chance added to it.
+@export var rival_talk_chance_base: float = 0.05
+@export var rival_talker_weight: float = 0.5
+## Native abilities ("commonly use their native Abilities") score this much more, relatively.
+@export var rival_native_bonus: float = 0.5
+## The ability played on the rival's previous turn scores this share less.
+@export var rival_repeat_malus: float = 0.5
+## How much a missing share of DEN or ETH makes healing, recovering or Meditating worth.
+@export var rival_support_need: float = 2.0
+## Score of an ability that hinders or protects (weakness, actions, ETH loss, turn order...).
+@export var rival_utility_score: float = 0.6
+## Score of a hit that would dissolve its target: this much more, relatively.
+@export var rival_finish_bonus: float = 1.0
+## Meditate's score with a full ETH.
+@export var rival_meditate_base: float = 0.2
+## Scores are raised to this power before the draw: 1 keeps their ratios, higher favours the
+## best option.
+@export var rival_choice_sharpness: float = 2.0
 
 ## Running away from an encounter: "teleporting 3 to 5 tiles away", counted in steps actually
 ## walkable from where the encounter took place. Figures the doc gives.

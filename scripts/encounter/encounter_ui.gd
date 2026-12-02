@@ -201,6 +201,7 @@ func _slide_moved_cells(old_centres: Dictionary) -> void:
 		var dx: float = old_centres[individual] - (c.global_position.x + c.size.x * 0.5)
 		if absf(dx) > c.size.x * 0.5:
 			c.slide_from(dx)
+	_timeline_row.modulate.a = 1.0
 
 
 ## Rebuilds the turn order display. Called after every turn, because the order itself can
@@ -211,10 +212,16 @@ func _refresh_timeline() -> void:
 	for c in _timeline_row.get_children():
 		if c.has_meta("individual"):
 			old_centres[c.get_meta("individual")] = c.global_position.x + c.size.x * 0.5
+		# Out of the row at once: freed only at the end of the frame, an old cell would still be
+		# laid out beside the new ones and show for a frame.
+		_timeline_row.remove_child(c)
 		c.queue_free()
 	var order: Array = _manager.timeline.order if _manager.timeline else []
 	var reordered := not _shown_order.is_empty() and order != _shown_order
 	_shown_order = order.duplicate()
+	# A reordered row is hidden for the frame it takes to lay out, so that the moved cells are
+	# not seen at their new place before sliding there.
+	_timeline_row.modulate.a = 0.0 if reordered else 1.0
 	for i in order.size():
 		var individual: EncounterIndividual = order[i]
 		var entry := TimelineEntry.new()

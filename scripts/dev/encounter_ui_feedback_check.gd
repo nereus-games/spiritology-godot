@@ -88,8 +88,15 @@ func _check_slide(ui) -> void:
 	order[0] = last
 	order[order.size() - 1] = first
 	ui._refresh_timeline()
+	var stale := 0
+	for c in ui._timeline_row.get_children():
+		if c.is_queued_for_deletion():
+			stale += 1
+	_check(stale == 0, "the old cells leave the row at once (%d left)" % stale)
+	_check(ui._timeline_row.modulate.a == 0.0, "the reordered row hides while it lays out")
 	await get_tree().process_frame
 	await get_tree().process_frame
+	_check(ui._timeline_row.modulate.a == 1.0, "and shows again once the slide starts")
 	var moved = _entry_of(ui, first)
 	var stayed = _entry_of(ui, middle)
 	_check(moved != null and moved.is_sliding(), "a cell that changed place slides")

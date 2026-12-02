@@ -24,6 +24,10 @@ const MenuPanel := preload("res://scripts/ui/encounter_menu_panel.gd")
 
 ## Width of the docked log in the debug view.
 const DEBUG_LOG_WIDTH := 380.0
+## DEV: where F4 leaves an encounter for, in the debug view, and how long the second press
+## confirming it may wait, in seconds.
+const SCENARIO_SELECT := "res://scenes/dev/scenario_select.tscn"
+const LEAVE_CONFIRM_TIME := 2.0
 
 ## Debug view: shows rivals' density and weakness even when the encyclopaedia would hide
 ## them, and docks the log permanently to the right edge. None of it is meant for players,
@@ -57,6 +61,8 @@ var _awaiting_close := false
 var _acting_individual: EncounterIndividual = null
 ## The order the turn-order row last showed, to tell when it changed.
 var _shown_order: Array = []
+## When F4 was last pressed, in msec; a second press soon after leaves the encounter.
+var _leave_asked_at := -100000
 
 ## One agent for the whole duo; [member UiAgent.pending_individual] says whose turn it is.
 var _agent := UiAgent.new()
@@ -290,7 +296,7 @@ func _update_turn_label() -> void:
 		return
 	_turn_label.text = tr("UI_ENCOUNTER_TURN") % _manager.round_number
 	if _debug_view:
-		_turn_label.text += "  ·  F1"
+		_turn_label.text += "  ·  " + tr("UI_ENCOUNTER_DEV_KEYS")
 
 
 ## Applies or removes the debug layout: the log docked to the right edge and permanently
@@ -491,8 +497,8 @@ func _show_abilities(individual: EncounterIndividual, manager: EncounterManager)
 		_menu.set_energy_icon(btn, ability.energy)
 		btn.disabled = not manager.can_play(individual, ability)
 		# The mockup's "ability description text area": the description follows the focus.
-		btn.focus_entered.connect(func(): _menu.set_description(tr(ability.desc_key())))
-		btn.mouse_entered.connect(func(): _menu.set_description(tr(ability.desc_key())))
+		btn.focus_entered.connect(func(): _menu.set_description(_ability_description(ability)))
+		btn.mouse_entered.connect(func(): _menu.set_description(_ability_description(ability)))
 	_menu.add_option(tr("UI_ENCOUNTER_BACK"), func(): _show_actions(individual, manager))
 	_menu.focus_first_option()
 
@@ -573,6 +579,13 @@ func _show_object_targets(
 		)
 	_menu.add_option(tr("UI_ENCOUNTER_BACK"), func(): _show_objects(individual, manager))
 	_menu.focus_first_option()
+
+
+## The ability's description, or "" while the .po files have none for it — most abilities have
+## no text yet, and the description area then stays hidden rather than showing the raw key.
+func _ability_description(ability: AbilityData) -> String:
+	var text := tr(ability.desc_key())
+	return "" if text == ability.desc_key() else text
 
 
 func _ability_label(ability: AbilityData) -> String:
@@ -800,6 +813,25 @@ func _unhandled_input(event: InputEvent) -> void:
 			_scroll_log(-1 if event.keycode == KEY_PAGEUP else 1)
 			get_viewport().set_input_as_handled()
 			return
+	# DEV, F4: straight back to the scenario picker, once what was to be tried has been tried.
+	# The encounter is dropped, not finished: nothing is reported to the map, which goes too.
+	if (
+		_debug_view
+		and event is InputEventKey
+		and event.pressed
+		and not event.echo
+		and event.keycode == KEY_F4
+	):
+		get_viewport().set_input_as_handled()
+		# Dropping an encounter cannot be undone: a first press only asks, a second within
+		# LEAVE_CONFIRM_TIME seconds leaves.
+		var now := Time.get_ticks_msec()
+		if now - _leave_asked_at <= LEAVE_CONFIRM_TIME * 1000.0:
+			TransitionManager.abandon_encounter(SCENARIO_SELECT)
+		else:
+			_leave_asked_at = now
+			_append("    [color=#b9b9c4]%s[/color]" % tr("LOG_DEV_LEAVE_CONFIRM"))
+		return
 	if (
 		_awaiting_close
 		and (

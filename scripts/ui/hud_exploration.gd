@@ -63,6 +63,8 @@ func _ready() -> void:
 	_build_status()
 	_build_message()
 	GameSession.den_changed.connect(_on_den_changed)
+	# The duo is set by whoever builds the level, after this HUD is ready: read the names then.
+	GameSession.party_changed.connect(_refresh_names)
 	GameSession.eth_changed.connect(_on_eth_changed)
 	for slot in SLOTS:
 		_refresh(slot)
@@ -173,7 +175,13 @@ func _slot_name(slot: GameSession.PartySlot) -> String:
 		var sp: SpeciesData = GameData.species(id)
 		if sp:
 			return String(TranslationServer.translate(sp.name_key()))
-	return "Personnage %d" % (1 if slot == GameSession.PartySlot.MAIN else 2)
+	return tr("UI_HUD_CHARACTER_N") % (1 if slot == GameSession.PartySlot.MAIN else 2)
+
+
+func _refresh_names() -> void:
+	for slot in SLOTS:
+		if _name_label.has(slot):
+			_name_label[slot].text = _slot_name(slot)
 
 
 # --------------------------------------------------------------------------

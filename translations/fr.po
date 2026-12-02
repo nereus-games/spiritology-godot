@@ -151,7 +151,7 @@ msgid "UI_ENCOUNTER_RESULT_RIVALS_FLED"
 msgstr "Les rivaux ont pris la fuite"
 
 msgid "UI_ENCOUNTER_CONTINUE"
-msgstr "Appuyez pour continuer"
+msgstr "Appuie pour continuer"
 
 # The "Forlorn" variant of a species — a "variété" in French, see the header. "Esseulé"
 # agrees as needed: TERM_FORLORN is masculine singular, the feminine and plural forms
@@ -206,6 +206,14 @@ msgstr "Parler +%d %%"
 # Same, for Meditate.
 msgid "UI_TIMELINE_MEDITATE_MORE"
 msgstr "Méditer +%d %%"
+
+# Exploration HUD, a party slot with no variety set. %d = 1 or 2.
+msgid "UI_HUD_CHARACTER_N"
+msgstr "Personnage %d"
+
+# Encounter debug view: its keys, after the round number.
+msgid "UI_ENCOUNTER_DEV_KEYS"
+msgstr "F1 vue debug · F2 apaiser · F4 ×2 scénarios"
 
 msgid "UI_TRAPS_REVEALED"
 msgstr "%d piège(s) révélé(s)"
@@ -262,7 +270,7 @@ msgstr "☠ Poison : %d tour(s) (-%d DEN)"
 
 # PSY above 40 while poisoned: shown when Meditate or an object is tried, in exploration and in encounters.
 msgid "UI_PSY_POISON_FORBIDS"
-msgstr "Le poison trouble votre esprit : impossible de méditer ou d'utiliser des objets."
+msgstr "Le poison te trouble l'esprit : impossible de méditer ou d'utiliser des objets."
 
 # %d = the moves still affected.
 msgid "UI_STATUS_DISARRAY"
@@ -710,6 +718,10 @@ msgstr "ne peut pas fuir : il faut %d ETH."
 # does not exist yet. %s = the rival.
 msgid "LOG_DEV_PACIFIED"
 msgstr "[debug] %s est apaisé et quitte la rencontre."
+
+# The encounter's debug view: F4 asks for a second press before dropping the encounter.
+msgid "LOG_DEV_LEAVE_CONFIRM"
+msgstr "[debug] F4 encore pour revenir aux scénarios (la rencontre est abandonnée)."
 
 # Meditate. %d = ETH before, %d = ETH after, %d = the damage bonus in per cent.
 msgid "LOG_MEDITATE"

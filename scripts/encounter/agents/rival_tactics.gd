@@ -34,17 +34,23 @@ static func options(individual: EncounterIndividual, manager: EncounterManager) 
 		if targets.is_empty():
 			targets = [individual]
 		for t in targets:
-			out.append(
-				{
-					"action": EncounterAction.use_ability(a, [t]),
-					"score": ability_score(individual, a, t, manager),
-				}
+			(
+				out
+				. append(
+					{
+						"action": EncounterAction.use_ability(a, [t]),
+						"score": ability_score(individual, a, t, manager),
+					}
+				)
 			)
-	out.append(
-		{
-			"action": EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual]),
-			"score": meditate_score(individual),
-		}
+	(
+		out
+		. append(
+			{
+				"action": EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual]),
+				"score": meditate_score(individual),
+			}
+		)
 	)
 	return out
 

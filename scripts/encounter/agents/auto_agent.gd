@@ -38,11 +38,12 @@ func decide(individual: EncounterIndividual, manager: EncounterManager) -> Encou
 
 
 ## A rival's turn: Talk on its variety's chance, otherwise the scored draw.
-func _rival_decision(
-	individual: EncounterIndividual, manager: EncounterManager
-) -> EncounterAction:
+func _rival_decision(individual: EncounterIndividual, manager: EncounterManager) -> EncounterAction:
 	var talk_targets: Array = manager.talk_targets(individual)
-	if manager.menu_kinds(individual).has(EncounterAction.Kind.TALK) and not talk_targets.is_empty():
+	if (
+		manager.menu_kinds(individual).has(EncounterAction.Kind.TALK)
+		and not talk_targets.is_empty()
+	):
 		if manager.rng.randf() < RivalTactics.talk_chance(individual):
 			var target = talk_targets[manager.rng.randi_range(0, talk_targets.size() - 1)]
 			return EncounterAction.of_kind(EncounterAction.Kind.TALK, [target])

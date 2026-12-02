@@ -171,7 +171,9 @@ func _check_native_and_repeat() -> void:
 	var as_learned := RivalTactics.ability_score(r, native, target, m)
 	_check(as_native > as_learned, "native %.2f > learned %.2f" % [as_native, as_learned])
 	m.history.begin_round(1)
-	m.history.record_turn(r, EncounterAction.use_ability(native, [target]), 0, GameEnums.Energy.NONE)
+	m.history.record_turn(
+		r, EncounterAction.use_ability(native, [target]), 0, GameEnums.Energy.NONE
+	)
 	m.history.begin_round(2)
 	var repeated := RivalTactics.ability_score(r, native, target, m)
 	_check(repeated < as_learned, "played last turn: %.2f < %.2f" % [repeated, as_learned])
@@ -185,8 +187,9 @@ func _check_same_seed() -> void:
 	var same := true
 	for i in 60:
 		var r := i % 2
-		if _label(a.default_agent.decide(a.rivals[r], a)) != _label(
-			b.default_agent.decide(b.rivals[r], b)
+		if (
+			_label(a.default_agent.decide(a.rivals[r], a))
+			!= _label(b.default_agent.decide(b.rivals[r], b))
 		):
 			same = false
 	_check(same, "same seed, same decisions")

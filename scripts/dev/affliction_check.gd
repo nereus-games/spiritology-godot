@@ -129,7 +129,9 @@ func _check_poison() -> void:
 	# Not afflicted: nothing changes.
 	f = _field()
 	await f.m.run(2)
-	_check(f.p1.den == f.p1.max_den and f.r.den == f.r.max_den, "with no affliction, nothing is lost")
+	_check(
+		f.p1.den == f.p1.max_den and f.r.den == f.r.max_den, "with no affliction, nothing is lost"
+	)
 	f.m.free()
 
 
@@ -165,7 +167,9 @@ func _check_disarray() -> void:
 	f.m.timeline.order = [f.p1, f.p2, f.r]
 	var agent1: Scripted = f.m.agent_for(f.p1)
 	var agent2: Scripted = f.m.agent_for(f.p2)
-	agent1.queued = [EncounterAction.of_kind(examine, [f.r]), EncounterAction.of_kind(examine, [f.r])]
+	agent1.queued = [
+		EncounterAction.of_kind(examine, [f.r]), EncounterAction.of_kind(examine, [f.r])
+	]
 	agent2.queued = [EncounterAction.of_kind(examine, [f.r])]
 	await f.m.run(2)
 	# Round 1: p1 (deflected), p2 (not). Round 2: p1 (deflected).

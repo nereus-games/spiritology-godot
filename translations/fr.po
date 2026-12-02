@@ -199,6 +199,14 @@ msgid "UI_CHEST_LOOT"
 msgstr "Dans le coffre : %s"
 
 # Posted when the reveal phase brings traps to light. %d = how many.
+# Turn order badge: an ability made this individual likelier to Talk. %d = percentage points.
+msgid "UI_TIMELINE_TALK_MORE"
+msgstr "Parler +%d %%"
+
+# Same, for Meditate.
+msgid "UI_TIMELINE_MEDITATE_MORE"
+msgstr "Méditer +%d %%"
+
 # Exploration HUD, a party slot with no variety set. %d = 1 or 2.
 msgid "UI_HUD_CHARACTER_N"
 msgstr "Personnage %d"
@@ -297,6 +305,26 @@ msgstr "  — L (fin)"
 msgid "UI_DEV_RIVAL_DEN_TOOLTIP"
 msgstr "Ordre de grandeur de la doc de design"
 
+msgid "UI_DEV_RIVAL_SPECIES"
+msgstr "Rivaux :"
+
+msgid "UI_DEV_RIVAL_SPECIES_ANY"
+msgstr "toute variété"
+
+msgid "UI_DEV_RIVAL_VISION_ON"
+msgstr "DEV : la carte montre ce que voient les rivaux (jaune), en rouge quand ils te poursuivent. F3 pour masquer."
+
+msgid "UI_DEV_RIVAL_VISION_OFF"
+msgstr "DEV : vision des rivaux masquée"
+
+# %d = the PSY score the scenario starts with.
+msgid "UI_DEV_PSY"
+msgstr "PSY : %d"
+
+# %d = the rung number, 1 to 4.
+msgid "UI_DEV_PSY_RUNG_TOOLTIP"
+msgstr "Juste au-dessus du palier %d, là où ses conséquences commencent"
+
 # --- The exploration test scenarios ---------------------------------------------------
 # One title and one instruction sheet per `data/scenarios/*.tres`. The .tres carries only
 # the id and the rank in the list; this is where the text lives.
@@ -310,13 +338,13 @@ msgid "SCENARIO_TRAPS_TITLE"
 msgstr "Pièges (poison · téléport · disarray)"
 
 msgid "SCENARIO_TRAPS_DESC"
-msgstr "Marche sur les plaques. Violet = poison (le DEN baisse chaque tour). Bleu = téléport (tu changes de case). Orange = disarray (tes pas suivants partent parfois de travers)."
+msgstr "Marche sur les plaques. Violet = poison (le DEN baisse chaque tour). Bleu = téléport (tu changes de case). Orange = disarray (tes pas suivants partent parfois de travers). Un quatrième piège est CACHÉ au fond : invisible, sauf si razél est dans le duo (Reveal Traps le montre dès le départ)."
 
 msgid "SCENARIO_GATES_TITLE"
 msgstr "Portes (auto · verrouillée · méditation)"
 
 msgid "SCENARIO_GATES_DESC"
-msgstr "Les portes sont ENTRE deux cases (fines) : on peut se tenir de chaque côté. Grise = s'ouvre/ferme seule au fil des tours. Dorée = fais face + action « ouvrir » (paie 2 pelles). Verte = fais face + action « méditer » ×3, CONSÉCUTIVES (bouge ou détourne-toi et le compteur retombe à 0). Derrière la verte, un tas vert : ses actions n'apparaissent qu'une fois la porte ouverte — on n'agit pas sur ce qu'on ne voit pas."
+msgstr "Les portes sont ENTRE deux cases (fines) : on peut se tenir de chaque côté. Grise = s'ouvre/ferme seule au fil des tours. Dorée = fais face + action « ouvrir » (paie 2 pelles). Verte = fais face + action « méditer » ×3, CONSÉCUTIVES (bouge ou détourne-toi et le compteur retombe à 0). Derrière la verte, un tas vert : ses actions n'apparaissent qu'une fois la porte ouverte — on n'agit pas sur ce qu'on ne voit pas. Derrière la grise attend un rival : il ne te voit pas tant que la porte est fermée, et vient dès qu'elle s'ouvre (F3 montre ce que voient les rivaux)."
 
 msgid "SCENARIO_GROUNDS_TITLE"
 msgstr "Sols spéciaux (Dig · Recycle · Examine)"
@@ -364,13 +392,13 @@ msgid "SCENARIO_ABILITIES_TITLE"
 msgstr "Capacités & objets d'exploration"
 
 msgid "SCENARIO_ABILITIES_DESC"
-msgstr "Dans le menu d'actions (Tab/Espace) : utilise « fog mantel » (le rival cesse de te suivre) ou « tea drop » (soigne le poison du piège)."
+msgstr "Dans le menu d'actions (Tab/Espace) : utilise « fog mantel » (le rival cesse de te suivre) ou « tea drop » (soigne le poison du piège). Le rival part du fond d'une grande salle : laisse-le te voir et te poursuivre, puis utilise fog mantel et regarde-le s'arrêter (F3 montre ce qu'il voit, en rouge pendant la poursuite)."
 
 msgid "SCENARIO_RIVALS_TITLE"
 msgstr "Groupes de rivaux : apparitions, fuite, retour"
 
 msgid "SCENARIO_RIVALS_DESC"
-msgstr "Un rival seul attend près de l'entrée, deux groupes apparaissent sur des points d'apparition à ton arrivée, puis un autre tous les 12 tours. Un groupe est tiré au hasard 70 % du temps (1 à 3 parmi ravbak, kalilk, skorpis, fliritus), sinon c'est une meute de trois ravbak ou un skorpis seul. En rencontre, utilise une bombe fumigène pour fuir : tu atterris à 3 à 5 pas, et le groupe est toujours là où il était. Si un seul personnage fuit, l'autre continue. En vue de debug, F2 apaise les rivaux. Quelle que soit l'issue, un groupe resté sur la carte garde les dégâts subis, et se repose quelques tours."
+msgstr "Un rival seul attend près de l'entrée, deux groupes apparaissent sur des points d'apparition à ton arrivée, puis un autre tous les 12 tours. Un groupe est tiré au hasard 70 % du temps (1 à 3 de n'importe quelle variété — ou seulement celle choisie sous « Rivaux » sur l'écran de sélection, qui liste ses capacités), sinon c'est une meute de trois ravbak ou un skorpis seul. En rencontre, utilise une bombe fumigène pour fuir : tu atterris à 3 à 5 pas, et le groupe est toujours là où il était. Si un seul personnage fuit, l'autre continue. En vue de debug, F2 apaise les rivaux. Quelle que soit l'issue, un groupe resté sur la carte garde les dégâts subis, et se repose quelques tours. Deux choses sont cachées au fond, un coffre et un piège : avec érzélak dans le duo, une rencontre finie sur un Talk efficace révèle la plus proche sur la carte."
 
 msgid "DUNGEON_DEV_RIVALS_NAME"
 msgstr "Salle de test des rivaux"

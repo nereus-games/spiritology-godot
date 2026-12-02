@@ -196,6 +196,14 @@ msgid "UI_CHEST_LOOT"
 msgstr "Found in the chest: %s"
 
 # Posted when the reveal phase brings traps to light. %d = how many.
+# Turn order badge: an ability made this individual likelier to Talk. %d = percentage points.
+msgid "UI_TIMELINE_TALK_MORE"
+msgstr "Talk +%d %%"
+
+# Same, for Meditate.
+msgid "UI_TIMELINE_MEDITATE_MORE"
+msgstr "Meditate +%d %%"
+
 # Exploration HUD, a party slot with no variety set. %d = 1 or 2.
 msgid "UI_HUD_CHARACTER_N"
 msgstr "Character %d"
@@ -293,6 +301,26 @@ msgstr "  — L (late)"
 msgid "UI_DEV_RIVAL_DEN_TOOLTIP"
 msgstr "The design doc's ballpark figure"
 
+msgid "UI_DEV_RIVAL_SPECIES"
+msgstr "Rivals:"
+
+msgid "UI_DEV_RIVAL_SPECIES_ANY"
+msgstr "any variety"
+
+msgid "UI_DEV_RIVAL_VISION_ON"
+msgstr "DEV: the map shows what rivals see (yellow), red when they chase you. F3 to hide."
+
+msgid "UI_DEV_RIVAL_VISION_OFF"
+msgstr "DEV: rival vision hidden"
+
+# %d = the PSY score the scenario starts with.
+msgid "UI_DEV_PSY"
+msgstr "PSY: %d"
+
+# %d = the rung number, 1 to 4.
+msgid "UI_DEV_PSY_RUNG_TOOLTIP"
+msgstr "Just above rung %d, where its consequences start"
+
 # --- The exploration test scenarios ---------------------------------------------------
 # One title and one instruction sheet per `data/scenarios/*.tres`. The .tres carries only
 # the id and the rank in the list; this is where the text lives.
@@ -306,13 +334,13 @@ msgid "SCENARIO_TRAPS_TITLE"
 msgstr "Traps (poison · teleport · disarray)"
 
 msgid "SCENARIO_TRAPS_DESC"
-msgstr "Step on the plates. Purple = poison (DEN drops every turn). Blue = teleport (you change tile). Orange = disarray (your next steps sometimes set off sideways)."
+msgstr "Step on the plates. Purple = poison (DEN drops every turn). Blue = teleport (you change tile). Orange = disarray (your next steps sometimes set off sideways). A fourth trap is HIDDEN at the far end: invisible, unless razél is in the duo (Reveal Traps shows it from the start)."
 
 msgid "SCENARIO_GATES_TITLE"
 msgstr "Gates (automatic · locked · meditation)"
 
 msgid "SCENARIO_GATES_DESC"
-msgstr "Gates sit BETWEEN two tiles (they are thin): you can stand on either side. Grey = opens and closes on its own as the turns pass. Golden = face it and take the “open” action (costs 2 spades). Green = face it and Meditate ×3, CONSECUTIVELY (move or turn away and the count drops back to 0). Behind the green one is a green litter: its actions only appear once the gate is open — one does not act on what one cannot see."
+msgstr "Gates sit BETWEEN two tiles (they are thin): you can stand on either side. Grey = opens and closes on its own as the turns pass. Golden = face it and take the “open” action (costs 2 spades). Green = face it and Meditate ×3, CONSECUTIVELY (move or turn away and the count drops back to 0). Behind the green one is a green litter: its actions only appear once the gate is open — one does not act on what one cannot see. Behind the grey one waits a rival: it cannot see you while the gate is closed, and comes once it opens (F3 shows what rivals see)."
 
 msgid "SCENARIO_GROUNDS_TITLE"
 msgstr "Special grounds (Dig · Recycle · Examine)"
@@ -360,13 +388,13 @@ msgid "SCENARIO_ABILITIES_TITLE"
 msgstr "Exploration abilities & objects"
 
 msgid "SCENARIO_ABILITIES_DESC"
-msgstr "In the action menu (Tab/Space): use “fog mantel” (the rival stops following you) or “tea drop” (cures the trap's poison)."
+msgstr "In the action menu (Tab/Space): use “fog mantel” (the rival stops following you) or “tea drop” (cures the trap's poison). The rival starts at the far end of a wide room: let it see you and chase you, then use fog mantel and watch it stop (F3 shows what it sees, red while it chases)."
 
 msgid "SCENARIO_RIVALS_TITLE"
 msgstr "Rival groups: spawns, flight, the way back"
 
 msgid "SCENARIO_RIVALS_DESC"
-msgstr "A lone rival waits near the entrance, two groups appear on spawn points as you arrive, and another one every 12 turns. A group is drawn at random 70 % of the time (1 to 3 of ravbak, kalilk, skorpis, fliritus), otherwise it is a pack of three ravbak or a lone skorpis. In an encounter, use a smoke bomb to run away: you land 3 to 5 steps off, with the group still where it was. If only one character runs, the other carries on. In the debug view, F2 pacifies the rivals. Whatever the outcome, a group still on the map keeps the damage it took, and rests a few turns."
+msgstr "A lone rival waits near the entrance, two groups appear on spawn points as you arrive, and another one every 12 turns. A group is drawn at random 70 % of the time (1 to 3 of any variety — or only the one picked under “Rivals” on the selection screen, which lists its abilities), otherwise it is a pack of three ravbak or a lone skorpis. In an encounter, use a smoke bomb to run away: you land 3 to 5 steps off, with the group still where it was. If only one character runs, the other carries on. In the debug view, F2 pacifies the rivals. Whatever the outcome, a group still on the map keeps the damage it took, and rests a few turns. Two things are hidden at the far end, a chest and a trap: with érzélak in the duo, an encounter ended on an effective Talk reveals the closest one on the map."
 
 msgid "DUNGEON_DEV_RIVALS_NAME"
 msgstr "Rival test room"

@@ -34,25 +34,18 @@ static func options(individual: EncounterIndividual, manager: EncounterManager) 
 		if targets.is_empty():
 			targets = [individual]
 		for t in targets:
-			(
-				out
-				. append(
-					{
-						"action": EncounterAction.use_ability(a, [t]),
-						"score": ability_score(individual, a, t, manager),
-					}
+			out.append(
+				_option(
+					EncounterAction.use_ability(a, [t]), ability_score(individual, a, t, manager)
 				)
 			)
-	(
-		out
-		. append(
-			{
-				"action": EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual]),
-				"score": meditate_score(individual),
-			}
-		)
-	)
+	var meditate := EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual])
+	out.append(_option(meditate, meditate_score(individual)))
 	return out
+
+
+static func _option(action: EncounterAction, score: float) -> Dictionary:
+	return {"action": action, "score": score}
 
 
 ## Picks one of [method options] at random, each in proportion to its score raised to

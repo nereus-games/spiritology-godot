@@ -54,9 +54,9 @@ extends Resource
 @export var action_weight_bonus: float = 0.36
 @export var ethos_talk_bonus: float = 0.05
 
-## RIVAL DECISIONS. How a rival chooses its action (`scripts/encounter/agents/rival_tactics.gd`). Only the
-## existence of a default Talk chance, raised by the variety's Talker chance, comes from the
-## design doc; every figure below is a placeholder, and the scoring itself is invented.
+## RIVAL DECISIONS. How a rival chooses its action (`scripts/encounter/agents/rival_tactics.gd`).
+## Only the existence of a default Talk chance, raised by the variety's Talker chance, comes from
+## the design doc; every figure below is a placeholder, and the scoring itself is invented.
 ##
 ## Default chance a rival opens a dialogue on its turn, and the share of its variety's Talker
 ## chance added to it.

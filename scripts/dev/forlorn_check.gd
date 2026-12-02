@@ -100,8 +100,7 @@ func _check_roll(balance: BalanceData) -> void:
 		var one: Array = [RivalMember.new(SPECIES, 50, 50)]
 		forlorn += spawner.roll_forlorn(one)
 	_check(
-		forlorn >= 120 and forlorn <= 280,
-		"about 1 %% of rivals are Forlorn (%d / 20000)" % forlorn
+		forlorn >= 120 and forlorn <= 280, "about 1 %% of rivals are Forlorn (%d / 20000)" % forlorn
 	)
 
 	# Through a whole composition, drawn at random.

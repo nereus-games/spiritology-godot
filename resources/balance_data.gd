@@ -180,6 +180,7 @@ func damage(tier: StringName) -> int:
 			return damage_big
 	return damage_normal
 
+
 ## Forlorn variants. The doc: about 1 % of spawned rivals are Forlorn ([member forlorn_chance]),
 ## and a Forlorn rival is a stronger, richer-yielding variant; the bonuses are still marked X, Y
 ## or TBD there. PLACEHOLDERS: a Forlorn rival's maximum DEN and ETH are its group's, times these

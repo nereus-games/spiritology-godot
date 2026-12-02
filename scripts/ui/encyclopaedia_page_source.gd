@@ -60,7 +60,10 @@ static func build_forlorn(species_id: StringName) -> Dictionary:
 		"completion": clampi(GameSession.page_ifp(species_id, true), 0, 100),
 		"ability": sp.forlorn_ability,
 		"unlocked":
-		sp.forlorn_ability != &"" and sp.forlorn_ability in GameSession.unlocked_abilities(species_id),
+		(
+			sp.forlorn_ability != &""
+			and sp.forlorn_ability in GameSession.unlocked_abilities(species_id)
+		),
 		"fragments": FORLORN_FRAGMENTS,
 		"open": GameSession.is_page_complete(species_id),
 	}

@@ -151,7 +151,7 @@ msgid "UI_ENCOUNTER_RESULT_RIVALS_FLED"
 msgstr "Les rivaux ont pris la fuite"
 
 msgid "UI_ENCOUNTER_CONTINUE"
-msgstr "Appuyez pour continuer"
+msgstr "Appuie pour continuer"
 
 # The "Forlorn" variant of a species — a "variété" in French, see the header. "Esseulé"
 # agrees as needed: TERM_FORLORN is masculine singular, the feminine and plural forms
@@ -262,7 +262,7 @@ msgstr "☠ Poison : %d tour(s) (-%d DEN)"
 
 # PSY above 40 while poisoned: shown when Meditate or an object is tried, in exploration and in encounters.
 msgid "UI_PSY_POISON_FORBIDS"
-msgstr "Le poison trouble votre esprit : impossible de méditer ou d'utiliser des objets."
+msgstr "Le poison te trouble l'esprit : impossible de méditer ou d'utiliser des objets."
 
 # %d = the moves still affected.
 msgid "UI_STATUS_DISARRAY"

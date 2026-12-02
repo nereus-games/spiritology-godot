@@ -129,7 +129,9 @@ func _check_spawn() -> void:
 	for i in mini(a.size(), b.size()):
 		same = same and a[i].objects == b[i].objects
 	_check(same, "the same seed rolls the same objects")
-	_check(spawner.roll_objects(&"no_such_variety").is_empty(), "an unknown variety carries nothing")
+	_check(
+		spawner.roll_objects(&"no_such_variety").is_empty(), "an unknown variety carries nothing"
+	)
 
 
 func _check_map_state() -> void:
@@ -209,7 +211,9 @@ func _check_steal() -> void:
 	_check(taken.size() == 1, "a player character's Steal hands one object over")
 	var one: StringName = taken[0] if not taken.is_empty() else &""
 	_check([&"rune_stone", &"notice"].has(one), "...one the rival carried")
-	_check(r0.carried_objects.size() == 1 and not r0.carried_objects.has(one), "...and gone from it")
+	_check(
+		r0.carried_objects.size() == 1 and not r0.carried_objects.has(one), "...and gone from it"
+	)
 	_check(
 		heard.has(_tr("LOG_STEAL_TAKEN") % [r0.display_name(), m._object_name(one)]),
 		"...and the log names it"
@@ -237,7 +241,8 @@ func _check_steal() -> void:
 	]
 	await m.run(3)
 	_check(
-		stolen_ids.size() == 2, "a rival can be robbed of what it carries and no more (%s)" % [stolen_ids]
+		stolen_ids.size() == 2,
+		"a rival can be robbed of what it carries and no more (%s)" % [stolen_ids]
 	)
 	m.free()
 

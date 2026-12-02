@@ -570,9 +570,7 @@ func _resolve_steal(individual: EncounterIndividual, action: EncounterAction) ->
 	else:
 		individual.carried_objects.append(taken)
 	_emit_turn(
-		individual,
-		action,
-		[_tr("LOG_STEAL_TAKEN") % [target.display_name(), _object_name(taken)]]
+		individual, action, [_tr("LOG_STEAL_TAKEN") % [target.display_name(), _object_name(taken)]]
 	)
 
 

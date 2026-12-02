@@ -298,7 +298,7 @@ msgid "SCENARIO_TRAPS_TITLE"
 msgstr "Traps (poison · teleport · disarray)"
 
 msgid "SCENARIO_TRAPS_DESC"
-msgstr "Step on the plates. Purple = poison (DEN drops every turn). Blue = teleport (you change tile). Orange = disarray (your next steps sometimes set off sideways)."
+msgstr "Step on the plates. Purple = poison (DEN drops every turn). Blue = teleport (you change tile). Orange = disarray (your next steps sometimes set off sideways). A fourth trap is HIDDEN at the far end: invisible, unless razél is in the duo (Reveal Traps shows it from the start)."
 
 msgid "SCENARIO_GATES_TITLE"
 msgstr "Gates (automatic · locked · meditation)"

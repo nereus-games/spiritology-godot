@@ -411,7 +411,10 @@ func _check_examine_abilities() -> void:
 	await m.run(1)
 	_check(
 		_factors(seen) == [shadow],
-		"Shadow Work: two rivals of one species are one Examine, bonus included (%s)" % [_factors(seen)]
+		(
+			"Shadow Work: two rivals of one species are one Examine, bonus included (%s)"
+			% [_factors(seen)]
+		)
 	)
 	m.free()
 	m = _encounter(&"spodra", &"mastel")
@@ -419,8 +422,7 @@ func _check_examine_abilities() -> void:
 	_play(m, m.players[0], [_use(&"shadow_work", m.players[0])])
 	await m.run(1)
 	_check(
-		_factors(seen) == [shadow, shadow],
-		"...two species, two Examines (%s)" % [_factors(seen)]
+		_factors(seen) == [shadow, shadow], "...two species, two Examines (%s)" % [_factors(seen)]
 	)
 	m.free()
 	m = _encounter(&"spodra", &"mastel")
@@ -428,7 +430,9 @@ func _check_examine_abilities() -> void:
 	m.rivals[1].den = 0
 	_play(m, m.players[0], [_use(&"shadow_work", m.players[0])])
 	await m.run(1)
-	_check(_factors(seen) == [shadow], "...a dissolved rival is not examined (%s)" % [_factors(seen)])
+	_check(
+		_factors(seen) == [shadow], "...a dissolved rival is not examined (%s)" % [_factors(seen)]
+	)
 	m.free()
 
 	# Bystander Effect: the others get far more out of Examine and Talk until the user's next turn.
@@ -442,9 +446,10 @@ func _check_examine_abilities() -> void:
 	await m.run(1)
 	_check(
 		p1.examine_bonus_points == 5 and is_equal_approx(p1.talk_info_factor, far),
-		"Bystander Effect: the teammate's Examine and Talk are worth more (%d, %.2f)" % [
-			p1.examine_bonus_points, p1.talk_info_factor
-		]
+		(
+			"Bystander Effect: the teammate's Examine and Talk are worth more (%d, %.2f)"
+			% [p1.examine_bonus_points, p1.talk_info_factor]
+		)
 	)
 	_check(_factors(seen) == [far], "...and its Examine yields it (%s)" % [_factors(seen)])
 	_check(p0.examine_bonus_points == 0, "...the user itself gets none")

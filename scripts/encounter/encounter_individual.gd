@@ -45,7 +45,7 @@ var talk_chance_malus := 0.0
 ## nothing of where it comes from. It is the SAME object as the one on the map — every member
 ## of a side afflicted together holds one — so what the encounter spends of it is spent for the
 ## map too, and the manager ticks it once for all its holders, see
-## [method EncounterManager._tick_afflictions].
+## `encounter_afflictions.gd`.
 var affliction = null
 ## When set, the next damage taken goes to this individual instead (Victimism).
 var redirect_to: EncounterIndividual = null

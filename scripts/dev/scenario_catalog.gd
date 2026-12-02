@@ -179,6 +179,8 @@ static func _override_balance(property: StringName, value) -> void:
 	if not _balance_originals.has(property):
 		_balance_originals[property] = balance.get(property)
 	balance.set(property, value)
+
+
 ## A copy of `config` whose every rival is of `species`: the draw has only that variety, and the
 ## preset and fixed groups take it too. The resource on disk is left as it is.
 static func _config_forced_to(config: DungeonConfig, species: StringName) -> DungeonConfig:

@@ -52,10 +52,7 @@ func _check_parasites() -> void:
 		_check(GameSession.parasitic_fragments(SPECIES) == 0, "PSY %d: no batch, no parasite" % psy)
 		GameSession.add_ifp(SPECIES, 1)
 		var expected := 2 if psy > 30 else 1
-		_check(
-			GameSession.true_fragments(SPECIES) == 1,
-			"PSY %d: one true fragment" % psy
-		)
+		_check(GameSession.true_fragments(SPECIES) == 1, "PSY %d: one true fragment" % psy)
 		_check(
 			GameSession.parasitic_fragments(SPECIES) == expected,
 			"PSY %d: %d parasitic" % [psy, expected]
@@ -120,7 +117,9 @@ func _check_oddities() -> void:
 
 func _check_swap_cells() -> void:
 	print("swapped icons")
-	_check(GridLogic.swapped_icon_cell(0, 5) == 1 and GridLogic.swapped_icon_cell(1, 5) == 0, "pair")
+	_check(
+		GridLogic.swapped_icon_cell(0, 5) == 1 and GridLogic.swapped_icon_cell(1, 5) == 0, "pair"
+	)
 	_check(GridLogic.swapped_icon_cell(3, 5) == 2, "second pair")
 	_check(GridLogic.swapped_icon_cell(4, 5) == 4, "a last cell with no partner keeps its own")
 

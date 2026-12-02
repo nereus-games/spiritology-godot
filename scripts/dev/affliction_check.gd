@@ -188,16 +188,19 @@ func _check_disarray() -> void:
 		var g := _field(seed)
 		g.p1.affliction = _disarray([true])
 		var seen: Array = []
+		var told: Array = []
 		g.m.turn_taken.connect(func(who, _action, _lines): seen.append(who))
 		g.m.affliction_noted.connect(
 			func(who, _line):
 				if seen.is_empty() or seen.back() != who:
 					seen.append(null)
+				else:
+					told.append(who)
 		)
 		g.m.timeline.order = [g.p1, g.p2, g.r]
 		(g.m.agent_for(g.p1) as Scripted).queued = [EncounterAction.of_kind(examine, [g.r])]
 		await g.m.run(1)
-		if seen.has(null) or g.p1.affliction.remaining_disarray() != 0:
+		if told != [g.p1] or g.p1.affliction.remaining_disarray() != 0:
 			late += 1
 		g.m.free()
 	_check(late == 0, "the line follows its turn whatever the swap (%d late)" % late)

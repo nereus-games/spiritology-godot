@@ -499,7 +499,7 @@ msgid "SCENARIO_AFFLICTIONS_TITLE"
 msgstr "Afflictions carried into the encounter"
 
 msgid "SCENARIO_AFFLICTIONS_DESC"
-msgstr "A poison trap, then a disarray trap, then a rival, all revealed. Walk through both and let the rival catch you: poison ticks once a round in the encounter and can end it, and disarray turns some of your actions into another kind, announced in the log. A tea drop cures the poison, on the map or in the encounter. What the encounter spends is spent on the map too."
+msgstr "A disarray trap, then a poison trap, then a rival close behind. Step forward twice into the rival: poison ticks once a round in the encounter and can end it, and disarray turns some of your actions into another kind, announced in the log. A tea drop cures the poison, on the map or in the encounter. What the encounter spends is spent on the map too."
 
 msgid "SCENARIO_FORLORN_OBJECTS_TITLE"
 msgstr "Forlorn rivals and objects carried"

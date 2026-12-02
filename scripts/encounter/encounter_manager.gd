@@ -156,6 +156,8 @@ var coal_vetch_present := false
 
 ## Examines the player side made of each rival, by rival: what repeated Examines are counted on.
 var _examine_counts: Dictionary = {}
+## The line announcing that disarray swapped the action being resolved, until its turn is out.
+var _deflection_note := ""
 
 ## The Coal Vetch's own dice. Kept apart from [member rng] on purpose: an agent that may or may
 ## not appear must not shift every other roll of a seeded encounter.
@@ -177,6 +179,7 @@ func setup(
 	_refuse_next = false
 	coal_vetch_present = false
 	_examine_counts.clear()
+	_deflection_note = ""
 	_vetch_rng.seed = seed ^ 0xC0A1
 	_agents.clear()
 	timeline = EncounterTimeline.new()
@@ -531,7 +534,8 @@ func _disarrayed(individual: EncounterIndividual, action: EncounterAction) -> En
 	if options.is_empty():
 		return action
 	var swapped: EncounterAction = options[rng.randi() % options.size()]
-	affliction_noted.emit(individual, _tr("LOG_DISARRAY_DEFLECTED") % individual.display_name())
+	# Held until the swapped action is announced, so that the line sits under its own turn.
+	_deflection_note = _tr("LOG_DISARRAY_DEFLECTED") % individual.display_name()
 	return swapped
 
 
@@ -1044,6 +1048,9 @@ func _emit_turn(individual: EncounterIndividual, action: EncounterAction, lines:
 	for l in packed:
 		encounter_log.append(_tr("LOG_LINE") % [individual.display_name(), l])
 	turn_taken.emit(individual, action, packed)
+	if _deflection_note != "":
+		affliction_noted.emit(individual, _deflection_note)
+		_deflection_note = ""
 
 
 func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) -> void:

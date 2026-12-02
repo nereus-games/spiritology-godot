@@ -162,6 +162,9 @@ func _check_disarray() -> void:
 	var notes: Array = []
 	f.m.affliction_noted.connect(func(_who, line): notes.append(line))
 	var kinds := _kinds_played(f.m)
+	var stream: Array = []
+	f.m.turn_taken.connect(func(_who, _action, _lines): stream.append("turn"))
+	f.m.affliction_noted.connect(func(_who, _line): stream.append("note"))
 	f.m.timeline.order = [f.p1, f.p2, f.r]
 	var agent1: Scripted = f.m.agent_for(f.p1)
 	var agent2: Scripted = f.m.agent_for(f.p2)
@@ -176,6 +179,7 @@ func _check_disarray() -> void:
 		_check(kinds[2] != examine, "...and the queue is shared by the duo, move by move")
 	_check(aff.remaining_disarray() == 0, "every action spent a move of the one the map holds")
 	_check(notes.size() == 2, "each deflection is announced")
+	_check(stream.slice(0, 2) == ["turn", "note"], "...under its own turn (%s)" % [stream])
 	f.m.free()
 
 	# A pass costs no move.

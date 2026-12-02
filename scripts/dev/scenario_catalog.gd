@@ -636,20 +636,20 @@ static func _psy_high(dm) -> Vector3i:
 	return Vector3i(2, 0, 0)
 
 
-## Afflictions that reach the encounter. A revealed poison trap, then a revealed disarray trap,
-## then a rival: walk through both and let the rival catch you. Poison ticks once a round and can
+## Afflictions that reach the encounter. A revealed disarray trap, then a revealed poison trap,
+## then a rival right behind them, so that the poison has not run out when the encounter opens. Poison ticks once a round and can
 ## end the encounter; disarray turns some of your actions into another kind. A tea drop cures
 ## the poison, on the map or in the encounter.
 static func _afflictions(dm) -> Vector3i:
-	_floor_rect(dm, 0, 0, 3, 11)
-	_place(dm, Trap, Vector3i(1, 0, 2), {"kind": Trap.Kind.POISON, "revealed": true})
+	_floor_rect(dm, 0, 0, 3, 7)
 	_place(
 		dm,
 		Trap,
-		Vector3i(1, 0, 4),
+		Vector3i(1, 0, 1),
 		{"kind": Trap.Kind.DISARRAY, "revealed": true, "disarray_min": 8, "disarray_max": 10}
 	)
-	_spawn_rival(dm, &"ravbak", Vector3i(1, 0, 9))
+	_place(dm, Trap, Vector3i(1, 0, 2), {"kind": Trap.Kind.POISON, "revealed": true})
+	_spawn_rival(dm, &"ravbak", Vector3i(1, 0, 4))
 	GameSession.add_object(&"tea_drop", 1)
 	return Vector3i(1, 0, 0)
 

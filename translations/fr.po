@@ -502,7 +502,7 @@ msgid "SCENARIO_AFFLICTIONS_TITLE"
 msgstr "Afflictions portées en rencontre"
 
 msgid "SCENARIO_AFFLICTIONS_DESC"
-msgstr "Un piège à poison, puis un piège de désarroi, puis un rival, tous révélés. Traverse les deux et laisse le rival te rattraper : le poison agit une fois par tour de table en rencontre et peut y mettre fin, et le désarroi change certaines de tes actions en une autre, annoncé dans le journal. Une goutte de thé guérit le poison, sur la carte ou en rencontre. Ce que la rencontre dépense est dépensé aussi sur la carte."
+msgstr "Un piège de désarroi, puis un piège à poison, puis un rival juste derrière. Avance de deux cases vers le rival : le poison agit une fois par tour de table en rencontre et peut y mettre fin, et le désarroi change certaines de tes actions en une autre, annoncé dans le journal. Une goutte de thé guérit le poison, sur la carte ou en rencontre. Ce que la rencontre dépense est dépensé aussi sur la carte."
 
 msgid "SCENARIO_FORLORN_OBJECTS_TITLE"
 msgstr "Rivaux Forlorn et objets portés"

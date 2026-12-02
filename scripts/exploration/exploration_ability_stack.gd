@@ -49,13 +49,16 @@ func entries() -> Array:
 	var out: Array = []
 	for id in _known_ids():
 		var reason := _reason_unusable(id)
-		out.append(
-			{
-				"id": id,
-				"label_key": _label_key(id),
-				"usable": reason == "",
-				"reason_key": reason,
-			}
+		(
+			out
+			. append(
+				{
+					"id": id,
+					"label_key": _label_key(id),
+					"usable": reason == "",
+					"reason_key": reason,
+				}
+			)
 		)
 	return out
 

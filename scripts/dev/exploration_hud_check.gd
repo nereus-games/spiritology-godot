@@ -192,7 +192,13 @@ func _check_notices() -> void:
 	GameSession.add_ifp(&"gelmi", 3)
 	_check(notices.has_pending(), "forming fragments is announced")
 	var line: String = notices.take()
-	_check(not line.contains("NOTICE_") and line.contains(TranslationServer.translate("SPECIES_GELMI_NAME")), "...translated: %s" % line)
+	_check(
+		(
+			not line.contains("NOTICE_")
+			and line.contains(TranslationServer.translate("SPECIES_GELMI_NAME"))
+		),
+		"...translated: %s" % line
+	)
 	GameSession.encyclopaedia_progress.emit(&"gelmi", 5)
 	GameSession.encyclopaedia_page_changed.emit(&"gelmi", false)
 	_check(not notices.has_pending(), "progress and page changes are not announced")

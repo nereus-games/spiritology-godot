@@ -1,8 +1,8 @@
 ## A dungeon trap: disarray, teleport or poison.
 ##
 ## From the design doc ("Mechanisms / Traps"). A trap springs when an actor — player OR rival —
-## enters its tile, as long as it is armed. Once sprung it does not disappear: it stays VISIBLE
-## but disarmed. It can be revealed without being sprung (the `reveal_traps` talent, through the
+## enters its tile, as long as it is armed. Until it is known it is INVISIBLE, in 3D as on the
+## map. Once sprung it does not disappear: it stays VISIBLE but disarmed. It can be revealed without being sprung (the `reveal_traps` talent, through the
 ## reveal phase).
 ## Effects STACK through [AfflictionState]. Two versions exist, depending on whether it rearms
 ## between dungeon visits ([member reactivates]).
@@ -19,9 +19,13 @@ enum Kind { DISARRAY, TELEPORT, POISON }
 ## The rearming version: the trap goes live again on every new visit to the dungeon.
 @export var reactivates := false
 
-## Whether the player can see its kind. A revealed trap is not thereby disarmed — the design
-## doc: "When revealed (but not activated), a trap also reveals its type".
-@export var revealed := false
+## Whether the player can see it, and its kind. A revealed trap is not thereby disarmed — the
+## design doc: "When revealed (but not activated), a trap also reveals its type". An unrevealed
+## trap is drawn nowhere, neither in 3D nor on the map, until it is revealed or sprung.
+@export var revealed := false:
+	set(value):
+		revealed = value
+		_show_if_revealed()
 
 # --- Placeholder magnitudes; the design doc leaves X / Y to be defined ---
 
@@ -128,3 +132,10 @@ func _spawn_visual() -> void:
 		mat.emission_enabled = true
 		mat.emission = color
 		mat.emission_energy_multiplier = 0.6
+	_show_if_revealed()
+
+
+## A hidden trap is invisible in 3D: the marker only shows once the trap is known.
+func _show_if_revealed() -> void:
+	if _marker != null:
+		_marker.visible = revealed

@@ -302,7 +302,7 @@ msgid "SCENARIO_TRAPS_TITLE"
 msgstr "Pièges (poison · téléport · disarray)"
 
 msgid "SCENARIO_TRAPS_DESC"
-msgstr "Marche sur les plaques. Violet = poison (le DEN baisse chaque tour). Bleu = téléport (tu changes de case). Orange = disarray (tes pas suivants partent parfois de travers)."
+msgstr "Marche sur les plaques. Violet = poison (le DEN baisse chaque tour). Bleu = téléport (tu changes de case). Orange = disarray (tes pas suivants partent parfois de travers). Un quatrième piège est CACHÉ au fond : invisible, sauf si razél est dans le duo (Reveal Traps le montre dès le départ)."
 
 msgid "SCENARIO_GATES_TITLE"
 msgstr "Portes (auto · verrouillée · méditation)"

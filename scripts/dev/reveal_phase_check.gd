@@ -82,6 +82,11 @@ func _check_entry_without_talent() -> void:
 	var ctx := await _setup(NO_TALENT_TEAMMATE)
 	var hidden = _trap_at(ctx.dm, Vector3i(1, 0, 8))
 	_check(hidden != null and not hidden.revealed, "the far trap stays hidden")
+	_check(hidden != null and not _drawn(hidden), "a hidden trap is invisible in 3D")
+	_check(_drawn(_trap_at(ctx.dm, Vector3i(1, 0, 2))), "a known trap is drawn in 3D")
+	_check(_hud_message(ctx) == "", "no reveal, no message")
+	hidden.on_enter(ctx.player)
+	_check(_drawn(hidden), "a hidden trap shows once it is sprung")
 	await _teardown(ctx)
 
 
@@ -91,6 +96,12 @@ func _check_entry_with_talent() -> void:
 	var hidden = _trap_at(ctx.dm, Vector3i(1, 0, 8))
 	_check(hidden != null and hidden.revealed, "the hidden trap is revealed on entry")
 	_check(hidden != null and hidden.is_active(), "revealed is not sprung: the trap is armed")
+	_check(hidden != null and _drawn(hidden), "the revealed trap is drawn in 3D")
+	var expected := TranslationServer.translate(&"UI_TRAPS_REVEALED") % 1
+	_check(
+		_hud_message(ctx) == expected,
+		"the HUD shows the reveal message (%s)" % _hud_message(ctx)
+	)
 	await _teardown(ctx)
 
 
@@ -140,6 +151,16 @@ func _check_reveal_phase() -> void:
 	_check(traps[3].revealed and traps[4].revealed, "a later request takes the unknown ones left")
 	_check(dm.run_reveal_phase().is_empty(), "a request is resolved once, not every turn")
 	await _teardown(ctx)
+
+
+## Whether the trap's marker is visible in 3D.
+func _drawn(trap) -> bool:
+	return trap != null and trap._marker != null and trap._marker.visible
+
+
+## The text the exploration HUD is showing as a message.
+func _hud_message(ctx: Dictionary) -> String:
+	return ctx.scene.get_node("HudExploration")._message_label.text
 
 
 func _any_revealed(traps: Array) -> bool:

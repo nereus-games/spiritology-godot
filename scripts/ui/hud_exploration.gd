@@ -65,6 +65,9 @@ func _ready() -> void:
 	GameSession.eth_changed.connect(_on_eth_changed)
 	for slot in SLOTS:
 		_refresh(slot)
+	# Connected NOW when the dungeon is already in the tree, as it is in exploration.tscn: the
+	# messages posted while the level is being entered (Reveal Traps) come before the first frame.
+	_resolve_dungeon()
 
 
 ## Builds the UI tree: the DEN/ETH gauges side by side, bottom-centre, as the design doc wants.
@@ -191,9 +194,7 @@ func _build_action_menu() -> void:
 ## before them.
 func _process(_delta: float) -> void:
 	if _dungeon == null:
-		_dungeon = get_tree().get_first_node_in_group("dungeon") as DungeonManager
-		if _dungeon != null:
-			_dungeon.message_posted.connect(show_message)
+		_resolve_dungeon()
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player")
 	if _dungeon == null or _player == null:
@@ -265,6 +266,13 @@ func _build_message() -> void:
 
 ## Shows a one-off message: full opacity for [constant MESSAGE_HOLD] seconds, then a fade. A new
 ## message replaces the previous one, cancelling any fade in progress.
+## Finds the dungeon and listens to its messages, once.
+func _resolve_dungeon() -> void:
+	_dungeon = get_tree().get_first_node_in_group("dungeon") as DungeonManager
+	if _dungeon != null:
+		_dungeon.message_posted.connect(show_message)
+
+
 func show_message(text: String) -> void:
 	if _message_label == null:
 		return

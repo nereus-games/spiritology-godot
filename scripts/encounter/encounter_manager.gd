@@ -1048,9 +1048,15 @@ func _emit_turn(individual: EncounterIndividual, action: EncounterAction, lines:
 	for l in packed:
 		encounter_log.append(_tr("LOG_LINE") % [individual.display_name(), l])
 	turn_taken.emit(individual, action, packed)
-	if _deflection_note != "":
-		affliction_noted.emit(individual, _deflection_note)
-		_deflection_note = ""
+	_flush_deflection_note(individual)
+
+
+## Announces the disarray swap held for the turn that has just been logged, if any.
+func _flush_deflection_note(individual: EncounterIndividual) -> void:
+	if _deflection_note == "":
+		return
+	affliction_noted.emit(individual, _deflection_note)
+	_deflection_note = ""
 
 
 func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) -> void:
@@ -1089,6 +1095,7 @@ func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) 
 	for l in ctx.log_lines:
 		encounter_log.append(_tr("LOG_LINE_ABILITY") % [individual.display_name(), ability.id, l])
 	turn_taken.emit(individual, action, ctx.log_lines)
+	_flush_deflection_note(individual)
 	_announce_reactions(ctx.reactions_noted)
 	# Departures happen at the END of the turn — Opening up Closing's "the user flees at the end
 	# of the turn" — so that the rest of the effect still sees everyone.

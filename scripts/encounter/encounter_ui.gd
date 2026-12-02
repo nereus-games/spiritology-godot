@@ -55,6 +55,8 @@ var _awaiting_close := false
 
 ## Whose turn it is, or null between choices. The turn order uses it to enlarge a cell.
 var _acting_individual: EncounterIndividual = null
+## The order the turn-order row last showed, to tell when it changed.
+var _shown_order: Array = []
 
 ## One agent for the whole duo; [member UiAgent.pending_individual] says whose turn it is.
 var _agent := UiAgent.new()
@@ -186,15 +188,37 @@ func _build_rival_art(rivals: Array) -> void:
 		_rivals_row.add_child(art)
 
 
-## Rebuilds the turn order display. Called after every turn, because the order itself can
-## change mid-encounter.
-func _refresh_timeline() -> void:
+## The turn order changed: once the new row is laid out, each cell that changed place slides
+## from its old centre to its new one. Only the cells that moved, so the eye goes to them.
+func _slide_moved_cells(old_centres: Dictionary) -> void:
+	await get_tree().process_frame  # the row lays its new cells out first
 	for c in _timeline_row.get_children():
+		if c.is_queued_for_deletion() or not c.has_meta("individual"):
+			continue
+		var individual = c.get_meta("individual")
+		if not old_centres.has(individual):
+			continue
+		var dx: float = old_centres[individual] - (c.global_position.x + c.size.x * 0.5)
+		if absf(dx) > c.size.x * 0.5:
+			c.slide_from(dx)
+
+
+## Rebuilds the turn order display. Called after every turn, because the order itself can
+## change mid-encounter. When it has, the cells that moved slide from where they were.
+func _refresh_timeline() -> void:
+	# Where each individual's cell stood, by its centre, before the row is rebuilt.
+	var old_centres := {}
+	for c in _timeline_row.get_children():
+		if c.has_meta("individual"):
+			old_centres[c.get_meta("individual")] = c.global_position.x + c.size.x * 0.5
 		c.queue_free()
 	var order: Array = _manager.timeline.order if _manager.timeline else []
+	var reordered := not _shown_order.is_empty() and order != _shown_order
+	_shown_order = order.duplicate()
 	for i in order.size():
 		var individual: EncounterIndividual = order[i]
 		var entry := TimelineEntry.new()
+		entry.set_meta("individual", individual)
 		_timeline_row.add_child(entry)
 		var position := _manager.timeline.position_of(individual)
 		entry.setup(
@@ -205,6 +229,8 @@ func _refresh_timeline() -> void:
 			(i + 1) if _debug_view else 0,
 			_hides_den(individual)
 		)
+	if reordered:
+		_slide_moved_cells(old_centres)
 	# A dissolved rival fades, like its cell in the turn order; one that left is gone. Hidden
 	# through its alpha rather than `visible`, so the others do not slide along the row.
 	for c in _rivals_row.get_children():

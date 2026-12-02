@@ -199,6 +199,14 @@ msgid "UI_CHEST_LOOT"
 msgstr "Dans le coffre : %s"
 
 # Posted when the reveal phase brings traps to light. %d = how many.
+# Turn order badge: an ability made this individual likelier to Talk. %d = percentage points.
+msgid "UI_TIMELINE_TALK_MORE"
+msgstr "Parler +%d %%"
+
+# Same, for Meditate.
+msgid "UI_TIMELINE_MEDITATE_MORE"
+msgstr "Méditer +%d %%"
+
 msgid "UI_TRAPS_REVEALED"
 msgstr "%d piège(s) révélé(s)"
 

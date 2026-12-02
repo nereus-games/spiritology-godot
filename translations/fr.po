@@ -199,6 +199,14 @@ msgid "UI_CHEST_LOOT"
 msgstr "Dans le coffre : %s"
 
 # Posted when the reveal phase brings traps to light. %d = how many.
+# Exploration HUD, a party slot with no variety set. %d = 1 or 2.
+msgid "UI_HUD_CHARACTER_N"
+msgstr "Personnage %d"
+
+# Encounter debug view: its keys, after the round number.
+msgid "UI_ENCOUNTER_DEV_KEYS"
+msgstr "F1 vue debug · F2 apaiser · F4 scénarios"
+
 msgid "UI_TRAPS_REVEALED"
 msgstr "%d piège(s) révélé(s)"
 

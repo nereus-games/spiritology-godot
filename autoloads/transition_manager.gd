@@ -96,6 +96,17 @@ func _on_encounter_finished(result: StringName, rivals: Array, exploration: Node
 	encounter_finished.emit(result, rivals)
 
 
+## DEV: drops the open encounter without finishing it and goes to `scene_path`, taking the
+## exploration behind it away too. Nothing is reported: there is no map left to report to.
+## The encounter's debug view uses it to get back to the scenario picker.
+func abandon_encounter(scene_path: String) -> void:
+	if is_instance_valid(_encounter):
+		_encounter.queue_free()
+	_encounter = null
+	_hidden_hud.clear()
+	change_scene(scene_path)
+
+
 ## Hides the exploration scene's CanvasLayers for the duration of an encounter.
 ##
 ## Exploration stays loaded and visible behind the overlay, but its HUD must not be: a

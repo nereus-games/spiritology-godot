@@ -183,7 +183,10 @@ static func weight_text(individual: EncounterIndividual) -> String:
 	var meditate := individual.action_bonus(EncounterAction.Kind.MEDITATE)
 	if meditate > 0.0:
 		parts.append(
-			String(TranslationServer.translate(&"UI_TIMELINE_MEDITATE_MORE")) % roundi(meditate * 100.0)
+			(
+				String(TranslationServer.translate(&"UI_TIMELINE_MEDITATE_MORE"))
+				% roundi(meditate * 100.0)
+			)
 		)
 	return " ".join(parts)
 

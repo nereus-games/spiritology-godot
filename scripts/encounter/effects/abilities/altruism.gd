@@ -5,18 +5,22 @@
 ## With nothing to destroy the ability is not usable, and does nothing if forced.
 extends AbilityScript
 
+const ObjectSacrifice := preload("res://scripts/encounter/effects/object_sacrifice.gd")
+
 
 func is_usable(ctx: EncounterContext) -> bool:
-	return ctx.object_to_destroy() != &""
+	return ObjectSacrifice.object_to_destroy(ctx) != &""
 
 
 func execute(ctx: EncounterContext) -> void:
 	var t = ctx.primary()
 	if t == null:
 		t = ctx.user
-	var spent := ctx.destroy_object()
+	var spent := ObjectSacrifice.destroy_object(ctx)
 	if spent == &"":
 		ctx.note(TranslationServer.translate("LOG_ALTRUISM_NO_OBJECT"))
 		return
-	ctx.note(TranslationServer.translate("LOG_ALTRUISM_DESTROYS") % ctx.object_name(spent))
+	ctx.note(
+		TranslationServer.translate("LOG_ALTRUISM_DESTROYS") % ObjectSacrifice.object_name(spent)
+	)
 	ctx.recover_den(t, ctx.dmg(&"normal"))

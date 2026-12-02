@@ -6,6 +6,8 @@
 ## As a start scene rather than --script; see geometry_check.gd.
 extends Node
 
+const EncounterLoot := preload("res://scripts/encounter/encounter_loot.gd")
+
 const RivalSpawner := preload("res://scripts/exploration/rival_spawner.gd")
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 const ABILITY_DIR := "res://data/abilities/"
@@ -215,7 +217,7 @@ func _check_steal() -> void:
 		r0.carried_objects.size() == 1 and not r0.carried_objects.has(one), "...and gone from it"
 	)
 	_check(
-		heard.has(_tr("LOG_STEAL_TAKEN") % [r0.display_name(), m._object_name(one)]),
+		heard.has(_tr("LOG_STEAL_TAKEN") % [r0.display_name(), EncounterLoot.object_name(m, one)]),
 		"...and the log names it"
 	)
 	m.free()

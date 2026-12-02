@@ -82,6 +82,7 @@ const TalentCatalog := preload("res://scripts/encounter/talents/talent_catalog.g
 const EncounterEvent := preload("res://scripts/encounter/encounter_event.gd")
 const EncounterHistory := preload("res://scripts/encounter/encounter_history.gd")
 const ExamineYield := preload("res://scripts/encounter/effects/examine_yield.gd")
+const EncounterLoot := preload("res://scripts/encounter/encounter_loot.gd")
 
 ## The individuals still IN the encounter, dissolved ones included. One who leaves is taken out
 ## of these lists and out of the turn order, so that no targeting rule, no talent and no
@@ -471,7 +472,7 @@ func _resolve_action(individual: EncounterIndividual, action: EncounterAction) -
 		EncounterAction.Kind.USE_OBJECT:
 			_resolve_object(individual, action)
 		EncounterAction.Kind.STEAL:
-			_resolve_steal(individual, action)
+			EncounterLoot.resolve_steal(self, individual, action)
 		EncounterAction.Kind.FLEE:
 			_resolve_flee(individual, action)
 		EncounterAction.Kind.PASS:
@@ -544,54 +545,6 @@ func _resolve_object(individual: EncounterIndividual, action: EncounterAction) -
 				)
 			)
 	_emit_turn(individual, action, lines)
-
-
-## Steal, from granop's talent: "takes an object from the target, but has a risk of a
-## member of The Coal Vetch appearing; if present, Steal has a 50 % chance of failing".
-##
-## Takes one of the objects the target carries, drawn at random from the encounter's rng: the
-## doc does not say that the thief chooses, and an Examine is what tells the player what is
-## there to be had. A player character's loot is announced through [signal object_obtained]; a
-## rival thief keeps it. A target carrying nothing costs the thief its turn.
-## The Coal Vetch does not exist yet, so Steal never fails (see the roadmap).
-func _resolve_steal(individual: EncounterIndividual, action: EncounterAction) -> void:
-	var target := _first_target(action)
-	if target == null:
-		_emit_turn(individual, action, [_tr("LOG_STEAL_NO_TARGET")])
-		return
-	if target.carried_objects.is_empty():
-		_emit_turn(individual, action, [_tr("LOG_STEAL_NOTHING") % target.display_name()])
-		return
-	var at := rng.randi_range(0, target.carried_objects.size() - 1)
-	var taken: StringName = target.carried_objects[at]
-	target.carried_objects.remove_at(at)
-	if individual.is_player:
-		object_obtained.emit(taken)
-	else:
-		individual.carried_objects.append(taken)
-	_emit_turn(
-		individual, action, [_tr("LOG_STEAL_TAKEN") % [target.display_name(), _object_name(taken)]]
-	)
-
-
-## The displayed name of an object slug; the slug itself when the provider cannot place it.
-func _object_name(object_id: StringName) -> String:
-	var obj: ObjectData = object_provider.call(object_id) if object_provider.is_valid() else null
-	return tr(obj.name_key()) if obj != null else String(object_id)
-
-
-## The names of `target`'s objects, once an Examine has revealed them: the line to add to the
-## Examine, or nothing when `examiner` is not a player character.
-func _reveal_objects(examiner: EncounterIndividual, target: EncounterIndividual) -> Array:
-	if not examiner.is_player or target.is_player:
-		return []
-	target.objects_known = true
-	if target.carried_objects.is_empty():
-		return [_tr("LOG_EXAMINE_NO_OBJECTS") % target.display_name()]
-	var names: PackedStringArray = []
-	for id in target.carried_objects:
-		names.append(_object_name(id))
-	return [_tr("LOG_EXAMINE_OBJECTS") % [target.display_name(), ", ".join(names)]]
 
 
 ## Run Away, put in the menu by a talent (run_away_2, slick_merchant). Only the character who
@@ -763,7 +716,7 @@ func _resolve_examine(individual: EncounterIndividual, action: EncounterAction) 
 	# chance of an agent appearing mid-encounter. No such system exists.
 	var suffix := _tr("LOG_EXAMINE_INFO_FACTOR") % info if not is_equal_approx(info, 1.0) else ""
 	var lines: Array = [_tr("LOG_EXAMINE") % [target.display_name(), suffix]]
-	lines.append_array(_reveal_objects(individual, target))
+	lines.append_array(EncounterLoot.reveal_objects(self, individual, target))
 	_emit_turn(individual, action, lines)
 
 

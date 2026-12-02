@@ -7,7 +7,7 @@
 ## [constant EncounterAction.Kind.STEAL]).
 ## The RESOLUTION half is a stub in the manager: taking an object off the target assumes rivals
 ## CARRY objects, and no such data exists, while the Coal Vetch appearing is a system that does
-## not exist either (as with the double Examine). See EncounterManager._resolve_steal.
+## not exist either (as with the double Examine). See `encounter_loot.gd`.
 extends "res://scripts/encounter/talents/talent_script.gd"
 
 

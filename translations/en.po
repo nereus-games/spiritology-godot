@@ -340,11 +340,11 @@ msgstr "An agent of the Coal Vetch caught up with you and took %d DEN."
 
 # %d = the price in objects.
 msgid "UI_VETCH_BRIBE_POOR"
-msgstr "The agent wants %d objects."
+msgstr "The agent wants %d object(s)."
 
 # %d = objects paid, %d = turns the other agents are delayed by.
 msgid "UI_VETCH_BRIBE_PAID"
-msgstr "You paid %d objects: the other agents are delayed by %d turns."
+msgstr "You paid %d object(s): the other agents are delayed by %d turns."
 
 # %d = the moves still affected.
 msgid "UI_STATUS_DISARRAY"
@@ -493,7 +493,7 @@ msgid "SCENARIO_PSY_HIGH_TITLE"
 msgstr "PSY 45: everything above 40"
 
 msgid "SCENARIO_PSY_HIGH_DESC"
-msgstr "PSY forced to 45, so the dungeon is dark. Step on the poison trap, then try to Meditate or use an object (refused with a warning) until a tea drop cures you. Rivals have no cooldown turn on the map. In the first encounter your teammate refuses your first action, then one action in five. The encyclopaedia refuses to open while you are poisoned."
+msgstr "PSY forced to 45, so the dungeon is dark. Step on the poison trap, then try to Meditate or use an object until the poison wears off (a tea drop is an object, so it is refused too). Rivals have no cooldown turn on the map. In the first encounter your teammate refuses your first action, then one action in five. The encyclopaedia refuses to open while you are poisoned."
 
 msgid "SCENARIO_AFFLICTIONS_TITLE"
 msgstr "Afflictions carried into the encounter"

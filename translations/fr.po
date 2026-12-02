@@ -343,11 +343,11 @@ msgstr "Un agent de la Coal Vetch vous a rattrapés et a pris %d DEN."
 
 # %d = the price in objects.
 msgid "UI_VETCH_BRIBE_POOR"
-msgstr "L'agent veut %d objets."
+msgstr "L'agent veut %d objet(s)."
 
 # %d = objects paid, %d = turns the other agents are delayed by.
 msgid "UI_VETCH_BRIBE_PAID"
-msgstr "Vous avez payé %d objets : les autres agents sont retardés de %d tours."
+msgstr "Vous avez payé %d objet(s) : les autres agents sont retardés de %d tours."
 
 # %d = the moves still affected.
 msgid "UI_STATUS_DISARRAY"
@@ -496,7 +496,7 @@ msgid "SCENARIO_PSY_HIGH_TITLE"
 msgstr "PSY 45 : tout ce qui dépasse 40"
 
 msgid "SCENARIO_PSY_HIGH_DESC"
-msgstr "PSY forcé à 45, donc le donjon est sombre. Marche sur le piège à poison, puis essaie de Méditer ou d'utiliser un objet (refusé avec un avertissement) jusqu'à ce qu'une goutte de thé te soigne. Les rivaux n'ont pas de tour de repos sur la carte. À la première rencontre, ton équipier refuse ta première action, puis une action sur cinq. L'encyclopédie refuse de s'ouvrir tant que tu es empoisonné."
+msgstr "PSY forcé à 45, donc le donjon est sombre. Marche sur le piège à poison, puis essaie de Méditer ou d'utiliser un objet jusqu'à ce que le poison s'estompe (la goutte de thé est un objet, elle est donc refusée aussi). Les rivaux n'ont pas de tour de repos sur la carte. À la première rencontre, ton équipier refuse ta première action, puis une action sur cinq. L'encyclopédie refuse de s'ouvrir tant que tu es empoisonné."
 
 msgid "SCENARIO_AFFLICTIONS_TITLE"
 msgstr "Afflictions portées en rencontre"

@@ -7,7 +7,7 @@
 ## [constant EncounterAction.Kind.STEAL]).
 ## The RESOLUTION half is built for the Coal Vetch (it may appear, and then fails the Steal half
 ## the time) and a stub for the taking, which assumes rivals CARRY objects and no such data
-## exists. See EncounterManager._resolve_steal.
+## exists. See `encounter_coal_vetch.gd`.
 extends "res://scripts/encounter/talents/talent_script.gd"
 
 

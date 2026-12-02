@@ -64,7 +64,10 @@ func _check_psy() -> void:
 	print("[the picker's PSY]")
 	ScenarioCatalog.psy_score = 25
 	var ctx := await _setup(&"movement")
-	_check(GameSession.psy_score == 25, "the scenario starts at the PSY picked (%d)" % GameSession.psy_score)
+	_check(
+		GameSession.psy_score == 25,
+		"the scenario starts at the PSY picked (%d)" % GameSession.psy_score
+	)
 	await _teardown(ctx)
 	ScenarioCatalog.psy_score = 0
 	ctx = await _setup(&"movement")

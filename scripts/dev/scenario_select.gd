@@ -209,7 +209,9 @@ func _build_rival_species_row() -> Control:
 	picker.custom_minimum_size = Vector2(180, 0)
 	picker.add_theme_font_size_override("font_size", 13)
 	for i in ids.size():
-		picker.add_item(tr("UI_DEV_RIVAL_SPECIES_ANY") if ids[i] == &"" else _species_name(ids[i]), i)
+		picker.add_item(
+			tr("UI_DEV_RIVAL_SPECIES_ANY") if ids[i] == &"" else _species_name(ids[i]), i
+		)
 		if ids[i] == ScenarioCatalog.rival_species_override:
 			picker.select(i)
 	row.add_child(picker)

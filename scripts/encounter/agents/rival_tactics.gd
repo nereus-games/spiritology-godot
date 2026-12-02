@@ -1,0 +1,159 @@
+## How a rival chooses its action: every action it could play gets a score from the situation,
+## and one is drawn in proportion to those scores.
+##
+## The design doc settles two things, and the rest is invented here (see docs/roadmap.md,
+## section 5, "Rival decisions"):
+##  - "Rivals have a default chance of initiating Talk during an encounter, which then can be
+##    affected by the species Talker chance" — [method talk_chance];
+##  - Forlorn rivals "commonly use their 3 native Abilities [...] and sometimes use one learned
+##    from a different species" — read as true of every rival: native abilities score higher.
+##
+## Every draw comes from the encounter's rng, so a fixed seed still replays the same encounter.
+## Static functions, no state: what happened before is read from [member EncounterManager.history].
+##
+## No `class_name` (the CLI class-cache trap): preloaded.
+extends RefCounted
+
+
+## The chance the rival opens a dialogue this turn, before any ability's weighting: the default
+## chance plus a share of its variety's Talker chance.
+static func talk_chance(individual: EncounterIndividual) -> float:
+	var b := BalanceData.current()
+	var talker: float = individual.species.talker_chance if individual.species else 0.0
+	return clampf(b.rival_talk_chance_base + talker * b.rival_talker_weight, 0.0, 1.0)
+
+
+## Every action worth considering, as {action, score}: each usable ability on each legal target,
+## and Meditate. Abilities that take the user out of the encounter are left out, as before.
+static func options(individual: EncounterIndividual, manager: EncounterManager) -> Array:
+	var out: Array = []
+	for a in manager.usable_abilities(individual):
+		if EffectCatalog.script_for(a).takes_user_away():
+			continue
+		var targets := manager.candidate_targets(individual, a)
+		if targets.is_empty():
+			targets = [individual]
+		for t in targets:
+			out.append(
+				{
+					"action": EncounterAction.use_ability(a, [t]),
+					"score": ability_score(individual, a, t, manager),
+				}
+			)
+	out.append(
+		{
+			"action": EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual]),
+			"score": meditate_score(individual),
+		}
+	)
+	return out
+
+
+## Picks one of [method options] at random, each in proportion to its score raised to
+## [member BalanceData.rival_choice_sharpness]: the higher the sharpness, the more the best
+## option dominates.
+static func choose(options_list: Array, rng: RandomNumberGenerator) -> EncounterAction:
+	var sharpness := BalanceData.current().rival_choice_sharpness
+	var weights: Array[float] = []
+	var total := 0.0
+	for o in options_list:
+		var w := pow(maxf(o.score, 0.0), sharpness)
+		weights.append(w)
+		total += w
+	if total <= 0.0:
+		return options_list.back().action  # Meditate, always last
+	var draw := rng.randf() * total
+	for i in options_list.size():
+		draw -= weights[i]
+		if draw < 0.0:
+			return options_list[i].action
+	return options_list.back().action
+
+
+## An ability on one target: what it does (damage, help, hindrance) weighed by how much the
+## situation needs it, then the native bonus and the repetition penalty.
+static func ability_score(
+	individual: EncounterIndividual,
+	ability: AbilityData,
+	target: EncounterIndividual,
+	manager: EncounterManager
+) -> float:
+	var b := BalanceData.current()
+	var score := 0.0
+	if ability.tags.has("damage") and target != individual:
+		score += _damage_score(individual, ability, target, manager)
+	var missing_den := _missing(individual.den, individual.max_den)
+	var missing_eth := _missing(individual.eth, individual.max_eth)
+	if ability.tags.has("recover DEN"):
+		score += missing_den * b.rival_support_need
+	if ability.tags.has("recover ETH"):
+		score += missing_eth * b.rival_support_need
+	if (
+		ability.tags.has("damage reduction/increase or immunity")
+		or ability.tags.has("redirect next damage received")
+	):
+		score += b.rival_utility_score + missing_den * b.rival_support_need * 0.5
+	for tag in [
+		"change weakness",
+		"limit actions",
+		"ETH loss",
+		"change next TO",
+		"force Talk",
+		"gives info/Examine bonus",
+		"recover actions"
+	]:
+		if ability.tags.has(tag):
+			score += b.rival_utility_score
+			break
+	# An ability with no tag the score knows still gets played now and then.
+	if score <= 0.0:
+		score = b.rival_utility_score * 0.5
+	if individual.species != null and individual.species.origin_abilities.has(ability.id):
+		score *= 1.0 + b.rival_native_bonus
+	var before = manager.history.previous_turn(individual)
+	if before != null and before.ability_id == ability.id:
+		score *= 1.0 - clampf(b.rival_repeat_malus, 0.0, 1.0)
+	return score
+
+
+## Damage, relative to an ordinary hit, raised by the conditions the doc rewards (the target's
+## exposed weakness, a shared Spiricosm, the same variety), and more when it would finish the
+## target off.
+static func _damage_score(
+	individual: EncounterIndividual,
+	ability: AbilityData,
+	target: EncounterIndividual,
+	manager: EncounterManager
+) -> float:
+	var b := BalanceData.current()
+	var base := ability.base_damage if ability.base_damage > 0 else b.damage_normal
+	var conditions := 0
+	var pos := GameEnums.TurnPosition.MIDDLE
+	if manager.timeline:
+		pos = manager.timeline.position_of(target)
+	if ability.energy != GameEnums.Energy.NONE and ability.energy == target.active_weakness(pos):
+		conditions += 1
+	if individual.species and target.species:
+		if individual.species.spiricosm == target.species.spiricosm:
+			conditions += 1
+		if individual.species.id == target.species.id:
+			conditions += 1
+	var expected := base * (1.0 + b.modifier_per_condition * conditions)
+	var score := expected / float(b.damage_normal)
+	if expected >= target.den:
+		score *= 1.0 + b.rival_finish_bonus
+	return score
+
+
+## Meditate: worth little with a full ETH, much when the rival can hardly pay for anything.
+static func meditate_score(individual: EncounterIndividual) -> float:
+	var b := BalanceData.current()
+	var missing := _missing(individual.eth, individual.max_eth)
+	return b.rival_meditate_base + missing * b.rival_support_need
+
+
+## The missing share of a gauge, 0 when full and 1 when empty.
+static func _missing(value: int, maximum: int) -> float:
+	if maximum <= 0:
+		return 0.0
+	return clampf(1.0 - float(value) / float(maximum), 0.0, 1.0)

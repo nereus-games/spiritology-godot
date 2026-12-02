@@ -1,9 +1,15 @@
 ## Plays an individual automatically — every rival, and players in headless runs.
 ##
-## SCAFFOLDING, not a design from the doc: the first usable offensive ability, else the
-## first usable one at all, aimed at the first legal target. It never plays an ability that
-## takes its user out of the encounter: picking the first damaging ability, ravbak would open
-## every encounter with Opening up Closing and be gone by the second turn.
+## A RIVAL weighs its options: a chance to open a dialogue, then a draw among its abilities on
+## each target and Meditate, each scored from the situation ([code]rival_tactics.gd[/code]).
+##
+## A PLAYER character played headless keeps the SCAFFOLDING, so that the checks' replays stay
+## readable: the first usable offensive ability, else the first usable one at all, aimed at the
+## first legal target.
+##
+## Neither ever plays an ability that takes its user out of the encounter: picking the first
+## damaging ability, ravbak would open every encounter with Opening up Closing and be gone by the
+## second turn.
 ##
 ## Targeting goes through the manager's shared rule
 ## ([method EncounterManager.candidate_targets]), the same one the player's menu uses, so the two
@@ -11,11 +17,15 @@
 class_name AutoAgent
 extends EncounterAgent
 
+const RivalTactics := preload("res://scripts/encounter/agents/rival_tactics.gd")
+
 
 func decide(individual: EncounterIndividual, manager: EncounterManager) -> EncounterAction:
 	var weighted := _weighted_action(individual, manager)
 	if weighted != null:
 		return weighted
+	if not individual.is_player:
+		return _rival_decision(individual, manager)
 	var ability := _choose_ability(individual, manager)
 	if ability == null:
 		# Nothing playable left — all spent, or all too expensive. Meditate costs nothing,
@@ -25,6 +35,18 @@ func decide(individual: EncounterIndividual, manager: EncounterManager) -> Encou
 		return EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual])
 	var targets := manager.candidate_targets(individual, ability)
 	return EncounterAction.use_ability(ability, [targets[0]] if not targets.is_empty() else [])
+
+
+## A rival's turn: Talk on its variety's chance, otherwise the scored draw.
+func _rival_decision(
+	individual: EncounterIndividual, manager: EncounterManager
+) -> EncounterAction:
+	var talk_targets: Array = manager.talk_targets(individual)
+	if manager.menu_kinds(individual).has(EncounterAction.Kind.TALK) and not talk_targets.is_empty():
+		if manager.rng.randf() < RivalTactics.talk_chance(individual):
+			var target = talk_targets[manager.rng.randi_range(0, talk_targets.size() - 1)]
+			return EncounterAction.of_kind(EncounterAction.Kind.TALK, [target])
+	return RivalTactics.choose(RivalTactics.options(individual, manager), manager.rng)
 
 
 func _choose_ability(individual: EncounterIndividual, manager: EncounterManager) -> AbilityData:

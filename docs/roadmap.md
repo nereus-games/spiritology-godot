@@ -202,8 +202,18 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   IFP, whoever an ability "Examines".
 
 - **"Origin"** (Business Card, One's Ethos) is read as the species' Spiricosm, and **"X % more
-  often"** as percentage points added to the chance of the action that turn: rivals never Talk
-  or Meditate otherwise, so a multiplier would do nothing.
+  often"** as percentage points added to the chance of the action that turn, drawn before the
+  rival's usual choice.
+- **Rival decisions** (`scripts/encounter/agents/rival_tactics.gd`). The doc gives a default
+  Talk chance raised by the variety's Talker chance, and native abilities used "commonly". The
+  rest is invented: a rival first Talks on `rival_talk_chance_base` plus half its Talker chance,
+  otherwise draws among every usable ability on every legal target, and Meditate, in proportion
+  to a score squared. A hit scores its damage against an ordinary one, raised by the doc's
+  conditions (exposed weakness, shared Spiricosm, same variety) and doubled when it would
+  dissolve the target; a recovery scores the missing share of its gauge; anything that hinders
+  or protects scores a flat 0.6; native abilities ×1.5; the ability played last turn ×0.5;
+  Meditate 0.2 plus the missing share of ETH. Every figure is in `data/balance.tres`
+  (`rival_*`). Player characters played headless keep the old first-ability rule.
 - **"Recently"** (Moral Elevation's mutual aid, Catatonia's damage) is this round or the
   previous one; **"this turn"** is until the ability user's next turn, as for every timed effect.
 - **Effort of Neutrality**: the teammate keeps its weakness until it has acted, and loses it from

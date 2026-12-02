@@ -35,6 +35,8 @@ func _ready() -> void:
 
 	box.add_child(_build_duo_row())
 	box.add_child(_build_rival_den_row())
+	box.add_child(_build_rival_species_row())
+	box.add_child(_build_psy_row())
 	box.add_child(_build_encyclopaedia_row())
 
 	var scroll := ScrollContainer.new()
@@ -182,6 +184,105 @@ func _build_rival_den_row() -> Control:
 	slider.value = start
 	ScenarioCatalog.rival_den_override = start
 	value_label.text = _den_label(start)
+	return row
+
+
+## DEV: the variety every rival of the scenario has, to try one rival's abilities in an encounter
+## without waiting for the draw to land on it. "Any" keeps the scenario's own draw. The abilities
+## a rival of that variety can play are listed beside it.
+func _build_rival_species_row() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+
+	var label := Label.new()
+	label.text = tr("UI_DEV_RIVAL_SPECIES")
+	label.add_theme_font_size_override("font_size", 13)
+	row.add_child(label)
+
+	var ids: Array[StringName] = [&""]
+	for sp in GameData.all_species():
+		ids.append(sp.id)
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+
+	var picker := OptionButton.new()
+	picker.custom_minimum_size = Vector2(180, 0)
+	picker.add_theme_font_size_override("font_size", 13)
+	for i in ids.size():
+		picker.add_item(tr("UI_DEV_RIVAL_SPECIES_ANY") if ids[i] == &"" else _species_name(ids[i]), i)
+		if ids[i] == ScenarioCatalog.rival_species_override:
+			picker.select(i)
+	row.add_child(picker)
+
+	var abilities := Label.new()
+	abilities.custom_minimum_size = Vector2(420, 0)
+	abilities.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	abilities.add_theme_font_size_override("font_size", 12)
+	row.add_child(abilities)
+
+	var on_pick := func(index: int) -> void:
+		ScenarioCatalog.rival_species_override = ids[index]
+		abilities.text = _rival_abilities_text(ids[index])
+	picker.item_selected.connect(on_pick)
+	on_pick.call(picker.selected)
+	return row
+
+
+## The encounter abilities a rival of `species_id` can play, translated, or "" for "any".
+func _rival_abilities_text(species_id: StringName) -> String:
+	var sp: SpeciesData = GameData.species(species_id)
+	if sp == null:
+		return ""
+	var names: Array[String] = []
+	for list in [sp.origin_abilities, sp.also_used_abilities, sp.encyclopaedia_abilities]:
+		for aid in list:
+			var ability: AbilityData = GameData.ability(aid)
+			if ability == null or ability.type != GameEnums.AbilityType.ENCOUNTER:
+				continue
+			var name := String(TranslationServer.translate(ability.name_key()))
+			if not names.has(name):
+				names.append(name)
+	return ", ".join(names)
+
+
+## DEV: the PSY the scenario starts with, so that every rung of the PSY ladder can be tried in a
+## window. One button per rung puts the slider just above it, where its consequences start.
+func _build_psy_row() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+
+	var value_label := Label.new()
+	value_label.custom_minimum_size = Vector2(230, 0)
+	value_label.add_theme_font_size_override("font_size", 13)
+
+	var slider := HSlider.new()
+	slider.min_value = 0
+	slider.max_value = 60
+	slider.step = 1
+	slider.custom_minimum_size = Vector2(260, 0)
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.value_changed.connect(
+		func(v: float) -> void:
+			ScenarioCatalog.psy_score = int(v)
+			value_label.text = tr("UI_DEV_PSY") % int(v)
+	)
+
+	row.add_child(value_label)
+	row.add_child(slider)
+	var balance := BalanceData.current()
+	var rungs := [balance.psy_rung_1, balance.psy_rung_2, balance.psy_rung_3, balance.psy_rung_4]
+	for i in rungs.size():
+		var b := Button.new()
+		b.text = "> %d" % rungs[i]
+		b.tooltip_text = tr("UI_DEV_PSY_RUNG_TOOLTIP") % (i + 1)
+		b.add_theme_font_size_override("font_size", 12)
+		var above: int = rungs[i] + 1
+		b.pressed.connect(func() -> void: slider.value = above)
+		row.add_child(b)
+
+	slider.value = ScenarioCatalog.psy_score
+	value_label.text = tr("UI_DEV_PSY") % ScenarioCatalog.psy_score
 	return row
 
 

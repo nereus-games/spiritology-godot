@@ -762,6 +762,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_debug_pacify_rivals()
 		get_viewport().set_input_as_handled()
 		return
+	if event is InputEventKey and event.pressed and _log != null:
+		if event.keycode == KEY_PAGEUP or event.keycode == KEY_PAGEDOWN:
+			_scroll_log(-1 if event.keycode == KEY_PAGEUP else 1)
+			get_viewport().set_input_as_handled()
+			return
 	if (
 		_awaiting_close
 		and (
@@ -793,6 +798,13 @@ func _debug_pacify_rivals() -> void:
 			_manager.pacify(r)
 			_append("    [color=#b9b9c4]%s[/color]" % (tr("LOG_DEV_PACIFIED") % r.display_name()))
 	_submit(EncounterAction.of_kind(EncounterAction.Kind.PASS))
+
+
+## Scrolls the log by most of its height: -1 up, 1 down. The mouse wheel works too, the cursor
+## being free during an encounter.
+func _scroll_log(direction: int) -> void:
+	var bar := _log.get_v_scroll_bar()
+	bar.value += direction * _log.size.y * 0.8
 
 
 func _append(line: String) -> void:

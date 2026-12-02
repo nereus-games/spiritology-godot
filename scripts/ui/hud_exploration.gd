@@ -47,6 +47,7 @@ var _status_label: Label
 ## The one-off message banner — a dieverting's outcome and the like — and its fade-out.
 var _message_label: Label
 var _message_tween: Tween
+var _minimap: Control
 
 ## How long a message stays at full opacity, in seconds, then how long the fade takes.
 const MESSAGE_HOLD := 4.0
@@ -285,6 +286,15 @@ func _build_minimap() -> void:
 	minimap.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	minimap.position = Vector2(-186, -186)
 	add_child(minimap)
+	_minimap = minimap
+
+
+## DEV: switches the minimap's rival-vision view on or off, and says so.
+func toggle_rival_vision() -> void:
+	_minimap.show_rival_vision = not _minimap.show_rival_vision
+	show_message(
+		tr("UI_DEV_RIVAL_VISION_ON" if _minimap.show_rival_vision else "UI_DEV_RIVAL_VISION_OFF")
+	)
 
 
 ## DEV: back to the scenario selection screen, from the MENU button.
@@ -324,6 +334,11 @@ func hide_balance() -> void:
 
 ## Keyboard navigation for the action menu. Not modal: it does not block movement.
 func _unhandled_input(event: InputEvent) -> void:
+	# DEV, F3: the minimap shows what each rival sees. A raw key, as F1/F2 in the encounter.
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
+		toggle_rival_vision()
+		get_viewport().set_input_as_handled()
+		return
 	if _action_menu == null or not _action_menu.has_actions():
 		return
 	# Shift+Tab BEFORE Tab: `is_action_pressed` ignores modifiers by default, so Shift+Tab would

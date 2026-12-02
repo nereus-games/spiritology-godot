@@ -2,10 +2,10 @@
 ##
 ## From the design doc ("Mechanisms / Traps"). A trap springs when an actor — player OR rival —
 ## enters its tile, as long as it is armed. Until it is known it is INVISIBLE, in 3D as on the
-## map. Once sprung it does not disappear: it stays VISIBLE but disarmed. It can be revealed without being sprung (the `reveal_traps` talent, through the
-## reveal phase).
-## Effects STACK through [AfflictionState]. Two versions exist, depending on whether it rearms
-## between dungeon visits ([member reactivates]).
+## map. Once sprung it does not disappear: it stays VISIBLE but disarmed. It can be revealed without
+## being sprung (the `reveal_traps` talent, through the reveal phase). Effects STACK through
+## [AfflictionState]. Two versions exist, depending on whether it rearms between dungeon visits
+## ([member reactivates]).
 ##
 ## No `class_name` (see dungeon_mechanism.gd): `extends` by path.
 extends "res://scripts/exploration/mechanisms/dungeon_mechanism.gd"

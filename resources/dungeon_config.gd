@@ -72,7 +72,6 @@ extends Resource
 ## rival, a boss. Each appears once, on its own [member RivalGroupData.tile], on first entry.
 @export var fixed_groups: Array[RivalGroupData] = []
 
-
 @export_group("Coal Vetch")
 
 ## Agents of the Coal Vetch who arrive if the player stays too long: each one at its own arrival

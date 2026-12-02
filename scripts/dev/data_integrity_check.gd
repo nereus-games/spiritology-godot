@@ -235,10 +235,21 @@ func _check_balance() -> void:
 		"meditate_damage_bonus",
 		"examine_bonus_step",
 		"action_weight_bonus",
-		"ethos_talk_bonus"
+		"ethos_talk_bonus",
+		"rival_talker_weight",
+		"rival_native_bonus",
+		"rival_support_need",
+		"rival_finish_bonus"
 	]:
 		if float(b.get(field)) < 0.0:
 			bad.append("%s = %s (must be >= 0)" % [field, b.get(field)])
+	# Rival decisions: shares stay shares, and every option must keep a chance to be drawn.
+	for field in ["rival_talk_chance_base", "rival_repeat_malus"]:
+		if not (0.0 <= float(b.get(field)) and float(b.get(field)) <= 1.0):
+			bad.append("%s = %s (must be 0..1)" % [field, b.get(field)])
+	for field in ["rival_utility_score", "rival_meditate_base", "rival_choice_sharpness"]:
+		if float(b.get(field)) <= 0.0:
+			bad.append("%s = %s (must be > 0)" % [field, b.get(field)])
 	if not (0.0 <= b.hardening_talk_penalty and b.hardening_talk_penalty <= 1.0):
 		bad.append("hardening_talk_penalty = %s (must be 0..1)" % b.hardening_talk_penalty)
 	# Running away must actually move the duo.

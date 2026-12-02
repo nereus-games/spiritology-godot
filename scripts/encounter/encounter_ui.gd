@@ -24,8 +24,10 @@ const MenuPanel := preload("res://scripts/ui/encounter_menu_panel.gd")
 
 ## Width of the docked log in the debug view.
 const DEBUG_LOG_WIDTH := 380.0
-## DEV: where F4 leaves an encounter for, in the debug view.
+## DEV: where F4 leaves an encounter for, in the debug view, and how long the second press
+## confirming it may wait, in seconds.
 const SCENARIO_SELECT := "res://scenes/dev/scenario_select.tscn"
+const LEAVE_CONFIRM_TIME := 2.0
 
 ## Debug view: shows rivals' density and weakness even when the encyclopaedia would hide
 ## them, and docks the log permanently to the right edge. None of it is meant for players,
@@ -57,6 +59,8 @@ var _awaiting_close := false
 
 ## Whose turn it is, or null between choices. The turn order uses it to enlarge a cell.
 var _acting_individual: EncounterIndividual = null
+## When F4 was last pressed, in msec; a second press soon after leaves the encounter.
+var _leave_asked_at := -100000
 
 ## One agent for the whole duo; [member UiAgent.pending_individual] says whose turn it is.
 var _agent := UiAgent.new()
@@ -781,7 +785,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		and event.keycode == KEY_F4
 	):
 		get_viewport().set_input_as_handled()
-		TransitionManager.abandon_encounter(SCENARIO_SELECT)
+		# Dropping an encounter cannot be undone: a first press only asks, a second within
+		# LEAVE_CONFIRM_TIME seconds leaves.
+		var now := Time.get_ticks_msec()
+		if now - _leave_asked_at <= LEAVE_CONFIRM_TIME * 1000.0:
+			TransitionManager.abandon_encounter(SCENARIO_SELECT)
+		else:
+			_leave_asked_at = now
+			_append("    [color=#b9b9c4]%s[/color]" % tr("LOG_DEV_LEAVE_CONFIRM"))
 		return
 	if (
 		_awaiting_close

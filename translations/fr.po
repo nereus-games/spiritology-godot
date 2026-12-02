@@ -205,7 +205,7 @@ msgstr "Personnage %d"
 
 # Encounter debug view: its keys, after the round number.
 msgid "UI_ENCOUNTER_DEV_KEYS"
-msgstr "F1 vue debug · F2 apaiser · F4 scénarios"
+msgstr "F1 vue debug · F2 apaiser · F4 ×2 scénarios"
 
 msgid "UI_TRAPS_REVEALED"
 msgstr "%d piège(s) révélé(s)"
@@ -690,6 +690,10 @@ msgstr "ne peut pas fuir : il faut %d ETH."
 # does not exist yet. %s = the rival.
 msgid "LOG_DEV_PACIFIED"
 msgstr "[debug] %s est apaisé et quitte la rencontre."
+
+# The encounter's debug view: F4 asks for a second press before dropping the encounter.
+msgid "LOG_DEV_LEAVE_CONFIRM"
+msgstr "[debug] F4 encore pour revenir aux scénarios (la rencontre est abandonnée)."
 
 # Meditate. %d = ETH before, %d = ETH after, %d = the damage bonus in per cent.
 msgid "LOG_MEDITATE"

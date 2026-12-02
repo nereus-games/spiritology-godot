@@ -1,7 +1,7 @@
 ## Headless check on two things the screens showed wrong when tested in a window: the
 ## exploration HUD's names lagging one level behind the duo actually picked, and the encounter
 ## menu showing an ability's raw description key when the .po files have no text for it — and
-## the debug view's F4, which leaves an encounter for the scenario picker.
+## the debug view's F4, pressed twice, which leaves an encounter for the scenario picker.
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/party_display_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
@@ -114,7 +114,13 @@ func _check_leave_encounter() -> void:
 	f4.keycode = KEY_F4
 	f4.pressed = true
 	ui._unhandled_input(f4)
-	_check(TransitionManager._encounter == null, "the encounter is dropped")
+	_check(TransitionManager._encounter == ui, "a single press only asks for confirmation")
+	_check(
+		ui._log.get_parsed_text().contains(tr("LOG_DEV_LEAVE_CONFIRM")),
+		"and the log says how to confirm"
+	)
+	ui._unhandled_input(f4)
+	_check(TransitionManager._encounter == null, "a second press drops the encounter")
 	await get_tree().create_timer(TransitionManager.FADE_TIME * 2 + 0.3).timeout
 	var current = get_tree().current_scene
 	_check(

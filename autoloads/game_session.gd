@@ -74,6 +74,8 @@ const MAX_ETH := 50
 enum PartySlot { MAIN, TEAMMATE }
 
 signal psy_changed(new_value: int)
+## The main character or the teammate changed variety. Whoever shows their names listens.
+signal party_changed
 signal fde_changed(new_value: int)
 ## The MAIN page of a species gained or lost IFP. The Forlorn page has its own signal below.
 signal encyclopaedia_progress(species_id: StringName, ifp: int)
@@ -106,10 +108,12 @@ var main_character: StringName:
 	set(value):
 		main_character = value
 		_grant_starting_duo()
+		party_changed.emit()
 var teammate: StringName:
 	set(value):
 		teammate = value
 		_grant_starting_duo()
+		party_changed.emit()
 
 ## What the player named the main character.
 var player_name: String = ""

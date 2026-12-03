@@ -25,6 +25,14 @@ const MECH_COLOR := Color(0.90, 0.65, 0.20)
 const MECH_SPENT_COLOR := Color(0.38, 0.33, 0.26)
 const PLAYER_COLOR := Color(0.40, 0.90, 0.55)
 const BG_COLOR := Color(0.05, 0.05, 0.07, 0.6)
+## DEV rival-vision view: what a wandering rival sees, what a chasing one sees, and the rivals.
+const SEEN_COLOR := Color(0.95, 0.85, 0.30, 0.30)
+const SEEN_CHASING_COLOR := Color(0.95, 0.30, 0.25, 0.40)
+const RIVAL_COLOR := Color(0.95, 0.85, 0.30)
+const RIVAL_CHASING_COLOR := Color(0.95, 0.30, 0.25)
+
+## DEV: draws what each rival sees, toggled by F3 in exploration (see hud_exploration.gd).
+var show_rival_vision := false
 
 var _dungeon
 var _player
@@ -105,10 +113,27 @@ func _draw() -> void:
 				Rect2(_tile_px(m.tile, origin, maxx, maxz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
 				color
 			)
+	if show_rival_vision:
+		_draw_rival_vision(level, origin, maxx, maxz)
 	# The player, as an arrow pointing the way they face.
 	if is_instance_valid(_player):
 		var p := _tile_px(_player.tile, origin, maxx, maxz) + Vector2(TILE_PX, TILE_PX) * 0.5
 		_draw_player_arrow(p)
+
+
+## DEV: every rival on this storey, and the tiles it sees — red when it is chasing the player.
+## Rivals are never on the map otherwise: this view is a test tool, not the game's minimap.
+func _draw_rival_vision(level: int, origin: Vector2, maxx: int, maxz: int) -> void:
+	var cell := Vector2(TILE_PX - 1.0, TILE_PX - 1.0)
+	for rival in _dungeon.rivals():
+		if not is_instance_valid(rival) or rival.tile.y != level:
+			continue
+		var chasing: bool = rival.is_chasing()
+		var seen_color := SEEN_CHASING_COLOR if chasing else SEEN_COLOR
+		for t in rival.seen_tiles():
+			draw_rect(Rect2(_tile_px(t, origin, maxx, maxz), cell), seen_color)
+		var p := _tile_px(rival.tile, origin, maxx, maxz) + cell * 0.5
+		draw_circle(p, TILE_PX * 0.45, RIVAL_CHASING_COLOR if chasing else RIVAL_COLOR)
 
 
 ## Tile to pixel. The map is turned 180 degrees — both axes inverted — so the starting position is

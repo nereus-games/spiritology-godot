@@ -109,8 +109,12 @@ More pieces let the other abilities say what the doc says:
 - **Recurring effects.** `AbilityScript.recur(ctx)` runs at the start of each of its bearer's
   turns, and `on_meditated(ctx)` lets the bearer shake it off by Meditating (Self-Denial).
 - **Weights on rival choices.** `EncounterIndividual.action_weights` raises the chance that a
-  rival Talks or Meditates, on the usual timers; `AutoAgent` draws from the encounter's rng only
-  when a weight applies, so an encounter without weights replays exactly as before.
+  rival Talks or Meditates, on the usual timers; `AutoAgent` draws for it from the encounter's
+  rng, before the rival's usual choice.
+- **Rival decisions.** `AutoAgent` has a rival Talk on its variety's chance, otherwise draws
+  among its scored options (`agents/rival_tactics.gd`, figures in `balance.tres`). Every draw
+  comes from the encounter's rng, so a seed still replays an encounter exactly. Player
+  characters played headless keep the first usable offensive ability on the first target.
 - **Next-turn modifiers.** A free ability, a Talk that yields as much as an Examine, damage that
   steps up a tier, a Talk that yields less, a Meditate that is stronger (Catatonia). `ifp_earned` carries a fifth argument,
   `yield_factor`, which `GameSession.award_ifp` applies with `scale_amount`: up when the factor is

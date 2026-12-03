@@ -48,6 +48,11 @@ const ENCOUNTER_SCENE := "res://scenes/encounter/encounter.tscn"
 signal encounter_finished(result: StringName, rivals: Array)
 
 var _encounter: CanvasLayer
+## The mouse mode the map had when the encounter opened, given back when it closes.
+var _mouse_mode_before_encounter := Input.MOUSE_MODE_CAPTURED
+## The mouse mode this manager last asked for. A headless run ignores [member Input.mouse_mode],
+## so this is what a check can read.
+var requested_mouse_mode := Input.MOUSE_MODE_CAPTURED
 
 ## Exploration CanvasLayers hidden for the duration of an encounter, to restore after.
 var _hidden_hud: Array[CanvasLayer] = []
@@ -79,6 +84,9 @@ func open_encounter(
 		exploration.process_mode = Node.PROCESS_MODE_DISABLED
 		_hide_scene_hud(exploration)
 
+	# The map captures the mouse for free look; the encounter is a menu with a scrollable log.
+	_mouse_mode_before_encounter = Input.mouse_mode
+	_request_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	_encounter = load(ENCOUNTER_SCENE).instantiate()
 	get_tree().root.add_child(_encounter)
 	_encounter.finished.connect(_on_encounter_finished.bind(exploration))
@@ -90,10 +98,27 @@ func _on_encounter_finished(result: StringName, rivals: Array, exploration: Node
 	if is_instance_valid(_encounter):
 		_encounter.queue_free()
 	_encounter = null
+	_request_mouse_mode(_mouse_mode_before_encounter)
 	if is_instance_valid(exploration):
 		exploration.process_mode = Node.PROCESS_MODE_INHERIT
 		_restore_scene_hud()
 	encounter_finished.emit(result, rivals)
+
+
+func _request_mouse_mode(mode: Input.MouseMode) -> void:
+	requested_mouse_mode = mode
+	Input.mouse_mode = mode
+
+
+## DEV: drops the open encounter without finishing it and goes to `scene_path`, taking the
+## exploration behind it away too. Nothing is reported: there is no map left to report to.
+## The encounter's debug view uses it to get back to the scenario picker.
+func abandon_encounter(scene_path: String) -> void:
+	if is_instance_valid(_encounter):
+		_encounter.queue_free()
+	_encounter = null
+	_hidden_hud.clear()
+	change_scene(scene_path)
 
 
 ## Hides the exploration scene's CanvasLayers for the duration of an encounter.

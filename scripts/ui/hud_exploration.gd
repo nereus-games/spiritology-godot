@@ -47,6 +47,7 @@ var _status_label: Label
 ## The one-off message banner — a dieverting's outcome and the like — and its fade-out.
 var _message_label: Label
 var _message_tween: Tween
+var _minimap: Control
 
 ## How long a message stays at full opacity, in seconds, then how long the fade takes.
 const MESSAGE_HOLD := 4.0
@@ -62,9 +63,14 @@ func _ready() -> void:
 	_build_status()
 	_build_message()
 	GameSession.den_changed.connect(_on_den_changed)
+	# The duo is set by whoever builds the level, after this HUD is ready: read the names then.
+	GameSession.party_changed.connect(_refresh_names)
 	GameSession.eth_changed.connect(_on_eth_changed)
 	for slot in SLOTS:
 		_refresh(slot)
+	# Connected NOW when the dungeon is already in the tree, as it is in exploration.tscn: the
+	# messages posted while the level is being entered (Reveal Traps) come before the first frame.
+	_resolve_dungeon()
 
 
 ## Builds the UI tree: the DEN/ETH gauges side by side, bottom-centre, as the design doc wants.
@@ -169,7 +175,13 @@ func _slot_name(slot: GameSession.PartySlot) -> String:
 		var sp: SpeciesData = GameData.species(id)
 		if sp:
 			return String(TranslationServer.translate(sp.name_key()))
-	return "Personnage %d" % (1 if slot == GameSession.PartySlot.MAIN else 2)
+	return tr("UI_HUD_CHARACTER_N") % (1 if slot == GameSession.PartySlot.MAIN else 2)
+
+
+func _refresh_names() -> void:
+	for slot in SLOTS:
+		if _name_label.has(slot):
+			_name_label[slot].text = _slot_name(slot)
 
 
 # --------------------------------------------------------------------------
@@ -191,9 +203,7 @@ func _build_action_menu() -> void:
 ## before them.
 func _process(_delta: float) -> void:
 	if _dungeon == null:
-		_dungeon = get_tree().get_first_node_in_group("dungeon") as DungeonManager
-		if _dungeon != null:
-			_dungeon.message_posted.connect(show_message)
+		_resolve_dungeon()
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player")
 	if _dungeon == null or _player == null:
@@ -265,6 +275,13 @@ func _build_message() -> void:
 
 ## Shows a one-off message: full opacity for [constant MESSAGE_HOLD] seconds, then a fade. A new
 ## message replaces the previous one, cancelling any fade in progress.
+## Finds the dungeon and listens to its messages, once.
+func _resolve_dungeon() -> void:
+	_dungeon = get_tree().get_first_node_in_group("dungeon") as DungeonManager
+	if _dungeon != null:
+		_dungeon.message_posted.connect(show_message)
+
+
 func show_message(text: String) -> void:
 	if _message_label == null:
 		return
@@ -285,6 +302,15 @@ func _build_minimap() -> void:
 	minimap.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	minimap.position = Vector2(-186, -186)
 	add_child(minimap)
+	_minimap = minimap
+
+
+## DEV: switches the minimap's rival-vision view on or off, and says so.
+func toggle_rival_vision() -> void:
+	_minimap.show_rival_vision = not _minimap.show_rival_vision
+	show_message(
+		tr("UI_DEV_RIVAL_VISION_ON" if _minimap.show_rival_vision else "UI_DEV_RIVAL_VISION_OFF")
+	)
 
 
 ## DEV: back to the scenario selection screen, from the MENU button.
@@ -324,6 +350,11 @@ func hide_balance() -> void:
 
 ## Keyboard navigation for the action menu. Not modal: it does not block movement.
 func _unhandled_input(event: InputEvent) -> void:
+	# DEV, F3: the minimap shows what each rival sees. A raw key, as F1/F2 in the encounter.
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
+		toggle_rival_vision()
+		get_viewport().set_input_as_handled()
+		return
 	if _action_menu == null or not _action_menu.has_actions():
 		return
 	# Shift+Tab BEFORE Tab: `is_action_pressed` ignores modifiers by default, so Shift+Tab would

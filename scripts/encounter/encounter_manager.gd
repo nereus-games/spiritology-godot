@@ -218,10 +218,8 @@ func _collect_talents() -> void:
 		var td := _load_talent(f.species.talent)
 		if td == null:
 			continue
-		var stacks := 1
-		if td.stacks_in_duo:
-			stacks = allies_of(f).filter(func(a): return a.species_id() == f.species_id()).size()
-		_talents.append(TalentCatalog.script_for(td, f, stacks))
+		# One script per bearer: a talent two of a side carry acts twice, which is how it stacks.
+		_talents.append(TalentCatalog.script_for(td, f))
 
 
 ## Loads a [TalentData] by slug. Talents share `data/abilities/` with the abilities but are

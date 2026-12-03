@@ -43,11 +43,6 @@ func position_of(individual) -> GameEnums.TurnPosition:
 	return GameEnums.TurnPosition.MIDDLE
 
 
-## Requests a whole new order. Applied at end of turn, and the last request wins.
-func request_reorder(new_order: Array) -> void:
-	_pending = new_order.duplicate()
-
-
 ## Requests that `individual` go last next turn.
 func request_move_last(individual) -> void:
 	var o: Array = (_pending if _pending != null else order).duplicate()

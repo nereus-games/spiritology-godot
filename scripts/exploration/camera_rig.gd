@@ -59,12 +59,6 @@ func set_pitch(deg: float) -> void:
 	rotation.x = deg_to_rad(_pitch_deg)
 
 
-## Roll, the sideways tilt of the view, in degrees — this is losing your footing on a narrow
-## bridge. 0 keeps the horizon level.
-func set_roll(deg: float) -> void:
-	rotation.z = deg_to_rad(deg)
-
-
 func _process(delta: float) -> void:
 	_update_idle_noise(delta)
 

@@ -641,7 +641,7 @@ func _check_talents() -> void:
 		if not ResourceLoader.exists(impl):
 			problems.append("%s has no dedicated script" % td.id)
 			continue
-		var script = TalentCatalog.script_for(td, owner, 1)
+		var script = TalentCatalog.script_for(td, owner)
 		if script.get_script().resource_path != impl:
 			problems.append("%s does not resolve to its script" % td.id)
 			continue

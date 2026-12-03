@@ -87,9 +87,3 @@ static func tag_effects(tags: PackedStringArray) -> Array[AbilityEffect]:
 		if not _tag_map.has(tag):
 			push_warning("[EffectCatalog] unhandled effect tag: '%s'" % tag)
 	return out
-
-
-## One brick by tag, for a written mechanic to compose with.
-static func effect(tag: StringName) -> AbilityEffect:
-	_ensure_built()
-	return _tag_map[tag].new() if _tag_map.has(tag) else null

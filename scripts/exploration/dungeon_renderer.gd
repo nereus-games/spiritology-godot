@@ -96,32 +96,6 @@ static func render_exits(dm) -> void:
 		dm.add_child(mi)
 
 
-## Minimal rendering of a demo room: one flat floor in a single piece, plus wall boxes around
-## the outside and on the blocked tiles. Scaffolding, like the room itself.
-static func build_demo_visuals(dm, width: int, depth: int, blocked: Dictionary) -> void:
-	var floor_mi := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(width * dm.TILE_SIZE, depth * dm.TILE_SIZE)
-	floor_mi.mesh = plane
-	floor_mi.position = Vector3(
-		(width - 1) * dm.TILE_SIZE * 0.5, 0.0, (depth - 1) * dm.TILE_SIZE * 0.5
-	)
-	dm.add_child(floor_mi)
-
-	var wall_tiles := {}
-	for x in range(-1, width + 1):
-		wall_tiles[Vector3i(x, 0, -1)] = true
-		wall_tiles[Vector3i(x, 0, depth)] = true
-	for z in range(-1, depth + 1):
-		wall_tiles[Vector3i(-1, 0, z)] = true
-		wall_tiles[Vector3i(width, 0, z)] = true
-	for w in blocked:
-		wall_tiles[w] = true
-	var wall_mat := _material(WALL_COLOR)
-	for tile in wall_tiles:
-		dm.add_child(_make_wall_block(dm, dm.tile_to_world(tile), wall_mat))
-
-
 static func _material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color

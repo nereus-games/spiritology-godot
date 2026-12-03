@@ -79,14 +79,6 @@ signal bridge_collision(rival: Node, tile: Vector3i)
 ## mechanism has no business knowing about the UI.
 signal message_posted(text: String)
 
-## Scaffolding: builds a rectangular room at boot so the exploration loop can be tested
-## without authored dungeons. Set demo_build=false for a real dungeon, whose grid comes from
-## somewhere else.
-@export var demo_build := false
-@export var demo_width := 9
-@export var demo_depth := 9
-@export var demo_interior_walls: Array[Vector3i] = []
-
 var turn_count := 0
 
 ## What level design lays down and the game does not change — floor, holes, pits, the walls
@@ -138,8 +130,6 @@ var _reveal_requests: Array[Dictionary] = []
 
 func _ready() -> void:
 	add_to_group("dungeon")
-	if demo_build:
-		_build_demo_room(demo_width, demo_depth, demo_interior_walls)
 
 
 # --------------------------------------------------------------------------
@@ -630,19 +620,3 @@ func teleport_actor_to(who: Node, dest: Vector3i) -> Vector3i:
 func render_grid() -> void:
 	# The layout remembers the walls for the mini-map, which redraws them every frame.
 	DungeonRenderer.render_grid(self, layout.remember_walls())
-
-
-## Builds a demo room: a rectangular floor at level 0 with a few interior walls, and renders
-## it. Scaffolding — real dungeons will be authored 3D scenes.
-func _build_demo_room(width: int, depth: int, interior_walls: Array = []) -> void:
-	var blocked := {}
-	for w in interior_walls:
-		blocked[w] = true
-	var tiles: Array = []
-	for x in range(width):
-		for z in range(depth):
-			var c := Vector3i(x, 0, z)
-			if not blocked.has(c):
-				tiles.append(c)
-	layout.set_floor_tiles(tiles)
-	DungeonRenderer.build_demo_visuals(self, width, depth, blocked)

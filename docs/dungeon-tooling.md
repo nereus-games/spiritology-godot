@@ -280,9 +280,9 @@ and everything before it is useful with a text editor alone.
    types drawn). Level design is to replace them.
 3. **Rivals and water.** The designers said nothing about them. Today a rival never steps into
    water on purpose and, made to fall in, comes up on the emerge tile like the player.
-4. **Design-doc rules beyond the ones implemented.** The doc is in Notion and there is no
-   `notion-export/` in this clone. A second pass from a clone that has it should check the
-   validator's rules, the property names in `dungeon_kinds.gd`, and the water rules, against it.
+4. **Design-doc rules beyond the ones implemented.** A second pass should check the
+   validator's rules, the property names in `dungeon_kinds.gd`, and the water rules, against
+   the doc in Notion.
 5. **The event system is minimal:** an event gives a key item and shows a line; there is no
    dialogue, no Shadako on the map, and no other effect yet. A new effect is a key in
    `[event.<id>]` and a line in `DungeonEvents.fire`.

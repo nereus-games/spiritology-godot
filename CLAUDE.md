@@ -5,10 +5,9 @@ Short and operational. Background is in [docs/architecture.md](docs/architecture
 [docs/design/game-design.md](docs/design/game-design.md).
 
 The design document itself lives in Notion, outside this repository, and that is where the
-two of us actually write it. A local HTML export may sit in `notion-export/` — gitignored,
-disposable, refreshed by hand, and usually stale. Read it for detail the repository does not
-carry; take nothing from it as current without checking, and ask rather than guess if the
-directory is empty.
+two of us actually write it. Read it there, through the Notion connector (it sits under
+*Projects / Project Database / Spiritology*), for detail the repository does not carry. There
+is no local export any more: if Notion is out of reach, ask rather than guess.
 
 ## Commands
 

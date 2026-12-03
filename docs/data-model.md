@@ -4,7 +4,7 @@ Everything under `data/` is hand-maintained game-design data, and it is the **so
 truth**. There is no generator: the `.tres` files are edited directly, and
 `scripts/dev/data_integrity_check.gd` is what keeps them honest.
 
-Design lives in Notion. When a fresh Notion export lands, the data here is updated by hand
+Design lives in Notion. When the design changes there, the data here is updated by hand
 against it — this document records how each Notion field becomes a field in a `.tres`, so
 that translation does not have to be re-derived every time.
 
@@ -237,9 +237,9 @@ cost would *give* ETH back), never a particular balance.
 `ObjectData.magnitude` stays `0`, meaning "not stated by Notion"; consumers fall back to
 the balance value above.
 
-## Updating after a Notion export
+## Updating after a change in Notion
 
-1. Diff the export against what `data/` holds — the vocabularies above are the whole
+1. Compare the Notion pages with what `data/` holds — the vocabularies above are the whole
    translation layer.
 2. Edit the `.tres` files, and add or remove the matching `.po` keys **in both languages**.
 3. A new ability also needs an effect script in

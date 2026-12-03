@@ -25,6 +25,8 @@ const WALL_NEAR := Vector3i(3, 0, -1)
 const WALL_FAR := Vector3i(-1, 0, 6)
 ## A floor laid on top of a wall block, one storey up.
 const UPPER := Vector3i(-1, 1, 4)
+## A pond, far from the start.
+const POND := Vector3i(5, 0, 8)
 
 var _fails: Array[String] = []
 var _dm
@@ -63,11 +65,15 @@ func _run_all() -> void:
 		if child.has_meta(DungeonDarkness.TILE_META):
 			child.free()
 	_dm.layout.add_floor(UPPER)
+	_dm.layout.mark_water(POND)
 	_dm.render_grid()
 	var near_chest = ScenarioCatalog._place(_dm, Chest, NEAR)
 	var far_chest = ScenarioCatalog._place(_dm, Chest, FAR)
 	var gate = ScenarioCatalog._place(
-		_dm, Gateway, Vector3i(1, 0, 7), {"kind": Gateway.Kind.MEDITATION, "edge_dir": Vector3i.BACK}
+		_dm,
+		Gateway,
+		Vector3i(1, 0, 7),
+		{"kind": Gateway.Kind.MEDITATION, "edge_dir": Vector3i.BACK}
 	)
 	# A prop that says nothing of its tile, as a bridge plank does: just under its floor.
 	var plank := MeshInstance3D.new()
@@ -95,6 +101,7 @@ func _run_all() -> void:
 	_check(not _floor_seen(TWO) and not _floor_seen(FAR), "floors beyond one tile are black")
 	_check(not _blacked(_block(WALL_NEAR)), "the wall beside the player is drawn")
 	_check(_blacked(_block(WALL_FAR)), "a far wall is black")
+	_check(_all_black_on(POND), "the water out of sight is black")
 	_check(_seen(near_chest), "a mechanism in sight is drawn")
 	_check(not _seen(far_chest), "a mechanism out of sight is black")
 	_check(_blacked(plank), "so is a prop carrying no tile of its own")
@@ -115,6 +122,11 @@ func _run_all() -> void:
 	player.teleport_to(Vector3i(1, 0, 8))
 	await _frame()
 	_check(not _floor_seen(START), "what was left behind is black again")
+	player.teleport_to(POND + Vector3i.LEFT)
+	await _frame()
+	_check(_none_black_on(POND), "the water in sight is drawn")
+	player.teleport_to(Vector3i(1, 0, 8))
+	await _frame()
 	_check(_seen(gate), "a gateway is seen from the far side of its edge")
 	_check(_texts_shown(gate), "and its text is back")
 	player.teleport_to(START)
@@ -189,6 +201,33 @@ func _mesh_on(tile: Vector3i, height: float) -> MeshInstance3D:
 			return child
 	push_error("no mesh of height %s on %s" % [height, tile])
 	return null
+
+
+## The renderer's meshes on `tile`.
+func _meshes_on(tile: Vector3i) -> Array:
+	var out := []
+	for child in _dm.get_children():
+		if child.has_meta(DungeonDarkness.TILE_META):
+			if child.get_meta(DungeonDarkness.TILE_META) == tile:
+				out.append(child)
+	return out
+
+
+## Is every mesh the renderer put on `tile` painted over? There must be some.
+func _all_black_on(tile: Vector3i) -> bool:
+	var meshes := _meshes_on(tile)
+	for mesh in meshes:
+		if not _blacked(mesh):
+			return false
+	return not meshes.is_empty()
+
+
+func _none_black_on(tile: Vector3i) -> bool:
+	var meshes := _meshes_on(tile)
+	for mesh in meshes:
+		if _blacked(mesh):
+			return false
+	return not meshes.is_empty()
 
 
 func _block(tile: Vector3i) -> MeshInstance3D:

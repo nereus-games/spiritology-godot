@@ -43,7 +43,9 @@ static func render_grid(dm, wall_tiles: Dictionary) -> void:
 	var water_mat := _water_material()
 	for c in dm.layout.water_tiles():
 		var pos: Vector3 = dm.tile_to_world(c) + Vector3(0.0, -dm.WATER_SURFACE_DROP, 0.0)
-		dm.add_child(_make_slab(dm, pos, water_mat))
+		var surface := _make_slab(dm, pos, water_mat)
+		surface.set_meta(DungeonDarkness.TILE_META, c)
+		dm.add_child(surface)
 
 	# Pits get a dark bottom slab below them ONLY when there is no real floor further down —
 	# otherwise we would hide the very ravine you are meant to be able to fall into.

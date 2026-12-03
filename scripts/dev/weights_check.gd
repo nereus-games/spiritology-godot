@@ -42,6 +42,15 @@ func _ready() -> void:
 
 func _run_all() -> void:
 	await get_tree().process_frame
+	# The weights are measured on their own: a rival's own chance to Talk, and Meditate's score at
+	# full ETH, are taken out for the duration (rival_decisions_check covers those).
+	var balance := BalanceData.current()
+	var own := [
+		balance.rival_talk_chance_base, balance.rival_talker_weight, balance.rival_meditate_base
+	]
+	balance.rival_talk_chance_base = 0.0
+	balance.rival_talker_weight = 0.0
+	balance.rival_meditate_base = 0.0001
 	await _check_radiant_secret()
 	await _check_hyping_up()
 	await _check_misty_secret()
@@ -49,6 +58,9 @@ func _run_all() -> void:
 	await _check_business_card()
 	await _check_no_weight_no_draw()
 	await _check_same_seed_same_choices()
+	balance.rival_talk_chance_base = own[0]
+	balance.rival_talker_weight = own[1]
+	balance.rival_meditate_base = own[2]
 	print("")
 	if _fails.is_empty():
 		print("ALL OK")
@@ -261,13 +273,14 @@ func _check_business_card() -> void:
 func _check_no_weight_no_draw() -> void:
 	print("[no weight, no draw]")
 	var m := _encounter([&"kalilk", &"fliritus"], [&"ravbak", &"skorpis"], 3)
+	# The rival's own choice now draws too; what is checked is the weights' draw alone.
 	var before := m.rng.state
 	var agent := AutoAgent.new()
-	agent.decide(m.rivals[0], m)
-	_check(m.rng.state == before, "an individual with no weight consumes no random number")
+	agent._weighted_action(m.rivals[0], m)
+	_check(m.rng.state == before, "with no weight, the weights consume no random number")
 	m.rivals[0].add_action_weight(MEDITATE, 0.5)
-	agent.decide(m.rivals[0], m)
-	_check(m.rng.state != before, "...and one with a weight consumes one")
+	agent._weighted_action(m.rivals[0], m)
+	_check(m.rng.state != before, "...and with a weight they consume one")
 	m.free()
 
 

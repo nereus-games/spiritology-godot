@@ -43,13 +43,13 @@ encounter-side scripts are now explicit no-ops that say so.
 
 ## 3. Joining exploration and encounters
 
-- **Static Camouflage's unknown species.** The watch itself is built (2 to 4 groups, one at a
-  time, take one on or keep waiting; `scouting.gd`), and Forlorn shapes are likelier in it (a
-  group holding a Forlorn member weighs `camouflage_forlorn_weight` in the draw, and is shown as
-  such). What is left is the doc's chance of including unknown species — groups that are not on
-  the map, higher next to litter — which needs a group that is shown without existing, and the
-  rule that it does not stack with a costume, which waits on the costume rethink (section 5). The
-  groups are shown as text, not as their sprites.
+- **Static Camouflage's finish.** The watch is built (2 to 4 groups, one at a time, take one on
+  or keep waiting; `scouting.gd`), Forlorn shapes are likelier in it (a group holding a Forlorn
+  member weighs `camouflage_forlorn_weight` in the draw, and is shown as such), and so are the
+  doc's unknown species, in groups that are not on the map, likelier next to litter (see
+  *Decisions taken in code*). What is left: the doc's "rare colours", which no variety has
+  (section 5); the rule that it does not stack with a costume, which waits on the costume rethink
+  (section 5); and the groups are shown as text, not as their sprites.
 
 Trick to Reveal now reaches the dungeon through a narrow handle the encounter is given
 (`EncounterManager.map_reveal`, like `object_provider`), and reveals the closest hidden chest or
@@ -237,6 +237,9 @@ pages the doc has not given yet.
   (`forlorn_den_factor` and `forlorn_eth_factor`, 1.25 each), and how much likelier a group with
   a Forlorn member is to be shown by Static Camouflage (`camouflage_forlorn_weight`, 4 against
   1). The extra IFP are the doc's own table (`GameSession.IFP_TABLE`).
+- Static Camouflage's "X % chances (Y % next to or on litter)" of unknown species
+  (`camouflage_unknown_chance`, 15 %, and `camouflage_unknown_litter_chance`, 35 %, in
+  `data/balance.tres`), and its "rare colours", described nowhere: no variety has any.
 - Spawning figures the doc leaves open, placeholders in `data/balance.tres`: what "high PSY"
   means for wider waves and by how many groups (`wave_psy_*`; 20 and +1), how many groups and
   how near "one or more groups nearby" is for examined decor (`decor_spawn_groups_max` and
@@ -312,7 +315,30 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
 - **Effort of Neutrality**: the teammate keeps its weakness until it has acted, and loses it from
   then if the action dealt no damage, until the user's next turn.
 - **Trick to Reveal** reveals the closest hidden chest or trap to the player after an effective
-  dialogue; **Static Camouflage** draws the groups it shows at random among those on the map.
+  dialogue; **Static Camouflage** draws the groups of the map it shows at random.
+- **Static Camouflage's unknown groups** (`scouting.gd`). The doc: each group shown has "X %
+  chances (Y % if this ability is used while next to or on litter) of including unknown species
+  and variations". Read as:
+  - the roll is made for each of the 2 to 4 places of the watch, and a success shows a group that
+    is not on the map *instead of* one that is (no unknown member is added to a group of the
+    map). So a watch can show groups on an empty map;
+  - **unknown** is a species the encyclopaedia has no information on (0 IFP), among those the
+    dungeon draws groups from (`possible_species`; not those only in preset or fixed groups),
+    weighted by rarity. It is the group's first member; the size, the others, DEN, ETH and
+    objects follow the dungeon's random draw, never a preset composition;
+  - **variations**: its members are Forlorn with `forlorn_chance` times
+    `camouflage_forlorn_weight` (4 %), the weight borrowed rather than a new figure;
+  - **next to or on litter** is unrecycled litter on one of the four tiles beside the player, on
+    their floor, whichever way they face, when the watch begins. Recycled litter is ordinary
+    floor and does not count;
+  - the player is not told which groups are unknown: they are presented like the others;
+  - **taking it on** puts the group on the map, on the free tile fewest walkable steps from the
+    player with no mechanism on it, outside safe areas, and opens its encounter as for any
+    group. Afterwards it is an ordinary group: it stays if it survives, and counts against the
+    spawn limit. Waited past, it never existed, and another watch composes anew;
+  - there is none in a dungeon with no random draw (or no spawn rules), once all its species are
+    known, when the spawn limit is reached, or when there is no tile for it to appear on. Its
+    place in the watch then goes to a group of the map, if one is left.
 
 - **Rivals carrying objects** (`rival_spawner.gd` `roll_objects`, `rival_member.gd`,
   `encounter_manager.gd`). At spawn a rival rolls each object its variety may drop (`loot`, the

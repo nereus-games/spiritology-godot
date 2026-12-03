@@ -228,7 +228,10 @@ species' Forlorn ability, which an ordinary rival lacks), and is what `ifp_earne
 exploration answers by revealing the closest hidden chest or trap. The other direction is
 Static Camouflage: `DungeonManager.scouting` (`scouting.gd`) shows 2 to 4 of the map's groups
 one at a time and swaps the exploration menu for "take this group on" / "keep waiting"; a group
-holding a Forlorn member is likelier to be among those shown, and is shown as such.
+holding a Forlorn member is likelier to be among those shown, and is shown as such. Some of the
+groups shown may be **unknown** ones (`Scouting.UnseenGroup`): a makeup and nothing else, holding
+a species the encyclopaedia knows nothing of, likelier next to litter. Only taking one on puts it
+on the map, through `RivalSpawner`, as an ordinary group.
 
 What the player can see lives in `DungeonManager.sight` (`dungeon_sight.gd`), a model with no
 drawing of its own: darkness (the config flag, or PSY above 40), lit areas, which rivals are

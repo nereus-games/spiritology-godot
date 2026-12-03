@@ -69,7 +69,8 @@ func _check_layout_and_mechanisms() -> void:
 	var text := (
 		"[floor]\ny = 0\n[grid]\n"
 		+ "#########\n#E.T.cg.X#\n#.......=#\n#########\n"
-		+ "[legend]\nT = trap type=teleport reactivates=true\nc = chest trapped=true loot=spade,rune_stone\n"
+		+ "[legend]\nT = trap type=teleport reactivates=true\n"
+		+ "c = chest trapped=true loot=spade,rune_stone\n"
 		+ "g = gate type=locked edge=E currency=spade tier=late\n= = bridge over=void\n"
 		+ "[tiles]\nB2 facing=E exit_edge=W\nD3 decor type=posters\nF3 trap type=poison poison_turns=7\n"
 	)
@@ -98,8 +99,14 @@ func _check_layout_and_mechanisms() -> void:
 	var gates := _mechanisms(dm, Gateway)
 	_check(gates.size() == 1 and gates[0].kind == Gateway.Kind.LOCKED, "a locked gate")
 	_check(gates[0].edge_dir == Vector3i(1, 0, 0), "...on its east edge")
-	_check(gates[0].cost_currency == &"spade" and gates[0].cost_tier == Gateway.CostTier.LATE, "...with its price")
-	_check(_mechanisms(dm, ExaminableDecor)[0].decor_type == ExaminableDecor.DecorType.POSTERS, "decor type")
+	_check(
+		gates[0].cost_currency == &"spade" and gates[0].cost_tier == Gateway.CostTier.LATE,
+		"...with its price"
+	)
+	_check(
+		_mechanisms(dm, ExaminableDecor)[0].decor_type == ExaminableDecor.DecorType.POSTERS,
+		"decor type"
+	)
 	_check(dm.layout.pit_tiles().has(Vector3i(8, 0, 2)), "a bridge tile is a pit")
 	_check(dm.layout.is_floor(Vector3i(8, 0, 2)), "...and walkable")
 	# Stairs and lifts
@@ -124,7 +131,10 @@ func _check_layout_and_mechanisms() -> void:
 	for e in elevators:
 		linked += e.linked.size()
 	_check(linked == 1, "one is linked to the other")
-	_check(elevators[0].path == [Vector3i(3, 1, 1)] or elevators[1].path == [Vector3i(3, 1, 1)], "a lift's path is in tiles")
+	_check(
+		elevators[0].path == [Vector3i(3, 1, 1)] or elevators[1].path == [Vector3i(3, 1, 1)],
+		"a lift's path is in tiles"
+	)
 
 
 func _check_walls_and_teleports() -> void:
@@ -141,7 +151,10 @@ func _check_walls_and_teleports() -> void:
 	_check(dm2.layout.is_declared_wall(wall), "a # is a declared wall")
 	_check(dm2.layout.fall_landing(wall) == wall, "...nobody falls into it, with ground below")
 	_check(dm2.layout.remember_walls().has(wall), "...and it is drawn, floor touching it")
-	_check(dm2.layout.fall_landing(Vector3i(4, 1, 1)) == Vector3i(4, 1, 1), "(nothing below the far wall)")
+	_check(
+		dm2.layout.fall_landing(Vector3i(4, 1, 1)) == Vector3i(4, 1, 1),
+		"(nothing below the far wall)"
+	)
 	# No teleport
 	var zone := (
 		"[floor]\ny = 0\n[grid]\n###############\n#E............#\n###############\n"
@@ -169,7 +182,9 @@ func _check_water() -> void:
 	Loader.build_plan(plan, dm)
 	var pond := Vector3i(2, 0, 2)
 	_check(dm.layout.is_water(pond) and not dm.layout.is_floor(pond), "a ~ is water, not floor")
-	_check(dm.layout.plank_over_water(Vector3i(2, 0, 1)), "a bridge over=water is a plank over water")
+	_check(
+		dm.layout.plank_over_water(Vector3i(2, 0, 1)), "a bridge over=water is a plank over water"
+	)
 	_check(dm.layout.water_tiles().size() == plan.water_tiles.size(), "every water tile is laid")
 	_check(
 		dm.layout.has_emerge_tile() and dm.layout.emerge_tile() == Vector3i(1, 0, 1),
@@ -195,19 +210,40 @@ func _check_the_frozen_lake() -> void:
 	var dm: DungeonManager = scene.get_node("DungeonManager")
 	var player = scene.get_node("Player")
 	var plan = Parser.load_slug(&"norgzevod_frozen_lake")
-	_check(player.tile == plan.entrance, "the lake: the player stands on the entrance, J29 on floor -1")
+	_check(
+		player.tile == plan.entrance, "the lake: the player stands on the entrance, J29 on floor -1"
+	)
 	_check(is_equal_approx(wrapf(player.rotation.y, -PI, PI), 0.0), "...facing north")
-	_check(dm.layout.floor_tiles().size() == plan.floor_tiles.size(), "the lake: every floor tile is laid")
-	for kind in [&"chest", &"gate", &"stairs", &"bridge", &"trap", &"cracked_wall", &"crystal", &"litter", &"crumbly"]:
+	_check(
+		dm.layout.floor_tiles().size() == plan.floor_tiles.size(),
+		"the lake: every floor tile is laid"
+	)
+	for kind in [
+		&"chest",
+		&"gate",
+		&"stairs",
+		&"bridge",
+		&"trap",
+		&"cracked_wall",
+		&"crystal",
+		&"litter",
+		&"crumbly"
+	]:
 		var wanted := 0
 		for p in plan.placements:
 			if p["kind"] == kind:
 				wanted += 1
 		var scripts := {
-			&"chest": Chest, &"gate": Gateway, &"stairs": Stairs, &"trap": Trap,
+			&"chest": Chest,
+			&"gate": Gateway,
+			&"stairs": Stairs,
+			&"trap": Trap,
 		}
 		if scripts.has(kind):
-			_check(_mechanisms(dm, scripts[kind]).size() == wanted, "the lake: %d %s placed" % [wanted, kind])
+			_check(
+				_mechanisms(dm, scripts[kind]).size() == wanted,
+				"the lake: %d %s placed" % [wanted, kind]
+			)
 	# Every flight lands on floor.
 	var stranded := 0
 	for st in _mechanisms(dm, Stairs):

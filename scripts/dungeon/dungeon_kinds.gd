@@ -19,7 +19,8 @@ extends RefCounted
 const COMMON := {
 	"note": "str",  # the designer's own remark, kept and otherwise ignored
 	"asset": "str",  # a specific visual, as a `res://` path
-	"tags": "list",  # free tags; `unreachable_ok`, `no_teleport` and `safe` mean something to the validator
+	# free tags; `unreachable_ok`, `no_teleport` and `safe` mean something to the validator
+	"tags": "list",
 	"facing": "dir",  # which way the player looks on arriving, for the entrance
 	"exit_edge": "dir",  # the border of an exit (or the entrance) the player leaves the dungeon across
 }

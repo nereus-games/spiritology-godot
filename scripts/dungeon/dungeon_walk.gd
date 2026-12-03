@@ -64,9 +64,9 @@ static func walk(plan, dm) -> Dictionary:
 
 
 ## Every move the engine allows from `tile`: `{to, touched}`, where `touched` lists the tiles
-## stepped on on the way that are not where the move ends (a lift's platform). Moves that need
-## water the engine cannot model go to `skipped` as `{from, to, why}`.
-static func moves(plan, dm, tile: Vector3i, lifts: Array, skipped: Array) -> Array:
+## stepped on on the way that are not where the move ends (a lift's platform). A fall into water
+## with no emerge tile goes to `skipped` as `{from, to, why}`.
+static func moves(_plan, dm, tile: Vector3i, lifts: Array, skipped: Array) -> Array:
 	var out: Array = []
 	for d in STEPS:
 		var n: Vector3i = tile + d
@@ -272,10 +272,7 @@ static func format_report(plan, report: Dictionary) -> String:
 		out += "  engine: %s\n" % line
 	var skipped: Array = report["skipped"]
 	if not skipped.is_empty():
-		out += (
-			"\nskipped %d fall(s) into water: no emerge tile is declared\n"
-			% skipped.size()
-		)
+		out += ("\nskipped %d fall(s) into water: no emerge tile is declared\n" % skipped.size())
 	out += "\nassumed: gates open, the cranny ability is always available, lifts ride both ways\n"
 	if report["disagreements"] == 0:
 		out += "OK: the engine and the validator agree.\n"

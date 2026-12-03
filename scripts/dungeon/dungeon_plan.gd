@@ -27,7 +27,8 @@ var entrance := Vector3i.ZERO
 var has_entrance := false
 var exits: Array[Vector3i] = []
 
-## One entry per placed thing: {kind: StringName, tile: Vector3i, props: Dictionary, source: String}.
+## One entry per placed thing:
+## {kind: StringName, tile: Vector3i, props: Dictionary, source: String}.
 ## `props` holds typed values, except the ones the kinds table does not know, kept as strings.
 var placements: Array = []
 

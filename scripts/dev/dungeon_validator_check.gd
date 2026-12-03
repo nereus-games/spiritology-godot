@@ -145,17 +145,14 @@ func _check_reachability() -> void:
 		_floor(
 			0,
 			["#########", "#E..#..X#", "#########"],
-			"[tiles]\n5,1 tags=unreachable_ok\n6,1 tags=unreachable_ok\n[zones]\nback tags=unreachable_ok rect=5,1:7,1\n"
+			(
+				"[tiles]\n5,1 tags=unreachable_ok\n6,1 tags=unreachable_ok\n"
+				+ "[zones]\nback tags=unreachable_ok rect=5,1:7,1\n"
+			)
 		)
 	]
 	_check(not _has(ok, "UNREACHABLE"), "...unless the notes say it is meant")
-	var rail := [
-		_floor(
-			0,
-			["#######", "#E.|..#", "#######"],
-			"[legend]\n| = guardrail edge=E\n"
-		)
-	]
+	var rail := [_floor(0, ["#######", "#E.|..#", "#######"], "[legend]\n| = guardrail edge=E\n")]
 	_check(_has(rail, "UNREACHABLE"), "a guardrail bars the step across its edge")
 	var door := [
 		_floor(0, ["#######", "#E.|..#", "#######"], "[legend]\n| = gate type=automated edge=E\n")
@@ -175,7 +172,7 @@ func _check_holes_and_bridges() -> void:
 	var legend := "[legend]\n= = bridge\n"
 	# Floor y = 0 is the ravine bottom, y = 1 holds the bridge and its two ends.
 	var good := [
-		_floor(0, ["#######", "#.....#", "#######"], "[tiles]\n1,1 note=\"way up\"\n"),
+		_floor(0, ["#######", "#.....#", "#######"], '[tiles]\n1,1 note="way up"\n'),
 		_floor(1, ["#######", "#E===.#", "#######"], legend),
 	]
 	_check(not _has(good, "BRIDGE_NO_GAP"), "a bridge over a ravine has its gap")
@@ -242,7 +239,9 @@ func _check_safe_areas() -> void:
 	_check(_has(trap, "SAFE_HAZARD"), "a trap in a safe area")
 	var chest := [_floor(0, ["#####", "#Ec.#", "#####"], legend + zone)]
 	_check(not _has(chest, "SAFE_HAZARD"), "a plain chest is loot, not a hazard")
-	var trapped := [_floor(0, ["#####", "#E.c#", "#####"], legend + "[tiles]\n3,1 chest trapped=true\n" + zone)]
+	var trapped := [
+		_floor(0, ["#####", "#E.c#", "#####"], legend + "[tiles]\n3,1 chest trapped=true\n" + zone)
+	]
 	_check(_has(trapped, "SAFE_HAZARD"), "a trapped chest is a hazard")
 	var ledge := [
 		_floor(-1, ["#####", "#...#", "#####"]),
@@ -262,11 +261,7 @@ func _check_safe_areas() -> void:
 
 func _check_assets_and_props() -> void:
 	var missing := [
-		_floor(
-			0,
-			["#####", "#E.c#", "#####"],
-			"[legend]\nc = chest asset=res://assets/nope.glb\n"
-		)
+		_floor(0, ["#####", "#E.c#", "#####"], "[legend]\nc = chest asset=res://assets/nope.glb\n")
 	]
 	_check(_has(missing, "ASSET_MISSING"), "a visual that does not exist")
 	var present := [
@@ -278,7 +273,9 @@ func _check_assets_and_props() -> void:
 	for i in _issues(typo):
 		if i["code"] == "UNKNOWN_PROP":
 			_check(i["severity"] == "warning", "...only a warning")
-	var special := [_floor(0, ["#####", "#E.c#", "#####"], "[legend]\nc = chest custom.glow=blue\n")]
+	var special := [
+		_floor(0, ["#####", "#E.c#", "#####"], "[legend]\nc = chest custom.glow=blue\n")
+	]
 	_check(not _has(special, "UNKNOWN_PROP"), "a custom.* property passes")
 
 
@@ -295,18 +292,26 @@ func _check_terrain_and_cells() -> void:
 	_check(plan.issues.is_empty(), "the viewer's terrain characters read clean")
 	_check(plan.is_floor(Vector3i(2, 0, 1)), "ice is floor")
 	_check(plan.tile_props[Vector3i(2, 0, 1)]["surface"] == "ice", "...and says so")
-	_check(plan.water_tiles.has(Vector3i(3, 0, 1)) and not plan.is_floor(Vector3i(3, 0, 1)), "~ is water, not floor")
+	_check(
+		plan.water_tiles.has(Vector3i(3, 0, 1)) and not plan.is_floor(Vector3i(3, 0, 1)),
+		"~ is water, not floor"
+	)
 	_check(plan.hole_tiles.has(Vector3i(4, 0, 1)), ": is a hole")
 	_check(plan.wall_tiles.has(Vector3i(0, 0, 1)), "# is a wall")
 	_check(not plan.wall_tiles.has(Vector3i(5, 0, 1)), "_ is empty, not a wall")
 	_check(plan.tile_props[Vector3i(2, 0, 1)]["note"] == "hello", "a cell name addresses a tile")
-	_check(plan.tile_props[Vector3i(1, 0, 1)]["facing"] == Vector3i(0, 0, -1), "facing is a direction")
-	_check(plan.has_tag(Vector3i(1, 0, 1), "a") and plan.has_tag(Vector3i(2, 0, 1), "a"), "...in a zone rect too")
-	var kinds := preload("res://scripts/dungeon/dungeon_kinds.gd")
-	_check(kinds.parse_tile("AB24", 3) == Vector3i(27, 3, 23), "AB24 is column 27, row 23, from 0")
-	_check(kinds.parse_tile("F25@-1", 0) == Vector3i(5, -1, 24), "@ names the storey")
-	_check(kinds.parse_tile("1,2,3", 0) == Vector3i(1, 2, 3), "x,y,z")
-	_check(kinds.parse_tile("A0", 0) == null and kinds.parse_tile("zz", 0) == null, "not a tile")
+	_check(
+		plan.tile_props[Vector3i(1, 0, 1)]["facing"] == Vector3i(0, 0, -1), "facing is a direction"
+	)
+	_check(
+		plan.has_tag(Vector3i(1, 0, 1), "a") and plan.has_tag(Vector3i(2, 0, 1), "a"),
+		"...in a zone rect too"
+	)
+	var Kinds := preload("res://scripts/dungeon/dungeon_kinds.gd")
+	_check(Kinds.parse_tile("AB24", 3) == Vector3i(27, 3, 23), "AB24 is column 27, row 23, from 0")
+	_check(Kinds.parse_tile("F25@-1", 0) == Vector3i(5, -1, 24), "@ names the storey")
+	_check(Kinds.parse_tile("1,2,3", 0) == Vector3i(1, 2, 3), "x,y,z")
+	_check(Kinds.parse_tile("A0", 0) == null and Kinds.parse_tile("zz", 0) == null, "not a tile")
 	# A wall on an upper storey is solid; empty space over ground is a drop.
 	var ground := _floor(0, ["#####", "#...#", "#####"])
 	var walled := [ground, _floor(1, ["#####", "#E.##", "#####"])]
@@ -327,19 +332,30 @@ func _check_water() -> void:
 	var lake := [_floor(0, ["#######", "#E~.X##", "#######"])]
 	_check(_has(lake, "WATER_NO_EMERGE"), "water with no emerge tile")
 	_check(not _has(lake, "WATER_NO_EMERGE", rules), "...and with one")
-	_check(_has(lake, "WATER_EMERGE_NOT_FLOOR", {"water": {"emerge": "C2"}}), "an emerge tile on water")
+	_check(
+		_has(lake, "WATER_EMERGE_NOT_FLOOR", {"water": {"emerge": "C2"}}), "an emerge tile on water"
+	)
 	_check(_has(lake, "UNREACHABLE", rules), "water is not walked into: the far bank is cut off")
 	var spanned := [_floor(0, ["#######", "#E==.X#", "#######"], legend)]
 	_check(not _has(spanned, "UNREACHABLE", rules), "a bridge over water joins both banks")
 	_check(not _has(spanned, "BRIDGE_NO_GAP", rules), "...water being what it spans")
-	_check(not _has(spanned, "WATER_NO_WAY_BACK", rules), "a fall into the water comes back to the entrance")
+	_check(
+		not _has(spanned, "WATER_NO_WAY_BACK", rules),
+		"a fall into the water comes back to the entrance"
+	)
 	var stranded := [_floor(0, ["#######", "#E==.X#", "#######", "#.#####"], legend)]
-	_check(_has(stranded, "WATER_NO_WAY_BACK", {"water": {"emerge": "B4"}}), "...unless it emerges somewhere cut off")
+	_check(
+		_has(stranded, "WATER_NO_WAY_BACK", {"water": {"emerge": "B4"}}),
+		"...unless it emerges somewhere cut off"
+	)
 	var above := [
 		_floor(0, ["#######", "#E~~.##", "#######"]),
 		_floor(1, ["#######", "#.E=.##", "#######"], "[legend]\n= = bridge over=void\n"),
 	]
-	_check(not _has(above, "BRIDGE_NO_GAP", {"water": {"emerge": "B2@0"}}), "a bridge over water on the floor below")
+	_check(
+		not _has(above, "BRIDGE_NO_GAP", {"water": {"emerge": "B2@0"}}),
+		"a bridge over water on the floor below"
+	)
 
 
 func _check_exits() -> void:
@@ -347,33 +363,49 @@ func _check_exits() -> void:
 	_check(_has(bare, "EXIT_NO_EDGE"), "an exit with no edge is reported")
 	_check(_has(bare, "ENTRANCE_NO_FACING"), "an entrance with no facing too")
 	var good := [
-		_floor(
-			0,
-			["#####", "#E.X#", "#####"],
-			"[tiles]\nB2 facing=E exit_edge=W\nD2 exit_edge=E\n"
-		)
+		_floor(0, ["#####", "#E.X#", "#####"], "[tiles]\nB2 facing=E exit_edge=W\nD2 exit_edge=E\n")
 	]
 	_check(_codes(good).is_empty(), "an exit across a wall is fine")
-	var inside := [_floor(0, ["#####", "#E.X#", "#####"], "[tiles]\nB2 facing=E exit_edge=E\nD2 exit_edge=E\n")]
+	var inside := [
+		_floor(0, ["#####", "#E.X#", "#####"], "[tiles]\nB2 facing=E exit_edge=E\nD2 exit_edge=E\n")
+	]
 	_check(_has(inside, "EXIT_EDGE_INSIDE"), "an exit that leads onto floor is not an exit")
 
 
 func _check_waivers_and_rules() -> void:
 	var cut := [_floor(0, ["#########", "#E..#..##", "#########"])]
 	var all := {"waive": {"UNREACHABLE": "work in progress"}}
-	_check(not _issues(cut).is_empty() and Validator.error_count(_issues(cut)) > 0, "an unreachable pocket is an error")
+	_check(
+		not _issues(cut).is_empty() and Validator.error_count(_issues(cut)) > 0,
+		"an unreachable pocket is an error"
+	)
 	_check(Validator.error_count(_issues(cut, all)) == 0, "a waiver turns it into a warning")
 	var waived: Dictionary = _issues(cut, all)[0]
 	_check(waived.get("waived", "") == "work in progress", "...that carries its reason")
 	_check(Validator.format_issue(waived).contains("work in progress"), "...and prints it")
 	var here := {"waive": {"UNREACHABLE:F2": "by place"}}
-	_check(Validator.error_count(_issues(cut, {"waive": {"UNREACHABLE:F2": "x"}})) == 0, "a waiver by place")
-	_check(Validator.error_count(_issues(cut, {"waive": {"UNREACHABLE:A1": "x"}})) > 0, "...another place does not waive it")
-	_check(_has(cut, "WAIVER_UNUSED", {"waive": {"BOTTOMLESS_HOLE": "x"}}), "a waiver that matches nothing is reported")
+	_check(
+		Validator.error_count(_issues(cut, {"waive": {"UNREACHABLE:F2": "x"}})) == 0,
+		"a waiver by place"
+	)
+	_check(
+		Validator.error_count(_issues(cut, {"waive": {"UNREACHABLE:A1": "x"}})) > 0,
+		"...another place does not waive it"
+	)
+	_check(
+		_has(cut, "WAIVER_UNUSED", {"waive": {"BOTTOMLESS_HOLE": "x"}}),
+		"a waiver that matches nothing is reported"
+	)
 	_check(here.size() == 1, "(fixture)")
 	var spawns := [_floor(0, ["#####", "#Es.#", "#####"], "[legend]\ns = rival_spawn\n")]
-	_check(_has(spawns, "SPAWN_POINTS_SHORT", {"spawn_at_entry": {"rivals": 2}}), "more rivals than spawn points")
-	_check(not _has(spawns, "SPAWN_POINTS_SHORT", {"spawn_at_entry": {"rivals": 1}}), "...and exactly enough")
+	_check(
+		_has(spawns, "SPAWN_POINTS_SHORT", {"spawn_at_entry": {"rivals": 2}}),
+		"more rivals than spawn points"
+	)
+	_check(
+		not _has(spawns, "SPAWN_POINTS_SHORT", {"spawn_at_entry": {"rivals": 1}}),
+		"...and exactly enough"
+	)
 
 
 ## Every dungeon committed under data/dungeons/ validates without an error — the same bar CI
@@ -387,4 +419,7 @@ func _check_committed_dungeons() -> void:
 			if i["severity"] == "error":
 				errors.append(Validator.format_issue(i))
 		_check(errors.is_empty(), "%s: no validator error %s" % [slug, errors])
-		_check(not plan.floor_tiles.is_empty() and plan.has_entrance, "%s: has floor and an entrance" % slug)
+		_check(
+			not plan.floor_tiles.is_empty() and plan.has_entrance,
+			"%s: has floor and an entrance" % slug
+		)

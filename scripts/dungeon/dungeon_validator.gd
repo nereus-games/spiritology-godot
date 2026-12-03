@@ -312,7 +312,9 @@ func _check_water() -> void:
 	if emerge == null:
 		_add("error", "WATER_NO_EMERGE", null)
 	elif not _plan.is_floor(emerge):
-		_add("error", "WATER_EMERGE_NOT_FLOOR", emerge, ["%d,%d,%d" % [emerge.x, emerge.y, emerge.z]])
+		_add(
+			"error", "WATER_EMERGE_NOT_FLOOR", emerge, ["%d,%d,%d" % [emerge.x, emerge.y, emerge.z]]
+		)
 
 
 ## `[water] emerge = "F25@0"`: where the player comes back up. Null when absent or unreadable.
@@ -383,9 +385,7 @@ func _check_reachability() -> void:
 			if not _plan.has_tag(t, "unreachable_ok") and not _is_obstacle(t):
 				count += 1
 		if count > 0:
-			_add(
-				"error", "UNREACHABLE", start, [count, "%d,%d,%d" % [start.x, start.y, start.z]]
-			)
+			_add("error", "UNREACHABLE", start, [count, "%d,%d,%d" % [start.x, start.y, start.z]])
 
 
 ## The entrance and the exits are left across a border, and the border opens onto outside.

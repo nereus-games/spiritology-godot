@@ -158,7 +158,11 @@ func read_floor(plan: Plan, text: String, file: String) -> void:
 
 func _read_floor_line(s: String) -> void:
 	var parts := s.split("=", true, 1)
-	if parts.size() == 2 and parts[0].strip_edges() == "y" and parts[1].strip_edges().is_valid_int():
+	if (
+		parts.size() == 2
+		and parts[0].strip_edges() == "y"
+		and parts[1].strip_edges().is_valid_int()
+	):
 		_y = parts[1].strip_edges().to_int()
 		_has_y = true
 	else:
@@ -352,32 +356,40 @@ func _bare_type(name: String) -> String:
 func _convert(type: String, raw: String):
 	if type.begins_with("enum:"):
 		return raw if type.substr(5).split("|").has(raw) else null
+	var value = null
 	match type:
 		"bool":
 			if raw == "true" or raw == "false":
-				return raw == "true"
-			return null
+				value = raw == "true"
 		"int":
-			return raw.to_int() if raw.is_valid_int() else null
+			if raw.is_valid_int():
+				value = raw.to_int()
 		"float":
-			return raw.to_float() if raw.is_valid_float() else null
+			if raw.is_valid_float():
+				value = raw.to_float()
 		"str":
-			return raw
+			value = raw
 		"list":
-			return Array(raw.split(",", false))
+			value = Array(raw.split(",", false))
 		"dir":
-			return Kinds.DIRECTIONS[raw] if Kinds.DIRECTIONS.has(raw) else null
+			if Kinds.DIRECTIONS.has(raw):
+				value = Kinds.DIRECTIONS[raw]
 		"tile":
-			return _parse_tile(raw)
+			value = _parse_tile(raw)
 		"tiles":
-			var out: Array[Vector3i] = []
-			for part in raw.split(";", false):
-				var c = _parse_tile(part)
-				if c == null:
-					return null
-				out.append(c)
-			return out
-	return null
+			value = _parse_tiles(raw)
+	return value
+
+
+## Tiles separated by `;`, or null when one of them is not a tile.
+func _parse_tiles(raw: String):
+	var out: Array[Vector3i] = []
+	for part in raw.split(";", false):
+		var c = _parse_tile(part)
+		if c == null:
+			return null
+		out.append(c)
+	return out
 
 
 func _parse_tile(s: String):

@@ -246,7 +246,8 @@ func is_wall(tile: Vector3i) -> bool:
 ## TODO (2026-09-02) — AUTHORING DEBT, partly paid: walls can now be declared
 ## ([method declare_wall]), and a map file's `#` does. Holes still cannot, and the derived walls
 ## stay for the code-built scenarios. Walls and holes were, and for a scenario still are, DERIVED
-## from the floor grid alone: a wall is "nothing here, and nothing below", and an outright hole only exists if
+## from the floor grid alone: a wall is "nothing here, and nothing below", and an outright hole
+## only exists if
 ## someone calls [method mark_hole] — nobody does, outside the headless check. Two rules from
 ## the design doc therefore rest on inference rather than declaration:
 ##  - "a wall can serve as ground on the floor above it" (no slab above a wall);

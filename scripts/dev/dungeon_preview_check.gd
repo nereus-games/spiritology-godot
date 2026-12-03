@@ -396,7 +396,10 @@ func _check_walk_small() -> void:
 	var wet_dm := _build(wet)
 	var wet_report := Walk.walk(wet, wet_dm)
 	_check(wet_report["disagreements"] == 0, "walk: a pool beside the path is no disagreement")
-	_check(wet_report["skipped"].is_empty(), "walk: ...and a step into it is no move, so none is skipped")
+	_check(
+		wet_report["skipped"].is_empty(),
+		"walk: ...and a step into it is no move, so none is skipped"
+	)
 	await _discard(wet_dm)
 
 

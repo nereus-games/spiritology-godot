@@ -113,6 +113,7 @@ func _ready() -> void:
 func select_tool(id: String) -> void:
 	if not _tool_buttons.has(id):
 		return
+	flush_edits()
 	tool = id
 	_tool_buttons[id].button_pressed = true
 	_pick = {}
@@ -121,29 +122,46 @@ func select_tool(id: String) -> void:
 	_say(_hint())
 
 
+## A field still being typed in is committed to what it was opened on, before anything moves the
+## selection or reads the model: the map and the buttons take no focus, so nothing else would.
+func flush_edits() -> void:
+	if not is_inside_tree():
+		return
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused != null and is_ancestor_of(focused):
+		focused.release_focus()
+
+
 func set_floor(y: int) -> void:
 	if not model.floors.has(y):
 		return
+	flush_edits()
 	floor_y = y
 	view.floor_y = y
-	if _has_sel and _sel_tile.y != y:
+	# A pick under way may go to another storey: the selection it is for stays.
+	if _has_sel and _sel_tile.y != y and _pick.is_empty():
 		deselect()
 	_refresh_floor_bar()
 	view.queue_redraw()
 
 
 func undo() -> void:
+	flush_edits()
+	_say("")
 	model.undo()
 
 
 func redo() -> void:
+	flush_edits()
+	_say("")
 	model.redo()
 
 
 func save() -> Error:
+	flush_edits()
 	var err := model.save()
 	if err == OK:
-		var names := ", ".join(PackedStringArray(model.last_written))
+		var names := Texts.written_names(model.last_written)
 		_say(
 			(
 				_t("UI_DEV_EDITOR_SAVED") % names
@@ -159,8 +177,10 @@ func save() -> Error:
 
 ## Back to the scenario picker, after asking what to do with unsaved changes.
 func request_back() -> void:
+	flush_edits()
 	if model.dirty:
 		_leave_dialog.popup_centered()
+		_leave_dialog.get_cancel_button().grab_focus()
 	else:
 		_leave()
 
@@ -180,6 +200,9 @@ func _leave() -> void:
 func validate() -> Array:
 	issues = model.validate()
 	view.set_issues(issues)
+	# The mark of an issue that was clicked goes once the issue does.
+	if view.has_highlight and not issues.any(func(i): return i["tile"] == view.highlight_tile):
+		view.has_highlight = false
 	_fill_issues()
 	return issues
 
@@ -200,6 +223,7 @@ func jump_to_issue(index: int) -> void:
 
 
 func deselect() -> void:
+	flush_edits()
 	_has_sel = false
 	_sel_uid = -1
 	view.has_selection = false
@@ -210,6 +234,7 @@ func deselect() -> void:
 
 
 func select_tile(tile: Vector3i, uid: int = -1) -> void:
+	flush_edits()
 	_has_sel = true
 	_sel_tile = tile
 	var here: Array = model.placements_at(tile)
@@ -227,16 +252,19 @@ func select_tile(tile: Vector3i, uid: int = -1) -> void:
 
 
 func add_floor_above() -> void:
+	flush_edits()
 	if model.add_floor(model.floors[-1] + 1):
 		set_floor(model.floors[-1])
 
 
 func add_floor_below() -> void:
+	flush_edits()
 	if model.add_floor(model.floors[0] - 1):
 		set_floor(model.floors[0])
 
 
 func _delete_current_floor() -> void:
+	flush_edits()
 	var gone := floor_y
 	if not model.delete_floor(gone):
 		_say(_refusal())
@@ -288,11 +316,21 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				_remove_selected(false)
 				get_viewport().set_input_as_handled()
 		_:
-			if event.keycode >= KEY_1 and event.keycode <= KEY_9 and not ctrl:
-				var index: int = event.keycode - KEY_1
-				if index < model.floors.size():
-					set_floor(model.floors[index])
-					get_viewport().set_input_as_handled()
+			var index := _floor_key(event)
+			if index >= 0 and index < model.floors.size() and not ctrl:
+				set_floor(model.floors[index])
+				get_viewport().set_input_as_handled()
+
+
+## 0 to 8 for the number keys 1 to 9, -1 for any other. By the key's position, not by what it
+## types: the unshifted top row of a French keyboard types symbols.
+static func _floor_key(event: InputEventKey) -> int:
+	var code: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+	if code >= KEY_1 and code <= KEY_9:
+		return code - KEY_1
+	if code >= KEY_KP_1 and code <= KEY_KP_9:
+		return code - KEY_KP_1
+	return -1
 
 
 # --------------------------------------------------------------------------
@@ -301,6 +339,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _on_stroke_began(tile: Vector3i, shift: bool) -> void:
+	flush_edits()
 	if not _pick.is_empty():
 		_deliver_pick(tile)
 		return
@@ -378,6 +417,8 @@ func _on_stroke_ended(tile: Vector3i) -> void:
 
 
 func _on_secondary(tile: Vector3i) -> void:
+	if not _pick.is_empty():
+		_end_pick()
 	select_tile(tile)
 
 
@@ -461,33 +502,56 @@ func _tool_kind() -> String:
 # --------------------------------------------------------------------------
 
 
-func _start_pick(name: String, type: String) -> void:
-	if _pick.get("name", "") == name:
+## `template` is the kind whose next placement is being given the tile; empty for the selection.
+func _start_pick(name: String, type: String, template: StringName = &"") -> void:
+	flush_edits()
+	if _picking(template) == name:
 		_end_pick()
 		return
-	_pick = {"name": name, "type": type}
+	_pick = {"name": name, "type": type, "template": template}
 	view.picking = true
 	_say(_t("UI_DEV_EDITOR_PICKING") % name)
-	_rebuild_selection_box()
+	_rebuild_pick_forms()
+
+
+## The property being picked for `template` (empty: the selection), or "".
+func _picking(template: StringName) -> String:
+	return _pick.get("name", "") if _pick.get("template", &"") == template else ""
 
 
 func _end_pick() -> void:
+	var template: StringName = _pick.get("template", &"")
 	_pick = {}
 	view.picking = false
+	view.queue_redraw()
 	_say("")
+	if template != &"":
+		_rebuild_tool_box()
+	_rebuild_selection_box()
+
+
+func _rebuild_pick_forms() -> void:
+	_rebuild_tool_box()
 	_rebuild_selection_box()
 
 
 func _deliver_pick(tile: Vector3i) -> void:
 	var name: String = _pick["name"]
-	var props: Dictionary = _form_props()
+	var template: StringName = _pick["template"]
+	var props: Dictionary = (
+		_template(template).duplicate(true) if template != &"" else _form_props()
+	)
 	if _pick["type"] == "tiles":
 		var list: Array = props.get(name, []).duplicate()
 		list.append(tile)
 		props[name] = list
 	else:
 		props[name] = tile
-	_apply_form(props, true)
+	if template != &"":
+		_templates[template] = props
+		_rebuild_tool_box()
+	else:
+		_apply_form(props, true)
 	if _pick["type"] == "tile":
 		_end_pick()
 
@@ -521,8 +585,8 @@ func _rebuild_tool_box() -> void:
 				func(): return _template(k),
 				floor_y,
 				_edit_template,
-				_start_pick,
-				_pick.get("name", "")
+				_start_pick.bind(k),
+				_picking(k)
 			)
 		"zone_paint", "zone_erase":
 			_build_zone_controls()
@@ -609,6 +673,7 @@ func _set_dir_option(which: String, letter: String, button: Button) -> void:
 
 
 func create_zone(name: String) -> void:
+	flush_edits()
 	if model.create_zone(name):
 		_zone = name
 		_say("")
@@ -618,6 +683,7 @@ func create_zone(name: String) -> void:
 
 
 func delete_zone() -> void:
+	flush_edits()
 	if _zone != "" and model.delete_zone(_zone):
 		_zone = ""
 		_rebuild_tool_box()
@@ -675,9 +741,7 @@ func _rebuild_selection_box() -> void:
 	if _sel_uid >= 0 and not model.placement(_sel_uid).is_empty():
 		var p: Dictionary = model.placement(_sel_uid)
 		holder.add_child(_heading("%s (%s)" % [kind_label(p["kind"]), p["kind"]]))
-		Form.build(
-			holder, p["kind"], _form_props, tile.y, _apply_form, _start_pick, _pick.get("name", "")
-		)
+		Form.build(holder, p["kind"], _form_props, tile.y, _apply_form, _start_pick, _picking(&""))
 		var buttons := HBoxContainer.new()
 		buttons.add_child(_button("UI_DEV_EDITOR_REMOVE", _remove_selected.bind(false)))
 		if p["kind"] == &"stairs":
@@ -685,9 +749,7 @@ func _rebuild_selection_box() -> void:
 		holder.add_child(buttons)
 	else:
 		holder.add_child(_heading(_t("UI_DEV_EDITOR_TILE_PROPS")))
-		Form.build(
-			holder, &"", _form_props, tile.y, _apply_form, _start_pick, _pick.get("name", "")
-		)
+		Form.build(holder, &"", _form_props, tile.y, _apply_form, _start_pick, _picking(&""))
 	var zones := model.zones_at(tile)
 	if not zones.is_empty():
 		_sel_box.add_child(_wrapped(_t("UI_DEV_EDITOR_ZONES_HERE") % ", ".join(zones)))
@@ -734,6 +796,7 @@ func _apply_tile_props(next: Dictionary) -> bool:
 
 
 func _remove_selected(with_partner: bool) -> void:
+	flush_edits()
 	if _sel_uid < 0:
 		return
 	if model.remove_placement(_sel_uid, with_partner):
@@ -817,8 +880,10 @@ func _refresh_floor_bar() -> void:
 
 
 func _ask_delete_floor() -> void:
+	flush_edits()
 	_floor_dialog.dialog_text = _t("UI_DEV_EDITOR_FLOOR_DELETE_TEXT") % floor_y
 	_floor_dialog.popup_centered()
+	_floor_dialog.get_cancel_button().grab_focus()
 
 
 func _update_chrome() -> void:
@@ -843,6 +908,8 @@ func _on_model_changed() -> void:
 		_validate_timer.start()
 	else:
 		view.clear_issues()
+	if hover_label.text != "":
+		hover_label.text = describe(view.hover_tile)
 	view.queue_redraw()
 
 
@@ -879,6 +946,7 @@ func _build_zone_controls() -> void:
 
 
 func _pick_zone(name: String) -> void:
+	flush_edits()
 	_zone = name
 	view.zone_name = _zone
 	view.queue_redraw()

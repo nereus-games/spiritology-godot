@@ -39,6 +39,8 @@ static var selected_id: StringName = &"movement"
 ## The real dungeon picked on the selection screen's second tab, or empty when it is a scenario
 ## that was. `exploration.gd` builds this one in preference.
 static var selected_dungeon: StringName = &""
+## DEV: the tab of the picker last shown, so that coming back lands where one left.
+static var picker_tab := 0
 
 ## The species the mini personality quiz can give the MAIN CHARACTER (the design doc's
 ## "Introduction / Mini Personality Quiz", Available Results).

@@ -162,6 +162,8 @@ func _check_reachability() -> void:
 	_check(not _has(cracked, "UNREACHABLE"), "a cracked wall joins both sides")
 	var lone := [_floor(0, ["#####", "#...#", "#####"])]
 	_check(_has(lone, "NO_ENTRANCE"), "no entrance is an error")
+	var blank := [_floor(0, ["___", "___"])]
+	_check(_has(blank, "NO_ENTRANCE"), "...on a dungeon with nothing drawn yet as well")
 
 
 func _check_holes_and_bridges() -> void:

@@ -22,7 +22,7 @@ const Kinds := preload("res://scripts/dungeon/dungeon_kinds.gd")
 const Writer := preload("res://scripts/dungeon/dungeon_map_writer.gd")
 
 const DIRS: Array[String] = ["N", "E", "S", "W"]
-const NAME_WIDTH := 92
+const NAME_WIDTH := 112
 
 
 ## The names a form for `kind` shows, in table order: its own properties, then the common ones,

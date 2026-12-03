@@ -37,6 +37,8 @@ func _ready() -> void:
 	_check_form()
 	await _check_gui()
 	await _check_gui_edge_cases()
+	await _check_typed_fields()
+	await _check_picks()
 	_check_translations()
 	_clean_temp()
 	print("")
@@ -645,6 +647,137 @@ func _check_gui_edge_cases() -> void:
 	await get_tree().process_frame
 	_check(Time.get_ticks_msec() - t0 < 5000, "...in no time")
 	screen5.queue_free()
+	await get_tree().process_frame
+
+
+## The text field of a property in the inspector, or in the tool's own form.
+func _field(box: Control, prop: String) -> LineEdit:
+	var row: Node = box.find_child("Row_" + prop, true, false)
+	return null if row == null else row.get_child(2) as LineEdit
+
+
+## Types into a field and leaves it focused, as a user who has not pressed Return.
+func _type(field: LineEdit, text: String) -> void:
+	field.grab_focus()
+	field.text = text
+
+
+func _check_typed_fields() -> void:
+	print("-- a field typed in and not confirmed")
+	var screen: Control = await _lake_screen()
+	var m: Model = screen.model
+	var a := _free_floor(m, 0, 2)
+	var b := _free_floor(m, 0, 12)
+	m.place(&"rival_spawn", a)
+	m.place(&"rival_spawn", b)
+	screen.select_tool("select")
+	_click(screen, a)
+	_type(_field(screen._sel_box, "note"), "for a")
+	_click(screen, b)
+	_check(
+		m.placements_at(a)[0]["props"].get("note", "") == "for a",
+		"clicking elsewhere keeps what was typed on the element it was typed for"
+	)
+	_check(not m.placements_at(b)[0]["props"].has("note"), "...and not on the one clicked")
+	_type(_field(screen._sel_box, "note"), "for b")
+	screen.save()
+	_check(
+		m.placements_at(b)[0]["props"].get("note", "") == "for b" and not m.dirty,
+		"saving takes what is still being typed"
+	)
+	_type(_field(screen._sel_box, "note"), "still b")
+	screen.request_back()
+	_check(
+		m.placements_at(b)[0]["props"].get("note", "") == "still b" and m.dirty,
+		"leaving counts it as an unsaved change"
+	)
+	screen._leave_dialog.hide()
+	screen.select_tool("kind:chest")
+	_type(_field(screen._tool_box, "note"), "next one")
+	var c := _free_floor(m, 0, 20)
+	_click(screen, c)
+	_check(
+		m.placements_at(c)[0]["props"].get("note", "") == "next one",
+		"the next placement gets what its form says"
+	)
+	screen.select_tool("zone_paint")
+	var zone_name: LineEdit = screen._tool_box.find_child("ZoneName", true, false)
+	zone_name.text_submitted.emit("from_return")
+	_check(m.plan.zones.has("from_return"), "Return in the new zone's name creates it")
+
+	# Number keys go by position: a French top row types symbols.
+	screen.deselect()
+	screen.set_floor(0)
+	var e := InputEventKey.new()
+	e.keycode = KEY_AMPERSAND
+	e.physical_keycode = KEY_1
+	e.pressed = true
+	screen._unhandled_key_input(e)
+	_check(screen.floor_y == m.floors[0], "the 1 key of a French keyboard shows the first floor")
+	_key(screen, KEY_KP_3)
+	_check(screen.floor_y == m.floors[2], "the keypad works too")
+
+	# The hover line and the mark of a fixed issue follow the model.
+	screen.set_floor(0)
+	var d := _free_floor(m, 0, 30)
+	_move(screen, d)
+	screen.select_tool("kind:chest")
+	_click(screen, d)
+	_check(
+		screen.hover_label.text.contains(screen.kind_label(&"chest")),
+		"the hover line shows what was just placed"
+	)
+	screen.view.highlight_tile = d
+	screen.view.has_highlight = true
+	screen.validate()
+	_check(not screen.view.has_highlight, "no mark is left where no issue is")
+	_check(
+		screen.Texts.written_names(["floor_0.map", "-floor_3.map"]).contains(
+			TranslationServer.translate("UI_DEV_EDITOR_SAVED_REMOVED") % "floor_3.map"
+		),
+		"a removed file is said to be removed"
+	)
+	screen.queue_free()
+	await get_tree().process_frame
+
+
+func _check_picks() -> void:
+	print("-- picking a tile on the map")
+	var screen: Control = await _lake_screen()
+	var m: Model = screen.model
+	screen.set_floor(0)
+	var arrival := _free_floor(m, 0, 5)
+	screen.select_tool("kind:gate")
+	screen._start_pick("arrival", "tile", &"gate")
+	_click(screen, arrival)
+	_check(
+		screen._template(&"gate").get("arrival") == arrival,
+		"a tile picked from the tool's form goes to the next placement"
+	)
+	_check(not screen.view.picking, "...and the pick is over")
+	var door := _free_floor(m, 0, 15)
+	_click(screen, door)
+	_check(m.placements_at(door)[0]["props"].get("arrival") == arrival, "...which then has it")
+	# With something selected, the tool's form still means the next placement.
+	var other := _free_floor(m, 0, 25)
+	screen._start_pick("arrival", "tile", &"gate")
+	_click(screen, other)
+	_check(
+		m.placements_at(door)[0]["props"].get("arrival") == arrival,
+		"the tool's pick leaves the selected element alone"
+	)
+	# A selection's pick may go to another storey.
+	screen.select_tool("select")
+	_click(screen, door)
+	screen._start_pick("arrival", "tile")
+	screen.set_floor(1)
+	var upstairs := _free_floor(m, 1, 1)
+	_click(screen, upstairs)
+	_check(
+		m.placements_at(door)[0]["props"].get("arrival") == upstairs,
+		"an arrival can be picked on another storey"
+	)
+	screen.queue_free()
 	await get_tree().process_frame
 
 

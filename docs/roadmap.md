@@ -440,6 +440,22 @@ One is waiting on play rather than on the doc: **how long a level-wide pursuit l
 (`rival_behavior.gd`, `level_pursuit_turns`) has never been tried in game, and goes into the
 doc's "Rivals" page only once it has been.
 
+## Interface, to tidy up
+
+Seen testing in a window (2026-12-03); none blocks a mechanic.
+
+- **The encounter's lists stretch across the whole width** (abilities, objects, targets) and run
+  under the log. (`encounter_menu_panel.gd`)
+- **The open log covers the right edge of the action bar**, most with the sixth action a talent
+  adds. (`encounter.tscn`)
+- **Some log lines still read as drafts**: effects announced "[to come]", and Misty Secret's
+  restriction ("anything but Examine, anything but Objects"). (`translations/*.po`,
+  `encounter_context.gd`)
+- **The ability stack's layout** is a reading of its own, to be compared with Notion; the final
+  look is art. (`exploration_ability_stack_view.gd`)
+- **The encyclopaedia's way in** (the I key, the map menu's entry, the encounter's corner button)
+  is functional only: its place in the real menus is still to be designed.
+
 ## Cosmetic
 
 In a dead end, the dieverting's airborne die clips into the opposite wall. Revisit with the

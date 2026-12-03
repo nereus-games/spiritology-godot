@@ -102,6 +102,10 @@ func ride(who: Node, pass_on := true) -> Vector3i:
 	# first place (see SafeAreas.rival_may_enter); this is the backstop.
 	if who != null and not _dungeon.is_player(who) and _dungeon.safe_areas.has(dest):
 		return tile
+	# A rival occupies its tile: it cannot be carried onto one another rival holds.
+	var there := _dungeon.occupant_at(dest)
+	if who != null and not _dungeon.is_player(who) and there != null and there != who:
+		return tile
 	# Only the platform actually stepped onto passes the move on, so a pair linked both ways does
 	# not bounce back and forth.
 	if pass_on:
@@ -138,7 +142,8 @@ func _carry(who: Node, from: Vector3i, dest: Vector3i, route: Array, per_segment
 		return
 	# A rival occupies a tile and the player does not, so occupancy follows the rider.
 	if not _dungeon.is_player(who):
-		_dungeon.release(from)
+		if _dungeon.occupant_at(from) == who:
+			_dungeon.release(from)
 		_dungeon.reserve(dest, who)
 	# Watching rivals may decide to follow, per the design doc's "Rivals".
 	_dungeon.notify_level_change(who, from, dest)

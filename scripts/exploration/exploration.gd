@@ -23,6 +23,9 @@ const SCENARIO_SELECT := "res://scenes/dev/scenario_select.tscn"
 @onready var _dungeon: DungeonManager = $DungeonManager
 
 var _pending_rival: Node
+## Set once the duo is on its way out, by an exit or wiped out: no encounter opens any more. Unlike
+## [member _left], a check's scene, which stays, keeps it.
+var _leaving := false
 
 ## The duo is on its way out: nothing leaves twice.
 var _left := false
@@ -115,9 +118,19 @@ func _ready() -> void:
 
 
 func _on_encounter_requested(rival: Node, initiated_by_rival: bool) -> void:
-	if _pending_rival != null:
+	if _pending_rival != null or _leaving:
 		return
 	_pending_rival = rival
+	# Opened once the turn is over, not in the middle of it: poison ticks after the rivals have
+	# moved, and the encounter must start from the DEN it left — or not start at all, if it wiped
+	# the duo out.
+	_open_encounter.call_deferred(rival, initiated_by_rival)
+
+
+func _open_encounter(rival: Node, initiated_by_rival: bool) -> void:
+	if _leaving or not is_instance_valid(rival):
+		_pending_rival = null
+		return
 	# An encounter breaks any stealth the player had: fog mantel, torment veil, a costume.
 	var pl := get_tree().get_first_node_in_group("player")
 	if pl != null and pl.has_method("clear_hidden"):
@@ -280,6 +293,7 @@ func _on_party_wiped() -> void:
 ## Out of the dungeon, by whichever way: what it keeps between visits is written down, and the world
 ## map takes over — the scenario picker for a test scenario, which is on no map.
 func _leave() -> void:
+	_leaving = true
 	if _left:
 		return
 	_left = true
@@ -388,7 +402,11 @@ func _advance_bridge_tile(player) -> void:
 	var aff = player.get("affliction")
 	if aff != null:
 		aff.consume_move()
-	if not _dungeon.is_floor(dest):
+	# No ground ahead, or a closed edge or a mechanism barring it: the crossing ends there.
+	var barred: bool = (
+		_dungeon.is_edge_blocked(_bridge_from, dest) or _dungeon.is_blocked_by_mechanism(dest)
+	)
+	if barred or not _dungeon.is_floor(dest):
 		await _leave_plank(player, dest)
 		return
 	# Someone already occupies the destination. The mirror image of a rival coming towards us

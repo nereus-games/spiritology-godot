@@ -45,6 +45,7 @@ func _run_all() -> void:
 	var ctx := await _setup()
 	print("[linked elevators]")
 	await _check_linked(ctx.dm, ctx.player)
+	await _check_rider_onto_occupied(ctx.dm)
 	print("[teleport gates]")
 	await _check_wall_gate(ctx.dm, ctx.player)
 	await _check_two_sided_gate(ctx.dm, ctx.player)
@@ -156,6 +157,38 @@ func _check_linked(dm, player) -> void:
 		"it went up EMPTY: the rival on it stayed on the floor (%s)" % rival.tile
 	)
 	rival.remove_from_dungeon()
+	await get_tree().process_frame
+
+
+## A rival riding a platform whose far end is taken stays where it is: two rivals never share a
+## tile, and the one already there keeps its place in the occupancy.
+func _check_rider_onto_occupied(dm) -> void:
+	var lift = null
+	for m in dm.get_children():
+		if m.has_method("ride") and not dm.safe_areas.has(m.far_end()) and m.linked.is_empty():
+			lift = m
+			break
+	_check(lift != null, "a platform with a far end outside any safe area")
+	if lift == null:
+		return
+	var start: Vector3i = lift.tile
+	var far: Vector3i = lift.far_end()
+	var waiting := _spawn_rival(dm, far)
+	await get_tree().process_frame
+	var rider := _spawn_rival(dm, start)
+	await get_tree().process_frame
+	_check(
+		dm.occupant_at(far) == waiting and dm.occupant_at(start) == rider, "one rival at each end"
+	)
+	lift.ride(rider)
+	await get_tree().process_frame
+	_check(
+		lift.tile == start and rider.tile == start, "the platform does not leave (%s)" % lift.tile
+	)
+	_check(dm.occupant_at(far) == waiting, "the rival at the far end keeps its tile")
+	_check(dm.occupant_at(start) == rider, "and the rider keeps its own")
+	waiting.remove_from_dungeon()
+	rider.remove_from_dungeon()
 	await get_tree().process_frame
 
 

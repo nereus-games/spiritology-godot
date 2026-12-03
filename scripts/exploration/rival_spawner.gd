@@ -110,12 +110,7 @@ func spawn_groups(count: int) -> Array:
 ## dungeon's own points — examined decor.
 func spawn_groups_near(origin: Vector3i, count: int, radius: int) -> Array:
 	var spawned: Array = []
-	var player: Vector3i = _dungeon.player_tile()
-	var spots: Array[Vector3i] = []
-	for tile in _dungeon.tile_search.free_tiles_near(origin, radius):
-		if tile != player:
-			spots.append(tile)
-	for tile in spots:
+	for tile in _dungeon.tile_search.free_tiles_for_rivals_near(origin, radius):
 		if spawned.size() >= count or room_left() <= 0:
 			break
 		var members := roll_composition()

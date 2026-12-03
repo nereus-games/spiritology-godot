@@ -20,7 +20,8 @@
 ##
 ## Forlorn: each member of a composed group (drawn or picked from a special composition, not a
 ## fixed group) is its species' Forlorn variant with the chance [member BalanceData.forlorn_chance],
-## about 1 %, rolled once as the group is composed ([method roll_forlorn]).
+## about 1 %, raised by the doc's modifiers ([method forlorn_chance_for]), rolled once as the group
+## is composed ([method roll_forlorn]).
 ##
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
@@ -179,25 +180,65 @@ func roll_composition() -> Array:
 	return members
 
 
-## A drawn group whose first member is of `lead`, each member Forlorn with `forlorn_chance`. For
-## the groups Static Camouflage shows that are not on the map.
-func compose_around(lead: StringName, forlorn_chance: float) -> Array:
+## A drawn group whose first member is of `lead`, each member Forlorn with its usual chance
+## ([method forlorn_chance_for]) times `forlorn_factor`. For the groups Static Camouflage shows
+## that are not on the map.
+func compose_around(lead: StringName, forlorn_factor: float = 1.0) -> Array:
 	var members := _draw_members(lead)
-	roll_forlorn(members, forlorn_chance)
+	roll_forlorn(members, -1.0, forlorn_factor)
 	return members
 
 
-## Makes each of `members` Forlorn with `chance`, by default (a negative one)
-## [member BalanceData.forlorn_chance]. Returns how many became so.
-func roll_forlorn(members: Array, chance := -1.0) -> int:
-	if chance < 0.0:
-		chance = BalanceData.current().forlorn_chance
+## Makes each of `members` Forlorn with `chance`, by default (a negative one) its own
+## [method forlorn_chance_for], times `factor`, capped at 1. Returns how many became so.
+func roll_forlorn(members: Array, chance := -1.0, factor := 1.0) -> int:
 	var made := 0
 	for m in members:
-		if rng.randf() < chance:
+		var p := chance if chance >= 0.0 else forlorn_chance_for(m.species_id)
+		if rng.randf() < minf(1.0, p * factor):
 			m.make_forlorn()
 			made += 1
 	return made
+
+
+## The chance that a new rival of `species` is Forlorn: [member BalanceData.forlorn_chance] plus
+## the doc's modifiers ("Rival Spawning"), each added when it holds: the main character, and the
+## teammate, of the species' Spiricosm of origin; the species' main encyclopaedia page complete;
+## every other species' main page complete. The doc's rows for a preferred region, a costume and
+## the late game are not read: nothing in the data says them yet.
+func forlorn_chance_for(species: StringName) -> float:
+	var balance := BalanceData.current()
+	var chance := balance.forlorn_chance
+	var data: SpeciesData = GameData.species(species)
+	if data == null:
+		return chance
+	if _same_origin(GameSession.main_character, data.spiricosm):
+		chance += balance.forlorn_bonus_main_origin
+	if _same_origin(GameSession.teammate, data.spiricosm):
+		chance += balance.forlorn_bonus_teammate_origin
+	if GameSession.is_page_complete(species):
+		chance += balance.forlorn_bonus_page_complete
+	if _all_other_pages_complete(species):
+		chance += balance.forlorn_bonus_all_pages_complete
+	return chance
+
+
+func _same_origin(character: StringName, spiricosm: GameEnums.Spiricosm) -> bool:
+	if character == &"":
+		return false
+	var data: SpeciesData = GameData.species(character)
+	return data != null and data.spiricosm == spiricosm
+
+
+func _all_other_pages_complete(species: StringName) -> bool:
+	var others := 0
+	for data in GameData.all_species():
+		if data.id == species:
+			continue
+		if not GameSession.is_page_complete(data.id):
+			return false
+		others += 1
+	return others > 0
 
 
 ## The weight of a variety in a random draw: its rarity here, rare 1, normal and common from

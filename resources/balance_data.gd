@@ -124,9 +124,9 @@ extends Resource
 @export var spawn_weight_normal: int = 2
 
 ## Spawn waves "should grow wider first" at a high PSY: above [member wave_psy_threshold], each
-## wave brings [member wave_psy_extra_groups] more groups. The doc does not say how high is
-## high; the figure borrows the decor's.
-@export var wave_psy_threshold: int = 20
+## wave brings [member wave_psy_extra_groups] more groups. The threshold is the doc's (PSY above
+## 30, "more Rival Spawning"); how many more groups is not given yet.
+@export var wave_psy_threshold: int = 30
 @export var wave_psy_extra_groups: int = 1
 
 ## Examining decor above [member decor_psy_threshold] PSY has a [member decor_spawn_chance]
@@ -290,6 +290,15 @@ func damage(tier: StringName) -> int:
 ## member is [member camouflage_forlorn_weight] times as likely to be among the groups shown, the
 ## doc having Forlorn shapes "likelier than by default" without a figure.
 @export_range(0.0, 1.0) var forlorn_chance: float = 0.01
+## The doc's modifiers to [member forlorn_chance] ("Rival Spawning"), added for each that holds
+## ([method RivalSpawner.forlorn_chance_for]): the main character, then the teammate, of the
+## rival's Spiricosm of origin; the rival's species' main encyclopaedia page complete; every other
+## species' main page complete. The doc's other rows (preferred region, costume, late game) have
+## nothing to read yet.
+@export_range(0.0, 1.0) var forlorn_bonus_main_origin: float = 0.01
+@export_range(0.0, 1.0) var forlorn_bonus_teammate_origin: float = 0.01
+@export_range(0.0, 1.0) var forlorn_bonus_page_complete: float = 0.03
+@export_range(0.0, 1.0) var forlorn_bonus_all_pages_complete: float = 0.03
 @export var forlorn_den_factor: float = 1.25
 @export var forlorn_eth_factor: float = 1.25
 @export var camouflage_forlorn_weight: int = 4

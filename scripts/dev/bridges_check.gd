@@ -486,11 +486,10 @@ func _unknown_setup(chance: float, litter_chance: float) -> Dictionary:
 	ctx["saved"] = [
 		balance.camouflage_unknown_chance,
 		balance.camouflage_unknown_litter_chance,
-		balance.forlorn_chance,
+		_no_forlorn(),
 	]
 	balance.camouflage_unknown_chance = chance
 	balance.camouflage_unknown_litter_chance = litter_chance
-	balance.forlorn_chance = 0.0
 	# Taking a group on is only observed here: the exploration scene is not to open it.
 	ctx.dm.encounter_requested.disconnect(ctx.scene._on_encounter_requested)
 	return ctx
@@ -500,7 +499,7 @@ func _unknown_teardown(ctx: Dictionary) -> void:
 	var balance := BalanceData.current()
 	balance.camouflage_unknown_chance = ctx.saved[0]
 	balance.camouflage_unknown_litter_chance = ctx.saved[1]
-	balance.forlorn_chance = ctx.saved[2]
+	_restore_forlorn_odds(ctx.saved[2])
 	await _teardown(ctx)
 
 

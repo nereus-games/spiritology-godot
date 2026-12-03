@@ -134,13 +134,16 @@ unblock.
   not exist. The selector's starting species is remembered by `encyclopaedia_recent.gd`, not
   saved with the session.
 - **Forlorn rivals at spawn** are built: each member of a composed group (drawn, or from a
-  preset composition; not a hand-placed fixed group) is Forlorn with `forlorn_chance`, 1 %
-  (`rival_spawner.gd`), and carries the flag as `RivalMember.forlorn` into the encounter's
+  preset composition; not a hand-placed fixed group) is Forlorn with `forlorn_chance`, 1 %,
+  plus the doc's modifiers that hold (`RivalSpawner.forlorn_chance_for`: +1 % for the main
+  character, +1 % for the teammate, of the rival's Spiricosm; +3 % for its species' page complete;
+  +3 % for every other species' page complete), and carries the flag as `RivalMember.forlorn` into the encounter's
   `EncounterIndividual.is_forlorn`. The rest of "Rival Spawning" is built too: species weighted
   by dungeon rarity, the spawn limit, a new group pushing the occupant of a taken spawn point
   aside, preset compositions in 0 to 50 % of spawns, waves wider at a high PSY, and examined
-  decor spawning rivals above PSY 20. What is left is the doc's table of Forlorn bonuses, which
-  the doc still marks X, Y or TBD: the ones in place are placeholders (section 5).
+  decor spawning rivals above PSY 20. What is left are the rows of the doc's Forlorn table that
+  have nothing to read: the species' preferred region (no data says it), the costume (X) and the
+  late-game modifiers (Y); see section 5.
 - **The exploration HUD's final form** — the functional side is built: the stack of known
   abilities with its USE / CANCEL submenu (`exploration_ability_stack.gd`, drawn by
   `exploration_ability_stack_view.gd`, opened by the action menu's "Abilities" entry), and the
@@ -174,8 +177,8 @@ unblock.
   Above 20: damaged fragments are likelier to be destroyed on the assembly desk
   (`psy_destroy_bonus`), and temporary oddities may begin after an encounter, swapped icons in the
   encyclopaedia grid being the one so far (`psy_oddity_*`, `GameSession._tick_oddities`). Above 30:
-  one more wrong fragment each time fragments are produced (`psy_extra_parasites`; the wider spawn
-  waves are built, at a placeholder threshold of 20; see section 5). Above 40: poison also forbids
+  one more wrong fragment each time fragments are produced (`psy_extra_parasites`), and wider spawn waves
+  (`wave_psy_threshold`, the doc's 30; how many more groups is still a placeholder, section 5). Above 40: poison also forbids
   the encyclopaedia, the dungeon map and the team view (`GameSession.psy_forbids_while_poisoned`,
   asked by each screen on opening). Still unbuilt: the oddity gate "after event 3", which the doc leaves unexplained; and further oddities beyond swapped
   icons. Dungeons staying dark above 40 is built: see *Dark dungeons*, below. (`game_session.gd`)
@@ -226,7 +229,8 @@ pages the doc has not given yet.
   Tactical Retreat's rate (1 DEN avoided for 1 ETH).
 - The multipliers for common and normal species against rare ones in spawning (proposed 3 and
   2, not yet answered; `spawn_weight_common` and `spawn_weight_normal` in `data/balance.tres`),
-  and the Forlorn bonuses still marked X, Y or TBD. In `data/balance.tres`: the chance
+  and the Forlorn modifiers still marked X, Y or TBD (costume, late game), plus a "preferred
+  region" the species data does not carry. In `data/balance.tres`: the chance
   (`forlorn_chance`, 1 %, which the doc does give), the Forlorn variant's DEN and ETH
   (`forlorn_den_factor` and `forlorn_eth_factor`, 1.25 each), and how much likelier a group with
   a Forlorn member is to be shown by Static Camouflage (`camouflage_forlorn_weight`, 4 against
@@ -234,8 +238,8 @@ pages the doc has not given yet.
 - Static Camouflage's "X % chances (Y % next to or on litter)" of unknown species
   (`camouflage_unknown_chance`, 15 %, and `camouflage_unknown_litter_chance`, 35 %, in
   `data/balance.tres`), and its "rare colours", described nowhere: no variety has any.
-- Spawning figures the doc leaves open, placeholders in `data/balance.tres`: what "high PSY"
-  means for wider waves and by how many groups (`wave_psy_*`; 20 and +1), how many groups and
+- Spawning figures the doc leaves open, placeholders in `data/balance.tres`: by how many groups
+  waves widen above PSY 30 (`wave_psy_extra_groups`, +1), how many groups and
   how near "one or more groups nearby" is for examined decor (`decor_spawn_groups_max` and
   `decor_spawn_radius`; 2 and 4), and whether the spawn limit counts rival groups or
   individuals (groups, in `DungeonConfig.rival_limit`; no dungeon sets it yet).
@@ -320,8 +324,8 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
     dungeon draws groups from (`possible_species`; not those only in preset or fixed groups),
     weighted by rarity. It is the group's first member; the size, the others, DEN, ETH and
     objects follow the dungeon's random draw, never a preset composition;
-  - **variations**: its members are Forlorn with `forlorn_chance` times
-    `camouflage_forlorn_weight` (4 %), the weight borrowed rather than a new figure;
+  - **variations**: its members are Forlorn with their usual chance (the base and its modifiers)
+    times `camouflage_forlorn_weight` (4 % with no modifier), the weight borrowed rather than a new figure;
   - **next to or on litter** is unrecycled litter on one of the four tiles beside the player, on
     their floor, whichever way they face, when the watch begins. Recycled litter is ordinary
     floor and does not count;

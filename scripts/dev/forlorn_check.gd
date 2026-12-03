@@ -9,6 +9,7 @@ extends "res://scripts/dev/check_harness.gd"
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
 
+const EncyclopaediaModelConst := preload("res://scripts/encyclopaedia/encyclopaedia_model.gd")
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 const RivalSpawner := preload("res://scripts/exploration/rival_spawner.gd")
 const Scouting := preload("res://scripts/exploration/scouting.gd")
@@ -41,6 +42,7 @@ func _run_all() -> void:
 	var balance := BalanceData.current()
 	_check_member(balance)
 	_check_roll(balance)
+	_check_modifiers(balance)
 	_check_individual(balance)
 	_check_ifp()
 	_check_camouflage(balance)
@@ -71,6 +73,7 @@ func _check_member(balance: BalanceData) -> void:
 
 func _check_roll(balance: BalanceData) -> void:
 	print("the roll at spawn")
+	GameSession.reset()
 	_check(is_equal_approx(balance.forlorn_chance, 0.01), "the shipped chance is 1 %")
 	var spawner := RivalSpawner.new(DungeonConfig.new(), null, SEED)
 	var shipped := balance.forlorn_chance
@@ -109,6 +112,105 @@ func _check_roll(balance: BalanceData) -> void:
 		all_forlorn = all_forlorn and m.max_den == roundi(60 * balance.forlorn_den_factor)
 	_check(all_forlorn, "a composed group is rolled, with the bonus applied")
 	balance.forlorn_chance = shipped
+
+
+## The doc's table of modifiers in "Rival Spawning", each added to the base chance when it holds.
+func _check_modifiers(balance: BalanceData) -> void:
+	print("the modifiers to the Forlorn chance")
+	GameSession.reset()
+	var spawner := RivalSpawner.new(DungeonConfig.new(), null, SEED)
+	var sp: SpeciesData = GameData.species(SPECIES)
+	var same := _species_of(sp.spiricosm, SPECIES)
+	var other := _species_of(sp.spiricosm, &"", true)
+	_check(
+		same != &"" and other != &"", "fixtures: a species of the same Spiricosm, one of another"
+	)
+	var base := balance.forlorn_chance
+	_check(is_equal_approx(spawner.forlorn_chance_for(SPECIES), base), "no modifier: the base")
+	_check(
+		is_equal_approx(spawner.forlorn_chance_for(&"no_such_species"), base),
+		"an unknown species: the base"
+	)
+
+	GameSession.main_character = other
+	GameSession.teammate = other
+	_check(is_equal_approx(spawner.forlorn_chance_for(SPECIES), base), "a duo from elsewhere: none")
+	GameSession.main_character = same
+	var expected := base + balance.forlorn_bonus_main_origin
+	_check(
+		is_equal_approx(spawner.forlorn_chance_for(SPECIES), expected),
+		"the main character of the same Spiricosm adds its bonus"
+	)
+	GameSession.teammate = same
+	expected += balance.forlorn_bonus_teammate_origin
+	_check(
+		is_equal_approx(spawner.forlorn_chance_for(SPECIES), expected),
+		"...and the teammate its own"
+	)
+
+	_complete_page(SPECIES)
+	expected += balance.forlorn_bonus_page_complete
+	_check(GameSession.is_page_complete(SPECIES), "fixture: the species' page is complete")
+	_check(
+		is_equal_approx(spawner.forlorn_chance_for(SPECIES), expected),
+		"the species' page complete adds its bonus"
+	)
+	var others: Array = []
+	for data in GameData.all_species():
+		if data.id != SPECIES:
+			others.append(data.id)
+	for i in others.size() - 1:
+		_complete_page(others[i])
+	_check(
+		is_equal_approx(spawner.forlorn_chance_for(SPECIES), expected), "one page still missing: no"
+	)
+	_complete_page(others[-1])
+	expected += balance.forlorn_bonus_all_pages_complete
+	_check(
+		is_equal_approx(spawner.forlorn_chance_for(SPECIES), expected),
+		"every other species' page complete adds its bonus, on top of the others"
+	)
+	# Every other page complete, the species' own not, no duo: that bonus alone.
+	GameSession.reset()
+	for id in others:
+		_complete_page(id)
+	_check(
+		is_equal_approx(
+			spawner.forlorn_chance_for(SPECIES), base + balance.forlorn_bonus_all_pages_complete
+		),
+		"...which needs only the other pages"
+	)
+
+	# The roll reads it: a base of 0 with a certain modifier makes every member Forlorn.
+	GameSession.reset()
+	var shipped := balance.forlorn_chance
+	var shipped_main := balance.forlorn_bonus_main_origin
+	balance.forlorn_chance = 0.0
+	balance.forlorn_bonus_main_origin = 1.0
+	var members: Array = [RivalMember.new(SPECIES, 50, 50), RivalMember.new(SPECIES, 50, 50)]
+	_check(spawner.roll_forlorn(members) == 0, "base 0, no modifier: none is Forlorn")
+	GameSession.main_character = same
+	members = [RivalMember.new(SPECIES, 50, 50), RivalMember.new(SPECIES, 50, 50)]
+	_check(spawner.roll_forlorn(members) == 2, "a modifier of 100 %: every member is")
+	balance.forlorn_chance = shipped
+	balance.forlorn_bonus_main_origin = shipped_main
+	GameSession.reset()
+
+
+## A species of `spiricosm` (or of another one, with `other`), `wanted` if it qualifies.
+func _species_of(spiricosm, wanted: StringName, other := false) -> StringName:
+	if wanted != &"":
+		return wanted
+	for data in GameData.all_species():
+		if (data.spiricosm == spiricosm) != other:
+			return data.id
+	return &""
+
+
+func _complete_page(species: StringName) -> void:
+	GameSession.add_ifp(species, EncyclopaediaModelConst.IFP_CAP)
+	GameSession.set_arranged_fragments(species, false, EncyclopaediaModelConst.FRAGMENTS_PER_PAGE)
+	GameSession.mark_page_assembled(species)
 
 
 func _check_individual(balance: BalanceData) -> void:

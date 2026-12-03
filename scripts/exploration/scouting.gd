@@ -29,8 +29,8 @@
 ## - a success shows a group that is NOT on the map ([UnseenGroup]): composed within the dungeon's
 ##   random-draw bounds, its first member a species the encyclopaedia has no information on, drawn
 ##   among [member DungeonConfig.possible_species] by their rarity; the others as in any draw;
-## - its members are Forlorn with [member BalanceData.forlorn_chance] times
-##   [member BalanceData.camouflage_forlorn_weight];
+## - its members are Forlorn with their usual chance ([method RivalSpawner.forlorn_chance_for])
+##   times [member BalanceData.camouflage_forlorn_weight];
 ## - it is shown like any other, and exists only if taken on: it then appears on the nearest free
 ##   tile ([method _arrival_tile]) and from there on is an ordinary group of the map. Waited past,
 ##   it leaves nothing behind;
@@ -176,8 +176,7 @@ func _compose_unseen(spawner, unknown: Array[StringName]) -> UnseenGroup:
 	var balance := BalanceData.current()
 	var group := UnseenGroup.new()
 	group.members = spawner.compose_around(
-		spawner.draw_among(unknown),
-		minf(1.0, balance.forlorn_chance * balance.camouflage_forlorn_weight)
+		spawner.draw_among(unknown), balance.camouflage_forlorn_weight
 	)
 	return group
 

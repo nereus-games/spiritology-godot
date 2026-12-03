@@ -199,6 +199,7 @@ func _check_waves(ctx: Dictionary) -> void:
 	var config: DungeonConfig = dm.config
 	var balance := BalanceData.current()
 	var saved_psy: int = GameSession.psy_score
+	_check(balance.wave_psy_threshold == 30, "the threshold is the doc's: PSY above 30")
 	await _clear_rivals(dm)
 	GameSession.psy_score = balance.wave_psy_threshold
 	scene._on_turn_advanced(config.spawn_interval_turns)

@@ -100,7 +100,7 @@ Built, all of it exercised by checks that have been seen to fail:
 
 - the format's **parser**, **plan**, **validator** and **writer** (`scripts/dungeon/`), and the
   **importer** from the mapper (`tools/import_mapper.py`);
-- `tools/validate_dungeons.sh`, which CI runs on every push and pull request;
+- `tools/validate_dungeons.sh`, which CI runs on every pull request and push to main;
 - the **loader** (`dungeon_loader.gd`), which builds a plan into a [DungeonManager] the way
   `ScenarioCatalog.build` does for a scenario, and the **Dungeons** tab, which lists every dungeon
   with the validator's verdict, enters one with maps, and opens it in the editor;

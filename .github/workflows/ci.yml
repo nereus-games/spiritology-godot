@@ -1,27 +1,52 @@
 name: CI
 
+# A branch with a pull request is checked once, through the pull request; pushing to it would
+# otherwise run everything twice. Branches without one can be run by hand.
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+# A new push makes the run for the previous one pointless: it is cancelled. Never on main,
+# where every merge keeps its own result.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   # Must stay in step with `config/features` in project.godot. The archive name follows
   # the Godot release convention: Godot_v<version>-stable_linux.x86_64.zip
   GODOT_VERSION: "4.7.2"
+  # From the release's SHA512-SUMS.txt. Changes with GODOT_VERSION, and is part of the cache
+  # key so that a binary cached before a change is never reused after it.
+  GODOT_SHA512: "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65"
+
+# Nothing here writes to the repository; the token gets read access only.
+permissions:
+  contents: read
 
 jobs:
-  checks:
-    name: Parsing and headless checks
+  godot:
+    name: "Godot: ${{ matrix.task }}"
     runs-on: ubuntu-latest
+    # The parse sweep and the checks share nothing but the Godot install, and each takes about
+    # as long as the other: on two runners, the slower one is the whole wait.
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [parse, checks]
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Cache the Godot binary
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/godot
-          key: godot-${{ env.GODOT_VERSION }}-linux
+          key: godot-${{ env.GODOT_VERSION }}-linux-${{ env.GODOT_SHA512 }}
 
       - name: Install Godot
         run: |
@@ -30,6 +55,7 @@ jobs:
             mkdir -p "$HOME/godot"
             url="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
             curl -fsSL "$url" -o /tmp/godot.zip
+            echo "$GODOT_SHA512  /tmp/godot.zip" | sha512sum -c -
             unzip -q /tmp/godot.zip -d "$HOME/godot"
             mv "$HOME/godot"/Godot_v*_linux.x86_64 "$HOME/godot/godot"
             chmod +x "$HOME/godot/godot"
@@ -40,22 +66,27 @@ jobs:
         run: "$GODOT --headless --version"
 
       # Both scripts rebuild the global class cache themselves; it is absent from a freshly
-      # cloned repository (.godot/ is not versioned) — see tools/lib.sh.
+      # cloned repository (.godot/ is not versioned) — see tools/lib.sh. Both run one Godot
+      # per core (JOBS in tools/lib.sh).
 
       - name: Parse every script
+        if: matrix.task == 'parse'
         run: ./tools/parse_check.sh
 
       - name: Headless checks
+        if: matrix.task == 'checks'
         run: ./tools/run_checks.sh
 
       # Every dungeon in data/dungeons/, on every push and pull request: a map that breaks a
       # level-design rule fails here, whoever touched it and however.
       - name: Validate the dungeons
+        if: matrix.task == 'checks'
         run: ./tools/validate_dungeons.sh
 
       # A picture of every dungeon, the validator's issues marked on it, for whoever reviews a
       # change to a map: download the dungeon-previews artifact.
       - name: Render the dungeon previews
+        if: matrix.task == 'checks'
         run: |
           set -euo pipefail
           for dir in data/dungeons/*/; do
@@ -64,7 +95,8 @@ jobs:
           done
 
       - name: Upload the dungeon previews
-        uses: actions/upload-artifact@v4
+        if: matrix.task == 'checks'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: dungeon-previews
           path: dungeon-previews
@@ -78,9 +110,11 @@ jobs:
     # later. It is the only way the code/content boundary is still true in six months.
     # A separate job: it needs no Godot and runs alongside the rest.
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
@@ -102,14 +136,16 @@ jobs:
     # not in canonical form, `gdlint` applies gdlintrc (where every relaxation is justified
     # in the file itself).
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
       - name: Install gdtoolkit
-        run: pip install --quiet "gdtoolkit==4.*"
+        run: pip install --quiet "gdtoolkit==4.5.0"
 
       - name: gdformat --check
         run: gdformat --check $(git ls-files '*.gd')

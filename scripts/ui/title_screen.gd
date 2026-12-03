@@ -11,6 +11,7 @@ extends Control
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const WORLD_MAP := "res://scenes/ui/world_map.tscn"
+const DevKeys := preload("res://scripts/ui/dev_keys.gd")
 const SCENARIO_SELECT := "res://scenes/dev/scenario_select.tscn"
 
 ## The entries, by id, so a check can press them.
@@ -40,7 +41,9 @@ func _ready() -> void:
 	var has_save := SaveSystem.has_save()
 	_add(box, &"continue", "UI_TITLE_CONTINUE", continue_game).disabled = not has_save
 	_add(box, &"new_game", "UI_TITLE_NEW_GAME", new_game)
-	_add(box, &"scenarios", "UI_TITLE_SCENARIOS", _open_scenarios)
+	# The dev scenario picker sets PSY, rivals and the encyclopaedia at will: a debug build only.
+	if DevKeys.enabled():
+		_add(box, &"scenarios", "UI_TITLE_SCENARIOS", _open_scenarios)
 	_add(box, &"quit", "UI_TITLE_QUIT", func() -> void: get_tree().quit())
 
 	_status = Label.new()

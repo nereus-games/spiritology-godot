@@ -24,6 +24,7 @@ const MenuPanel := preload("res://scripts/ui/encounter_menu_panel.gd")
 const QteOverlay := preload("res://scripts/ui/encounter_qte_overlay.gd")
 const Qte := preload("res://scripts/encounter/qte.gd")
 const Layout := preload("res://scripts/ui/encounter_layout.gd")
+const DevKeys := preload("res://scripts/ui/dev_keys.gd")
 
 ## Width of the docked log in the debug view.
 const DEBUG_LOG_WIDTH := 380.0
@@ -33,10 +34,9 @@ const SCENARIO_SELECT := "res://scenes/dev/scenario_select.tscn"
 const LEAVE_CONFIRM_TIME := 2.0
 
 ## Debug view: shows rivals' density and weakness even when the encyclopaedia would hide
-## them, and docks the log permanently to the right edge. None of it is meant for players,
-## which is why it hangs off [method OS.is_debug_build] and switches itself off in a
-## release export. F1 toggles it live.
-var _debug_view := OS.is_debug_build()
+## them, and docks the log permanently to the right edge. None of it is meant for players:
+## it starts on in a debug build only, and F1 toggles it only there.
+var _debug_view: bool = DevKeys.enabled()
 
 @onready var _manager: EncounterManager = $EncounterManager
 @onready var _rivals_row: HBoxContainer = $Root/Rivals
@@ -901,19 +901,11 @@ func _sync_back_to_session() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# A raw key rather than an action in project.godot: this is a development tool, not a
-	# game command anyone should be remapping.
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F1:
+	if DevKeys.pressed(event, KEY_F1):
 		_toggle_debug_view()
 		get_viewport().set_input_as_handled()
 		return
-	if (
-		_debug_view
-		and event is InputEventKey
-		and event.pressed
-		and not event.echo
-		and event.keycode == KEY_F2
-	):
+	if _debug_view and DevKeys.pressed(event, KEY_F2):
 		_debug_pacify_rivals()
 		get_viewport().set_input_as_handled()
 		return
@@ -924,13 +916,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	# DEV, F4: straight back to the scenario picker, once what was to be tried has been tried.
 	# The encounter is dropped, not finished: nothing is reported to the map, which goes too.
-	if (
-		_debug_view
-		and event is InputEventKey
-		and event.pressed
-		and not event.echo
-		and event.keycode == KEY_F4
-	):
+	if _debug_view and DevKeys.pressed(event, KEY_F4):
 		get_viewport().set_input_as_handled()
 		# Dropping an encounter cannot be undone: a first press only asks, a second within
 		# LEAVE_CONFIRM_TIME seconds leaves.

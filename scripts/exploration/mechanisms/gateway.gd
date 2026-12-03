@@ -289,6 +289,19 @@ func meditate(from_tile := Vector3i.ZERO, facing := Vector3i.ZERO) -> bool:
 	return _open
 
 
+## A locked or meditation gateway keeps being open; a cycling one starts its pattern afresh.
+func save_state() -> Dictionary:
+	return {} if _cycles() else {"open": _open}
+
+
+func restore_state(state: Dictionary) -> void:
+	if _cycles() or not bool(state.get("open", false)):
+		return
+	_open = true
+	_update_marker()
+	_update_gate_label()
+
+
 ## Rearming on entering a dungeon: automated gateways pick their pattern back up; locked and
 ## meditation ones stay open, since opening them is settled for the run.
 func reset_between_visits() -> void:

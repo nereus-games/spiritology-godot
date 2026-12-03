@@ -13,6 +13,8 @@ extends RefCounted
 const FLOOR_COLOR := Color(0.24, 0.24, 0.30)
 const PIT_COLOR := Color(0.12, 0.12, 0.16)
 const WALL_COLOR := Color(0.14, 0.14, 0.17)
+## The mark of a way out.
+const EXIT_COLOR := Color(0.85, 0.85, 0.95)
 ## A safe area's floor: the same slab, tinted green, so the player can tell where it starts.
 const SAFE_FLOOR_COLOR := Color(0.22, 0.34, 0.27)
 
@@ -22,6 +24,7 @@ const SAFE_FLOOR_COLOR := Color(0.22, 0.34, 0.27)
 ## tile below) on each floor tile with NO wall underneath — where there is a wall, its top face
 ## serves as the floor, per the design doc's "Walls + Decors".
 static func render_grid(dm, wall_tiles: Dictionary) -> void:
+	render_exits(dm)
 	var floor_mat := _material(FLOOR_COLOR)
 	var safe_mat := _material(SAFE_FLOOR_COLOR)
 	for c in dm.layout.floor_tiles():
@@ -49,6 +52,23 @@ static func render_grid(dm, wall_tiles: Dictionary) -> void:
 			floor_mat if dm.layout.floor_tiles().has(w + Vector3i.UP) else null
 		)
 		dm.add_child(_make_wall_block(dm, dm.tile_to_world(w), wall_mat, top_mat))
+
+
+## A flat mark on each of the exits other than the entrance, so that a way out can be found.
+static func render_exits(dm) -> void:
+	var mat := _material(EXIT_COLOR)
+	mat.emission_enabled = true
+	mat.emission = EXIT_COLOR
+	for tile in dm.layout.exit_tiles():
+		if dm.layout.has_entrance() and tile == dm.layout.entrance_tile():
+			continue
+		var mi := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(0.7, 0.02, 0.7) * dm.TILE_SIZE
+		mi.mesh = box
+		mi.material_override = mat
+		mi.position = dm.tile_to_world(tile) + Vector3(0.0, 0.01, 0.0)
+		dm.add_child(mi)
 
 
 ## Minimal rendering of a demo room: one flat floor in a single piece, plus wall boxes around

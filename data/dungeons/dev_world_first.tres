@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DungeonConfig" format=3]
+
+[ext_resource type="Script" path="res://resources/dungeon_config.gd" id="1_dungeon"]
+[ext_resource type="Script" path="res://resources/dungeon_side_exit.gd" id="2_side"]
+
+[sub_resource type="Resource" id="Resource_side"]
+script = ExtResource("2_side")
+tile = Vector3i(4, 0, 5)
+unlocks = Array[StringName]([&"dev_world_bonus"])
+
+[resource]
+script = ExtResource("1_dungeon")
+id = &"dev_world_first"
+on_world_map = true
+open_from_start = true
+unlocks = Array[StringName]([&"dev_world_next"])
+side_exits = Array[ExtResource("2_side")]([SubResource("Resource_side")])
+decor_spots = Array[Vector3i]([Vector3i(0, 0, 6), Vector3i(4, 0, 2), Vector3i(0, 0, 9)])
+possible_species = Array[StringName]([&"ravbak", &"kalilk"])
+spawn_points = Array[Vector3i]([Vector3i(4, 0, 8), Vector3i(0, 0, 10), Vector3i(4, 0, 10)])
+initial_spawns = 1
+spawns_per_wave = 1
+spawn_interval_turns = 25
+rival_limit = 2

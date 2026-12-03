@@ -227,7 +227,18 @@ func level_link_needs_step_in() -> bool:
 	return false
 
 
-## Reset on entering a dungeon; this is what persistence between visits hangs off. No-op by
+## What this mechanism keeps from one visit of the dungeon to the next, as plain JSON values; empty
+## when it starts afresh. See `dungeon_state.gd`.
+func save_state() -> Dictionary:
+	return {}
+
+
+## Takes back what [method save_state] returned, on a mechanism just built.
+func restore_state(_state: Dictionary) -> void:
+	pass
+
+
+## Reset on entering a dungeon again, after [method restore_state]: what a new visit rearms. No-op by
 ## default.
 func reset_between_visits() -> void:
 	pass

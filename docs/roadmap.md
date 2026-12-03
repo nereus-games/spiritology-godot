@@ -60,17 +60,13 @@ trap after an effective dialogue — the rule is ours, the doc does not give one
 Larger pieces, each of which a handful of markers wait on. Roughly in order of how much they
 unblock.
 
-- **Leaving a dungeon, and navigating between scenes.** A devitalised duo now leaves the
-  dungeon, but for the scenario picker, standing in for a world map that does not exist; the
-  exit interaction is still unwired, and a secondary exit should unlock a bonus dungeon. The
-  title screen, the pause screen (the encounter's Menu
-  button is hidden until it exists) and boot's hand-off belong to the same piece.
-  (`exploration.gd`, `dungeon_layout.gd`, `encounter_ui.gd`, `boot.gd`)
-- **Dungeon state between visits.** `GameSession.dungeon_states` is saved and loaded but never
-  written: every entry is a first entry, so groups, examined decor and opened chests all reset.
-  The doc ("Exit + Reentry") wants rivals that had not disappeared to stay where they were,
-  initial spawns not to happen again, and periodic spawns to resume. (`exploration.gd`,
-  `examinable_decor.gd`)
+- **The scenes around the world map.** Leaving by an exit, the world map and the dungeon state
+  between visits are built (see architecture.md, *Leaving, the world map, and coming back*). The
+  title screen, the pause screen (the encounter's Menu button is hidden until it exists) and
+  boot's hand-off are not: the world map is reached from the scenario picker, and the map's MENU
+  button still leads there. Only three dev dungeons are on the map; a real dungeon joins it by a
+  `DungeonConfig` with `on_world_map`. A visit in progress is not saved, only what visits left.
+  (`encounter_ui.gd`, `boot.gd`, `hud_exploration.gd`)
 - **Dialogue.** Whether a Talk is "effective" is decided by a proxy — the species'
   `talker_chance`, which really describes how likely the *rival* is to open a conversation. The
   doc conditions Talk's rewards on an effective dialogue without giving the rule, and its drafts
@@ -126,8 +122,8 @@ unblock.
   (`encounter_manager.gd`). In a dungeon, agents arrive at hand-placed points on hand-set turns,
   take the shortest path to the player, and a corruptible agent delays them for a price that rises
   (`coal_vetch.gd`). What is left: the agent has no art, no species and no encounter of its own;
-  nothing keeps its state between visits (waits on *Dungeon state between visits*); the bribe has
-  no screen to choose the objects paid with; no dungeon declares arrivals yet, and the validator
+  a second visit restarts its arrivals and its price, since `dungeon_state.gd` does not keep them;
+  the bribe has no screen to choose the objects paid with; no dungeon declares arrivals yet, and the validator
   only checks their turns.
 - **PSY's consequences.** Built so far (`GameSession.psy_above`): the IFP bands, the narrow
   bridge, the width of spawn waves, rivals spawned by examined decor, and parts of every rung
@@ -160,8 +156,7 @@ unblock.
   Meditate shows every rival for 2 moves; and `sight.light_tiles`, `light_radius` and `light_box`
   light an area, which is what an NPC quest would call. Left: the NPC quests themselves, which
   need NPCs; drawing the dark (the renderer should ask `sight.tile_visible`; the rivals are
-  hidden and the mini-map keeps to what is seen or lit, but the 3D view is not darkened); lit areas
-  are not kept between visits, awaiting `GameSession.dungeon_states`; and the hearing cue is a
+  hidden and the mini-map keeps to what is seen or lit, but the 3D view is not darkened); and the hearing cue is a
   message only, with no sound. (`dungeon_sight.gd`)
 - **The QTE's finish.** Slick Merchant's Run Away is behind a working quick-time event
   (`qte.gd`, `encounter_qte_overlay.gd`), but a minimal one: no art, no sound, no controls page in
@@ -323,6 +318,16 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
 - **Opening the encyclopaedia.** From anywhere: the I key, an entry in the map's menu and a
   button in the encounter's corner (`TransitionManager.open_encyclopaedia`). It opens over what
   is on screen, which pauses beneath. Its look and place in the real menus are still to do.
+- **Leaving and coming back** (`dungeon_state.gd`, `world_map.gd`). The doc gives the rules for
+  rivals, spawns and decor; the rest is ours. Leaving is an action on any exit tile, the entrance
+  included, never automatic on stepping there. A devitalised duo unlocks nothing, even on an exit.
+  Chests, traps, paid gates, recycled litter and a consumed die keep their state (as their pages
+  already implied); a rearming trap rearms but stays visible (the "User Interface" page). A group
+  keeps its members and their state but not its chase, rest or afflictions. A group left on the
+  entrance tile moves next to it. Examined decor that finds no free `decor_spot` is simply gone. A
+  visit in progress is not saved: quitting mid-dungeon loses what happened in it. The Coal Vetch's
+  arrivals restart with each visit. The world map writes each path out of a dungeon under it,
+  in place of drawn paths.
 - **A linked elevator moves empty**, leaving whoever stands on it behind. The doc now describes
   linked elevators, but not who rides them (`elevator.gd`, `linked`).
 
@@ -341,7 +346,8 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   restarts the count. A refused Meditate (poison above 40) reveals nothing.
 - **A hidden rival still plays**, chases and starts encounters; walking into one unseen is an
   encounter like any other.
-- **A lit area** stays lit for the rest of the visit, in a dark dungeon of either kind.
+- **A lit area** stays lit for the rest of the visit, in a dark dungeon of either kind, and on
+  later visits.
 - **Afflictions in encounters** (`EncounterManager._disarrayed` and `_tick_afflictions`,
   `affliction_poison_round_interval`). The doc says an active disarray carries into the encounter,
   "each player action counting as a movement" with a 35 % or 100 % chance of being "a different

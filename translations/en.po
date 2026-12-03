@@ -144,6 +144,9 @@ msgstr "(variable)"
 msgid "UI_ACTION_ENCYCLOPAEDIA"
 msgstr "Encyclopaedia (I)"
 
+msgid "UI_ACTION_LEAVE"
+msgstr "Leave the dungeon"
+
 msgid "UI_ENCOUNTER_LOG"
 msgstr "LOG"
 
@@ -481,6 +484,15 @@ msgstr "A lone rival waits near the entrance, two groups appear on spawn points 
 msgid "DUNGEON_DEV_RIVALS_NAME"
 msgstr "Rival test room"
 
+msgid "DUNGEON_DEV_WORLD_FIRST_NAME"
+msgstr "First test dungeon"
+
+msgid "DUNGEON_DEV_WORLD_NEXT_NAME"
+msgstr "Next test dungeon"
+
+msgid "DUNGEON_DEV_WORLD_BONUS_NAME"
+msgstr "Bonus test dungeon"
+
 msgid "SCENARIO_DARK_TITLE"
 msgstr "In the Dark: sight of one tile"
 
@@ -516,6 +528,24 @@ msgstr "The Coal Vetch in a dungeon"
 
 msgid "SCENARIO_COAL_VETCH_DESC"
 msgstr "A corridor 20 tiles long. An agent arrives at the far end on turn 8, another on turn 20, and each walks the shortest path to you and takes 20 DEN from each of the duo. The corruptible agent stands by the corridor: face it to pay objects and delay the agents still to come; the price rises by one each time. In an encounter, Examine one rival repeatedly: an agent may appear, halving your Examine yield, and Steal can fail."
+
+msgid "SCENARIO_WORLD_FIRST_TITLE"
+msgstr "World map: first dungeon"
+
+msgid "SCENARIO_WORLD_FIRST_DESC"
+msgstr "The far end is the main exit, the mark on the side a secondary one. From the world map, leave and come back: what was opened stays so."
+
+msgid "SCENARIO_WORLD_NEXT_TITLE"
+msgstr "World map: next dungeon"
+
+msgid "SCENARIO_WORLD_NEXT_DESC"
+msgstr "A corridor with an exit at its far end."
+
+msgid "SCENARIO_WORLD_BONUS_TITLE"
+msgstr "World map: bonus dungeon"
+
+msgid "SCENARIO_WORLD_BONUS_DESC"
+msgstr "A small room with a chest and decor to examine."
 
 msgid "DUNGEON_DEV_DARK_NAME"
 msgstr "Dark test room"
@@ -1563,6 +1593,21 @@ msgstr "Encyclopaedia"
 
 msgid "UI_DEV_ENCYCLOPAEDIA_SAMPLE"
 msgstr "Encyclopaedia (sample progress)"
+
+msgid "UI_DEV_WORLD_MAP"
+msgstr "World map"
+
+msgid "UI_WORLD_MAP_TITLE"
+msgstr "World map"
+
+msgid "UI_WORLD_MAP_LOCKED"
+msgstr "???"
+
+msgid "UI_WORLD_MAP_PATH"
+msgstr "path to %s"
+
+msgid "UI_WORLD_MAP_BACK"
+msgstr "Back to the test scenarios"
 
 # Run Away's quick-time event. %s = the character who runs.
 msgid "UI_QTE_PROMPT"

@@ -192,6 +192,16 @@ func _deliver(loot: Array[StringName]) -> void:
 		_dungeon.post_message(tr("UI_CHEST_LOOT") % ", ".join(names))
 
 
+func save_state() -> Dictionary:
+	return {"opened": _opened, "revealed": revealed}
+
+
+func restore_state(state: Dictionary) -> void:
+	revealed = revealed or bool(state.get("revealed", false))
+	if bool(state.get("opened", false)):
+		_close()
+
+
 ## Opened chests stay opened between visits — no rearming. A choice left hanging, on the other
 ## hand, does not survive leaving the dungeon: the chest is intact again.
 func reset_between_visits() -> void:

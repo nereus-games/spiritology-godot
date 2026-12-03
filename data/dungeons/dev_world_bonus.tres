@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DungeonConfig" format=3]
+
+[ext_resource type="Script" path="res://resources/dungeon_config.gd" id="1_dungeon"]
+
+[resource]
+script = ExtResource("1_dungeon")
+id = &"dev_world_bonus"
+on_world_map = true
+bonus = true
+decor_spots = Array[Vector3i]([Vector3i(0, 0, 4), Vector3i(4, 0, 4)])

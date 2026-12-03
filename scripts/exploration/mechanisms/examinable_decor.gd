@@ -111,11 +111,5 @@ func _maybe_spawn_rivals(who: Node) -> void:
 		_dungeon.post_message(tr("UI_DECOR_RIVALS"))
 
 
-## Persistence between visits: unexamined decor keeps its place, examined decor disappears and
-## is replaced elsewhere, which the dungeon level handles. Here the state is simply kept.
-func reset_between_visits() -> void:
-	pass
-
-
 func _spawn_visual() -> void:
 	_add_marker(Color(0.7, 0.3, 0.7), 0.65, 0.3)  # thin magenta decor: a poster or a mark

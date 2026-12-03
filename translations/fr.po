@@ -143,6 +143,9 @@ msgstr "(variable)"
 msgid "UI_ACTION_ENCYCLOPAEDIA"
 msgstr "Encyclopédie (I)"
 
+msgid "UI_ACTION_LEAVE"
+msgstr "Quitter le donjon"
+
 msgid "UI_ENCOUNTER_LOG"
 msgstr "JOURNAL"
 
@@ -484,6 +487,15 @@ msgstr "Un rival seul attend près de l'entrée, deux groupes apparaissent sur d
 msgid "DUNGEON_DEV_RIVALS_NAME"
 msgstr "Salle de test des rivaux"
 
+msgid "DUNGEON_DEV_WORLD_FIRST_NAME"
+msgstr "Premier donjon d'essai"
+
+msgid "DUNGEON_DEV_WORLD_NEXT_NAME"
+msgstr "Donjon d'essai suivant"
+
+msgid "DUNGEON_DEV_WORLD_BONUS_NAME"
+msgstr "Donjon d'essai bonus"
+
 msgid "SCENARIO_DARK_TITLE"
 msgstr "Dans le noir : vue d'une case"
 
@@ -519,6 +531,24 @@ msgstr "La Coal Vetch en donjon"
 
 msgid "SCENARIO_COAL_VETCH_DESC"
 msgstr "Un couloir de 20 cases. Un agent arrive au fond au tour 8, un autre au tour 20, et chacun prend le plus court chemin vers toi et enlève 20 DEN à chacun du duo. L'agent corruptible se tient à côté du couloir : fais-lui face pour payer des objets et retarder les agents à venir ; le prix monte de un à chaque fois. En rencontre, examine plusieurs fois un même rival : un agent peut apparaître, divisant ton gain d'Examine par deux, et Voler peut échouer."
+
+msgid "SCENARIO_WORLD_FIRST_TITLE"
+msgstr "Carte principale : premier donjon"
+
+msgid "SCENARIO_WORLD_FIRST_DESC"
+msgstr "Au fond, la sortie principale ; la marque sur le côté est une sortie secondaire. Depuis la carte principale, sors puis reviens : ce qui a été ouvert le reste."
+
+msgid "SCENARIO_WORLD_NEXT_TITLE"
+msgstr "Carte principale : donjon suivant"
+
+msgid "SCENARIO_WORLD_NEXT_DESC"
+msgstr "Un couloir avec une sortie au fond."
+
+msgid "SCENARIO_WORLD_BONUS_TITLE"
+msgstr "Carte principale : donjon bonus"
+
+msgid "SCENARIO_WORLD_BONUS_DESC"
+msgstr "Une petite salle avec un coffre et un décor à examiner."
 
 msgid "DUNGEON_DEV_DARK_NAME"
 msgstr "Salle de test sombre"
@@ -1566,6 +1596,21 @@ msgstr "Encyclopédie"
 
 msgid "UI_DEV_ENCYCLOPAEDIA_SAMPLE"
 msgstr "Encyclopédie (progression d'exemple)"
+
+msgid "UI_DEV_WORLD_MAP"
+msgstr "Carte principale"
+
+msgid "UI_WORLD_MAP_TITLE"
+msgstr "Carte principale"
+
+msgid "UI_WORLD_MAP_LOCKED"
+msgstr "???"
+
+msgid "UI_WORLD_MAP_PATH"
+msgstr "chemin vers : %s"
+
+msgid "UI_WORLD_MAP_BACK"
+msgstr "Retour aux scénarios de test"
 
 # Run Away's quick-time event. %s = the character who runs.
 msgid "UI_QTE_PROMPT"

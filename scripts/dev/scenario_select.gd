@@ -12,6 +12,7 @@ const EditorLaunch := preload("res://scripts/dungeon/editor/dungeon_editor_launc
 const Util := preload("res://scripts/dungeon/editor/dungeon_editor_util.gd")
 const EXPLORATION := "res://scenes/exploration/exploration.tscn"
 const WORLD_MAP := "res://scenes/ui/world_map.tscn"
+const TITLE := "res://scenes/ui/title_screen.tscn"
 ## The dungeon editor: a dev tool, reached from here and from nowhere else.
 const DUNGEON_EDITOR := "res://scenes/dev/dungeon_editor.tscn"
 ## The encyclopaedia, until a menu exists to reach it from.
@@ -468,6 +469,10 @@ func _build_world_row() -> Control:
 			TransitionManager.change_scene(WORLD_MAP)
 	)
 	row.add_child(button)
+	var title := Button.new()
+	title.text = tr("UI_DEV_BACK_TO_TITLE")
+	title.pressed.connect(func() -> void: TransitionManager.change_scene(TITLE))
+	row.add_child(title)
 	return row
 
 

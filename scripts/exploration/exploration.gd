@@ -296,6 +296,9 @@ func _leave() -> void:
 	if get_tree().current_scene != self:
 		_left = false
 		return
+	# A game from the world map is saved each time the duo comes out of a dungeon.
+	if destination == WORLD_MAP:
+		SaveSystem.save_game()
 	process_mode = Node.PROCESS_MODE_DISABLED  # no step is taken during the fade
 	TransitionManager.change_scene(destination)
 

@@ -3,13 +3,13 @@
 ## dungeon it leaves from. A dungeon still locked is greyed, and a bonus one is hidden until a
 ## secondary exit unlocks it.
 ##
-## Built in code, like the other screens that have no art yet. DEV: until a title screen exists it
-## is reached from the scenario picker, and goes back there.
+## Built in code, like the other screens that have no art yet. Reached from the title screen, and
+## from the scenario picker for a dev run; its last button goes back to the title.
 extends Control
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := "res://scenes/exploration/exploration.tscn"
-const SCENARIO_SELECT := "res://scenes/dev/scenario_select.tscn"
+const TITLE := "res://scenes/ui/title_screen.tscn"
 
 const PATH_COLOR := Color(0.68, 0.70, 0.76)
 
@@ -49,7 +49,7 @@ func _ready() -> void:
 
 	var back := Button.new()
 	back.text = tr("UI_WORLD_MAP_BACK")
-	back.pressed.connect(func() -> void: TransitionManager.change_scene(SCENARIO_SELECT))
+	back.pressed.connect(func() -> void: TransitionManager.change_scene(TITLE))
 	box.add_child(back)
 	if first != null:
 		first.grab_focus.call_deferred()

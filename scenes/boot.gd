@@ -4,9 +4,7 @@
 ## data is already loaded by the [GameData] autoload, which initialises before this scene.
 extends Node
 
-## The test-scenario selection screen: the entry point while there is no title screen. It picks
-## which exploration scenario to launch. Temporary.
-const PLAY_SCENE := "res://scenes/dev/scenario_select.tscn"
+const PLAY_SCENE := "res://scenes/ui/title_screen.tscn"
 const EncyclopaediaRecent := preload("res://scripts/ui/encyclopaedia_recent.gd")
 
 
@@ -16,8 +14,6 @@ func _ready() -> void:
 	EncyclopaediaRecent.watch()
 	var has_save := SaveSystem.has_save()
 	print("[Boot] locale=%s, save=%s" % [TranslationServer.get_locale(), has_save])
-	# TODO: move on to title_screen.tscn once the title screen exists. For now, F5 lands in the
-	# test-scenario selection screen.
 	TransitionManager.change_scene(PLAY_SCENE)
 
 

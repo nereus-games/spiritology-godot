@@ -60,13 +60,13 @@ trap after an effective dialogue — the rule is ours, the doc does not give one
 Larger pieces, each of which a handful of markers wait on. Roughly in order of how much they
 unblock.
 
-- **The scenes around the world map.** Leaving by an exit, the world map and the dungeon state
-  between visits are built (see architecture.md, *Leaving, the world map, and coming back*). The
-  title screen, the pause screen (the encounter's Menu button is hidden until it exists) and
-  boot's hand-off are not: the world map is reached from the scenario picker, and the map's MENU
-  button still leads there. Only three dev dungeons are on the map; a real dungeon joins it by a
-  `DungeonConfig` with `on_world_map`. A visit in progress is not saved, only what visits left.
-  (`encounter_ui.gd`, `boot.gd`, `hud_exploration.gd`)
+- **The scenes around the world map.** Built: leaving by an exit, the world map, the dungeon state
+  between visits (see architecture.md, *Leaving, the world map, and coming back*), the title
+  screen boot leads to, and the pause menu over the map and over encounters. Left: the Objects
+  and Settings screens (listed greyed in the pause menu), the personality quiz a new game should
+  start with, and the save slots the doc's drafts imagine. Only three dev dungeons are on the map;
+  a real dungeon joins it by a `DungeonConfig` with `on_world_map`. (`title_screen.gd`,
+  `pause_menu.gd`)
 - **Dialogue.** Whether a Talk is "effective" is decided by a proxy — the species'
   `talker_chance`, which really describes how likely the *rival* is to open a conversation. The
   doc conditions Talk's rewards on an effective dialogue without giving the rule, and its drafts
@@ -403,6 +403,13 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   visit in progress is not saved: quitting mid-dungeon loses what happened in it. The Coal Vetch's
   arrivals restart with each visit. The world map writes each path out of a dungeon under it,
   in place of drawn paths.
+- **The title screen and the pause menu** (`title_screen.gd`, `pause_menu.gd`). The doc names
+  them and lists the pause entries, nothing more. One save slot, written on every exit from a
+  dungeon and when a new game starts; New game over a save asks for a second press. A new game's
+  duo is the scenario picker's, ravbak and razél by default, until the quiz exists. Escape opens
+  and closes the pause, so it no longer frees the cursor in exploration (the pause does). The
+  Monstropaedia entry opens the encyclopaedia. Leave The Gloom goes to the title screen, from an
+  encounter too, after a second confirmation, and loses what happened since the last exit.
 - **A linked elevator moves empty**, leaving whoever stands on it behind. The doc now describes
   linked elevators, but not who rides them (`elevator.gd`, `linked`).
 

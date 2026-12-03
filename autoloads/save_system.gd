@@ -5,6 +5,10 @@
 extends Node
 
 const SAVE_PATH := "user://spiritology_save.json"
+
+## Where the game is saved. A check points it elsewhere, so that it never touches the player's
+## save.
+var save_path := SAVE_PATH
 const SAVE_VERSION := 1
 
 
@@ -37,7 +41,7 @@ func save_game() -> Error:
 			"teammate": GameSession.get_eth(GameSession.PartySlot.TEAMMATE),
 		},
 	}
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file == null:
 		push_error("[SaveSystem] cannot write: %s" % FileAccess.get_open_error())
 		return FileAccess.get_open_error()
@@ -47,9 +51,9 @@ func save_game() -> Error:
 
 ## Reloads the session from disk. True if a save was actually loaded.
 func load_game() -> bool:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(save_path):
 		return false
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var file := FileAccess.open(save_path, FileAccess.READ)
 	if file == null:
 		push_error("[SaveSystem] cannot read: %s" % FileAccess.get_open_error())
 		return false
@@ -94,12 +98,12 @@ func load_game() -> bool:
 
 
 func has_save() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+	return FileAccess.file_exists(save_path)
 
 
 func delete_save() -> void:
-	if FileAccess.file_exists(SAVE_PATH):
-		DirAccess.remove_absolute(SAVE_PATH)
+	if FileAccess.file_exists(save_path):
+		DirAccess.remove_absolute(save_path)
 
 
 ## JSON only accepts String keys.

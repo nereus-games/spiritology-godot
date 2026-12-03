@@ -156,6 +156,45 @@ msgstr "JOURNAL"
 msgid "UI_ENCOUNTER_MENU"
 msgstr "MENU"
 
+msgid "UI_PAUSE_TITLE"
+msgstr "Pause"
+
+msgid "UI_PAUSE_RESUME"
+msgstr "Reprendre"
+
+msgid "UI_PAUSE_OBJECTS"
+msgstr "Objets"
+
+msgid "UI_PAUSE_SETTINGS"
+msgstr "Paramètres"
+
+msgid "UI_PAUSE_LEAVE"
+msgstr "Quitter le Terne"
+
+msgid "UI_PAUSE_LEAVE_WARNING"
+msgstr "Retour à l'écran-titre. La partie a été sauvegardée à ta dernière sortie de donjon : ce qui s'est passé depuis sera perdu."
+
+msgid "UI_PAUSE_LEAVE_WARNING_TEST"
+msgstr "Retour à l'écran-titre. Un scénario de test ne garde rien."
+
+msgid "UI_PAUSE_LEAVE_YES"
+msgstr "Quitter"
+
+msgid "UI_PAUSE_LEAVE_NO"
+msgstr "Rester"
+
+msgid "UI_TITLE_GAME"
+msgstr "Spiritology"
+
+msgid "UI_TITLE_SCENARIOS"
+msgstr "Scénarios de test"
+
+msgid "UI_TITLE_OVERWRITE"
+msgstr "Une partie est sauvegardée. Appuie encore sur Nouvelle partie pour la remplacer."
+
+msgid "UI_TITLE_LOAD_FAILED"
+msgstr "La sauvegarde n'a pas pu être lue."
+
 # Round number, pinned at the top of the log (stays put while scrolling). %d = number.
 # FR says "tour" for a round as for a turn; "ronde" is not the word.
 msgid "UI_ENCOUNTER_TURN"
@@ -977,7 +1016,7 @@ msgid "SCENARIO_MOVEMENT_TITLE"
 msgstr "Déplacement & regard"
 
 msgid "SCENARIO_MOVEMENT_DESC"
-msgstr "Salle vide avec piliers. Observe : fluidité du regard (souris), des rotations (Q/E) et du pas-à-pas (WASD). Échap libère le curseur."
+msgstr "Salle vide avec piliers. Observe : fluidité du regard (souris), des rotations (Q/E) et du pas-à-pas (WASD). Échap ouvre la pause, qui libère le curseur."
 
 msgid "SCENARIO_TRAPS_TITLE"
 msgstr "Pièges (poison · téléport · disarray)"
@@ -2167,6 +2206,9 @@ msgstr "Encyclopédie (progression d'exemple)"
 msgid "UI_DEV_WORLD_MAP"
 msgstr "Carte principale"
 
+msgid "UI_DEV_BACK_TO_TITLE"
+msgstr "Écran-titre"
+
 msgid "UI_WORLD_MAP_TITLE"
 msgstr "Carte principale"
 
@@ -2177,7 +2219,7 @@ msgid "UI_WORLD_MAP_PATH"
 msgstr "chemin vers : %s"
 
 msgid "UI_WORLD_MAP_BACK"
-msgstr "Retour aux scénarios de test"
+msgstr "Écran-titre"
 
 # Run Away's quick-time event. %s = the character who runs.
 msgid "UI_QTE_PROMPT"

@@ -72,11 +72,9 @@ func _on_facing_set(deg: float) -> void:
 	_recenter_pitch = true
 
 
-## Mouse look, from relative deltas, plus toggling the cursor.
+## Mouse look, from relative deltas. A click captures the cursor; Escape opens the pause menu,
+## which frees it.
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		_set_mouse_captured(Input.mouse_mode != Input.MOUSE_MODE_CAPTURED)
-		return
 	if _controller == null or _controller.input_locked:
 		return
 	if (

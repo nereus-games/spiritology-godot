@@ -1,6 +1,7 @@
 # What isn't built yet
 
-The source carries about 20 `TODO` markers, in some 17 files; `grep -rn TODO --include='*.gd' .` lists them.
+The source carries about 20 `TODO` markers, in some 18 files;
+`git grep -nw TODO -- '*.gd' ':!scripts/dev'` lists them.
 Scattered through the code they read like neglect; grouped, they are an accurate map of what
 the game still needs, and most of them are not debt at all — they are one system waiting on
 another.
@@ -110,7 +111,9 @@ unblock.
     by tool: expect rough edges. A save loses the comments written by hand in a `.map` file (use
     `note=`); `rules.cfg` is never rewritten but for the emerge tile, so waivers and spawn rules
     are edited by hand; a stranger's first dungeon is `New dungeon` in the Dungeons tab, untried.
-  - **The CI step that uploads the dungeon previews** (`dungeon-previews`) has never run on GitHub.
+  - **Holes cannot be declared** in a map file, as walls can: an outright hole, and with it the
+    endless fall that devitalises, exists only if code calls `mark_hole`, which only a check does.
+    (`dungeon_layout.gd`)
 - **Rivals carrying objects** is built (see *Decisions taken in code*). What is left: a rival's
   objects are not dropped when it is dissolved, and the design doc export says nothing of it.
   (`encounter_manager.gd`)
@@ -130,8 +133,8 @@ unblock.
   Accept. What is left: sounds for it (a hook only), art for the fragments, its controls page
   in the doc (TBD there); real icons and the pages'
   remaining sections (personality, environment, routine, the illustration carousel); the order
-  of the pages, which is by identifier meanwhile; and its place in the real menus, which do
-  not exist. The selector's starting species is remembered by `encyclopaedia_recent.gd`, not
+  of the pages, which is by identifier meanwhile; and the look of its way in from the menus.
+  The selector's starting species is remembered by `encyclopaedia_recent.gd`, not
   saved with the session.
 - **Forlorn rivals at spawn** are built: each member of a composed group (drawn, or from a
   preset composition; not a hand-placed fixed group) is Forlorn with `forlorn_chance`, 1 %,
@@ -167,7 +170,9 @@ unblock.
   (`psy_flee_*` in `balance.tres`; `RivalMember.talk_malus`, carried into the encounter by
   `encounter_state`, applied last in `EncounterManager._resolve_talk`). The malus is a
   placeholder reading: relative, not stacking, ignored whenever PSY is 10 or less at the time of
-  the Talk (the flag stays on the group), and aimed at a group, not at one rival.
+  the Talk (the flag stays on the group), and aimed at a group, not at one rival. The doc lists
+  "Talker chance is 10% less" as a bullet of its own, which may mean every rival: asked in a
+  comment on *Game Design* (2026-12-03), unanswered.
   Above 30: a rival's density is hidden in the encounter's turn order (Talk's IFP already drops
   to its top-tier row). Above 40: rivals have no cooldown turn on the map, a poisoned player
   cannot Meditate or use objects, in exploration or in encounters, with a warning
@@ -242,7 +247,8 @@ pages the doc has not given yet.
   waves widen above PSY 30 (`wave_psy_extra_groups`, +1), how many groups and
   how near "one or more groups nearby" is for examined decor (`decor_spawn_groups_max` and
   `decor_spawn_radius`; 2 and 4), and whether the spawn limit counts rival groups or
-  individuals (groups, in `DungeonConfig.rival_limit`; no dungeon sets it yet).
+  individuals (groups, in `DungeonConfig.rival_limit`; the figures set so far, 12 on the lake
+  and 2 in a dev dungeon, are ours).
 - The costume object, which has to be rethought: raising encounter odds and avoiding a second
   species fits neither spawning nor pursuit (commented 2026-10-21).
 - Species pages for *néarog* and *mazir*, listed in the doc's pools but absent from `data/`
@@ -413,9 +419,9 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   own chance of opening a dialogue (the rival tactics' talk chance), otherwise plays the tactics'
   scored draw among its abilities aimed at the examiner; with only one possible, that one. The
   reaction is not a turn and is not in the history.
-- **Opening the encyclopaedia.** From anywhere: the I key, an entry in the map's menu and a
-  button in the encounter's corner (`TransitionManager.open_encyclopaedia`). It opens over what
-  is on screen, which pauses beneath. Its look and place in the real menus are still to do.
+- **Opening the encyclopaedia.** Once it is held, from anywhere: the I key, an entry in the
+  map's menu and a button in the encounter's corner (`TransitionManager.open_encyclopaedia`). It
+  opens over what is on screen, which pauses beneath. Its look in the menus is still to do.
 - **Leaving and coming back** (`dungeon_state.gd`, `world_map.gd`). The doc gives the rules for
   rivals, spawns and decor; the rest is ours. Leaving is an action on any exit tile, the entrance
   included, never automatic on stepping there. A devitalised duo unlocks nothing, even on an exit.
@@ -540,6 +546,7 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   player's read off the `player` node and a group's handed to each member through
   `RivalBehavior.encounter_states`, so what the encounter uses up is used up on the map and
   nothing needs carrying back. Poison that runs out mid-encounter lifts the PSY rung 4 refusal.
+
 The exploration HUD's ability stack and notices (`exploration_ability_stack.gd`,
 `encyclopaedia_notices.gd`), where the doc's layout was not available to read:
 

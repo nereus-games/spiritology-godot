@@ -17,7 +17,7 @@ Requires **Godot 4.7**, and the binary is not on the PATH on the author's machin
 
 ```bash
 godot --path .                 # runs the game — the title screen; test scenarios from there
-./tools/run_checks.sh          # 50 headless regression checks, one per core (~15 s)
+./tools/run_checks.sh          # 57 headless regression checks, one per core (~15 s)
 ./tools/parse_check.sh         # parses every GDScript file, one per core (~15 s)
 ./tools/validate_dungeons.sh   # level-design rules on data/dungeons/<slug>/ (CI runs it)
 ./tools/dungeon_preview.sh dump|png|stats|walk <slug>   # look at a dungeon without playing it
@@ -122,8 +122,9 @@ collect.
 ## Adding things
 
 **A check** goes in `scripts/dev/<name>_check.gd` with a scene beside it; `run_checks.sh`
-picks up anything matching `scenes/dev/*_check.tscn`. Copy the conventions from
-`dieverting_check.gd`: `_check(cond, label)`, failures accumulated, `quit(0/1)` at the end.
+picks up anything matching `scenes/dev/*_check.tscn`. It extends
+`"res://scripts/dev/check_harness.gd"`, records with `_check(cond, label)` and ends with
+`_finish()`, which prints the verdict and quits with the code the runner reads.
 
 **Before refactoring anything, check it has a net.** That is the order the whole
 preparation followed, and it caught a formatter breaking a file within seconds. If the code

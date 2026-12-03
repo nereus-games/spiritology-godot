@@ -141,6 +141,21 @@ class FakePoisoned:
 
 func _check_minimap() -> void:
 	print("[mini-map]")
+	var here := Vector3i(5, 0, 5)
+	var spot: Vector2 = Minimap._tile_px(here, Vector2.ZERO, 0, 0)
+	var north: Vector2 = Minimap._tile_px(here + Vector3i(0, 0, -1), Vector2.ZERO, 0, 0)
+	var east: Vector2 = Minimap._tile_px(here + Vector3i(1, 0, 0), Vector2.ZERO, 0, 0)
+	_check(north.y < spot.y and north.x == spot.x, "north is up the map")
+	_check(east.x > spot.x and east.y == spot.y, "...and east to the right")
+	var middle := spot + Vector2.ONE * Minimap.TILE_PX * 0.5
+	_check(
+		Minimap.edge_bar(spot, Vector3i(0, 0, -1)).get_center().y < middle.y,
+		"a gate on the north edge is drawn on top"
+	)
+	_check(
+		Minimap.edge_bar(spot, Vector3i(1, 0, 0)).get_center().x > middle.x,
+		"...and one on the east edge on the right"
+	)
 	var frame := Vector2(170, 170)
 	var small: Vector2 = Minimap.map_origin(Vector2(55, 99), frame, Vector2.ZERO)
 	_check(small == (frame - Vector2(55, 99)) * 0.5, "a map that fits stays centred")

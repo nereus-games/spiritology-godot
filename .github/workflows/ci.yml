@@ -27,9 +27,15 @@ permissions:
   contents: read
 
 jobs:
-  checks:
-    name: Parsing and headless checks
+  godot:
+    name: "Godot: ${{ matrix.task }}"
     runs-on: ubuntu-latest
+    # The parse sweep and the checks share nothing but the Godot install, and each takes about
+    # as long as the other: on two runners, the slower one is the whole wait.
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [parse, checks]
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -64,19 +70,23 @@ jobs:
       # per core (JOBS in tools/lib.sh).
 
       - name: Parse every script
+        if: matrix.task == 'parse'
         run: ./tools/parse_check.sh
 
       - name: Headless checks
+        if: matrix.task == 'checks'
         run: ./tools/run_checks.sh
 
       # Every dungeon in data/dungeons/, on every push and pull request: a map that breaks a
       # level-design rule fails here, whoever touched it and however.
       - name: Validate the dungeons
+        if: matrix.task == 'checks'
         run: ./tools/validate_dungeons.sh
 
       # A picture of every dungeon, the validator's issues marked on it, for whoever reviews a
       # change to a map: download the dungeon-previews artifact.
       - name: Render the dungeon previews
+        if: matrix.task == 'checks'
         run: |
           set -euo pipefail
           for dir in data/dungeons/*/; do
@@ -85,6 +95,7 @@ jobs:
           done
 
       - name: Upload the dungeon previews
+        if: matrix.task == 'checks'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: dungeon-previews

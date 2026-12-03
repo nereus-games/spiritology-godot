@@ -249,11 +249,12 @@ func _refresh_actions() -> void:
 				&"leave", "UI_ACTION_LEAVE", Callable(_dungeon, "request_exit").bind(_player.tile)
 			)
 		)
-	actions.append(
-		ExplorationAction.new(
-			&"encyclopaedia", "UI_ACTION_ENCYCLOPAEDIA", Callable(self, "_open_encyclopaedia")
+	if GameSession.has_key_item(GameSession.KEY_ITEM_ENCYCLOPAEDIA):
+		actions.append(
+			ExplorationAction.new(
+				&"encyclopaedia", "UI_ACTION_ENCYCLOPAEDIA", Callable(self, "_open_encyclopaedia")
+			)
 		)
-	)
 	# The MENU entry is always there: the pause menu, as Escape opens it.
 	actions.append(
 		ExplorationAction.new(&"menu", "UI_ACTION_MENU", Callable(TransitionManager, "open_pause"))

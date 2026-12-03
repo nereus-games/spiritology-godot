@@ -95,6 +95,8 @@ func _check_target_labels(ui, m: EncounterManager) -> void:
 func _check_encyclopaedia_anywhere() -> void:
 	print("[encyclopaedia from anywhere]")
 	GameSession.reset()
+	# A reset duo starts without it; the lock itself is encyclopaedia_lock_check's.
+	GameSession.give_key_item(GameSession.KEY_ITEM_ENCYCLOPAEDIA)
 	var before := process_mode
 	var screen: Control = TransitionManager.open_encyclopaedia()
 	await get_tree().process_frame

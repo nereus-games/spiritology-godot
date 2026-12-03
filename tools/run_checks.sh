@@ -33,18 +33,23 @@ SILENT_FAILURES='SCRIPT ERROR|^ERROR:|Failed to load script|leaked at exit|still
 require_godot
 
 # Runs a command, killing it past $TIMEOUT seconds (macOS has no timeout(1)).
-# Returns 124 on expiry, as timeout(1) would.
+# Returns 124 on expiry, as timeout(1) would; any other death by signal (a crash) keeps its
+# own code, 128 + the signal.
 run_with_timeout() {
 	local out_file="$1"; shift
 	"$@" >"$out_file" 2>&1 &
 	local pid=$!
-	( sleep "$TIMEOUT"; kill -9 "$pid" 2>/dev/null ) 2>/dev/null &
+	# The watcher's output goes nowhere: its `sleep` would otherwise hold this script's stdout
+	# open for the whole timeout, and anything piped after the script would wait for it.
+	( sleep "$TIMEOUT"; kill -9 "$pid" 2>/dev/null ) >/dev/null 2>&1 &
 	local watcher=$!
 	# `wait` is silenced: when the watcher kills the process, the shell would announce
 	# "Killed: 9" right in the middle of the result line.
 	{ wait "$pid"; } 2>/dev/null; local code=$?
-	{ kill "$watcher"; wait "$watcher"; } 2>/dev/null
-	[[ $code -ge 128 ]] && return 124
+	local timed_out=1
+	kill -0 "$watcher" 2>/dev/null && timed_out=0
+	{ pkill -P "$watcher"; kill "$watcher"; wait "$watcher"; } 2>/dev/null
+	[[ $timed_out -eq 1 ]] && return 124
 	return $code
 }
 
@@ -88,6 +93,8 @@ for scene in "${scenes[@]}"; do
 	reason=""
 	if [[ $code -eq 124 ]]; then
 		reason="timed out after ${TIMEOUT}s (script not compiling? infinite loop?)"
+	elif [[ $code -ge 128 ]]; then
+		reason="crashed (signal $((code - 128)))"
 	elif [[ $code -ne 0 ]]; then
 		reason="return code $code"
 	elif grep -qE "$SILENT_FAILURES" "$out"; then

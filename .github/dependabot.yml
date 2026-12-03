@@ -1,0 +1,8 @@
+# Keeps the actions pinned by commit in ci.yml up to date: a pin nobody refreshes would
+# trade a moving tag for a stale one.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

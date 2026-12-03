@@ -10,6 +10,7 @@ const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const Chest := preload("res://scripts/exploration/mechanisms/chest.gd")
 const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
+const DevKeys := preload("res://scripts/ui/dev_keys.gd")
 
 ## The variety the rival-variety check forces: not one of the scenario's preset groups.
 const FORCED_SPECIES := &"jezal"
@@ -36,6 +37,7 @@ func _run_all() -> void:
 	await _check_hidden_things_in_rivals()
 	await _check_rival_vision()
 	await _check_encounter_frees_mouse()
+	await _check_release_gate()
 	print("")
 	if _fails.is_empty():
 		print("ALL OK")
@@ -181,3 +183,48 @@ func _check_encounter_frees_mouse() -> void:
 	)
 	TransitionManager._mouse_mode_before_encounter = before
 	await _teardown(ctx)
+
+
+## A release export behaves as DevKeys.forced = false: no F1 to F4, and no debug view to
+## start with, which would show what the encyclopaedia hides.
+func _check_release_gate() -> void:
+	print("[no development shortcut in a release export]")
+	DevKeys.forced = false
+	var ctx := await _setup(&"movement")
+	var hud = ctx.scene.get_node("HudExploration")
+	hud._unhandled_input(_key(KEY_F3))
+	_check(not hud._minimap.show_rival_vision, "F3 shows no rival vision")
+	TransitionManager.open_encounter([&"ravbak", &"razel"], [&"kalilk"])
+	await get_tree().process_frame
+	var ui = TransitionManager._encounter
+	_check(not ui._debug_view, "the encounter opens without the debug view")
+	ui._unhandled_input(_key(KEY_F1))
+	_check(not ui._debug_view, "F1 does not turn it on")
+	# Even with the view forced on, the keys that act on the encounter stay dead.
+	ui._debug_view = true
+	var log_before: String = ui._log.get_parsed_text()
+	ui._unhandled_input(_key(KEY_F4))
+	_check(ui._log.get_parsed_text() == log_before, "F4 does not offer to leave")
+	var rivals_before: int = ui._manager.rivals.size()
+	ui._unhandled_input(_key(KEY_F2))
+	_check(ui._manager.rivals.size() == rivals_before, "F2 pacifies no rival")
+	TransitionManager._encounter.finished.emit(&"fled", [])
+	await get_tree().process_frame
+	await _teardown(ctx)
+	var title = load("res://scenes/ui/title_screen.tscn").instantiate()
+	add_child(title)
+	_check(not title.buttons.has(&"scenarios"), "the title screen offers no scenario picker")
+	title.queue_free()
+	DevKeys.forced = true
+	title = load("res://scenes/ui/title_screen.tscn").instantiate()
+	add_child(title)
+	_check(title.buttons.has(&"scenarios"), "...which a debug build does offer")
+	title.queue_free()
+	DevKeys.forced = null
+
+
+func _key(keycode: Key) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.keycode = keycode
+	event.pressed = true
+	return event

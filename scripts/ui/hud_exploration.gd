@@ -21,6 +21,7 @@ const ExplorationAction := preload("res://scripts/exploration/exploration_action
 const ExplorationMinimap := preload("res://scripts/ui/exploration_minimap.gd")
 const AbilityStackView := preload("res://scripts/ui/exploration_ability_stack_view.gd")
 const EncyclopaediaNotices := preload("res://scripts/ui/encyclopaedia_notices.gd")
+const DevKeys := preload("res://scripts/ui/dev_keys.gd")
 
 ## The slots shown, in order: main character then teammate.
 const SLOTS: Array[GameSession.PartySlot] = [
@@ -392,8 +393,8 @@ func hide_balance() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _handle_stack_input(event):
 		return
-	# DEV, F3: the minimap shows what each rival sees. A raw key, as F1/F2 in the encounter.
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
+	# DEV, F3: the minimap shows what each rival sees.
+	if DevKeys.pressed(event, KEY_F3):
 		toggle_rival_vision()
 		get_viewport().set_input_as_handled()
 		return

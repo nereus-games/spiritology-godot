@@ -66,7 +66,9 @@ unblock.
   and Settings screens (listed greyed in the pause menu), the personality quiz a new game should
   start with, and the save slots the doc's drafts imagine. Only three dev dungeons are on the map;
   a real dungeon joins it by a `DungeonConfig` with `on_world_map`. (`title_screen.gd`,
-  `pause_menu.gd`)
+  `pause_menu.gd`) The dev scenario picker stays reachable from the title screen in a debug
+  build only, like F1 to F4 (`dev_keys.gd`); `scenario_catalog.gd` still lives in `scripts/dev/`
+  although exploration builds test scenarios from it, which keeps `scripts/dev/` out of no export.
 - **Dialogue.** Whether a Talk is "effective" is decided by a proxy — the species'
   `talker_chance`, which really describes how likely the *rival* is to open a conversation. The
   doc conditions Talk's rewards on an effective dialogue without giving the rule, and its drafts

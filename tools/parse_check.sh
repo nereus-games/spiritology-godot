@@ -47,9 +47,14 @@ failed=()
 total=0
 while IFS= read -r file; do
 	total=$((total + 1))
-	errors="$("$GODOT" --headless --path "$PROJECT_DIR" --check-only --script "res://$file" 2>&1 \
-		| grep -E 'Parse Error|Compile Error' \
-		| grep -vE "$ignore_re")"
+	output="$("$GODOT" --headless --path "$PROJECT_DIR" --check-only --script "res://$file" 2>&1)"
+	code=$?
+	errors="$(grep -E 'Parse Error|Compile Error' <<<"$output" | grep -vE "$ignore_re")"
+	# The return code alone cannot be trusted (the autoload false positives make it non-zero),
+	# but a signal can: a Godot that crashed parsed nothing, whatever it printed.
+	if [[ $code -ge 128 ]]; then
+		errors="Godot died with signal $((code - 128))"$'\n'"$(tail -5 <<<"$output")"
+	fi
 	if [[ -n "$errors" ]]; then
 		failed+=("$file")
 		echo "FAIL $file"

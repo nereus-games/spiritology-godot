@@ -7,6 +7,9 @@ extends Node
 
 const EncyclopaediaModel := preload("res://scripts/encyclopaedia/encyclopaedia_model.gd")
 
+## The key item that is the encyclopaedia itself ([member key_items]).
+const KEY_ITEM_ENCYCLOPAEDIA := &"encyclopaedia"
+
 ## PSY thresholds that decide how much IFP an action earns.
 const PSY_LOW := 10
 const PSY_HIGH := 30
@@ -191,6 +194,18 @@ var used_exploration_abilities: Dictionary = {}
 ## it is per visit and so is not worth saving. At a high PSY the teammate refuses the first
 ## action of that encounter.
 var first_encounter_pending := true
+
+## The story's key items the duo holds: id -> true. Not objects: they do not stack, are never
+## spent, and no screen lists them. The encyclopaedia ([constant KEY_ITEM_ENCYCLOPAEDIA]) is the
+## first: Shadako gives it early in the game, and a dungeon's `rules.cfg` can keep its rivals away
+## until then (`[conditions] rivals_require_item`). A new game starts with none; a save written
+## before key items existed loads as holding the encyclopaedia (see [SaveSystem]), so that a game
+## already under way plays as it did.
+var key_items: Dictionary = {}
+
+## The dungeon events that have already happened in this game: id (a String) -> true. Each happens
+## once per game; `dungeon_events.gd` reads and writes it.
+var fired_events: Dictionary = {}
 
 ## Inventory: object slug -> quantity. Objects stack, so they are counted rather than
 ## duplicated, and an entry reaching 0 is erased. No object is needed to finish the game.
@@ -630,6 +645,30 @@ func consume_object(object_id: StringName) -> bool:
 	return remove_object(object_id, 1)
 
 
+# --- Key items and dungeon events ---
+
+
+func has_key_item(item_id: StringName) -> bool:
+	return key_items.has(String(item_id))
+
+
+## Gives the duo a key item. True when it did not hold it yet.
+func give_key_item(item_id: StringName) -> bool:
+	if has_key_item(item_id):
+		return false
+	key_items[String(item_id)] = true
+	return true
+
+
+## How many visits of a dungeon have ENDED, as its saved state counts them; 0 before the first.
+## A state written before the count existed was written by at least one visit.
+func dungeon_visits(dungeon_id: StringName) -> int:
+	var state: Dictionary = dungeon_states.get(String(dungeon_id), {})
+	if state.is_empty():
+		return 0
+	return maxi(1, int(state.get("visits", 1)))
+
+
 # --- Exploration abilities: once per visit, refreshable ---
 
 
@@ -700,6 +739,8 @@ func reset() -> void:
 	exploration_examine_ifp.clear()
 	dungeon_states.clear()
 	unlocked_dungeons.clear()
+	key_items.clear()
+	fired_events.clear()
 	current_dungeon = &""
 	world_run = false
 	saves_on_exit = true

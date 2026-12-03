@@ -226,6 +226,9 @@ func _check_the_frozen_lake() -> void:
 			&"stairs": Stairs,
 			&"trap": Trap,
 		}
+		# `[spawn_at_entry] traps`: drawn on top of the map's own on the first visit.
+		if kind == &"trap":
+			wanted += int(plan.rule("spawn_at_entry", "traps", 0))
 		if scripts.has(kind):
 			_check(
 				_mechanisms(dm, scripts[kind]).size() == wanted,
@@ -246,7 +249,12 @@ func _check_the_frozen_lake() -> void:
 		if pocket.has(dm.tile_search.random_floor_tile(Vector3i(0, 0, 0))):
 			hits += 1
 	_check(hits == 0, "the lake: nothing teleports into the pocket")
-	_check(dm.config == null, "the lake: no config yet, so no group appears")
+	_check(dm.config != null, "the lake has a config")
+	_check(dm.config.spawn_points.size() == 14, "...whose 14 spawn points come from the map")
+	_check(
+		dm.rivals().size() == int(plan.rule("spawn_at_entry", "rivals", 0)),
+		"...and its groups at entry from rules.cfg, the dev picker holding the encyclopaedia"
+	)
 	# Water: laid, never walled off, and the emerge tile is F25 of floor 0.
 	_check(not plan.water_tiles.is_empty(), "the lake has water")
 	_check(

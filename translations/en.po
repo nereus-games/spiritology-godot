@@ -410,6 +410,11 @@ msgstr "Poison clouds your mind: you cannot make sense of this right now."
 msgid "UI_ACTION_BRIBE_AGENT"
 msgstr "Corrupt the agent"
 
+# A dungeon event (rules.cfg, [event.shadako_gives_encyclopaedia]): the duo receives the
+# encyclopaedia.
+msgid "EVENT_SHADAKO_GIVES_ENCYCLOPAEDIA"
+msgstr "Professor Shadako hands you the encyclopaedia."
+
 msgid "UI_VETCH_ARRIVES"
 msgstr "An agent of the Coal Vetch has arrived."
 
@@ -1018,6 +1023,27 @@ msgstr "an exit that cannot be reached from the entrance"
 
 msgid "UI_DEV_ISSUE_UNREACHABLE"
 msgstr "%d floor tile(s) cannot be reached from the entrance (from %s)"
+
+msgid "UI_DEV_ISSUE_LIFT_LINKED_SAFE"
+msgstr "a linked lift moves the platform at %s, which serves a safe area"
+
+msgid "UI_DEV_ISSUE_GATE_COST_NO_RATE"
+msgstr "a locked gate asks for %s, which has no rate at the %s tier"
+
+msgid "UI_DEV_ISSUE_GATE_COST_TIER"
+msgstr "a locked gate costs %d, but its tier asks %d"
+
+msgid "UI_DEV_ISSUE_EVENT_UNDEFINED"
+msgstr "the event area names '%s', which has no [event.%s] in rules.cfg"
+
+msgid "UI_DEV_ISSUE_EVENT_BAD_STEPS"
+msgstr "the event area's custom.event_steps is not a whole number: %s"
+
+msgid "UI_DEV_ISSUE_VETCH_TURNS_MISMATCH"
+msgstr "%d Coal Vetch arrival point(s) but %d turn(s) in [coal_vetch]"
+
+msgid "UI_DEV_ISSUE_ENTRY_TILES_SHORT"
+msgstr "%d decor and trap(s) to draw at entry but only %d free tile(s)"
 
 msgid "UI_DEV_RIVAL_SPECIES"
 msgstr "Rivals:"

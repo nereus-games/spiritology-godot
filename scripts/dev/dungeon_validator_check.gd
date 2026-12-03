@@ -25,6 +25,8 @@ func _ready() -> void:
 	_check_water()
 	_check_exits()
 	_check_waivers_and_rules()
+	_check_lifts_gates_and_entry()
+	_check_runtime_guardrails()
 	_check_committed_dungeons()
 	_finish()
 
@@ -65,6 +67,81 @@ func _has(floors: Array, code: String, rules: Dictionary = {}) -> bool:
 # --------------------------------------------------------------------------
 # Checks
 # --------------------------------------------------------------------------
+
+
+## The rules added with the entry rules: a linked lift serving a safe area, a locked gate's cost and
+## tier, the event areas, the Coal Vetch's turns, room for what is drawn at entry.
+func _check_lifts_gates_and_entry() -> void:
+	var grid := ["########", "#E....X#", "########"]
+	var lifts := "[tiles]\nC2 lift path=D2 linked=F2\nF2 lift path=E2 linked=C2\n"
+	var safe := "[zones]\nnook tags=safe rect=F2:F2\n"
+	_check(_has([_floor(0, grid, lifts + safe)], "LIFT_LINKED_SAFE"), "a lift linked to a safe one")
+	_check(not _has([_floor(0, grid, lifts)], "LIFT_LINKED_SAFE"), "...not without the safe area")
+	var gate := "[tiles]\nD2 gate type=locked edge=E tier=%s currency=%s%s\n"
+	_check(
+		_has([_floor(0, grid, gate % ["early", "spade", " cost=3"])], "GATE_COST_TIER"),
+		"a locked gate whose cost is not its tier's"
+	)
+	_check(
+		_has([_floor(0, grid, gate % ["late", "gold", ""])], "GATE_COST_NO_RATE"),
+		"a locked gate asking a currency with no rate"
+	)
+	var fair := _codes([_floor(0, grid, gate % ["late", "rune_stone", " cost=6"])])
+	_check(
+		not fair.has("GATE_COST_TIER") and not fair.has("GATE_COST_NO_RATE"),
+		"...and one whose cost is its tier's is fine"
+	)
+	var area := "[zones]\nhatch tags=event_area custom.event=foo custom.event_steps=%s rect=C2:D2\n"
+	var defined := {"event.foo": {"message": "X"}}
+	_check(_has([_floor(0, grid, area % "2")], "EVENT_UNDEFINED"), "an event rules.cfg lacks")
+	_check(
+		not _has([_floor(0, grid, area % "2")], "EVENT_UNDEFINED", defined),
+		"...defined, it is fine"
+	)
+	_check(
+		_has([_floor(0, grid, area % "four")], "EVENT_BAD_STEPS", defined),
+		"an event area whose steps are not a number"
+	)
+	var vetch := "[tiles]\nD2 special_spawn faction=coal_vetch\n"
+	var no_turns := _issues([_floor(0, grid, vetch)])
+	var warned := false
+	for i in no_turns:
+		warned = warned or i["code"] == "VETCH_TURNS_MISMATCH" and i["severity"] == "warning"
+	_check(warned, "a Coal Vetch point with no turn is a warning")
+	var two := {"coal_vetch": {"arrival_turns": [5, 9]}}
+	var one := {"coal_vetch": {"arrival_turns": [5]}}
+	_check(
+		_has([_floor(0, grid, vetch)], "VETCH_TURNS_MISMATCH", two),
+		"one point, two turns: an error"
+	)
+	_check(not _has([_floor(0, grid, vetch)], "VETCH_TURNS_MISMATCH", one), "...one each is fine")
+	_check(
+		_has([_floor(0, grid)], "ENTRY_TILES_SHORT", {"spawn_at_entry": {"traps": 50}}),
+		"more to draw at entry than free tiles"
+	)
+	_check(
+		not _has([_floor(0, grid)], "ENTRY_TILES_SHORT", {"spawn_at_entry": {"traps": 1}}),
+		"...and enough room is fine"
+	)
+
+
+## The three runtime guardrails that once waited for a validator now name its rules: no
+## `TODO(dungeon checker)` is left, and every code they cite is one the validator reports.
+func _check_runtime_guardrails() -> void:
+	var files := {
+		"res://scripts/exploration/mechanisms/stairs.gd": ["STAIRS_DESTINATION", "STAIRS_ABOVE"],
+		"res://scripts/exploration/bridge_crossing.gd": ["BRIDGE_NO_GAP", "BRIDGE_NO_WAY_BACK"],
+		"res://scripts/exploration/player_controller.gd": ["BOTTOMLESS_HOLE"],
+	}
+	for path in files:
+		var text := FileAccess.get_file_as_string(path)
+		var name: String = path.get_file()
+		_check(not text.contains("TODO(dungeon checker)"), "%s: no TODO(dungeon checker)" % name)
+		for code in files[path]:
+			_check(
+				text.contains("`%s`" % code) and Validator.MESSAGES.has(code),
+				"%s cites %s, a validator rule" % [path.get_file(), code]
+			)
 
 
 func _check_sound() -> void:

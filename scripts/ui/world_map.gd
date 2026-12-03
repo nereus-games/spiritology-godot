@@ -55,12 +55,18 @@ func _ready() -> void:
 		first.grab_focus.call_deferred()
 
 
-## The dungeons the map shows: all of them, except the bonus ones still locked.
+## The dungeons the map shows: all of them, except the bonus ones still locked. Those a test
+## scenario runs under come first, in the scenarios' order, then the real dungeons, built from their
+## map files, by id.
 func dungeons() -> Array:
-	var out: Array = []
+	var candidates: Array = []
 	for scenario in ScenarioCatalog.list():
-		var config: DungeonConfig = scenario.dungeon
-		if config == null or not config.on_world_map:
+		if scenario.dungeon != null:
+			candidates.append(scenario.dungeon)
+	candidates.append_array(ScenarioCatalog.real_dungeons())
+	var out: Array = []
+	for config in candidates:
+		if config == null or not config.on_world_map or out.has(config):
 			continue
 		if config.bonus and not GameSession.is_dungeon_unlocked(config):
 			continue

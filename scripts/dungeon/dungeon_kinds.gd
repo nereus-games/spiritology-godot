@@ -69,6 +69,9 @@ const KINDS := {
 			"two_sided": "bool",
 			"currency": "str",
 			"tier": "enum:early|late",
+			# Optional, checked against the tier's rate (`GATE_COST_TIER`); the price itself is
+			# always the tier's.
+			"cost": "int",
 			"meditations": "int",
 		},
 	},

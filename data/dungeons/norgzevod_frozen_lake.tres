@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="DungeonConfig" format=3]
+
+[ext_resource type="Script" path="res://resources/dungeon_config.gd" id="1_dungeon"]
+
+; The Norgzévod frozen lake's rules. The map files (data/dungeons/norgzevod_frozen_lake/) supply
+; what is left empty here: the rival spawn points, the Coal Vetch's arrival points (their turns are
+; in rules.cfg), the decor spots, and the groups at entry (rules.cfg, [spawn_at_entry] rivals).
+;
+; EVERY FIGURE BELOW IS A PLACEHOLDER until level design gives the lake's own:
+; - the species are the design doc's draft list for "Haut Norgzévod" (Level Design, "Draft Area",
+;   Possible Encounters), the lake being dungeon #1 of Norgzévod: ravbak and kalilk rare, jézal,
+;   podargolo and skorpis normal, none common;
+; - the spawn limit, the waves, the group sizes, DEN and ETH are ours: small groups at the early
+;   magnitude of GameSession.RIVAL_DEN_EARLY (50), a wave of one group every 30 turns, at most 12
+;   groups for the 14 spawn points;
+; - on the world map and open from the start: the doc makes the lake the first dungeon after the
+;   intro, which does not exist yet.
+[resource]
+script = ExtResource("1_dungeon")
+id = &"norgzevod_frozen_lake"
+on_world_map = true
+open_from_start = true
+possible_species = Array[StringName]([&"ravbak", &"kalilk", &"jezal", &"podargolo", &"skorpis"])
+rare_species = Array[StringName]([&"ravbak", &"kalilk"])
+rival_limit = 12
+spawns_per_wave = 1
+spawn_interval_turns = 30
+group_size_min = 1
+group_size_max = 2
+member_max_den_min = 40
+member_max_den_max = 60
+member_max_eth_min = 30
+member_max_eth_max = 50

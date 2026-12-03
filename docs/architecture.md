@@ -285,10 +285,11 @@ leaves the same way, unlocking nothing. Leaving goes to the world map, or to the
 for a test scenario, which keeps and unlocks nothing.
 
 **The world map** (`scripts/ui/world_map.gd`) is the doc's "mostly a menu": the dungeons with
-`on_world_map`, locked ones greyed, bonus ones hidden until unlocked, and under each open dungeon
-the opened paths out of it. It is reached from the scenario picker until a title screen exists. A
-dungeon is built by the test scenario whose `ScenarioData.dungeon` it is, with the session kept
-(`ScenarioCatalog.build(id, dm, true)`); `GameSession.current_dungeon` says which.
+`on_world_map` (test scenarios' first, then the real ones), locked ones greyed, bonus ones hidden
+until unlocked, and under each open dungeon the opened paths out of it. A dungeon is built by the
+test scenario whose `ScenarioData.dungeon` it is, with the session kept
+(`ScenarioCatalog.build(id, dm, true)`), or else from its map files (below);
+`GameSession.current_dungeon` says which.
 
 **Title screen and pause.** Boot leads to `scenes/ui/title_screen.tscn`: Continue loads the one
 save, New game starts one with the picker's duo, and a dev entry reaches the scenario picker. The
@@ -303,7 +304,29 @@ rearming trap rearms but stays seen, per the doc's UI page), gates paid or medit
 recycled litter, a consumed dieverting, lit tiles; and examinable decor, minus the examined
 pieces, each replaced by one of its type on a free `decor_spot`. A mechanism is found again by its
 script, tile and edge. Everything else is built afresh: elevators, cycling gates, crystals and
-dug ground rearm, as `reset_between_visits` already said.
+dug ground rearm, as `reset_between_visits` already said. The state also counts the visits (`visits`), keeps the traps
+drawn at entry (`drawn_traps`) and whether the traps, the decor and the initial rival spawns have
+happened yet, and the Coal Vetch's bribe count (`vetch_bribes`): its price goes on rising, while its
+arrivals start over each visit, "staying too long" being counted from the start of the visit.
+
+**Entering a dungeon from its map files.** A world-map dungeon with no test scenario is built by
+`DungeonLoader.build(id, dm, true)`, keeping the session, and the world map lists it once its
+`DungeonConfig` has `on_world_map` (the frozen lake is the first). The plan stays on the manager
+(`DungeonManager.plan`), and three things read it as the scene starts:
+
+- `dungeon_entry.gd`, the `[spawn_at_entry]` and `[conditions]` of `rules.cfg`: traps drawn on the
+  first visit, examinable decor from the visit the conditions allow, on free reachable floor (never
+  the entrance, an exit, a safe area, a placement, a staircase's ends, water's way out); and whether
+  rivals may spawn, read live each turn (`rivals_require_item`). The initial spawns happen at the
+  first entry where rivals are allowed (`visit.populated`), waves whenever they are.
+- `dungeon_events.gd`, the `event_area` zones and the `[event.<id>]` sections: an event happens
+  once per game, on the Nth step after the step that first entered its area (a step changes tile;
+  turning on the spot does not count), gives its key item and shows its message on the HUD banner.
+  One that would give an item already held does not happen.
+- the dungeon's `DungeonConfig`, completed from the map by the loader (see data-model.md).
+
+`DungeonManager.visit` carries the visit number and what has been drawn so far;
+`DungeonState.visit_record` makes it from the saved state.
 
 ## The encyclopaedia screens
 

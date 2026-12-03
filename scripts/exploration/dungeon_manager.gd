@@ -101,6 +101,19 @@ var sight = DungeonSight.new(self)
 ## for a room built by hand with no such rules, as most test scenarios are.
 var config: DungeonConfig
 
+## The plan of the map files the dungeon was built from (`dungeon_plan.gd`): its zones and its
+## `rules.cfg`, which the entry rules and the events read. Null for a dungeon built by code.
+var plan = null
+
+## What this visit is and what has been drawn so far, kept between visits by `dungeon_state.gd`:
+## `number` (1 for the first visit), `traps` (the traps drawn at entry, `{tile, type}`),
+## `traps_drawn`, `decor_drawn` and `populated` (whether the initial rival spawns have happened).
+var visit: Dictionary = {"number": 1}
+
+## The Coal Vetch's director for this visit (`coal_vetch.gd`), or null. Its bribe count is kept
+## between visits.
+var coal_vetch = null
+
 # Occupancy: tile:Vector3i -> Node (a rival). The player does NOT occupy a tile — stepping
 # onto an occupied one starts an encounter instead.
 var _occupants: Dictionary = {}

@@ -155,11 +155,25 @@ A `DungeonConfig` says how rival groups appear, and every figure is per dungeon:
 | `on_world_map` / `open_from_start` / `bonus` | listed on the world map; enterable from a new game; hidden there until unlocked |
 | `unlocks` | what leaving by the main exit unlocks: every exit of the layout but the entrance and the side exits |
 | `side_exits` | `DungeonSideExit` — a `tile` and its own `unlocks`: the doc's secondary exits, towards bonus dungeons |
-| `decor_spots` | where a new examinable decor may stand on a later visit, in place of one that was examined |
+| `decor_spots` | where a new examinable decor may stand on a later visit, in place of one that was examined; from the map's free tiles when empty |
 
 A `RivalGroupData` lists `RivalMemberData` — a species, a maximum DEN and ETH — as
 sub-resources of the dungeon file. The integrity check refuses rules that cannot spawn;
 geometry_check, spawn tiles that are not floor.
+
+A dungeon that also has map files (`data/dungeons/<id>/`) leaves to them whatever its config
+leaves empty: the loader fills `spawn_points` from the map's `rival_spawn` points,
+`coal_vetch_arrivals` from its `special_spawn faction=coal_vetch` points (their turns are
+`rules.cfg`'s `[coal_vetch] arrival_turns`, in the points' reading order), `decor_spots` from the
+free tiles the entry draws on, and sets `initial_spawns` from `[spawn_at_entry] rivals` when it is
+written. The frozen lake's config (`norgzevod_frozen_lake.tres`) holds only species and limits, all
+of them placeholders said so in its comments.
+
+The session keeps the story's **key items** (`GameSession.key_items`, the encyclopaedia so far)
+and the **dungeon events** that have happened (`fired_events`). A new game starts with neither; a
+save from before key items loads as holding the encyclopaedia, so a game under way plays on as it
+did. Each dungeon's saved state also counts its visits (`visits`, read by
+`GameSession.dungeon_visits`).
 
 ## Objects
 

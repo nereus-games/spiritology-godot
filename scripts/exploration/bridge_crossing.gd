@@ -178,10 +178,10 @@ func fall_off(player) -> void:
 	if not _dungeon.layout.has_drop(from_tile):
 		# Nothing below: the bridge spans no gap at all, which is incomplete level design. Catch
 		# yourself on the plank rather than vanishing.
-		## TODO(dungeon checker): the design doc requires a narrow bridge to ALWAYS span a floor,
-		## with a way back up before the bridge (unless the fall devitalises). Nothing checks that
-		## on a real dungeon — only the dev scenario is verified, by `geometry_check`. Revisit
-		## when a dungeon validator exists; until then, this runtime guardrail.
+		# The design doc requires a narrow bridge to ALWAYS span a floor, with a way back up. The
+		# dungeon validator checks it on every map file (`BRIDGE_NO_GAP`, `BRIDGE_NO_WAY_BACK`,
+		# `WATER_NO_WAY_BACK`); `geometry_check` does for the dev scenario. This stays as the
+		# runtime guardrail for a dungeon built by code, which no validator reads.
 		push_warning("[Exploration] Fall off the bridge at %s: no floor below." % from_tile)
 		player.teleport_to(from_tile)
 		return

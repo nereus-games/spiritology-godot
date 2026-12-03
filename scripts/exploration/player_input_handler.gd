@@ -21,9 +21,11 @@ extends Node
 
 const CameraRig := preload("res://scripts/exploration/camera_rig.gd")
 const PlayerController := preload("res://scripts/exploration/player_controller.gd")
+const GameSettings := preload("res://scripts/ui/game_settings.gd")
 
 @export var move_repeat_delay := 0.22
-## Mouse sensitivity, in degrees per pixel moved.
+## Mouse sensitivity, in degrees per pixel moved, before the player's own factor from the settings
+## ([method GameSettings.look_factor]).
 @export var mouse_sensitivity := 0.14
 @export var pitch_min := -60.0
 @export var pitch_max := 60.0
@@ -94,12 +96,19 @@ func _unhandled_input(event: InputEvent) -> void:
 ## never mid-step, as in the prototype.
 func _apply_mouse_look(relative: Vector2) -> void:
 	relative = _disarrayed_mouse(relative)
+	var sensitivity := look_sensitivity()
 	if _controller.is_at_rest():
 		# Mouse right (relative.x > 0) means looking right, which decreases yaw.
-		_yaw_offset -= relative.x * mouse_sensitivity
+		_yaw_offset -= relative.x * sensitivity
 	if not _recenter_pitch:
 		# Mouse up (relative.y < 0) means looking up, which increases pitch.
-		_pitch = clampf(_pitch - relative.y * mouse_sensitivity, pitch_min, pitch_max)
+		_pitch = clampf(_pitch - relative.y * sensitivity, pitch_min, pitch_max)
+
+
+## Degrees per pixel: the tuned sensitivity times the player's factor. Read on every motion, so a
+## change in the settings applies at once.
+func look_sensitivity() -> float:
+	return mouse_sensitivity * GameSettings.look_factor()
 
 
 ## Disarray applied to free look (the design doc's Disarray trap).

@@ -295,6 +295,27 @@ save, New game starts one with the picker's duo, and a dev entry reaches the sce
 `pause` key (Escape) or a MENU button opens `pause_menu.gd` through `TransitionManager.open_pause`,
 over the map or the encounter, which stop beneath it as they do under the encyclopaedia.
 
+**The screens over the game.** The encyclopaedia, Objects, Settings, the team view and the
+dungeon map open full screen through one door, `TransitionManager.open_screen`: one at a time,
+over what is on screen, which pauses beneath until the screen emits `closed`. The four plain ones
+inherit `scripts/ui/menu_screen.gd` (background, title, body, hint, cancel to close). A screen
+chosen from a pause entry goes back to the pause on closing, the cursor on that entry; the
+encyclopaedia, reached from anywhere, goes back to the game.
+- `objects_screen.gd`, from the pause while exploring: the inventory, Use on what exploration can
+  use. It goes through `ExplorationObjects.try_use`, the action menu's own way, which holds the
+  PSY-40 poison refusal.
+- `settings_screen.gd`, from the title screen and the pause: language, master volume, mouse look
+  factor, fullscreen. The values live in `game_settings.gd` (static), in `user://settings.cfg`
+  apart from the save, read and applied by the boot scene; the mouse look reads its factor on
+  every motion.
+- `team_screen.gd` (pause entry, physical T) and `dungeon_map_screen.gd` (pause entry, physical C)
+  while exploring. The map is the mini-map's own drawing (`exploration_minimap.gd`, `fit_to_frame`),
+  so it follows the same visibility rules. Both are `poison_gated`: above PSY 40 a poisoned player
+  gets the warning instead, through `GameSession.psy_forbids_while_poisoned`, like the
+  encyclopaedia.
+
+`screenshot.tscn` takes `menu:<pause|objects|settings|team|map>` as its view to capture one.
+
 **Dungeon state between visits** (`dungeon_state.gd`), into `GameSession.dungeon_states`, as JSON.
 `capture` on leaving, `restore` over the freshly built dungeon on the next visit, before anything
 is drawn. Kept: rival groups where they stood, members and all (one left on the entrance moves

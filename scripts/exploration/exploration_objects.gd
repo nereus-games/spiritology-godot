@@ -11,6 +11,9 @@ extends RefCounted
 ## DEN given back when a HEAL_DEN object carries no magnitude. Placeholder.
 const DEFAULT_HEAL := 20
 
+## What [method try_use] did.
+enum Outcome { USED, REFUSED, FAILED }
+
 
 static func usable_in_exploration(effect: int) -> bool:
 	return (
@@ -22,6 +25,16 @@ static func usable_in_exploration(effect: int) -> bool:
 			GameEnums.ObjectEffect.DISGUISE,
 		]
 	)
+
+
+## The one way the player uses an object in exploration, from the action menu or the Objects
+## screen: refused, with the warning, while the PSY ladder forbids objects (PSY above 40 and
+## poisoned); otherwise [method use_object].
+static func try_use(object_id: StringName, ctx) -> Outcome:
+	if ctx.poison_forbids_actions():
+		ctx.refuse_poisoned_action()
+		return Outcome.REFUSED
+	return Outcome.USED if use_object(object_id, ctx) else Outcome.FAILED
 
 
 ## Uses an object during exploration: applies its effect through `ctx` and consumes it only if

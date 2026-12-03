@@ -40,6 +40,8 @@ var show_rival_vision := false
 
 var _dungeon
 var _player
+## What the map was last drawn from; see [method _view_state].
+var _drawn_state: Array = []
 
 
 func _ready() -> void:
@@ -52,7 +54,30 @@ func _process(_delta: float) -> void:
 		_dungeon = get_tree().get_first_node_in_group("dungeon")
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player")
-	queue_redraw()
+	# Drawn again only when something it shows may have changed: every tile of every storey is
+	# a rectangle, which costs a real share of the frame on a dungeon of a few hundred tiles.
+	var state := _view_state()
+	if state != _drawn_state:
+		_drawn_state = state
+		queue_redraw()
+
+
+## Draws again on the next frame, whatever the state says: for a change it cannot see, such as a
+## mechanism spent by an action that took no turn.
+func refresh() -> void:
+	_drawn_state = []
+
+
+## Everything the drawing depends on: where the player stands and faces, the turn (rivals,
+## mechanisms, light and sight all move with it), the debug view and the frame's size.
+func _view_state() -> Array:
+	var state: Array = [show_rival_vision, size]
+	if _dungeon != null:
+		state.append(_dungeon.turn_count)
+	if is_instance_valid(_player):
+		state.append(_player.tile)
+		state.append(snappedf(_player.rotation.y, 0.01))
+	return state
 
 
 func _draw() -> void:

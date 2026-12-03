@@ -414,9 +414,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("interact"):
 		_action_menu.confirm()
 		# The state may have changed — a tile dug, a gateway opened, an ability spent — so
-		# refresh.
+		# refresh, the map included.
 		if _dungeon != null and _player != null:
 			_refresh_actions()
+		_minimap.refresh()
 		get_viewport().set_input_as_handled()
 
 

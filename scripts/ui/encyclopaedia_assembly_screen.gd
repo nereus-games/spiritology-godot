@@ -327,7 +327,7 @@ func _dress() -> void:
 			mark = FragmentView.Mark.SELECTED
 		elif logic.cursor == id and logic.selected == null:
 			mark = FragmentView.Mark.CURSOR
-		view.dress(f.damaged, f.stain, logic.desk.group_of(id).size() > 1, mark)
+		view.dress(f.damaged, f.stain, logic.desk.is_bonded(id), mark)
 		view.z_index = 5 if held_group.has(id) else (1 if logic.cursor == id else 0)
 	var arranged: int = logic.desk.arranged_count()
 	_summary.text = tr("UI_ASSEMBLY_SUMMARY") % [arranged, Logic.PAGE_FRAGMENTS, _percent()]

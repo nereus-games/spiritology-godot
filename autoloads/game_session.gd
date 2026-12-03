@@ -177,6 +177,9 @@ var current_dungeon: StringName = &""
 ## Is a game started from the world map under way? A test scenario overwrites the session, and ends
 ## it.
 var world_run := false
+## Whether leaving a dungeon saves the game. False for a world run the dev scenario picker started:
+## that one is not the player's game, and must never be written over it.
+var saves_on_exit := true
 
 ## Exploration abilities already spent this dungeon visit. Each is usable ONCE per visit;
 ## the litter's Recycle action refreshes one at random, a refresh crystal refreshes all.
@@ -699,6 +702,7 @@ func reset() -> void:
 	unlocked_dungeons.clear()
 	current_dungeon = &""
 	world_run = false
+	saves_on_exit = true
 	used_exploration_abilities.clear()
 	first_encounter_pending = true
 	inventory.clear()

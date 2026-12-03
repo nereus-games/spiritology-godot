@@ -5,11 +5,11 @@
 extends Node
 
 const SAVE_PATH := "user://spiritology_save.json"
+const SAVE_VERSION := 1
 
 ## Where the game is saved. A check points it elsewhere, so that it never touches the player's
 ## save.
 var save_path := SAVE_PATH
-const SAVE_VERSION := 1
 
 
 ## Writes the current session to disk. Returns OK or an error code.

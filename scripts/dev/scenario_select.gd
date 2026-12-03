@@ -470,6 +470,8 @@ func _build_world_row() -> Control:
 				GameSession.teammate = ScenarioCatalog.teammate_species
 				GameSession.psy_score = ScenarioCatalog.psy_score
 				GameSession.world_run = true
+				# Not the player's game: it must never be saved over theirs.
+				GameSession.saves_on_exit = false
 			TransitionManager.change_scene(WORLD_MAP)
 	)
 	row.add_child(button)

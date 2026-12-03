@@ -59,6 +59,7 @@ class UnseenGroup:
 	## `rival_member.gd` instances, as on a group of the map.
 	var members: Array = []
 
+
 var active := false
 
 var _dungeon

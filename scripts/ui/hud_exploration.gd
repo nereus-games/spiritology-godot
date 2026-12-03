@@ -241,6 +241,11 @@ func _refresh_actions() -> void:
 		return
 	var contextual := _dungeon.actions_for(_player.tile, _player.facing_delta(), _player)
 	var actions: Array = _extra_actions.combine(contextual)
+	actions.append(
+		ExplorationAction.new(
+			&"encyclopaedia", "UI_ACTION_ENCYCLOPAEDIA", Callable(self, "_open_encyclopaedia")
+		)
+	)
 	# The MENU button is always there. DEV: it goes back to the scenario selection.
 	actions.append(
 		ExplorationAction.new(&"menu", "UI_ACTION_MENU", Callable(self, "_open_scenario_select"))
@@ -341,6 +346,11 @@ func toggle_rival_vision() -> void:
 	show_message(
 		tr("UI_DEV_RIVAL_VISION_ON" if _minimap.show_rival_vision else "UI_DEV_RIVAL_VISION_OFF")
 	)
+
+
+## The encyclopaedia, over the map. Its key, `open_encyclopaedia`, does the same from anywhere.
+func _open_encyclopaedia() -> void:
+	TransitionManager.open_encyclopaedia()
 
 
 ## DEV: back to the scenario selection screen, from the MENU button.

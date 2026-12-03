@@ -30,6 +30,7 @@ func _run_all() -> void:
 	_check_namesakes()
 	await _check_gains_order()
 	_check_minimap()
+	await _check_encyclopaedia_anywhere()
 	print("")
 	if _fails.is_empty():
 		print("ALL OK")
@@ -76,9 +77,11 @@ func _check_gains_order() -> void:
 	)
 	var entry = TimelineEntry.new()
 	add_child(entry)
-	entry._fill(me, true, false, GameEnums.Energy.HEAT, 1, false)
+	entry._fill(me, true, false, GameEnums.Energy.HEAT, true, false)
+	_check(entry._name_label.text == me.display_name(), "a cell carries the name alone")
 	_check(entry._initial.visible and entry._initial.text == "G", "no artwork: the initial shows")
-	entry._fill(m.all_rivals[0], true, false, GameEnums.Energy.HEAT, 2, false)
+	entry._fill(m.all_rivals[0], true, false, GameEnums.Energy.HEAT, true, false)
+	_check(not ui._target_label(me).contains("·"), "a target carries no turn number")
 	_check(not entry._initial.visible, "with artwork it does not")
 	entry.free()
 	_check_target_labels(ui, m)
@@ -97,6 +100,43 @@ func _check_target_labels(ui, m: EncounterManager) -> void:
 	_check(not ui._target_label(rival).contains("DEN"), "...not above PSY 30")
 	_check(ui._target_label(m.all_players[0]).contains("DEN"), "a player's always is")
 	GameSession.psy_score = 0
+
+
+## The encyclopaedia opens over any scene, pausing it, and closes back to it.
+func _check_encyclopaedia_anywhere() -> void:
+	print("[encyclopaedia from anywhere]")
+	GameSession.reset()
+	var before := process_mode
+	var screen: Control = TransitionManager.open_encyclopaedia()
+	await get_tree().process_frame
+	_check(screen != null and screen.is_inside_tree(), "it opens over the scene")
+	_check(process_mode == Node.PROCESS_MODE_DISABLED, "...which is paused")
+	_check(TransitionManager.open_encyclopaedia() == null, "...and does not open twice")
+	screen._close()
+	await get_tree().process_frame
+	_check(process_mode == before, "closing gives the scene back")
+	var player := FakePoisoned.new()
+	player.add_to_group("player")
+	add_child(player)
+	GameSession.psy_score = 45
+	screen = TransitionManager.open_encyclopaedia()
+	await get_tree().process_frame
+	_check(screen.poisoned and screen.is_forbidden(), "a poisoned player above 40 is refused")
+	TransitionManager.close_encyclopaedia()
+	player.free()
+	GameSession.psy_score = 0
+
+
+class FakePoison:
+	extends RefCounted
+
+	func has_poison() -> bool:
+		return true
+
+
+class FakePoisoned:
+	extends Node
+	var affliction := FakePoison.new()
 
 
 func _check_minimap() -> void:

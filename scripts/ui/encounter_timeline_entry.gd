@@ -148,18 +148,18 @@ func _make_pill(color: Color) -> Label:
 ##
 ## `hide_den` blanks the DEN badge: see [method EncounterUI._hides_den].
 ##
-## `rank` is only set in the debug view, where it labels EVERY cell "2. ravbak". In game
-## only the active cell carries a name, as in the mockup — but testing needs the whole
-## order readable at a glance.
+## `named` is set in the debug view, where EVERY cell carries its name: testing needs the whole
+## order readable at a glance. In game only the active one does, as in the mockup. No place in
+## the order is written: the row shows it, and a number belongs to the name ("ravbak 2").
 func setup(
 	individual: EncounterIndividual,
 	known: bool,
 	active: bool,
 	weakness: GameEnums.Energy,
-	rank: int = 0,
+	named: bool = false,
 	hide_den: bool = false
 ) -> void:
-	_fill(individual, known, active, weakness, rank, hide_den)
+	_fill(individual, known, active, weakness, named, hide_den)
 	_weight_label.text = weight_text(individual)
 	# The cell takes the room its body needs; the body sits at its top left unless sliding.
 	custom_minimum_size = _body.get_combined_minimum_size()
@@ -220,7 +220,7 @@ func _fill(
 	known: bool,
 	active: bool,
 	weakness: GameEnums.Energy,
-	rank: int,
+	named: bool,
 	hide_den: bool
 ) -> void:
 	var side := SIZE_ACTIVE if active else SIZE_IDLE
@@ -239,12 +239,8 @@ func _fill(
 	frame_box.set_corner_radius_all(4)
 	_frame.add_theme_stylebox_override("panel", frame_box)
 
-	if rank > 0:
-		_name_label.text = "%d. %s" % [rank, individual.display_name()]
-		_name_label.visible = true
-	else:
-		_name_label.text = individual.display_name() if active else ""
-		_name_label.visible = active
+	_name_label.visible = named or active
+	_name_label.text = individual.display_name() if _name_label.visible else ""
 
 	# A player's numbers are always readable; a rival's depend on the encyclopaedia. The
 	# badges stay, empty, so that the cell does not shift when they appear.

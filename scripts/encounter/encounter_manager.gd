@@ -856,7 +856,9 @@ func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) 
 		for t in _talents:
 			if t.owner == individual and t.wants_reuse(self, individual, ability):
 				individual.clear_used(ability)
-				note_talent(_tr("LOG_TALENT_REUSE") % [individual.display_name(), ability.id])
+				note_talent(
+					_tr("LOG_TALENT_REUSE") % [individual.display_name(), tr(ability.name_key())]
+				)
 				break
 	# Examine Weakness (gélmi): information gleaned whenever a weakness is struck.
 	for target in touched:

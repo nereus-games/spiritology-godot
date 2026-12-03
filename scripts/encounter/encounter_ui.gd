@@ -175,6 +175,13 @@ func begin(
 
 	_log_button.pressed.connect(_toggle_log)
 	_log_button.text = tr("UI_ENCOUNTER_LOG")
+	var encyclopaedia := Button.new()
+	encyclopaedia.name = "EncyclopaediaButton"
+	encyclopaedia.flat = true
+	encyclopaedia.focus_mode = Control.FOCUS_NONE
+	encyclopaedia.text = tr("UI_ACTION_ENCYCLOPAEDIA").to_upper()
+	encyclopaedia.pressed.connect(func(): TransitionManager.open_encyclopaedia())
+	_log_button.get_parent().add_child(encyclopaedia)
 	# MENU will open the encounter pause — Monstropaedia, Settings, Leave The Gloom. None of
 	# those screens exists, and the button is HIDDEN until they do. It used to jump straight to
 	# the scenario picker, but an encounter is only ever left for exploration; the picker is
@@ -256,7 +263,7 @@ func _refresh_timeline() -> void:
 			_knows(individual),
 			individual == _acting_individual,
 			individual.active_weakness(position),
-			(i + 1) if _debug_view else 0,
+			_debug_view,
 			_hides_den(individual)
 		)
 	if reordered:
@@ -670,24 +677,13 @@ func _show_targets(title: String, targets: Array, make_action: Callable, on_back
 	_menu.focus_first_option()
 
 
-## A target as the lists show it: its name, and its DEN where the turn order shows it too (a rival
-## in the encyclopaedia, PSY not above rung 3). In the debug view, prefixed with its
-## turn-order NUMBER — with no sprites yet the portraits are blank, and this is the only way to
-## tell two targets of the same variety apart ("draka, draka"). Dropped outside debug: the
-## artwork will do the job.
+## A target as the lists show it: its name, which a number tells from its namesakes, and its DEN
+## where the turn order shows it too (a rival in the encyclopaedia, PSY not above rung 3).
 func _target_label(target: EncounterIndividual) -> String:
 	var label := target.display_name()
 	if _knows(target) and not _hides_den(target):
 		label += " — DEN %d/%d" % [target.den, target.max_den]
-	if _debug_view:
-		label = "%d · %s" % [_turn_number(target), label]
 	return label
-
-
-## An individual's 1-based place in the turn order — the number the debug view shows.
-func _turn_number(individual: EncounterIndividual) -> int:
-	var order: Array = _manager.timeline.order if _manager.timeline else []
-	return order.find(individual) + 1
 
 
 ## Brightens the aimed-at rival's artwork and dims the rest.

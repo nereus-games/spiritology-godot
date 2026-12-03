@@ -140,6 +140,10 @@ msgid "UI_ENERGY_VARIABLE"
 msgstr "(variable)"
 
 # Top-left corner of the encounter screen.
+# The map's menu entry and the encounter's corner button.
+msgid "UI_ACTION_ENCYCLOPAEDIA"
+msgstr "Encyclopaedia (I)"
+
 msgid "UI_ENCOUNTER_LOG"
 msgstr "LOG"
 

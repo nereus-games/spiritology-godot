@@ -113,6 +113,11 @@ func consume_move() -> bool:
 
 
 ## Cures poison outright (the Tea drop object, [enum GameEnums.ObjectEffect] CURE_POISON).
+## Puts back a move [method consume_move] took, for a step that turned out to be no move at all.
+func give_back_move(deflected: bool) -> void:
+	_disarray_queue.push_front(deflected)
+
+
 func cure_poison() -> void:
 	poison_turns = 0
 	poison_per_turn = 0

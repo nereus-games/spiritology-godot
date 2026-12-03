@@ -87,7 +87,7 @@ var _handling_left: float = 0.0
 
 
 func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	TransitionManager.request_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_ui()
 	if species_id == &"":

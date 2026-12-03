@@ -11,6 +11,6 @@
 extends "res://scripts/exploration/abilities/exploration_ability.gd"
 
 
+## Spent only when a watch begins: with no group on the map, nothing happened.
 func use(ctx) -> bool:
-	ctx.scout_groups()
-	return true
+	return ctx.scout_groups()

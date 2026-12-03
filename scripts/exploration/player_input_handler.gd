@@ -61,7 +61,7 @@ func _ready() -> void:
 	_rig = get_parent().get_node_or_null("CameraRig") as CameraRig
 	if _controller != null:
 		_controller.facing_set.connect(_on_facing_set)
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	TransitionManager.request_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 
 ## The player was turned from outside — after a flight, to face the rival. The new heading is the
@@ -216,4 +216,6 @@ func _apply_look() -> void:
 
 
 func _set_mouse_captured(captured: bool) -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if captured else Input.MOUSE_MODE_VISIBLE
+	TransitionManager.request_mouse_mode(
+		Input.MOUSE_MODE_CAPTURED if captured else Input.MOUSE_MODE_VISIBLE
+	)

@@ -383,7 +383,7 @@ func _begin_bridge_tile(bridge, player) -> void:
 	else:
 		_in_bridge = true
 		_bridge_balance = bridge.balance()
-	player.input_locked = true
+	player.lock_input(&"bridge")
 	_hud_show_balance(_bridge_balance.imbalance)
 
 
@@ -402,6 +402,8 @@ func _advance_bridge_tile(player) -> void:
 	var aff = player.get("affliction")
 	if aff != null:
 		aff.consume_move()
+	# And like any step it eats into the stealth states: invisibility and not-chased.
+	player.tick_hidden_on_move()
 	# No ground ahead, or a closed edge or a mechanism barring it: the crossing ends there.
 	var barred: bool = (
 		_dungeon.is_edge_blocked(_bridge_from, dest) or _dungeon.is_blocked_by_mechanism(dest)
@@ -534,7 +536,7 @@ func _finish_bridge(player) -> void:
 	_active_bridge = null
 	_in_bridge = false
 	_bridge_balance = null
-	player.input_locked = false
+	player.unlock_input(&"bridge")
 	_set_camera_roll(player, 0.0)
 	_hud_hide_balance()
 

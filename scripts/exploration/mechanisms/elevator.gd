@@ -149,14 +149,14 @@ func _carry(who: Node, from: Vector3i, dest: Vector3i, route: Array, per_segment
 	_dungeon.notify_level_change(who, from, dest)
 	who.teleport_to(dest)
 	who.global_position = _dungeon.tile_to_world(from)  # back to the start, for the animation
-	var locked: bool = "input_locked" in who
+	var locked: bool = who.has_method("lock_input")
 	if locked:
-		who.input_locked = true
+		who.lock_input(&"elevator")
 	var tween := _travel_tween(who, route, per_segment)
 	tween.finished.connect(
 		func() -> void:
 			if locked and is_instance_valid(who):
-				who.input_locked = false
+				who.unlock_input(&"elevator")
 	)
 
 

@@ -81,7 +81,7 @@ var _quiet := 0
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	TransitionManager.request_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	if model == null:
 		model = Model.new()
 		if Launch.create:

@@ -70,9 +70,9 @@ func _check_fog_mantel() -> void:
 
 	player.clear_hidden()
 	player.invisible_moves = 2
-	player._tick_hidden_on_move()
+	player.tick_hidden_on_move()
 	_check(dm.rivals_ignore_player(), "still hidden after one of two tiles")
-	player._tick_hidden_on_move()
+	player.tick_hidden_on_move()
 	_check(not dm.rivals_ignore_player(), "visible again once the tiles are walked")
 
 	# A trap (clear_invisibility) or an encounter (clear_hidden) ends it at once.

@@ -409,6 +409,11 @@ func _check_scouting_edges() -> void:
 	dm.scouting.begin(dm.rivals(), _rng(3), ctx.player)
 	_check(not dm.scouting.active and not ctx.player.input_locked, "no group: no watch")
 	_check(_messages.has(tr("UI_SCOUT_NONE_LEFT")), "no group: the player is told")
+	var ability_ctx := ExplorationContext.new(dm, ctx.player)
+	_check(
+		not StaticCamouflage.new().use(ability_ctx),
+		"no group: the ability is not spent on a watch that never began"
+	)
 
 	_groups(dm, 1)
 	dm.scouting.begin(dm.rivals(), _rng(3), ctx.player)

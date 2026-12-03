@@ -5,10 +5,15 @@
 ## and the only thing besides it that puts mechanisms on a layout. What the plan names a `kind`
 ## becomes a mechanism script here, with its properties translated into the script's own.
 ##
-## What is not built yet, said out loud rather than dropped silently:
-##  - SCENERY (columns, stone trees, a submarine): cosmetic, not drawn.
-##  - The spawn rules of `rules.cfg` other than the groups at entry, which come from the dungeon's
-##    [DungeonConfig] when it has one.
+## What the map files add to the dungeon's [DungeonConfig] (a copy, the shared one left alone),
+## wherever the config leaves the field empty: the rival spawn points, the Coal Vetch's arrival
+## points (`special_spawn faction=coal_vetch`, with their turns from `rules.cfg`), the decor spots
+## (the tiles `dungeon_entry.gd` draws on), and the groups at entry from `[spawn_at_entry] rivals`.
+## The plan itself is handed to the manager ([member DungeonManager.plan]): the entry rules and the
+## events read it when the exploration scene starts.
+##
+## What is not built yet, said out loud rather than dropped silently: SCENERY (columns, stone
+## trees, a submarine), cosmetic, not drawn.
 ##
 ## No `class_name` (the CLI class-cache trap): referenced by `preload`. References the autoloads.
 extends RefCounted
@@ -17,6 +22,7 @@ const Kinds := preload("res://scripts/dungeon/dungeon_kinds.gd")
 const Parser := preload("res://scripts/dungeon/dungeon_map_parser.gd")
 const Validator := preload("res://scripts/dungeon/dungeon_validator.gd")
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const DungeonEntry := preload("res://scripts/exploration/dungeon_entry.gd")
 
 const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
 const Gateway := preload("res://scripts/exploration/mechanisms/gateway.gd")
@@ -40,13 +46,16 @@ const YAW := {"N": 0.0, "W": PI / 2.0, "S": PI, "E": -PI / 2.0}
 ## Builds `slug` into `dm`. Returns `{start: Vector3i, yaw: float, plan, issues: Array}`: the
 ## entrance, the angle to face, the plan that was read, and what the validator made of it (the
 ## dungeon is built all the same: a fault is reported, not a reason to refuse to play).
-static func build(slug: StringName, dm) -> Dictionary:
-	return build_plan(Parser.load_slug(slug), dm, GameData.dungeon(slug))
+## `keep_session` is for a visit from the world map: the game's own session is kept, where the dev
+## picker starts a fresh one.
+static func build(slug: StringName, dm, keep_session := false) -> Dictionary:
+	return build_plan(Parser.load_slug(slug), dm, GameData.dungeon(slug), keep_session)
 
 
 ## [method build] for a plan already read, with the [DungeonConfig] it runs under, or null.
-static func build_plan(plan, dm, config: DungeonConfig = null) -> Dictionary:
-	ScenarioCatalog.reset_session()
+static func build_plan(plan, dm, config: DungeonConfig = null, keep_session := false) -> Dictionary:
+	if not keep_session:
+		ScenarioCatalog.reset_session()
 	var issues: Array = Validator.new().validate(plan, config)
 	for issue in issues:
 		if issue["severity"] == "error":
@@ -57,6 +66,7 @@ static func build_plan(plan, dm, config: DungeonConfig = null) -> Dictionary:
 	dm.safe_areas.mark(plan.tiles_with_tag("safe").keys())
 	dm.tile_search.forbid_teleport_to(plan.tiles_with_tag("no_teleport").keys())
 	dm.config = _config_for(config, plan)
+	dm.plan = plan
 
 	var start: Vector3i = plan.entrance
 	if not plan.has_entrance:
@@ -114,7 +124,42 @@ static func _config_for(shared: DungeonConfig, plan) -> DungeonConfig:
 			if p["kind"] == &"rival_spawn":
 				points.append(p["tile"])
 		config.spawn_points = points
+	var rivals = plan.rule("spawn_at_entry", "rivals")
+	if rivals != null:
+		config.initial_spawns = maxi(0, int(rivals))
+	if config.decor_spots.is_empty():
+		config.decor_spots = DungeonEntry.candidate_tiles(plan)
+	if config.coal_vetch_arrivals.is_empty():
+		config.coal_vetch_arrivals = coal_vetch_arrivals(plan)
 	return config
+
+
+## The Coal Vetch's arrivals the map holds: its `special_spawn faction=coal_vetch` points in reading
+## order (storey, row, column), each paired with the turn of the same rank in `rules.cfg`'s
+## `[coal_vetch] arrival_turns`. A point with no turn is left out (the validator reports it as
+## `VETCH_TURNS_MISMATCH`).
+static func coal_vetch_arrivals(plan) -> Array[CoalVetchArrival]:
+	var out: Array[CoalVetchArrival] = []
+	var turns = plan.rule("coal_vetch", "arrival_turns", [])
+	if typeof(turns) != TYPE_ARRAY:
+		return out
+	var points := vetch_points(plan)
+	for i in mini(points.size(), turns.size()):
+		var arrival := CoalVetchArrival.new()
+		arrival.tile = points[i]
+		arrival.turn = int(turns[i])
+		out.append(arrival)
+	return out
+
+
+## The tiles of the map's `special_spawn faction=coal_vetch` points, in reading order.
+static func vetch_points(plan) -> Array[Vector3i]:
+	var points: Array[Vector3i] = []
+	for p in plan.placements:
+		if p["kind"] == &"special_spawn" and str(p["props"].get("faction", "")) == "coal_vetch":
+			points.append(p["tile"])
+	points.sort_custom(DungeonEntry._tile_less)
+	return points
 
 
 # --------------------------------------------------------------------------

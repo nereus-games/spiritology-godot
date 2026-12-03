@@ -347,6 +347,10 @@ var meditate_boost_steps := 0
 ## Examine, since the window is one turn of its own at most. Read by
 ## [method EncounterManager.examine_factor].
 var examine_bonus_points := 0
+## The sources of [member examine_bonus_points], each with its own timer: serial -> points. Two
+## abilities that grant a bonus each run out on their own schedule.
+var _examine_bonuses: Dictionary = {}
+var _examine_bonus_serial := 0
 
 
 ## Makes the NEXT ability free. Two turns of its own, like [method grant_next_turn_damage_bonus]:
@@ -394,12 +398,14 @@ func consume_meditate_boost() -> int:
 
 
 ## Adds `points` of info bonus to its Examines until `anchor`'s next turn, or for `turns` of it.
-## Points add up; they run out together, as the damage tier steps do.
+## Points from several sources add up, and each source runs out on its own timer.
 func grant_examine_bonus_points(
 	points: int, anchor: EncounterIndividual = null, turns := UNTIL_NEXT_TURN
 ) -> void:
+	_examine_bonus_serial += 1
+	_examine_bonuses[_examine_bonus_serial] = points
 	examine_bonus_points += points
-	_arm("next_turn:examine_bonus", anchor, turns)
+	_arm("next_turn:examine_bonus:%d" % _examine_bonus_serial, anchor, turns)
 
 
 ## Damage dealt goes `steps` tiers up until `anchor`'s next turn.
@@ -431,7 +437,10 @@ func _expire_next_turn(key: String) -> void:
 		"meditate_boost":
 			meditate_boost_steps = 0
 		"examine_bonus":
+			_examine_bonuses.erase(int(key.get_slice(":", 2)))
 			examine_bonus_points = 0
+			for points in _examine_bonuses.values():
+				examine_bonus_points += points
 
 
 ## Starts watching with `ability`: whatever it reacts to, until `anchor`'s next turn begins.
@@ -447,6 +456,22 @@ func unwatch(ability: AbilityData) -> void:
 	reactions.erase(ability.id)
 	_timers.erase("reaction:%s" % ability.id)
 
+
+# --- What it may do: restrictions, bans, lost actions, a forced Talk ---
+#
+# The state only. What reads and changes it is `action_rules.gd`, kept apart for size: the rules
+# are timed with the other effects, under "rule:<key>" timers.
+
+## The rules narrowing what it may do: "rule:<key>" -> ActionRules.Rule.
+var action_rules: Dictionary = {}
+## Actions it will lose on its next turn, drawn as that turn begins.
+var pending_lost_actions := 0
+## Whether its next action is a Talk, and the instance id of whom to (0: anyone). An id rather
+## than the individual, so that no reference cycle forms.
+var forced_talk := false
+var forced_talk_to := 0
+## Names the rules that are not given a key of their own.
+var rule_serial := 0
 
 # --- Action weights: rivals Talking, Meditating or using objects "more often" ---
 
@@ -547,6 +572,9 @@ func add_recurring(ability: AbilityData, source: EncounterIndividual) -> void:
 
 ## Puts back a field of the block above whose timer ran out. True if `key` was one of theirs.
 func _expire_extra(key: String) -> bool:
+	if key.begins_with("rule:"):
+		action_rules.erase(key)
+		return true
 	if key.begins_with("eth_from:"):
 		eth_from_energies.erase(int(key.get_slice(":", 1)))
 		return true

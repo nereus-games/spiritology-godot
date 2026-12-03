@@ -5,6 +5,7 @@
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
 
+const ActionRules := preload("res://scripts/encounter/action_rules.gd")
 const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
@@ -12,6 +13,7 @@ const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd"
 
 const CoalVetch := preload("res://scripts/encounter/encounter_coal_vetch.gd")
 const Objects := preload("res://scripts/encounter/encounter_objects.gd")
+const RivalTactics := preload("res://scripts/encounter/agents/rival_tactics.gd")
 
 
 ## What the modifiers on a speaker make of a Talk's IFP. See [method _talk_yield].
@@ -42,6 +44,9 @@ static func meditate(
 		m._tr("LOG_MEDITATE") % [before, individual.eth, roundi(damage_bonus * 100.0)]
 	]
 	lines.append_array(m._shake_off_recurring(individual))
+	# Troublesome Secret, Numbing Secret: their bans last "until it Meditates".
+	if ActionRules.end_on_meditate(individual) > 0:
+		lines.append(m._tr("LOG_BANS_LIFTED_BY_MEDITATE") % individual.display_name())
 	m._emit_turn(individual, action, lines)
 
 
@@ -105,8 +110,8 @@ static func talk_chance(
 
 
 ## Examine: "gets info on rival; reveals objects they carry; rival may react with Talk or
-## Challenge". The IFP are awarded — Examine "works all the time" — and the rival's objects are
-## revealed; its reaction needs a system that does not exist.
+## Challenge". The IFP are awarded — Examine "works all the time" — the rival's objects are
+## revealed, and the rival may react at once ([method examine_reaction]).
 static func examine(
 	m: EncounterManager, individual: EncounterIndividual, action: EncounterAction
 ) -> void:
@@ -120,7 +125,6 @@ static func examine(
 	m.ifp_earned.emit(
 		target.species_id(), GameEnums.IfpAction.EXAMINE_RIVAL, target.is_forlorn, true, info
 	)
-	# TODO: the examined rival's Talk/Challenge reaction is unwritten.
 	var suffix := m._tr("LOG_EXAMINE_INFO_FACTOR") % info if not is_equal_approx(info, 1.0) else ""
 	var lines: Array = [m._tr("LOG_EXAMINE") % [target.display_name(), suffix]]
 	# Repeated Examines of one rival draw the Coal Vetch's eye.
@@ -128,6 +132,34 @@ static func examine(
 		lines.append(CoalVetch.appears(m, m.VETCH_EXAMINES))
 	lines.append_array(Objects.reveal(m, individual, target))
 	m._emit_turn(individual, action, lines)
+	examine_reaction(m, individual, target)
+
+
+## Examine: "rival may react with Talk or Challenge". After a player character's Examine, the
+## examined rival reacts at once with [member BalanceData.examine_reaction_chance]: a Talk to the
+## examiner, or an ability on it, chosen as [method RivalTactics.examine_reaction] says. The
+## reaction is not a turn: the rival keeps its own, and nothing it does is recorded as one. Its
+## dice are the manager's `_reaction_rng`, so that an encounter where nobody Examines replays as
+## it did.
+static func examine_reaction(
+	m: EncounterManager, examiner: EncounterIndividual, examined: EncounterIndividual
+) -> void:
+	if not examiner.is_player or not m.rivals.has(examined):
+		return
+	if examined.is_dissolved() or examiner.is_dissolved() or examiner.has_left():
+		return
+	if m._reaction_rng.randf() >= BalanceData.current().examine_reaction_chance:
+		return
+	var action := RivalTactics.examine_reaction(examined, examiner, m, m._reaction_rng)
+	if action == null:
+		return
+	m._note(m._tr("LOG_EXAMINE_REACTION") % [examined.display_name(), examiner.display_name()])
+	var own_damage := m._action_damage
+	if action.kind == EncounterAction.Kind.TALK:
+		talk(m, examined, action)
+	else:
+		m._resolve_ability(examined, action)
+	m._action_damage = own_damage
 
 
 ## The Examines an ability made of other individuals (Halo Effect). Only a player character's

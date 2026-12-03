@@ -236,27 +236,41 @@ func redirect_next_damage(from_target, to_target) -> void:
 	note(_tr("LOG_DAMAGE_REDIRECTED") % [_name(from_target), _name(to_target)])
 
 
-# Stubs, waiting on systems that do not exist: actions, dialogue, information gain.
-# They log what would have happened so the mechanic is at least visible. See
-# docs/roadmap.md.
+## The target loses `amount` actions on its next turn. Which ones is drawn as that turn begins,
+## among those it could play then (see `action_rules.gd`): the doc's
+## "loses a random action on its next turn" (Hypnotize), "one of its actions, drawn at random, is
+## unavailable next turn" (Bystander Effect).
 func limit_actions(target, amount: int) -> void:
+	if target is EncounterIndividual:
+		ActionRules.lose(target, amount)
 	if amount == 1:
 		note(_tr("LOG_ACTION_LOST") % _name(target))
 	else:
 		note(_tr("LOG_ACTIONS_LOST") % [_name(target), amount])
 
 
+## Gives the target back `amount` lost actions; [constant ALL_ACTIONS] also lifts every
+## restriction and ban on it (Placebo Sprinkle's "all their actions and abilities back").
 func recover_actions(target, amount: int) -> void:
-	if amount >= ALL_ACTIONS:
+	var regained := 0
+	if target is EncounterIndividual:
+		regained = ActionRules.regain(target, amount, amount >= ALL_ACTIONS)
+	if regained == 0:
+		note(_tr("LOG_NO_ACTION_TO_REGAIN") % _name(target))
+	elif amount >= ALL_ACTIONS:
 		note(_tr("LOG_ALL_ACTIONS_GAINED") % _name(target))
-	elif amount == 1:
+	elif regained == 1:
 		note(_tr("LOG_ACTION_GAINED") % _name(target))
 	else:
-		note(_tr("LOG_ACTIONS_GAINED") % [_name(target), amount])
+		note(_tr("LOG_ACTIONS_GAINED") % [_name(target), regained])
 
 
+## The target's next action is a Talk, aimed at the user — the one who opened the dialogue —
+## whenever the target may talk to it; see `action_rules.gd`.
 func force_talk(target) -> void:
-	note(_tr("LOG_FORCED_TO_TALK") % _name(target))
+	if target is EncounterIndividual:
+		ActionRules.force_talk(target, user if user is EncounterIndividual else null)
+	note(_tr("LOG_FORCED_TO_TALK") % [_name(target), _name(user)])
 
 
 func change_turn_order(_payload: Dictionary = {}) -> void:

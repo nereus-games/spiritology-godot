@@ -86,14 +86,12 @@ func _check_pause() -> void:
 	var menu: Control = TransitionManager.open_pause()
 	_check(menu != null and TransitionManager.is_paused(), "the map pauses")
 	_check(scene.process_mode == Node.PROCESS_MODE_DISABLED, "and stops beneath")
+	var entries: Array = []
+	for id in [&"team", &"map", &"objects", &"settings"]:
+		if menu != null and menu.buttons.has(id) and not menu.buttons[id].disabled:
+			entries.append(id)
 	_check(
-		(
-			menu != null
-			and menu.buttons.has(&"objects")
-			and menu.buttons[&"objects"].disabled
-			and menu.buttons[&"objects"].focus_mode == Control.FOCUS_NONE
-		),
-		"Objects is listed, greyed, and the arrows skip it"
+		entries.size() == 4, "Team, Dungeon map, Objects and Settings are offered (%s)" % [entries]
 	)
 	_check(TransitionManager.open_encyclopaedia() == null, "no encyclopaedia over the pause")
 	_check(
@@ -113,8 +111,13 @@ func _check_pause() -> void:
 	add_child(encounter_menu)
 	await get_tree().process_frame
 	_check(
-		not encounter_menu.buttons.has(&"objects") and encounter_menu.buttons.has(&"settings"),
-		"in an encounter: no Objects, Settings greyed"
+		(
+			not encounter_menu.buttons.has(&"objects")
+			and not encounter_menu.buttons.has(&"team")
+			and not encounter_menu.buttons.has(&"map")
+			and not encounter_menu.buttons[&"settings"].disabled
+		),
+		"in an encounter: no Objects, team or map; Settings offered"
 	)
 	encounter_menu.queue_free()
 

@@ -413,6 +413,11 @@ msgstr "Le poison te trouble l'esprit : impossible d'y voir clair pour le moment
 msgid "UI_ACTION_BRIBE_AGENT"
 msgstr "Corrompre l'agent"
 
+# A dungeon event (rules.cfg, [event.shadako_gives_encyclopaedia]): the duo receives the
+# encyclopaedia.
+msgid "EVENT_SHADAKO_GIVES_ENCYCLOPAEDIA"
+msgstr "Le Pr Shadako te confie l'encyclopédie."
+
 msgid "UI_VETCH_ARRIVES"
 msgstr "Un agent de la Coal Vetch est arrivé."
 
@@ -1022,6 +1027,27 @@ msgstr "une sortie inaccessible depuis l'entrée"
 msgid "UI_DEV_ISSUE_UNREACHABLE"
 msgstr "%d case(s) de sol inaccessible(s) depuis l'entrée (à partir de %s)"
 
+msgid "UI_DEV_ISSUE_LIFT_LINKED_SAFE"
+msgstr "un ascenseur lié déplace la plateforme en %s, qui dessert une zone sûre"
+
+msgid "UI_DEV_ISSUE_GATE_COST_NO_RATE"
+msgstr "une porte verrouillée demande %s, qui n'a pas de tarif au palier %s"
+
+msgid "UI_DEV_ISSUE_GATE_COST_TIER"
+msgstr "une porte verrouillée coûte %d, mais son palier demande %d"
+
+msgid "UI_DEV_ISSUE_EVENT_UNDEFINED"
+msgstr "la zone d'événement nomme « %s », sans [event.%s] dans rules.cfg"
+
+msgid "UI_DEV_ISSUE_EVENT_BAD_STEPS"
+msgstr "le custom.event_steps de la zone d'événement n'est pas un nombre entier : %s"
+
+msgid "UI_DEV_ISSUE_VETCH_TURNS_MISMATCH"
+msgstr "%d point(s) d'arrivée de la Coal Vetch mais %d tour(s) dans [coal_vetch]"
+
+msgid "UI_DEV_ISSUE_ENTRY_TILES_SHORT"
+msgstr "%d décor(s) et piège(s) à tirer à l'entrée mais seulement %d case(s) libre(s)"
+
 msgid "UI_DEV_RIVAL_SPECIES"
 msgstr "Rivaux :"
 
@@ -1206,9 +1232,6 @@ msgstr "Couloir de test de la Coal Vetch"
 # manager prefixes each with the individual's name, so these lines start mid-sentence and
 # never repeat the subject.
 #
-# A line saying something "should" happen and has no effect yet marks a mechanic the engine
-# cannot express: the ability stays visible while the system it needs is missing.
-#
 # %s is a spirimonster's name unless the comment says otherwise, and ORDER IS LOAD-BEARING:
 # GDScript's % takes its arguments positionally.
 
@@ -1388,24 +1411,25 @@ msgstr "%s passera en dernier au prochain tour."
 msgid "LOG_MOVED_FIRST"
 msgstr "%s passera en premier au prochain tour."
 
-# Stubs: no action system, no dialogue, no measured information gain.
+# Losing and regaining actions, being made to Talk. %s = who.
 msgid "LOG_ACTION_LOST"
-msgstr "%s devrait perdre une action, mais cela n'a pas encore d'effet."
+msgstr "%s perdra une action à son prochain tour."
 
 msgid "LOG_ACTIONS_LOST"
-msgstr "%s devrait perdre %d actions, mais cela n'a pas encore d'effet."
+msgstr "%s perdra %d actions à son prochain tour."
 
 msgid "LOG_ACTION_GAINED"
-msgstr "%s devrait récupérer une action, mais cela n'a pas encore d'effet."
+msgstr "%s récupère une action."
 
 msgid "LOG_ACTIONS_GAINED"
-msgstr "%s devrait récupérer %d actions, mais cela n'a pas encore d'effet."
+msgstr "%s récupère %d actions."
 
 msgid "LOG_ALL_ACTIONS_GAINED"
-msgstr "%s devrait récupérer toutes ses actions, mais cela n'a pas encore d'effet."
+msgstr "%s récupère toutes ses actions."
 
+# %s = who is made to Talk, %s = to whom: whoever made it.
 msgid "LOG_FORCED_TO_TALK"
-msgstr "%s devrait être forcé de Parler, mais cela n'a pas encore d'effet."
+msgstr "%s Parlera à %s à son prochain tour."
 
 # %s = the individual made likelier to pick that base action.
 msgid "LOG_WEIGHT_TALK"
@@ -1441,13 +1465,55 @@ msgstr "le prochain Parler de %s rapporte autant d'IFP qu'un Examen."
 msgid "LOG_NEXT_MEDITATE_BOOSTED"
 msgstr "la prochaine Méditation de %s est renforcée de %d palier(s)."
 
-# %s = who, %s = the fragments below, comma-separated.
+# %s = who, %s = the fragments below, comma-separated, %s = how long (LOG_LASTING_*).
 msgid "LOG_RESTRICTED"
-msgstr "%s ne devrait plus pouvoir utiliser que : %s. Cela n'a pas encore d'effet."
+msgstr "%s ne peut plus utiliser que : %s (%s)."
 
 # The same for a ban. %s = who, %s = what may no longer be used, comma-separated.
 msgid "LOG_FORBIDDEN"
-msgstr "%s ne devrait plus pouvoir utiliser : %s. Cela n'a pas encore d'effet."
+msgstr "%s ne peut plus utiliser : %s (%s)."
+
+# How long a restriction or a ban lasts, the last %s of the two lines above.
+msgid "LOG_LASTING_NEXT_TURN"
+msgstr "à son prochain tour"
+
+# %s = the ability's user.
+msgid "LOG_LASTING_UNTIL_TURN_OF"
+msgstr "jusqu'au prochain tour de %s"
+
+msgid "LOG_LASTING_ENCOUNTER"
+msgstr "jusqu'à la fin de la rencontre"
+
+msgid "LOG_LASTING_UNTIL_MEDITATE"
+msgstr "jusqu'à la fin de la rencontre ou sa prochaine Méditation"
+
+# Litmus Test on an individual that has used no ability yet.
+msgid "LOG_NO_ABILITY_TO_FORBID"
+msgstr "%s n'a encore utilisé aucune capacité : rien n'est interdit."
+
+# Regaining actions with none lost.
+msgid "LOG_NO_ACTION_TO_REGAIN"
+msgstr "%s n'avait aucune action à récupérer."
+
+# As its turn begins. %s = who, %s = the actions lost, comma-separated.
+msgid "LOG_ACTIONS_LOST_NOW"
+msgstr "%s ne peut pas utiliser %s pour ce tour."
+
+# A line of its own, before the forced Talk is played. %s = who.
+msgid "LOG_TALK_FORCED"
+msgstr "%s doit Parler."
+
+# A forbidden action submitted anyway. Starts mid-sentence. %s = the action.
+msgid "LOG_ACTION_REFUSED"
+msgstr "ne peut pas utiliser %s : c'est interdit. Le tour est perdu."
+
+# Meditating ended Troublesome Secret's or Numbing Secret's ban. %s = who.
+msgid "LOG_BANS_LIFTED_BY_MEDITATE"
+msgstr "%s peut de nouveau utiliser ce qui lui était interdit jusqu'à sa Méditation."
+
+# The examined rival reacts at once. %s = the rival, %s = the examiner.
+msgid "LOG_EXAMINE_REACTION"
+msgstr "%s réagit à l'examen de %s."
 
 msgid "LOG_FLEES"
 msgstr "%s prend la fuite."
@@ -1468,12 +1534,6 @@ msgstr "capacités Arcane"
 
 msgid "LOG_RESTRICT_ABILITIES_TOXIC"
 msgstr "capacités Toxique"
-
-msgid "LOG_RESTRICT_QUARTER_OF_ABILITIES"
-msgstr "un quart de ses capacités"
-
-msgid "LOG_FORBID_LAST_TWO_ABILITIES"
-msgstr "ses 2 dernières capacités"
 
 # What the manager itself logs, action by action.
 msgid "LOG_NO_ACTION"
@@ -2287,3 +2347,113 @@ msgstr "Trop lent, ou trop tôt..."
 
 msgid "LOG_FLEE_QTE_FAILED"
 msgstr "tente de fuir mais rate son coup, et reste dans la rencontre."
+
+# The screens opened over the game: pause entries, objects, settings, team, dungeon map.
+msgid "UI_PAUSE_TEAM"
+msgstr "Équipe"
+
+msgid "UI_PAUSE_MAP"
+msgstr "Carte du donjon"
+
+msgid "UI_MENU_HINT_BACK"
+msgstr "Annuler : retour"
+
+msgid "UI_OBJECTS_TITLE"
+msgstr "Objets"
+
+msgid "UI_OBJECTS_EMPTY"
+msgstr "Tu ne portes aucun objet."
+
+# %s = the object's name, %d = how many.
+msgid "UI_OBJECTS_COUNT"
+msgstr "%s ×%d"
+
+msgid "UI_OBJECTS_NOT_HERE"
+msgstr "Inutilisable en exploration."
+
+msgid "UI_OBJECTS_USE"
+msgstr "Utiliser"
+
+# %s = the object's name, then what it did.
+msgid "UI_OBJECTS_USED"
+msgstr "Objet utilisé (%s) : %s."
+
+msgid "UI_OBJECTS_FAILED"
+msgstr "Il ne se passe rien."
+
+msgid "UI_SETTINGS_TITLE"
+msgstr "Paramètres"
+
+msgid "UI_SETTINGS_LANGUAGE"
+msgstr "Langue"
+
+msgid "UI_SETTINGS_LANGUAGE_SYSTEM"
+msgstr "Langue du système"
+
+# Each language's name in itself, in both files.
+msgid "LANGUAGE_NAME_EN"
+msgstr "English"
+
+msgid "LANGUAGE_NAME_FR"
+msgstr "Français"
+
+msgid "UI_SETTINGS_VOLUME"
+msgstr "Volume général"
+
+msgid "UI_SETTINGS_LOOK"
+msgstr "Sensibilité de la souris"
+
+msgid "UI_SETTINGS_FULLSCREEN"
+msgstr "Plein écran"
+
+msgid "UI_SETTINGS_ON"
+msgstr "Activé"
+
+msgid "UI_SETTINGS_OFF"
+msgstr "Désactivé"
+
+msgid "UI_SETTINGS_BACK"
+msgstr "Retour"
+
+msgid "UI_SETTINGS_PERCENT"
+msgstr "%d %%"
+
+msgid "UI_TEAM_TITLE"
+msgstr "Équipe"
+
+msgid "UI_TEAM_TAB_ENCOUNTER"
+msgstr "Capacités de rencontre"
+
+msgid "UI_TEAM_TAB_EXPLORATION"
+msgstr "Capacités d'exploration"
+
+msgid "UI_TEAM_HINT"
+msgstr "Gauche / Droite : changer d'onglet · Annuler : retour"
+
+msgid "UI_TEAM_NOBODY"
+msgstr "personne"
+
+# %s = the variety (species) name.
+msgid "UI_TEAM_VARIETY"
+msgstr "variété : %s"
+
+# DEN current/max, then ETH current/max.
+msgid "UI_TEAM_GAUGES"
+msgstr "%s %d/%d   %s %d/%d"
+
+msgid "UI_TEAM_TALENT"
+msgstr "Talent : %s"
+
+msgid "UI_TEAM_NO_ABILITY"
+msgstr "Aucune connue pour l'instant."
+
+# %s = the ability's name.
+msgid "UI_TEAM_SPENT"
+msgstr "%s (utilisée pendant cette visite)"
+
+msgid "UI_MAP_TITLE"
+msgstr "Carte du donjon"
+
+# %d = the storey the duo is on.
+msgid "UI_MAP_FLOOR"
+msgstr "Étage %d"

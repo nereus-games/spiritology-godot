@@ -1,6 +1,6 @@
 # What isn't built yet
 
-The source carries about 40 `TODO` markers, in some 30 files; `grep -rn TODO --include='*.gd' .` lists them.
+The source carries about 20 `TODO` markers, in some 17 files; `grep -rn TODO --include='*.gd' .` lists them.
 Scattered through the code they read like neglect; grouped, they are an accurate map of what
 the game still needs, and most of them are not debt at all — they are one system waiting on
 another.
@@ -62,11 +62,11 @@ unblock.
 
 - **The scenes around the world map.** Built: leaving by an exit, the world map, the dungeon state
   between visits (see architecture.md, *Leaving, the world map, and coming back*), the title
-  screen boot leads to, and the pause menu over the map and over encounters. Left: the Objects
-  and Settings screens (listed greyed in the pause menu), the personality quiz a new game should
-  start with, and the save slots the doc's drafts imagine. Only three dev dungeons are on the map;
-  a real dungeon joins it by a `DungeonConfig` with `on_world_map`. (`title_screen.gd`,
-  `pause_menu.gd`) The dev scenario picker stays reachable from the title screen in a debug
+  screen boot leads to, the pause menu over the map and over encounters, and the screens it opens:
+  Objects, Settings, the team view and the dungeon map (see *Decisions taken in code*, *The menu
+  screens*). Left: the personality quiz a new game should start with, and the save slots the doc's
+  drafts imagine. Three dev dungeons and the frozen lake are on the map; a real dungeon joins it by a
+  `DungeonConfig` with `on_world_map`. (`title_screen.gd`, `pause_menu.gd`) The dev scenario picker stays reachable from the title screen in a debug
   build only, like F1 to F4 (`dev_keys.gd`); `scenario_catalog.gd` still lives in `scripts/dev/`
   although exploration builds test scenarios from it, which keeps `scripts/dev/` out of no export.
 - **Dialogue.** Whether a Talk is "effective" is decided by a proxy — the species'
@@ -82,29 +82,24 @@ unblock.
   - **The lake's underground is work in progress** (floors -2 and -1): its one known fault is
     waived in `rules.cfg` (`BRIDGE_NO_WAY_BACK`), and the waiver reports itself the day the way
     back up is drawn, so the line gets removed.
-  - **The lake has no `DungeonConfig`**, so no rival group appears: the species and limits are not
-    written. Its map already holds 14 basic rival spawn points (the config takes them from the
-    map) and 5 `special_spawn faction=coal_vetch` points, which nothing reads yet:
-    `DungeonConfig.coal_vetch_arrivals` wants a tile and a turn, and the turns come from design.
-  - **Spawn rules at entry** (`rules.cfg`, `[spawn_at_entry]`): 10 rivals, 13 examinable decor, 4
-    traps. Only the rivals are used, through the config; decor and traps drawn at random at entry
-    have no code, nor have the two conditions beside them: no decor on the first visit, no rival
-    while the encyclopaedia is not owned. They need a flag on the session for owning the
-    encyclopaedia, and a visit count (*Dungeon state between visits*).
-  - **The event area** (the hatched zone, `event_area` tag): after 4 steps taken from the area,
-    Shadako gives the encyclopaedia. It is data only (`custom.event`, `custom.event_steps`); no
-    system runs it.
+  - **The lake's `DungeonConfig`** (`data/dungeons/norgzevod_frozen_lake.tres`) is in, and the
+    lake is on the world map; but every figure in it is a placeholder: the species (the doc's
+    draft list for Haut Norgzévod), the limits, the trap types, and the turns of its 5 Coal Vetch
+    arrivals (`rules.cfg`, `[coal_vetch] arrival_turns`). Design has to give them.
+  - **Spawn rules at entry and the event area** are built (`dungeon_entry.gd`, `dungeon_events.gd`;
+    see *Decisions taken in code*). What is left: Shadako is a banner line, with no character on
+    the map and no dialogue; and the encyclopaedia, a key item a new game starts without, still
+    opens without it (the I key, the menus): whether it should be locked is a design question.
   - **Scenery** (columns, stone trees, the submarine) is read and kept but not drawn
     (`dungeon_loader.gd`).
   - **Ice** (`i`) is plain floor with `surface=ice`; if it is to change how you walk, that is not
     written anywhere.
-  - **The three `TODO(dungeon checker)` markers** (`stairs.gd`, `exploration.gd`,
-    `player_controller.gd`) still describe rules the validator now checks: their comments should
-    point at the validator's rule codes, the runtime guardrails staying as they are.
-  - **Validator rules not written**: that a linked lift does not serve a safe area (only
-    `safe_areas.violations()` knows), that a locked gate's cost matches its tier, that the edge
-    falls drawn on the designers' maps match the ledges of the layout (the importer drops them),
-    and the rules a second reading of the doc finds (see *Waiting on Notion*).
+  - **Validator rules not written**: that the edge falls drawn on the designers' maps match the
+    ledges of the layout (the importer drops them), and the rules a second reading of the doc finds
+    (see *Waiting on Notion*). A linked lift serving a safe area (`LIFT_LINKED_SAFE`), a locked
+    gate's cost against its tier (`GATE_COST_TIER`, with an optional `cost=` on the gate), events
+    and Coal Vetch turns are checked now, and the three old `TODO(dungeon checker)` comments cite
+    the codes that check them.
   - **The importer is a bootstrap** (`tools/import_mapper.py`): a second run overwrites hand edits;
     it reads stair directions, gate edges, cracked-wall axes and exit lines off the floor images
     by colour, which breaks quietly if the viewer's art changes; it guesses the start tile's
@@ -154,10 +149,10 @@ unblock.
   call an agent, which makes Steal fail half the time and cuts the player side's Examines
   (`encounter_manager.gd`). In a dungeon, agents arrive at hand-placed points on hand-set turns,
   take the shortest path to the player, and a corruptible agent delays them for a price that rises
-  (`coal_vetch.gd`). What is left: the agent has no art, no species and no encounter of its own;
-  a second visit restarts its arrivals and its price, since `dungeon_state.gd` does not keep them;
-  the bribe has no screen to choose the objects paid with; no dungeon declares arrivals yet, and the validator
-  only checks their turns.
+  (`coal_vetch.gd`). The price now carries over between visits; the arrivals restart with each
+  visit, the time "too long" being counted from the visit's start. What is left: the agent has no
+  art, no species and no encounter of its own; the bribe has no screen to choose the objects paid
+  with; the lake's arrival turns are placeholders.
 - **PSY's consequences.** Built so far (`GameSession.psy_above`): the IFP bands, the narrow
   bridge, the width of spawn waves, rivals spawned by examined decor, and parts of every rung
   but the second.
@@ -179,9 +174,8 @@ unblock.
   encyclopaedia grid being the one so far (`psy_oddity_*`, `GameSession._tick_oddities`). Above 30:
   one more wrong fragment each time fragments are produced (`psy_extra_parasites`; the wider spawn
   waves are built, at a placeholder threshold of 20; see section 5). Above 40: poison also forbids
-  the encyclopaedia (`GameSession.psy_forbids_while_poisoned`, asked by the screen on opening).
-  Still unbuilt: the same refusal for the map and team views, which do not exist yet; the oddity
-  gate "after event 3", which the doc leaves unexplained; and further oddities beyond swapped
+  the encyclopaedia, the dungeon map and the team view (`GameSession.psy_forbids_while_poisoned`,
+  asked by each screen on opening). Still unbuilt: the oddity gate "after event 3", which the doc leaves unexplained; and further oddities beyond swapped
   icons. Dungeons staying dark above 40 is built: see *Dark dungeons*, below. (`game_session.gd`)
 - **Dark dungeons** ("In the Dark"). The model is built (`DungeonManager.sight`, `dungeon_sight.gd`):
   a dungeon is dark when `DungeonConfig.dark` is set or PSY is above 40; sight is then one tile;
@@ -387,11 +381,32 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   centred in what is left. Opened by the player, it stops above the bottom panel, and gets shorter
   as a list gets longer. The lists of sub-choices are a centred column (460 px at least) and the
   description under the prompt a centred 720 px.
-- **Announcing what has no effect yet** (`LOG_*` in `translations/`). Losing or regaining
-  actions, being forced to Talk, and the restrictions and bans on actions are only announced:
-  nothing enforces them. Their lines say what "should" happen and that it has no effect yet,
-  rather than claim it did. A ban ("can no longer use Examine") has its own line,
-  `LOG_FORBIDDEN`, beside the restriction's "only able to use".
+- **Restrictions, bans, lost actions, forced Talk** (`action_rules.gd`). A rule names base
+  actions, abilities by energy, or abilities by id, and either permits only those or forbids them.
+  Passing ("…") is never forbidden. A restriction that names only abilities ("only Fluid
+  abilities": Giving the Floor, Self-Demand, Miasma Bomb, Parasiting) judges abilities alone and
+  leaves Talk, Examine, Meditate and Objects free. Durations come from each ability's text: the
+  target's next turn (Prohibition, Keep the Distance, Outlet Note, Self-Demand, Miasma Bomb, and
+  Unfocused Complaint's Meditate ban); until the user's next turn (Dark Gambit, Dark Caroussel,
+  Giving the Floor); the whole encounter (Parasiting, Spirit Searching, Litmus Test); the
+  encounter or until it Meditates (Troublesome Secret, Numbing Secret). Parasiting keeps a quarter
+  of the abilities it has then, rounded up and drawn at random; a second one draws again in place
+  of the first. Litmus Test bans the last two different abilities the target used, read from the
+  history. "Losing an action" bans one kind of action (Meditate, Use Ability, Talk, Examine, Use
+  Object if it owns one, or Run Away / Steal if a talent added them) for its next turn, drawn as
+  that turn begins among those still allowed; it is not skipping the turn. Regaining N actions
+  cancels N lost ones; "all actions" (Placebo Sprinkle) also lifts every restriction and ban, at
+  once. A forced Talk is the next action, aimed at whoever forced it (or a random talk target): the
+  agent is not asked, disarray does not deflect it, and it overrides restrictions and bans, since
+  Giving the Floor both restricts everyone and forces a Talk. A forbidden action submitted anyway
+  costs the turn. The menu greys a forbidden action, the automatic agent never picks one, and
+  disarray never swaps to one. Reactive Depreciation still reads "the last rival that acted
+  differently" as a random rival.
+- **The rival's reaction to an Examine** (`examine_reaction_chance`, 0.25, a placeholder). After a
+  player character's Examine, the examined rival reacts at once: it Talks to the examiner on its
+  own chance of opening a dialogue (the rival tactics' talk chance), otherwise plays the tactics'
+  scored draw among its abilities aimed at the examiner; with only one possible, that one. The
+  reaction is not a turn and is not in the history.
 - **Opening the encyclopaedia.** From anywhere: the I key, an entry in the map's menu and a
   button in the encounter's corner (`TransitionManager.open_encyclopaedia`). It opens over what
   is on screen, which pauses beneath. Its look and place in the real menus are still to do.
@@ -412,6 +427,37 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   and closes the pause, so it no longer frees the cursor in exploration (the pause does). The
   Monstropaedia entry opens the encyclopaedia. Leave The Gloom goes to the title screen, from an
   encounter too, after a second confirmation, and loses what happened since the last exit.
+- **The menu screens** (`menu_screen.gd` and its four screens, `TransitionManager.open_screen`).
+  The doc lists the pause entries but not the views it forbids under poison; the team view and the
+  dungeon map join the exploring pause, between Encyclopaedia and Objects, with keys of their own
+  (physical T and C). A screen chosen from the pause returns to it, the cursor on its entry; the
+  encyclopaedia, reachable from anywhere, still returns to the game. Objects: the screen opens
+  even under PSY-40 poison (seeing the inventory is not forbidden, using it is), and Use asks for
+  no character, since every effect usable in exploration works on the duo; during a Static
+  Camouflage watch Use is greyed. Team view: "known" abilities are what the variety may use, the
+  encyclopaedia's gated ones only once revealed; a spent exploration ability is marked;
+  descriptions with no text yet are hidden. Dungeon map: the mini-map's drawing fitted to the
+  screen, its rules unchanged. Settings (`user://settings.cfg`, apart from the save): written at
+  once; the language defaults to the system's (English when unsupported); mouse look is a factor
+  from ×0.25 to ×3; fullscreen off means the maximised window. Screens already open keep the old
+  language until rebuilt; volume sets the master bus, which carries no sound yet.
+- **Dungeon entry rules and events** (`dungeon_entry.gd`, `dungeon_events.gd`, `dungeon_state.gd`).
+  The encyclopaedia is a key item (`GameSession.key_items`): a new game starts without it, a save
+  from before key items loads holding it, and test scenarios hold it. `[spawn_at_entry]` traps and
+  decor are drawn once per game, not per visit, since the doc keeps "environments and examinable
+  decor" the same on reentry: traps on the first visit, decor on the first visit `[conditions]`
+  allows, on reachable floor level design left bare (no placement, exit, entrance, safe area,
+  staircase end, lift path, teleport arrival, water emerge tile or `unreachable_ok` tile). The
+  same tiles serve as decor spots when the config names none; what the map places stays, the drawn
+  things come on top. `rivals_require_item` is read every turn: waves start the turn the item is
+  given, and the initial spawns happen at the first entry made with it. "After 4 steps taken from
+  the area": the step that first enters the area is step 0, the event fires on the 4th step after
+  it wherever the player goes, a quarter turn is not a step, the count starts over on a new visit,
+  and an event that would give an item already held does not fire. Being given mid-visit, the item
+  is lost with the visit if the player quits before leaving by an exit, like anything else that
+  visit did. The rival count in `rules.cfg` is a number of groups and overrides the config. Arrival
+  turns are paired with the map's Coal Vetch points in reading order. A `cost=` written on a locked
+  gate must equal its tier's rate.
 - **A linked elevator moves empty**, leaving whoever stands on it behind. The doc now describes
   linked elevators, but not who rides them (`elevator.gd`, `linked`).
 
@@ -474,9 +520,10 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   one than chosen". Read as: every action a character takes (a pass and a teammate's refusal
   excepted) uses up one move of the disarray, shared by the duo as it is on the map; a deflected
   action is swapped for an action of another KIND, drawn at random among those possible then:
-  Use Ability, Talk, Examine and Meditate for a player character (a random usable ability, never
-  one that takes its user away, and a random legal target), Use Ability and Meditate for a rival.
-  Never an object (the engine knows no inventory), Flee or Steal. With nothing else possible the
+  Use Ability, Talk, Examine, Meditate and Use Object for a player character (a random usable
+  ability, never one that takes its user away, and a random legal target; an object the players
+  own, never one that leaves the encounter, on the character or its teammate), Use Ability and
+  Meditate for a rival. Never Flee or Steal, nor an action a restriction forbids. With nothing else possible the
   action stands and the move is spent. The log says who stumbled. A rival carrying a disarray of
   its own, which the doc does not mention, is handled the same way.
   Poison takes its DEN once per round, after the last turn, from everyone who holds it, the
@@ -513,8 +560,7 @@ The encyclopaedia, built on 2026-10-22 from the "Encyclopaedia" page, which leav
   bonus lasts until its user's next turn and an Examine does not spend it; Catatonia's covers
   exactly the user's next turn. Only a player character's Examine of a rival earns IFP, so Halo
   Effect on a teammate, or used by a rival, earns none. Active Listening's Talk, which counts as
-  an Examine, does not use the bonus. Known gap: two bonus sources on one individual share one
-  expiry timer.
+  an Examine, does not use the bonus. Each source of bonus keeps its own expiry.
 - **Examine Weakness** (`examine_weakness.gd`, `GameSession.IFP_TABLE`). The doc says only "a
   little info" on the other individual. Read as one info fragment, 3 IFP at every PSY tier
   (`WEAKNESS_INFO`), announced through `ifp_earned` and so under the usual page rules (99 % cap,
@@ -592,6 +638,10 @@ Seen testing in a window (2026-12-03); none blocks a mechanic.
   look is art. (`exploration_ability_stack_view.gd`)
 - **The encyclopaedia's way in** (the I key, the map menu's entry, the encounter's corner button)
   is functional only: its place in the real menus is still to be designed.
+
+- **Testing in a window** with an automation tool: launch with `-- --no-mouse-capture` (see
+  CLAUDE.md). Still awkward: the encounter's menus and the scenario picker are driven by clicks at
+  coordinates, with no accessibility tree to aim at.
 
 ## Cosmetic
 

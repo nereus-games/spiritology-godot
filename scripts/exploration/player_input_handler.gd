@@ -9,6 +9,10 @@
 ## around smooth and keeps the cursor from jumping, as it did under the old absolute aiming. Esc
 ## releases the cursor so the UI can be clicked; clicking back in the window recaptures it.
 ##
+## A step or a turn pressed and released between two frames still counts: movement is polled,
+## which would miss it, so [method _input] keeps such a press for the next frame. A quick tap on
+## a slow frame, or an automation tool's key press, would be lost otherwise.
+##
 ## Turn counting: a step advances the turn (through [PlayerController.try_move]), and so does a
 ## quarter turn — from the keyboard, or as soon as free look drifts [member commit_angle] away
 ## from the movement facing.
@@ -21,9 +25,11 @@ extends Node
 
 const CameraRig := preload("res://scripts/exploration/camera_rig.gd")
 const PlayerController := preload("res://scripts/exploration/player_controller.gd")
+const GameSettings := preload("res://scripts/ui/game_settings.gd")
 
 @export var move_repeat_delay := 0.22
-## Mouse sensitivity, in degrees per pixel moved.
+## Mouse sensitivity, in degrees per pixel moved, before the player's own factor from the settings
+## ([method GameSettings.look_factor]).
 @export var mouse_sensitivity := 0.14
 @export var pitch_min := -60.0
 @export var pitch_max := 60.0
@@ -41,6 +47,16 @@ const MOUSE_BURST_IDLE := 0.12
 ## How fast pitch recentres after a turn, in degrees per second.
 @export var pitch_recenter_speed := 240.0
 
+## The actions [method _input] keeps a press of, with the axis or angle each stands for.
+const TAP_MOVES := {
+	&"move_forward": Vector2(0, -1),
+	&"move_back": Vector2(0, 1),
+	&"move_left": Vector2(-1, 0),
+	&"move_right": Vector2(1, 0),
+}
+## Consistent with [method _handle_rotation]: E (right) gives -90.
+const TAP_TURNS := {&"rotate_left": 90.0, &"rotate_right": -90.0}
+
 var _controller: PlayerController
 var _rig: CameraRig
 var _repeat_timer := 0.0
@@ -50,6 +66,9 @@ var _yaw_offset := 0.0  # free-look drift around that base
 var _pitch := 0.0
 var _recenter_pitch := false
 var _initialised := false
+# A press seen since the last frame, kept for that frame only (see [method _input]).
+var _tapped_axis := Vector2.ZERO
+var _tapped_turn := 0.0
 
 # The mouse gesture in progress, for disarray: whether one is open, how long since the last
 # event, and the angle offset rolled when it opened (0 means undeflected).
@@ -74,6 +93,18 @@ func _on_facing_set(deg: float) -> void:
 	_recenter_pitch = true
 
 
+## Keeps a fresh press of a step or turn for the next frame, whether or not it is still held
+## then. Read by [method _input] rather than [method _unhandled_input], since the polling it
+## stands in for does not care whether the interface handled the event either.
+func _input(event: InputEvent) -> void:
+	for action in TAP_MOVES:
+		if event.is_action_pressed(action):
+			_tapped_axis = TAP_MOVES[action]
+	for action in TAP_TURNS:
+		if event.is_action_pressed(action):
+			_tapped_turn = TAP_TURNS[action]
+
+
 ## Mouse look, from relative deltas. A click captures the cursor; Escape opens the pause menu,
 ## which frees it.
 func _unhandled_input(event: InputEvent) -> void:
@@ -94,12 +125,19 @@ func _unhandled_input(event: InputEvent) -> void:
 ## never mid-step, as in the prototype.
 func _apply_mouse_look(relative: Vector2) -> void:
 	relative = _disarrayed_mouse(relative)
+	var sensitivity := look_sensitivity()
 	if _controller.is_at_rest():
 		# Mouse right (relative.x > 0) means looking right, which decreases yaw.
-		_yaw_offset -= relative.x * mouse_sensitivity
+		_yaw_offset -= relative.x * sensitivity
 	if not _recenter_pitch:
 		# Mouse up (relative.y < 0) means looking up, which increases pitch.
-		_pitch = clampf(_pitch - relative.y * mouse_sensitivity, pitch_min, pitch_max)
+		_pitch = clampf(_pitch - relative.y * sensitivity, pitch_min, pitch_max)
+
+
+## Degrees per pixel: the tuned sensitivity times the player's factor. Read on every motion, so a
+## change in the settings applies at once.
+func look_sensitivity() -> float:
+	return mouse_sensitivity * GameSettings.look_factor()
 
 
 ## Disarray applied to free look (the design doc's Disarray trap).
@@ -136,10 +174,14 @@ func _process(delta: float) -> void:
 	if not _initialised:
 		_base_yaw = _controller.current_yaw_deg()
 		_initialised = true
+	var tapped_axis := _tapped_axis
+	var tapped_turn := _tapped_turn
+	_tapped_axis = Vector2.ZERO
+	_tapped_turn = 0.0
 	if _controller.input_locked:
 		return
-	_handle_rotation()
-	_handle_movement(delta)
+	_handle_rotation(tapped_turn)
+	_handle_movement(delta, tapped_axis)
 	if _recenter_pitch:
 		_pitch = move_toward(_pitch, 0.0, pitch_recenter_speed * delta)
 		if absf(_pitch) < 0.5:
@@ -169,14 +211,18 @@ func _fold_offset() -> void:
 		_controller.rotated_90()
 
 
-func _handle_rotation() -> void:
+## `tapped` is a turn pressed since the last frame (see [method _input]), 0 if none.
+func _handle_rotation(tapped: float) -> void:
 	if not _controller.is_at_rest():
 		return
 	# Consistent with the mouse, where looking right decreases yaw: E (right) gives -90.
+	var angle := tapped
 	if Input.is_action_just_pressed("rotate_left"):
-		_rotate_step(90.0)
+		angle = 90.0
 	elif Input.is_action_just_pressed("rotate_right"):
-		_rotate_step(-90.0)
+		angle = -90.0
+	if angle != 0.0:
+		_rotate_step(angle)
 
 
 ## A rigid turn of plus or minus 90 degrees: snaps the current facing to the nearest multiple of
@@ -193,8 +239,12 @@ func _rotate_step(angle: float) -> void:
 	_controller.rotated_90()
 
 
-func _handle_movement(delta: float) -> void:
+## `tapped` is a step pressed since the last frame (see [method _input]), used when no key is
+## held any more.
+func _handle_movement(delta: float, tapped: Vector2) -> void:
 	var axis := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if axis == Vector2.ZERO:
+		axis = tapped
 	if axis == Vector2.ZERO:
 		_repeat_timer = 0.0  # so the next press steps immediately
 		return

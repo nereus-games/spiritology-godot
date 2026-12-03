@@ -291,9 +291,9 @@ func fall_to(landing: Vector3i, levels: int, into_water := false, come_up_on = n
 ## dungeon and is devitalised — a floor you never reach is a floor too far down to survive. The
 ## step is not silently blocked: the dungeon is at fault, and that should be visible in play.
 ##
-## TODO(dungeon checker): a bottomless hole is always an authoring mistake. It should be
-## caught when the dungeon loads rather than by falling into it, once a dungeon validator
-## exists.
+## A bottomless hole is always an authoring mistake: the dungeon validator reports it as
+## `BOTTOMLESS_HOLE` on every map file, and the loader prints the validator's errors as the dungeon
+## is built. This stays as the runtime guardrail for a dungeon built by code (a test scenario).
 func fall_forever(into: Vector3i) -> void:
 	lock_input(&"fall")
 	_busy = true

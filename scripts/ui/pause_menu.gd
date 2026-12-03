@@ -3,9 +3,12 @@
 ## and Leave The Gloom. Opened and closed by [TransitionManager], on the `pause` key or a MENU
 ## button.
 ##
-## Objects and Settings have no screen yet: they are listed, greyed. The Monstropaedia is read as
-## the encyclopaedia, which it is a view of. Leaving asks once more, since what happened in the
-## dungeon since it was entered is not kept.
+## While exploring, the team view and the dungeon map are listed too, between the encyclopaedia
+## and the objects: the doc's UI page forbids viewing them under poison, so they are views, and
+## the pause is where the other views are. Each of these entries closes the pause and opens its
+## screen ([method TransitionManager.open_screen]). The Monstropaedia is read as the encyclopaedia,
+## which it is a view of. Leaving asks once more, since what happened in the dungeon since it was
+## entered is not kept.
 ##
 ## Built in code, like the other screens with no art. No `class_name` (the CLI class-cache trap):
 ## preloaded.
@@ -13,6 +16,8 @@ extends Control
 
 signal resumed
 signal encyclopaedia_chosen
+## An entry leading to a screen: `objects`, `settings`, `team` or `map`.
+signal screen_chosen(id: StringName)
 signal leave_chosen
 
 ## Set before it enters the tree: the encounter's entries rather than the map's.
@@ -50,8 +55,10 @@ func _ready() -> void:
 	_add(&"resume", "UI_PAUSE_RESUME", func() -> void: resumed.emit())
 	_add(&"encyclopaedia", "UI_ACTION_ENCYCLOPAEDIA", func() -> void: encyclopaedia_chosen.emit())
 	if not in_encounter:
-		_add(&"objects", "UI_PAUSE_OBJECTS", Callable(), false)
-	_add(&"settings", "UI_PAUSE_SETTINGS", Callable(), false)
+		_add(&"team", "UI_PAUSE_TEAM", screen_chosen.emit.bind(&"team"))
+		_add(&"map", "UI_PAUSE_MAP", screen_chosen.emit.bind(&"map"))
+		_add(&"objects", "UI_PAUSE_OBJECTS", screen_chosen.emit.bind(&"objects"))
+	_add(&"settings", "UI_PAUSE_SETTINGS", screen_chosen.emit.bind(&"settings"))
 	_add(&"leave", "UI_PAUSE_LEAVE", _ask_leave)
 
 	_confirm = VBoxContainer.new()

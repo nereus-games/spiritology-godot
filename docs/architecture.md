@@ -125,7 +125,7 @@ More pieces let the other abilities say what the doc says:
   above 1, down below.
 - **The yield of an Examine.** `EncounterManager.examine_factor` is the factor on an Examine's IFP:
   the examiner's info bonus points (`EncounterIndividual.examine_bonus_points`, timed like the
-  other modifiers; Priming, Catatonia), plus the points an ability puts on one Examine (Halo
+  other modifiers, each source on its own timer; Priming, Catatonia), plus the points an ability puts on one Examine (Halo
   Effect, through `ctx.examines`, carried out by the manager when the effect is over), turned into
   a factor by `examine_yield.gd` and multiplied by its talents' `modify_examine_info`.
 - **A QTE behind Slick Merchant's Run Away.** `qte.gd` holds the pure rules (a marker sweeping a
@@ -139,6 +139,19 @@ More pieces let the other abilities say what the doc says:
   Steal's risk) call an agent. It lives on its own dice (`_vetch_rng`), so an encounter replays
   the same whether an agent could come or not. While it is there, a player character's Examine
   yields less and Steal can fail.
+- **What an individual may do** (`action_rules.gd`). Restrictions ("can only use Meditate"), bans
+  ("can no longer use Examine") and lost actions are rules on the individual
+  (`EncounterIndividual.action_rules`), timed like its other effects, or for the encounter, or
+  until it Meditates. `EncounterManager.can_play`, `action_allowed` and `kind_allowed` read them,
+  so the menu greys what they forbid (with the "…" on top when nothing is left), `AutoAgent` and
+  disarray never pick it, and `_take_turn` refuses a forbidden action submitted anyway: the turn
+  is lost. A lost action is drawn as the individual's next turn begins, among the kinds it could
+  play, and banned for that turn. A forced Talk is played at the start of the turn without asking
+  the agent, aimed at whoever forced it, and outranks the rules.
+- **The examined rival's reaction.** After a player character's Examine, the rival may react at
+  once (`BaseActions.examine_reaction`): a Talk to the examiner or an ability on it. It is not a
+  turn — the rival keeps its own, and the history does not record it — and it has its own dice
+  (`_reaction_rng`), so an encounter where nobody Examines replays as before.
 
 Some rules are static helpers in `effects/` (`action_weights.gd`, `next_turn_modifiers.gd`,
 `one_off_rules.gd`) rather than methods of the context, from when the context had no room left
@@ -285,15 +298,37 @@ leaves the same way, unlocking nothing. Leaving goes to the world map, or to the
 for a test scenario, which keeps and unlocks nothing.
 
 **The world map** (`scripts/ui/world_map.gd`) is the doc's "mostly a menu": the dungeons with
-`on_world_map`, locked ones greyed, bonus ones hidden until unlocked, and under each open dungeon
-the opened paths out of it. It is reached from the scenario picker until a title screen exists. A
-dungeon is built by the test scenario whose `ScenarioData.dungeon` it is, with the session kept
-(`ScenarioCatalog.build(id, dm, true)`); `GameSession.current_dungeon` says which.
+`on_world_map` (test scenarios' first, then the real ones), locked ones greyed, bonus ones hidden
+until unlocked, and under each open dungeon the opened paths out of it. A dungeon is built by the
+test scenario whose `ScenarioData.dungeon` it is, with the session kept
+(`ScenarioCatalog.build(id, dm, true)`), or else from its map files (below);
+`GameSession.current_dungeon` says which.
 
 **Title screen and pause.** Boot leads to `scenes/ui/title_screen.tscn`: Continue loads the one
 save, New game starts one with the picker's duo, and a dev entry reaches the scenario picker. The
 `pause` key (Escape) or a MENU button opens `pause_menu.gd` through `TransitionManager.open_pause`,
 over the map or the encounter, which stop beneath it as they do under the encyclopaedia.
+
+**The screens over the game.** The encyclopaedia, Objects, Settings, the team view and the
+dungeon map open full screen through one door, `TransitionManager.open_screen`: one at a time,
+over what is on screen, which pauses beneath until the screen emits `closed`. The four plain ones
+inherit `scripts/ui/menu_screen.gd` (background, title, body, hint, cancel to close). A screen
+chosen from a pause entry goes back to the pause on closing, the cursor on that entry; the
+encyclopaedia, reached from anywhere, goes back to the game.
+- `objects_screen.gd`, from the pause while exploring: the inventory, Use on what exploration can
+  use. It goes through `ExplorationObjects.try_use`, the action menu's own way, which holds the
+  PSY-40 poison refusal.
+- `settings_screen.gd`, from the title screen and the pause: language, master volume, mouse look
+  factor, fullscreen. The values live in `game_settings.gd` (static), in `user://settings.cfg`
+  apart from the save, read and applied by the boot scene; the mouse look reads its factor on
+  every motion.
+- `team_screen.gd` (pause entry, physical T) and `dungeon_map_screen.gd` (pause entry, physical C)
+  while exploring. The map is the mini-map's own drawing (`exploration_minimap.gd`, `fit_to_frame`),
+  so it follows the same visibility rules. Both are `poison_gated`: above PSY 40 a poisoned player
+  gets the warning instead, through `GameSession.psy_forbids_while_poisoned`, like the
+  encyclopaedia.
+
+`screenshot.tscn` takes `menu:<pause|objects|settings|team|map>` as its view to capture one.
 
 **Dungeon state between visits** (`dungeon_state.gd`), into `GameSession.dungeon_states`, as JSON.
 `capture` on leaving, `restore` over the freshly built dungeon on the next visit, before anything
@@ -303,7 +338,29 @@ rearming trap rearms but stays seen, per the doc's UI page), gates paid or medit
 recycled litter, a consumed dieverting, lit tiles; and examinable decor, minus the examined
 pieces, each replaced by one of its type on a free `decor_spot`. A mechanism is found again by its
 script, tile and edge. Everything else is built afresh: elevators, cycling gates, crystals and
-dug ground rearm, as `reset_between_visits` already said.
+dug ground rearm, as `reset_between_visits` already said. The state also counts the visits (`visits`), keeps the traps
+drawn at entry (`drawn_traps`) and whether the traps, the decor and the initial rival spawns have
+happened yet, and the Coal Vetch's bribe count (`vetch_bribes`): its price goes on rising, while its
+arrivals start over each visit, "staying too long" being counted from the start of the visit.
+
+**Entering a dungeon from its map files.** A world-map dungeon with no test scenario is built by
+`DungeonLoader.build(id, dm, true)`, keeping the session, and the world map lists it once its
+`DungeonConfig` has `on_world_map` (the frozen lake is the first). The plan stays on the manager
+(`DungeonManager.plan`), and three things read it as the scene starts:
+
+- `dungeon_entry.gd`, the `[spawn_at_entry]` and `[conditions]` of `rules.cfg`: traps drawn on the
+  first visit, examinable decor from the visit the conditions allow, on free reachable floor (never
+  the entrance, an exit, a safe area, a placement, a staircase's ends, water's way out); and whether
+  rivals may spawn, read live each turn (`rivals_require_item`). The initial spawns happen at the
+  first entry where rivals are allowed (`visit.populated`), waves whenever they are.
+- `dungeon_events.gd`, the `event_area` zones and the `[event.<id>]` sections: an event happens
+  once per game, on the Nth step after the step that first entered its area (a step changes tile;
+  turning on the spot does not count), gives its key item and shows its message on the HUD banner.
+  One that would give an item already held does not happen.
+- the dungeon's `DungeonConfig`, completed from the map by the loader (see data-model.md).
+
+`DungeonManager.visit` carries the visit number and what has been drawn so far;
+`DungeonState.visit_record` makes it from the saved state.
 
 ## The encyclopaedia screens
 

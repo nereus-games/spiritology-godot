@@ -5,12 +5,24 @@
 ## [method open_encounter].
 extends CanvasLayer
 
+const DevKeys := preload("res://scripts/ui/dev_keys.gd")
+
 const FADE_TIME := 0.35
+
+## DEV: `godot --path . -- --no-mouse-capture` keeps the cursor free wherever the game would
+## capture it, so that a window can be driven by automation tools, whose clicks and cursor moves
+## would otherwise swing the camera. Mouse look acts only on a captured cursor, so it is off:
+## turn with the keys. A debug build only, like F1 to F4.
+const NO_CAPTURE_ARG := "--no-mouse-capture"
+
+## Whether [constant NO_CAPTURE_ARG] was given (and the dev tools are enabled). A check may set it.
+var mouse_capture_disabled := false
 
 var _fade: ColorRect
 
 
 func _ready() -> void:
+	mouse_capture_disabled = (DevKeys.enabled() and NO_CAPTURE_ARG in OS.get_cmdline_user_args())
 	# Built in code when the scene does not provide one.
 	_fade = get_node_or_null("Fade")
 	if _fade == null:
@@ -32,7 +44,7 @@ func change_scene(scene_path: String) -> void:
 	changing_scene = true
 	await fade_out()
 	close_pause()
-	close_encyclopaedia()
+	close_screen()
 	get_tree().change_scene_to_file(scene_path)
 	await fade_in()
 	changing_scene = false
@@ -97,7 +109,7 @@ func open_encounter(
 		_hide_scene_hud(exploration)
 
 	# The map captures the mouse for free look; the encounter is a menu with a scrollable log.
-	_mouse_mode_before_encounter = Input.mouse_mode
+	_mouse_mode_before_encounter = requested_mouse_mode
 	request_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	_encounter = load(ENCOUNTER_SCENE).instantiate()
 	get_tree().root.add_child(_encounter)
@@ -122,14 +134,23 @@ func _on_encounter_finished(result: StringName, rivals: Array, exploration: Node
 ## rather than writing [member Input.mouse_mode] itself.
 func request_mouse_mode(mode: Input.MouseMode) -> void:
 	requested_mouse_mode = mode
-	Input.mouse_mode = mode
+	Input.mouse_mode = effective_mouse_mode(mode, mouse_capture_disabled)
+
+
+## The mode actually applied for a requested one: a capture stays a free cursor when capture is
+## disabled ([constant NO_CAPTURE_ARG]). [member requested_mouse_mode] keeps what was asked, so
+## the screens that give a mode back give back the right one.
+static func effective_mouse_mode(mode: Input.MouseMode, capture_disabled: bool) -> Input.MouseMode:
+	if capture_disabled and mode == Input.MOUSE_MODE_CAPTURED:
+		return Input.MOUSE_MODE_VISIBLE
+	return mode
 
 
 ## DEV: drops the open encounter without finishing it and goes to `scene_path`, taking the
 ## exploration behind it away too. Nothing is reported: there is no map left to report to.
 ## The encounter's debug view uses it to get back to the scenario picker.
 func abandon_encounter(scene_path: String) -> void:
-	close_encyclopaedia()
+	close_screen()
 	if is_instance_valid(_encounter):
 		_encounter.queue_free()
 	_encounter = null
@@ -138,19 +159,34 @@ func abandon_encounter(scene_path: String) -> void:
 
 
 const ENCYCLOPAEDIA_SCENE := "res://scenes/ui/encyclopaedia.tscn"
-## Above the map's HUD and the encounter overlay.
+## Above the map's HUD and the encounter overlay: the encyclopaedia and the other full screens.
 const ENCYCLOPAEDIA_LAYER := 50
 
-var _encyclopaedia: CanvasLayer
-## What the encyclopaedia paused, each with the process mode to give back.
+const ObjectsScreen := preload("res://scripts/ui/objects_screen.gd")
+const SettingsScreen := preload("res://scripts/ui/settings_screen.gd")
+const TeamScreen := preload("res://scripts/ui/team_screen.gd")
+const DungeonMapScreen := preload("res://scripts/ui/dungeon_map_screen.gd")
+
+## The layer of the full screen open over the game — the encyclopaedia, objects, settings, team or
+## map — or null. One at a time.
+var _screen_layer: CanvasLayer
+## What the open screen paused, each with the process mode to give back.
 var _paused_beneath: Dictionary = {}
-var _mouse_mode_before_encyclopaedia := Input.MOUSE_MODE_CAPTURED
+var _mouse_mode_before_screen := Input.MOUSE_MODE_CAPTURED
+## What held the keyboard focus beneath — an encounter's action — given back on closing.
+var _focus_before_screen: Control
+## The pause entry the open screen was chosen from, to go back to it on closing; empty otherwise.
+var _back_to_pause := &""
 
 
-## The encyclopaedia can be opened from anywhere, on its own key; the pause menu, over the map or an
-## encounter, on its own.
+## The encyclopaedia can be opened from anywhere, on its own key; the team and the map while
+## exploring, on theirs; the pause menu, over the map or an encounter, on its own.
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("open_encyclopaedia") and open_encyclopaedia() != null:
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("open_map") and open_map() != null:
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("open_team") and open_team() != null:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("pause") and toggle_pause():
 		get_viewport().set_input_as_handled()
@@ -162,39 +198,103 @@ func _unhandled_input(event: InputEvent) -> void:
 ## player above PSY 40.
 func open_encyclopaedia() -> Control:
 	var scene := get_tree().current_scene
-	if _encyclopaedia != null or (scene != null and scene.scene_file_path == ENCYCLOPAEDIA_SCENE):
+	if scene != null and scene.scene_file_path == ENCYCLOPAEDIA_SCENE:
 		return null
-	if changing_scene:
+	if not _can_open_screen():
 		return null
-	# Over the pause menu, its own Encyclopaedia entry is the way: it closes the pause first.
-	if _pause != null:
+	return open_screen(load(ENCYCLOPAEDIA_SCENE).instantiate())
+
+
+func close_encyclopaedia() -> void:
+	close_screen()
+
+
+## The Objects screen, while exploring only: an encounter has its own Objects action.
+func open_objects() -> Control:
+	return open_screen(ObjectsScreen.new()) if _exploring() else null
+
+
+## The Settings screen, over anything: the title screen, the map, an encounter.
+func open_settings() -> Control:
+	return open_screen(SettingsScreen.new()) if get_tree().current_scene != null else null
+
+
+## The team view, while exploring.
+func open_team() -> Control:
+	return open_screen(TeamScreen.new()) if _exploring() else null
+
+
+## The full-screen dungeon map, while exploring.
+func open_map() -> Control:
+	return open_screen(DungeonMapScreen.new()) if _exploring() else null
+
+
+## Whether the duo is on the map, with no encounter over it.
+func _exploring() -> bool:
+	var scene := get_tree().current_scene
+	return scene != null and scene.has_node("DungeonManager") and _encounter == null
+
+
+## Nothing opens during a scene change, over another screen or over the pause menu, whose own
+## entries are the way: they close the pause first.
+func _can_open_screen() -> bool:
+	return _screen_layer == null and not changing_scene and _pause == null
+
+
+## Opens `screen` full screen over whatever is on screen, which is paused until it closes; the
+## screen says so with a `closed` signal. Returns the screen, or null (and frees it) when nothing
+## may open now ([method _can_open_screen]).
+func open_screen(screen: Control) -> Control:
+	if not _can_open_screen():
+		screen.free()
 		return null
-	_mouse_mode_before_encyclopaedia = requested_mouse_mode
+	var scene := get_tree().current_scene
+	_mouse_mode_before_screen = requested_mouse_mode
+	_focus_before_screen = get_viewport().gui_get_focus_owner()
 	_paused_beneath.clear()
 	for node in [scene, _encounter]:
 		if node != null:
 			_paused_beneath[node] = node.process_mode
 			node.process_mode = Node.PROCESS_MODE_DISABLED
-	var screen: Control = load(ENCYCLOPAEDIA_SCENE).instantiate()
-	_encyclopaedia = CanvasLayer.new()
-	_encyclopaedia.layer = ENCYCLOPAEDIA_LAYER
-	get_tree().root.add_child(_encyclopaedia)
-	screen.closed.connect(close_encyclopaedia)
-	_encyclopaedia.add_child(screen)
+	_screen_layer = CanvasLayer.new()
+	_screen_layer.layer = ENCYCLOPAEDIA_LAYER
+	get_tree().root.add_child(_screen_layer)
+	screen.closed.connect(_on_screen_closed)
+	_screen_layer.add_child(screen)
 	request_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	return screen
 
 
-func close_encyclopaedia() -> void:
-	if _encyclopaedia == null:
+## The screen says it is done. One opened from a pause entry goes back to the pause, the cursor
+## on that entry; any other goes back to what was beneath.
+func _on_screen_closed() -> void:
+	var entry := _back_to_pause
+	close_screen()
+	if entry != &"":
+		var menu := open_pause()
+		if menu != null and menu.buttons.has(entry):
+			menu.buttons[entry].grab_focus.call_deferred()
+
+
+## Is a full screen (the encyclopaedia or another) open over the game?
+func is_screen_open() -> bool:
+	return _screen_layer != null
+
+
+func close_screen() -> void:
+	_back_to_pause = &""
+	if _screen_layer == null:
 		return
-	_encyclopaedia.queue_free()
-	_encyclopaedia = null
+	_screen_layer.queue_free()
+	_screen_layer = null
 	for node in _paused_beneath:
 		if is_instance_valid(node):
 			node.process_mode = _paused_beneath[node]
 	_paused_beneath.clear()
-	request_mouse_mode(_mouse_mode_before_encyclopaedia)
+	request_mouse_mode(_mouse_mode_before_screen)
+	if is_instance_valid(_focus_before_screen) and _focus_before_screen.is_visible_in_tree():
+		_focus_before_screen.grab_focus()
+	_focus_before_screen = null
 
 
 ## Hides the exploration scene's CanvasLayers for the duration of an encounter.
@@ -249,10 +349,10 @@ func is_paused() -> bool:
 
 
 ## The pause menu over the map, or over the encounter when one is open: what is beneath stops
-## until it closes. Null where there is nothing to pause, or the encyclopaedia is open.
+## until it closes. Null where there is nothing to pause, or a full screen is open.
 func open_pause() -> Control:
 	var scene := get_tree().current_scene
-	if _pause != null or _encyclopaedia != null or scene == null or changing_scene:
+	if _pause != null or _screen_layer != null or scene == null or changing_scene:
 		return null
 	if _encounter == null and not scene.has_node("DungeonManager"):
 		return null
@@ -275,9 +375,28 @@ func open_pause() -> Control:
 			close_pause()
 			open_encyclopaedia()
 	)
+	menu.screen_chosen.connect(_open_from_pause)
 	menu.leave_chosen.connect(leave_the_gloom)
 	request_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	return menu
+
+
+## A pause entry that leads to a screen: the pause closes, the screen opens in its place, and
+## closing the screen comes back to the pause ([method _on_screen_closed]).
+func _open_from_pause(id: StringName) -> void:
+	close_pause()
+	var screen: Control = null
+	match id:
+		&"objects":
+			screen = open_objects()
+		&"settings":
+			screen = open_settings()
+		&"team":
+			screen = open_team()
+		&"map":
+			screen = open_map()
+	if screen != null:
+		_back_to_pause = id
 
 
 func close_pause() -> void:

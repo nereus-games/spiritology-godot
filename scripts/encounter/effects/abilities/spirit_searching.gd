@@ -3,6 +3,7 @@
 ## encounter — among the actions otherwise available to it.
 extends "res://scripts/encounter/effects/ability_script.gd"
 
+const ActionRules := preload("res://scripts/encounter/action_rules.gd")
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
@@ -15,5 +16,7 @@ func execute(ctx: EncounterContext) -> void:
 				"UI_ENCOUNTER_ACTION_TALK",
 				"UI_ENCOUNTER_ACTION_EXAMINE",
 				"UI_ENCOUNTER_ACTION_MEDITATE"
-			]
+			],
+			false,
+			ActionRules.Lasting.ENCOUNTER
 		)

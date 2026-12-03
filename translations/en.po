@@ -410,6 +410,11 @@ msgstr "Poison clouds your mind: you cannot make sense of this right now."
 msgid "UI_ACTION_BRIBE_AGENT"
 msgstr "Corrupt the agent"
 
+# A dungeon event (rules.cfg, [event.shadako_gives_encyclopaedia]): the duo receives the
+# encyclopaedia.
+msgid "EVENT_SHADAKO_GIVES_ENCYCLOPAEDIA"
+msgstr "Professor Shadako hands you the encyclopaedia."
+
 msgid "UI_VETCH_ARRIVES"
 msgstr "An agent of the Coal Vetch has arrived."
 
@@ -1019,6 +1024,27 @@ msgstr "an exit that cannot be reached from the entrance"
 msgid "UI_DEV_ISSUE_UNREACHABLE"
 msgstr "%d floor tile(s) cannot be reached from the entrance (from %s)"
 
+msgid "UI_DEV_ISSUE_LIFT_LINKED_SAFE"
+msgstr "a linked lift moves the platform at %s, which serves a safe area"
+
+msgid "UI_DEV_ISSUE_GATE_COST_NO_RATE"
+msgstr "a locked gate asks for %s, which has no rate at the %s tier"
+
+msgid "UI_DEV_ISSUE_GATE_COST_TIER"
+msgstr "a locked gate costs %d, but its tier asks %d"
+
+msgid "UI_DEV_ISSUE_EVENT_UNDEFINED"
+msgstr "the event area names '%s', which has no [event.%s] in rules.cfg"
+
+msgid "UI_DEV_ISSUE_EVENT_BAD_STEPS"
+msgstr "the event area's custom.event_steps is not a whole number: %s"
+
+msgid "UI_DEV_ISSUE_VETCH_TURNS_MISMATCH"
+msgstr "%d Coal Vetch arrival point(s) but %d turn(s) in [coal_vetch]"
+
+msgid "UI_DEV_ISSUE_ENTRY_TILES_SHORT"
+msgstr "%d decor and trap(s) to draw at entry but only %d free tile(s)"
+
 msgid "UI_DEV_RIVAL_SPECIES"
 msgstr "Rivals:"
 
@@ -1203,9 +1229,6 @@ msgstr "Coal Vetch test corridor"
 # manager prefixes each with the individual's name, so these lines start mid-sentence and
 # never repeat the subject.
 #
-# A line saying something "should" happen and has no effect yet marks a mechanic the engine
-# cannot express: the ability stays visible while the system it needs is missing.
-#
 # %s is a spirimonster's name unless the comment says otherwise, and ORDER IS LOAD-BEARING:
 # GDScript's % takes its arguments positionally.
 
@@ -1384,24 +1407,25 @@ msgstr "%s will go last next turn."
 msgid "LOG_MOVED_FIRST"
 msgstr "%s will go first next turn."
 
-# Stubs: no action system, no dialogue, no measured information gain.
+# Losing and regaining actions, being made to Talk. %s = who.
 msgid "LOG_ACTION_LOST"
-msgstr "%s should lose an action, but this has no effect yet."
+msgstr "%s will lose an action on its next turn."
 
 msgid "LOG_ACTIONS_LOST"
-msgstr "%s should lose %d actions, but this has no effect yet."
+msgstr "%s will lose %d actions on its next turn."
 
 msgid "LOG_ACTION_GAINED"
-msgstr "%s should regain an action, but this has no effect yet."
+msgstr "%s regains an action."
 
 msgid "LOG_ACTIONS_GAINED"
-msgstr "%s should regain %d actions, but this has no effect yet."
+msgstr "%s regains %d actions."
 
 msgid "LOG_ALL_ACTIONS_GAINED"
-msgstr "%s should regain all actions, but this has no effect yet."
+msgstr "%s regains all its actions."
 
+# %s = who is made to Talk, %s = to whom: whoever made it.
 msgid "LOG_FORCED_TO_TALK"
-msgstr "%s should be forced to Talk, but this has no effect yet."
+msgstr "%s will Talk to %s on its next turn."
 
 # %s = the individual made likelier to pick that base action.
 msgid "LOG_WEIGHT_TALK"
@@ -1437,13 +1461,55 @@ msgstr "the next Talk of %s yields as much IFP as an Examine."
 msgid "LOG_NEXT_MEDITATE_BOOSTED"
 msgstr "the next Meditate of %s is %d step(s) stronger."
 
-# %s = who, %s = the fragments below, comma-separated.
+# %s = who, %s = the fragments below, comma-separated, %s = how long (LOG_LASTING_*).
 msgid "LOG_RESTRICTED"
-msgstr "%s should only be able to use: %s. This has no effect yet."
+msgstr "%s can only use: %s (%s)."
 
 # The same for a ban. %s = who, %s = what may no longer be used, comma-separated.
 msgid "LOG_FORBIDDEN"
-msgstr "%s should no longer be able to use: %s. This has no effect yet."
+msgstr "%s can no longer use: %s (%s)."
+
+# How long a restriction or a ban lasts, the last %s of the two lines above.
+msgid "LOG_LASTING_NEXT_TURN"
+msgstr "on its next turn"
+
+# %s = the ability's user.
+msgid "LOG_LASTING_UNTIL_TURN_OF"
+msgstr "until the next turn of %s"
+
+msgid "LOG_LASTING_ENCOUNTER"
+msgstr "until the end of the encounter"
+
+msgid "LOG_LASTING_UNTIL_MEDITATE"
+msgstr "until the end of the encounter, or its next Meditate"
+
+# Litmus Test on an individual that has used no ability yet.
+msgid "LOG_NO_ABILITY_TO_FORBID"
+msgstr "%s has used no ability yet: nothing is forbidden."
+
+# Regaining actions with none lost.
+msgid "LOG_NO_ACTION_TO_REGAIN"
+msgstr "%s had no action to regain."
+
+# As its turn begins. %s = who, %s = the actions lost, comma-separated.
+msgid "LOG_ACTIONS_LOST_NOW"
+msgstr "%s cannot use %s this turn."
+
+# A line of its own, before the forced Talk is played. %s = who.
+msgid "LOG_TALK_FORCED"
+msgstr "%s is made to Talk."
+
+# A forbidden action submitted anyway. Starts mid-sentence. %s = the action.
+msgid "LOG_ACTION_REFUSED"
+msgstr "cannot use %s: it is forbidden. The turn is lost."
+
+# Meditating ended Troublesome Secret's or Numbing Secret's ban. %s = who.
+msgid "LOG_BANS_LIFTED_BY_MEDITATE"
+msgstr "%s may use again what was banned until it Meditated."
+
+# The examined rival reacts at once. %s = the rival, %s = the examiner.
+msgid "LOG_EXAMINE_REACTION"
+msgstr "%s reacts to being examined by %s."
 
 msgid "LOG_FLEES"
 msgstr "%s flees the encounter."
@@ -1464,12 +1530,6 @@ msgstr "Arcane abilities"
 
 msgid "LOG_RESTRICT_ABILITIES_TOXIC"
 msgstr "Toxic abilities"
-
-msgid "LOG_RESTRICT_QUARTER_OF_ABILITIES"
-msgstr "a quarter of its abilities"
-
-msgid "LOG_FORBID_LAST_TWO_ABILITIES"
-msgstr "its last 2 abilities"
 
 # What the manager itself logs, action by action.
 msgid "LOG_NO_ACTION"
@@ -2284,3 +2344,113 @@ msgstr "Too slow, or too early..."
 
 msgid "LOG_FLEE_QTE_FAILED"
 msgstr "tries to run away but fumbles it, and stays in the encounter."
+
+# The screens opened over the game: pause entries, objects, settings, team, dungeon map.
+msgid "UI_PAUSE_TEAM"
+msgstr "Team"
+
+msgid "UI_PAUSE_MAP"
+msgstr "Dungeon map"
+
+msgid "UI_MENU_HINT_BACK"
+msgstr "Cancel: back"
+
+msgid "UI_OBJECTS_TITLE"
+msgstr "Objects"
+
+msgid "UI_OBJECTS_EMPTY"
+msgstr "You carry no object."
+
+# %s = the object's name, %d = how many.
+msgid "UI_OBJECTS_COUNT"
+msgstr "%s ×%d"
+
+msgid "UI_OBJECTS_NOT_HERE"
+msgstr "Cannot be used while exploring."
+
+msgid "UI_OBJECTS_USE"
+msgstr "Use"
+
+# %s = the object's name, then what it did.
+msgid "UI_OBJECTS_USED"
+msgstr "%s used: %s."
+
+msgid "UI_OBJECTS_FAILED"
+msgstr "Nothing happens."
+
+msgid "UI_SETTINGS_TITLE"
+msgstr "Settings"
+
+msgid "UI_SETTINGS_LANGUAGE"
+msgstr "Language"
+
+msgid "UI_SETTINGS_LANGUAGE_SYSTEM"
+msgstr "System language"
+
+# Each language's name in itself, in both files.
+msgid "LANGUAGE_NAME_EN"
+msgstr "English"
+
+msgid "LANGUAGE_NAME_FR"
+msgstr "Français"
+
+msgid "UI_SETTINGS_VOLUME"
+msgstr "Master volume"
+
+msgid "UI_SETTINGS_LOOK"
+msgstr "Mouse look sensitivity"
+
+msgid "UI_SETTINGS_FULLSCREEN"
+msgstr "Fullscreen"
+
+msgid "UI_SETTINGS_ON"
+msgstr "On"
+
+msgid "UI_SETTINGS_OFF"
+msgstr "Off"
+
+msgid "UI_SETTINGS_BACK"
+msgstr "Back"
+
+msgid "UI_SETTINGS_PERCENT"
+msgstr "%d %%"
+
+msgid "UI_TEAM_TITLE"
+msgstr "Team"
+
+msgid "UI_TEAM_TAB_ENCOUNTER"
+msgstr "Encounter Abilities"
+
+msgid "UI_TEAM_TAB_EXPLORATION"
+msgstr "Exploration Abilities"
+
+msgid "UI_TEAM_HINT"
+msgstr "Left / Right: switch tab · Cancel: back"
+
+msgid "UI_TEAM_NOBODY"
+msgstr "nobody"
+
+# %s = the variety (species) name.
+msgid "UI_TEAM_VARIETY"
+msgstr "variety: %s"
+
+# DEN current/max, then ETH current/max.
+msgid "UI_TEAM_GAUGES"
+msgstr "%s %d/%d   %s %d/%d"
+
+msgid "UI_TEAM_TALENT"
+msgstr "Talent: %s"
+
+msgid "UI_TEAM_NO_ABILITY"
+msgstr "None known yet."
+
+# %s = the ability's name.
+msgid "UI_TEAM_SPENT"
+msgstr "%s (used this visit)"
+
+msgid "UI_MAP_TITLE"
+msgstr "Dungeon map"
+
+# %d = the storey the duo is on.
+msgid "UI_MAP_FLOOR"
+msgstr "Floor %d"

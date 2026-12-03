@@ -1,5 +1,6 @@
-## The title screen, where boot leads. Continue the saved game, start a new one, or quit; and, for
-## development, the test scenarios.
+## The title screen, where boot leads. Continue the saved game, start a new one, change the
+## settings, or quit; and, for development, the test scenarios. The settings open over it, and a
+## new language there writes its entries again ([constant NOTIFICATION_TRANSLATION_CHANGED]).
 ##
 ## The design doc's "User Interface" names a title screen and gives no more; its drafts imagine
 ## several save slots, with and without a shared encyclopaedia. There is one slot for now, the one
@@ -16,6 +17,9 @@ const SCENARIO_SELECT := TransitionManager.SCENARIO_PICKER
 
 ## The entries, by id, so a check can press them.
 var buttons: Dictionary = {}
+## Each entry's translation key, to write it again in a new language.
+var _keys: Dictionary = {}
+var _title: Label
 
 var _status: Label
 ## A new game over an existing save waits for a second press.
@@ -32,11 +36,11 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 12)
 	center.add_child(box)
 
-	var title := Label.new()
-	title.text = tr("UI_TITLE_GAME")
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 40)
-	box.add_child(title)
+	_title = Label.new()
+	_title.text = tr("UI_TITLE_GAME")
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.add_theme_font_size_override("font_size", 40)
+	box.add_child(_title)
 
 	var has_save := SaveSystem.has_save()
 	_add(box, &"continue", "UI_TITLE_CONTINUE", continue_game).disabled = not has_save
@@ -44,6 +48,7 @@ func _ready() -> void:
 	# The dev scenario picker sets PSY, rivals and the encyclopaedia at will: a debug build only.
 	if DevKeys.enabled():
 		_add(box, &"scenarios", "UI_TITLE_SCENARIOS", _open_scenarios)
+	_add(box, &"settings", "UI_PAUSE_SETTINGS", func() -> void: TransitionManager.open_settings())
 	_add(box, &"quit", "UI_TITLE_QUIT", func() -> void: get_tree().quit())
 
 	_status = Label.new()
@@ -61,7 +66,15 @@ func _add(box: VBoxContainer, id: StringName, key: String, action: Callable) -> 
 	button.pressed.connect(action)
 	box.add_child(button)
 	buttons[id] = button
+	_keys[id] = key
 	return button
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _title != null:
+		_title.text = tr("UI_TITLE_GAME")
+		for id in buttons:
+			buttons[id].text = tr(_keys[id])
 
 
 ## Loads the save and goes to the world map.

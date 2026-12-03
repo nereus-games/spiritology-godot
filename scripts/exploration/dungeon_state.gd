@@ -11,6 +11,13 @@
 ## what it keeps through `save_state` and `restore_state`; whatever it does not keep starts afresh,
 ## which is how elevators, cycling gateways, crystals and dug ground behave.
 ##
+## Beside what the dungeon holds, the state counts the visits that have ended (`visits`), keeps
+## the traps `[spawn_at_entry]` drew (`drawn_traps`) and what has been drawn or spawned once and
+## for all (`traps_drawn`, `decor_drawn`, `populated`), and how many times the Coal Vetch's
+## corruptible agent has been paid (`vetch_bribes`): the price goes on rising from one visit to the
+## next, while the arrivals start over with each visit, since they come when the player "stays too
+## long", counted from the start of the visit. See [method visit_record].
+##
 ## Everything stored is plain JSON, since [SaveSystem] writes it as such: a tile is [x, y, z], and
 ## numbers read back as floats.
 ##
@@ -20,6 +27,7 @@ extends RefCounted
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 const Chest := preload("res://scripts/exploration/mechanisms/chest.gd")
 const ExaminableDecor := preload("res://scripts/exploration/mechanisms/examinable_decor.gd")
+const DungeonEntry := preload("res://scripts/exploration/dungeon_entry.gd")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
 
 
@@ -53,12 +61,38 @@ static func capture(dm, rng: RandomNumberGenerator = null) -> Dictionary:
 	var lit: Array = []
 	for tile in dm.sight.lit_tiles():
 		lit.append(_pack(tile))
+	var visit: Dictionary = dm.visit
+	var bribes := int(visit.get("vetch_bribes", 0))
+	if dm.coal_vetch != null:
+		bribes = dm.coal_vetch.bribes
 	return {
 		"mechanisms": mechanisms,
 		"chests": chests,
 		"decor": decor,
 		"groups": groups,
 		"lit": lit,
+		"visits": int(visit.get("number", 1)),
+		"drawn_traps": visit.get("traps", []).duplicate(true),
+		"traps_drawn": bool(visit.get("traps_drawn", false)),
+		"decor_drawn": bool(visit.get("decor_drawn", false)),
+		"populated": bool(visit.get("populated", false)),
+		"vetch_bribes": bribes,
+	}
+
+
+## What [member DungeonManager.visit] starts from, `state` being what [method capture] last wrote
+## for the dungeon (empty before the first visit). A state written before these fields existed comes
+## from at least one visit, which spawned the rivals at entry as the game then did.
+static func visit_record(state: Dictionary) -> Dictionary:
+	var returning := not state.is_empty()
+	var ended := maxi(1, int(state.get("visits", 1))) if returning else 0
+	return {
+		"number": ended + 1,
+		"traps": state.get("drawn_traps", []).duplicate(true),
+		"traps_drawn": bool(state.get("traps_drawn", false)),
+		"decor_drawn": bool(state.get("decor_drawn", false)),
+		"populated": bool(state.get("populated", returning)),
+		"vetch_bribes": int(state.get("vetch_bribes", 0)),
 	}
 
 
@@ -66,6 +100,10 @@ static func capture(dm, rng: RandomNumberGenerator = null) -> Dictionary:
 ## the player is about to stand: a group that was left there is moved next to it.
 static func restore(dm, state: Dictionary, entrance: Vector3i) -> void:
 	_restore_decor(dm, state.get("decor", []))
+	# The traps drawn at entry, which level design does not build: back first, so that what the
+	# mechanisms' states say (sprung, revealed) finds them.
+	for entry in state.get("drawn_traps", []):
+		DungeonEntry.place_trap(dm, _unpack(entry.tile), String(entry.type))
 	for entry in state.get("chests", []):
 		var tile := _unpack(entry.tile)
 		if _chest_at(dm, tile) == null:

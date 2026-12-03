@@ -6,7 +6,9 @@
 ## `view` is optional:
 ##   - `top`        : an overhead camera instead of the first-person view;
 ##   - `x,y,z@yaw`  : first place the player on that tile, turned `yaw` degrees (0 faces -z),
-##                    then capture their first-person view.
+##                    then capture their first-person view;
+##   - `menu:<name>`: open a screen over the dungeon first — `pause`, `objects`, `settings`,
+##                    `team` or `map` — and capture it. `objects` lends the duo a few objects.
 ## No --headless: a rendering context is needed, so a window opens briefly.
 extends Node
 
@@ -54,6 +56,8 @@ func _run() -> void:
 			]
 		)
 	)
+	if view.begins_with("menu:"):
+		await _open_menu(view.trim_prefix("menu:"), scene)
 	if view == "top":
 		var top := Camera3D.new()
 		scene.add_child(top)
@@ -68,3 +72,26 @@ func _run() -> void:
 	img.save_png(out)
 	print("[shot] %s -> %s" % [id, out])
 	get_tree().quit()
+
+
+## Opens the screen `name` over the dungeon, through [TransitionManager] as the game does, and
+## lets it settle.
+func _open_menu(name: String, scene: Node) -> void:
+	# The screens open over the dungeon only when it is the current scene, as it is in the game.
+	get_tree().current_scene = scene
+	match name:
+		"pause":
+			TransitionManager.open_pause()
+		"objects":
+			GameSession.add_object(&"rune_stone", 2)
+			GameSession.add_object(&"tea_drop", 1)
+			GameSession.add_object(&"notice", 1)
+			TransitionManager.open_objects()
+		"settings":
+			TransitionManager.open_settings()
+		"team":
+			TransitionManager.open_team()
+		"map":
+			TransitionManager.open_map()
+	for i in 10:
+		await get_tree().process_frame

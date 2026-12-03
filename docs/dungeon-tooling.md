@@ -36,8 +36,8 @@ storey, and an optional `rules.cfg` for what concerns the dungeon as a whole:
 
 ```
 data/dungeons/<slug>/floor_-1.map      # y = -1 … floor_0.map, floor_1.map
-data/dungeons/<slug>/rules.cfg         # spawn rules, water, waivers
-data/dungeons/<slug>.tres              # a DungeonConfig, once it has spawn rules to carry
+data/dungeons/<slug>/rules.cfg         # entry rules, events, Coal Vetch turns, water, waivers
+data/dungeons/<slug>.tres              # a DungeonConfig: species, limits, world map
 ```
 
 ```
@@ -81,12 +81,53 @@ ramp of floor and then one stairs tile.
 - the designer's **notes** are kept as `note=` and otherwise ignored;
 - a property the table does not know yet is written `custom.<name>=…` and passes unchecked,
   while a plain typo is a warning;
+- an **event** is a zone tagged `event_area` naming it, `custom.event=<id>
+  custom.event_steps=N`, and a section `[event.<id>]` in `rules.cfg` saying what it does
+  (`gives="<key item>"`, `message="<translation key>"`); see *What `rules.cfg` says*, below;
 - a **known fault** is written once in `rules.cfg` under `[waive]`, with the reason, as
   `CODE = "why"` or `CODE:F27@0 = "why"` for one place. It is still printed, as a warning, so
   CI passes on a dungeon whose faults are written down; a waiver that matches nothing is itself
   reported, so the line gets removed once the fault is fixed.
 
 Linking storeys is implicit: they share coordinates, and stairs say where they go.
+
+**What `rules.cfg` says** (a ConfigFile; every section optional):
+
+```
+[spawn_at_entry]
+rivals=10                  ; groups at the first entry (sets DungeonConfig.initial_spawns)
+examinable_decor=13        ; decor drawn at random on free tiles (dungeon_entry.gd)
+traps=4                    ; traps drawn at random on free tiles
+trap_types=["disarray", "teleport"]   ; optional; decor_types likewise; all types by default
+
+[conditions]
+decor_on_first_visit=false            ; the decor is drawn from the second visit on
+rivals_require_item="encyclopaedia"   ; no rival spawns while the duo lacks this key item
+
+[coal_vetch]
+arrival_turns=[80, 120, 160, 200, 240] ; one per special_spawn faction=coal_vetch, reading order
+
+[event.shadako_gives_encyclopaedia]
+gives="encyclopaedia"
+message="EVENT_SHADAKO_GIVES_ENCYCLOPAEDIA"
+
+[water]
+emerge="F25@0"
+
+[waive]
+CODE="why"
+```
+
+What is drawn at entry is drawn once per game and kept between visits: traps on the first visit,
+decor on the first visit `[conditions]` allows. Free tiles are reachable floor that level design
+left bare: never the entrance or an exit, a safe area, a tile with a placement (scenery and spawn
+points included), the two ends of a staircase, a lift's path, a teleport's arrival, the tile out of
+the water, nor an `unreachable_ok` tile. The same tiles are the decor spots examined decor is
+replaced on, unless the `DungeonConfig` names its own.
+
+An event fires once per game, on the Nth step after the step that first entered its area (that
+step is step 0; a step changes tile, turning on the spot does not count; the count starts over
+with a new visit). One that would give a key item already held does not fire.
 
 **Importing from the mapper.** The designers draw each dungeon in the top-down mapper, which
 exports a text description and a PNG per floor. `tools/import_mapper.py <export> <folder>`
@@ -121,9 +162,12 @@ Built, all of it exercised by checks that have been seen to fail:
 Engine changes along the way: declared walls (`DungeonLayout.declare_wall`, a map's `#`), a
 no-teleport set (`TileSearch.forbid_teleport_to`), and water.
 
-Not built: scenery (columns, stone trees, a submarine are not drawn), the spawn rules of
-`rules.cfg` beyond the rivals at entry, and the event area. A dungeon with no `DungeonConfig` has
-no rival groups: the lake needs one, with its species, and then takes its spawn points from the map.
+Built with the entry rules: `[spawn_at_entry]` and `[conditions]` (`dungeon_entry.gd`), the event
+areas (`dungeon_events.gd`), the Coal Vetch's arrivals read from the map, and the lake's own
+`DungeonConfig` (placeholder species and limits), which puts it on the world map.
+
+Not built: scenery (columns, stone trees, a submarine are not drawn). A dungeon with no
+`DungeonConfig` has no rival groups.
 
 ## Adding a dungeon, step by step
 
@@ -145,7 +189,8 @@ no rival groups: the lake needs one, with its species, and then takes its spawn 
 7. **Walk it**: Dungeons tab, *Play*; or a screenshot without the menus:
    `godot --path . res://scenes/dev/screenshot.tscn -- dungeon:<id> out.png "x,y,z@yaw"`.
 8. **Give it a `DungeonConfig`** (`data/dungeons/<id>.tres`) once its species and spawn limits are
-   known: the loader takes the rival spawn points from the map.
+   known: the loader takes from the map the rival spawn points, the Coal Vetch's points (their turns
+   go in `rules.cfg`) and the decor spots. `on_world_map` puts it on the world map.
 
 ## How the work was ordered
 
@@ -174,13 +219,24 @@ First rules, all of them already written down above or in `data-model.md`:
 - **Safe areas:** `safe_areas.violations()`, finally called.
 - **Spawns:** spawn points and fixed-group tiles are floor and outside safe areas (today
   `geometry_check` does this for the dev scenario only).
+- **Lifts and gates** (added with the entry rules): a linked lift moves no platform serving a safe
+  area (`LIFT_LINKED_SAFE`, the rule `safe_areas.violations()` applies at run time, through
+  `SafeAreas.platform_serves`); a locked gate's currency has a rate at its tier
+  (`GATE_COST_NO_RATE`) and a `cost=` written on the map is that rate (`GATE_COST_TIER`; the
+  table is `Gateway.LOCKED_COSTS`).
+- **Entry rules and events:** every event area names an `[event.<id>]` (`EVENT_UNDEFINED`) and
+  waits a whole number of steps (`EVENT_BAD_STEPS`); the Coal Vetch's points and turns match
+  (`VETCH_TURNS_MISMATCH`, a warning when no turn is given at all); there are free tiles enough
+  for what is drawn at entry (`ENTRY_TILES_SHORT`, a warning).
 - **Config:** what `data_integrity_check` already knows about a `DungeonConfig`, plus a
   `scene_path` that resolves, if one is set.
 
 It runs **on demand** — `tools/validate_dungeons.sh [slug…]` (non-zero exit on an error) and
 a *Validate* button in the editor — and **automatically** as a CI job on every pull request that
 touches `data/dungeons/` (and in `run_checks.sh`, for the dungeons already committed). The existing `TODO(dungeon checker)` sites then shrink to
-a runtime guardrail pointing at the rule's code. Test scenarios that break a rule on purpose
+a runtime guardrail pointing at the rule's code (done: `stairs.gd` names `STAIRS_DESTINATION` and
+`STAIRS_ABOVE`, `bridge_crossing.gd` the bridge rules, `player_controller.gd` `BOTTOMLESS_HOLE`;
+`dungeon_validator_check` keeps them honest). Test scenarios that break a rule on purpose
 (the bottomless fall, the bridge over nothing) say so explicitly rather than being exempt.
 
 ### 3. The loader
@@ -219,15 +275,17 @@ and everything before it is useful with a text editor alone.
 ## Still open
 
 1. **The underground** of the lake is work in progress, and its fault is waived with a note.
-2. **The lake's species and rules.** Which spirimonsters live there, and the spawn limits, are a
-   `DungeonConfig` still to write; without it no group appears.
+2. **The lake's species and rules** are placeholders (`norgzevod_frozen_lake.tres`: the design
+   doc's draft list for Haut Norgzévod, our limits; `rules.cfg`: the Coal Vetch's turns, the trap
+   types drawn). Level design is to replace them.
 3. **Rivals and water.** The designers said nothing about them. Today a rival never steps into
    water on purpose and, made to fall in, comes up on the emerge tile like the player.
 4. **Design-doc rules beyond the ones implemented.** The doc is in Notion and there is no
    `notion-export/` in this clone. A second pass from a clone that has it should check the
    validator's rules, the property names in `dungeon_kinds.gd`, and the water rules, against it.
-5. **Things the format carries but nothing uses yet:** the decor and traps at entry, the
-   conditions on the encyclopaedia and on the first visit, the event area.
+5. **The event system is minimal:** an event gives a key item and shows a line; there is no
+   dialogue, no Shadako on the map, and no other effect yet. A new effect is a key in
+   `[event.<id>]` and a line in `DungeonEvents.fire`.
 
 Settled: unreachable tiles are errors unless a tag or a waiver says otherwise; storeys are
 linked implicitly; there is no size limit; the editor is a dev tool reached from the test

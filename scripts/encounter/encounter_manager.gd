@@ -10,6 +10,7 @@
 ## [UiAgent] on an individual makes its turns playable; the loop itself does not change.
 extends Node
 
+const ActionRules := preload("res://scripts/encounter/action_rules.gd")
 const AutoAgent := preload("res://scripts/encounter/agents/auto_agent.gd")
 const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
 const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
@@ -182,6 +183,9 @@ var _deflection_note := ""
 ## The Coal Vetch's own dice. Kept apart from [member rng] on purpose: an agent that may or may
 ## not appear must not shift every other roll of a seeded encounter.
 var _vetch_rng := RandomNumberGenerator.new()
+## The dice of a rival's reaction to being examined, kept apart for the same reason (see
+## [method BaseActions.examine_reaction]).
+var _reaction_rng := RandomNumberGenerator.new()
 
 
 ## Prepares the encounter. Resets the agents, so set any [UiAgent] AFTER calling this.
@@ -201,6 +205,7 @@ func setup(
 	_examine_counts.clear()
 	_deflection_note = ""
 	_vetch_rng.seed = seed ^ 0xC0A1
+	_reaction_rng.seed = seed ^ 0xE7A3
 	_agents.clear()
 	EncounterIndividual.tag_namesakes(all_players + all_rivals)
 	timeline = EncounterTimeline.new()
@@ -318,12 +323,39 @@ func usable_abilities(individual: EncounterIndividual) -> Array:
 	return encounter_abilities(individual).filter(func(a): return can_play(individual, a))
 
 
-## Playable right now: neither spent nor unaffordable, and the ability's own condition is met —
-## see [method AbilityScript.is_usable].
+## Playable right now: neither spent nor unaffordable, not forbidden (`action_rules.gd`), and the
+## ability's own condition is met — see [method AbilityScript.is_usable].
 func can_play(individual: EncounterIndividual, ability: AbilityData) -> bool:
 	if not individual.can_use(ability):
 		return false
+	if not ActionRules.allows(
+		individual, EncounterAction.Kind.ABILITY, ability, ability_energy(ability)
+	):
+		return false
 	return EffectCatalog.script_for(ability).is_usable(_make_context(individual, ability, []))
+
+
+## The ability's energy this round: Random and Variable resolved to the round's energy.
+func ability_energy(ability: AbilityData) -> GameEnums.Energy:
+	if ability.energy == GameEnums.Energy.RANDOM or ability.energy == GameEnums.Energy.VARIABLE:
+		return _round_energy
+	return ability.energy
+
+
+## Whether the restrictions and bans on `individual` allow this action. Passing always is. Only
+## the rules are asked: whether an ability can be paid for or its condition is met is
+## [method can_play]'s business, and an ability played without them still runs (and says so).
+func action_allowed(individual: EncounterIndividual, action: EncounterAction) -> bool:
+	if action.kind == EncounterAction.Kind.ABILITY and action.ability != null:
+		return ActionRules.allows(
+			individual, EncounterAction.Kind.ABILITY, action.ability, ability_energy(action.ability)
+		)
+	return ActionRules.allows(individual, action.kind)
+
+
+## Whether some action of this kind is allowed to `individual` — what the menu greys by.
+func kind_allowed(individual: EncounterIndividual, kind: EncounterAction.Kind) -> bool:
+	return ActionRules.allows_kind(individual, kind)
 
 
 ## Whether the ability is aimed at opponents. A SCAFFOLD built on the tags, standing in
@@ -479,14 +511,32 @@ func _start_turn_of(individual: EncounterIndividual) -> void:
 	for participant in all_players + all_rivals:
 		participant.on_turn_start(individual)
 	_run_recurring(individual)
+	if not individual.is_dissolved():
+		ActionRules.draw_lost(self, individual)
 
 
 func _take_turn(individual: EncounterIndividual) -> void:
-	# The agent may be synchronous or a coroutine; `await` covers both.
-	@warning_ignore("redundant_await")
-	var action: EncounterAction = await agent_for(individual).decide(individual, self)
+	# A forced Talk is played without asking the agent, whatever the rules on the individual
+	# forbid: being made to Talk is the stronger effect (Giving the Floor restricts everyone to
+	# Fluid abilities AND makes its target Talk).
+	var action := ActionRules.forced_talk_action(self, individual)
+	var forced := action != null
+	if forced:
+		_note(_tr("LOG_TALK_FORCED") % individual.display_name())
+	else:
+		# The agent may be synchronous or a coroutine; `await` covers both.
+		@warning_ignore("redundant_await")
+		action = await agent_for(individual).decide(individual, self)
 	if action == null:
 		_note(_tr("LOG_NO_ACTION") % individual.display_name())
+		return
+	if not forced and not action_allowed(individual, action):
+		# Agents and the menu never offer a forbidden action; one submitted anyway costs the turn.
+		_emit_turn(
+			individual,
+			EncounterAction.of_kind(EncounterAction.Kind.PASS, [individual]),
+			[_tr("LOG_ACTION_REFUSED") % _action_name(action)]
+		)
 		return
 	if individual == _refusing and _teammate_refuses():
 		_emit_turn(
@@ -495,7 +545,8 @@ func _take_turn(individual: EncounterIndividual) -> void:
 			[_tr("LOG_TEAMMATE_REFUSES")]
 		)
 		return
-	action = Afflictions.disarrayed(self, individual, action)
+	if not forced:
+		action = Afflictions.disarrayed(self, individual, action)
 	var dissolved_before := rivals.filter(func(f): return f.is_dissolved())
 	_action_damage = 0
 	var weakness_then := individual.active_weakness(timeline.position_of(individual))
@@ -505,6 +556,13 @@ func _take_turn(individual: EncounterIndividual) -> void:
 	_react_to_action(individual, action)
 	if individual.is_player:
 		_award_dissolutions(dissolved_before)
+
+
+## An action's name for the log: its ability's, or the menu's for a base action.
+func _action_name(action: EncounterAction) -> String:
+	if action.kind == EncounterAction.Kind.ABILITY and action.ability != null:
+		return _tr(action.ability.name_key())
+	return _tr(ActionRules.kind_key(action.kind))
 
 
 ## Does the teammate refuse the action it just chose? The first one it is asked for, once armed

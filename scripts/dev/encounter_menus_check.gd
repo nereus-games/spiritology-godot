@@ -277,7 +277,10 @@ func _check_log_lines() -> void:
 		var what := (
 			"%s, %s" % [_tr("UI_ENCOUNTER_ACTION_EXAMINE"), _tr("UI_ENCOUNTER_ACTION_OBJECT")]
 		)
-		var expected := _tr("LOG_FORBIDDEN") % [banned.targets[0].display_name(), what]
+		var expected := (
+			_tr("LOG_FORBIDDEN")
+			% [banned.targets[0].display_name(), what, _tr("LOG_LASTING_UNTIL_MEDITATE")]
+		)
 		_check(banned.log_lines.has(expected), "a ban names what is banned (%s)" % expected)
 	TranslationServer.set_locale(before)
 

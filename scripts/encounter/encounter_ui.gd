@@ -286,7 +286,6 @@ func _hides_den(individual: EncounterIndividual) -> bool:
 ## from. Set directly by tests, which have no exploration behind them.
 var player_poisoned := false
 
-
 ## The duo's afflictions, the very object the exploration actor holds, so that what the encounter
 ## uses up of them is used up on the map too. Null with no exploration behind the encounter.
 var player_affliction = null

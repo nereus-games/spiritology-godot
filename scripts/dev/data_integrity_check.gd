@@ -287,7 +287,9 @@ func _check_balance() -> void:
 	]:
 		if not (0.0 <= float(b.get(field)) and float(b.get(field)) <= 1.0):
 			bad.append("%s = %s (must be 0..1)" % [field, b.get(field)])
-	for field in ["coal_vetch_examine_threshold", "coal_vetch_delay_turns", "coal_vetch_bribe_base"]:
+	for field in [
+		"coal_vetch_examine_threshold", "coal_vetch_delay_turns", "coal_vetch_bribe_base"
+	]:
 		if int(b.get(field)) < 1:
 			bad.append("%s = %s (must be >= 1)" % [field, b.get(field)])
 	for field in ["coal_vetch_bribe_step", "coal_vetch_catch_den"]:

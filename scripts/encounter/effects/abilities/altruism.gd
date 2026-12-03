@@ -7,7 +7,7 @@ extends AbilityScript
 
 
 func is_usable(ctx: EncounterContext) -> bool:
-	return ctx.object_to_destroy() != &""
+	return ctx.destroy_object(true) != &""
 
 
 func execute(ctx: EncounterContext) -> void:
@@ -18,5 +18,8 @@ func execute(ctx: EncounterContext) -> void:
 	if spent == &"":
 		ctx.note(TranslationServer.translate("LOG_ALTRUISM_NO_OBJECT"))
 		return
-	ctx.note(TranslationServer.translate("LOG_ALTRUISM_DESTROYS") % ctx.object_name(spent))
+	var key := "OBJECT_%s_NAME" % GameEnums.key_token(spent)
+	ctx.note(
+		TranslationServer.translate("LOG_ALTRUISM_DESTROYS") % TranslationServer.translate(key)
+	)
 	ctx.recover_den(t, ctx.dmg(&"normal"))

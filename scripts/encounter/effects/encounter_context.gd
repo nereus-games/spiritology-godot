@@ -230,7 +230,7 @@ func drain_eth(target, amount: int) -> void:
 ## The object the user would pay with, or &"" when it has none: a rival's own, first in its list,
 ## else a player character's, from the stack the players hold most of (the cheapest to lose; the
 ## doc says the user picks, and there is no menu for it yet), ties to the first slug.
-func object_to_destroy() -> StringName:
+func _object_to_destroy() -> StringName:
 	if not (user is EncounterIndividual):
 		return &""
 	if not user.is_player:
@@ -250,22 +250,18 @@ func object_to_destroy() -> StringName:
 	return best
 
 
-## Destroys the object [method object_to_destroy] names: off a rival, now; out of the players'
-## inventory once the effect is over. Returns its slug, &"" when there was none.
-func destroy_object() -> StringName:
-	var id := object_to_destroy()
-	if id == &"":
+## Destroys the object the user would pay with: off a rival, now; out of the players' inventory
+## once the effect is over. Returns its slug, &"" when there was none. With `only_name`, names it
+## and destroys nothing.
+func destroy_object(only_name := false) -> StringName:
+	var id := _object_to_destroy()
+	if id == &"" or only_name:
 		return id
 	if user.is_player:
 		destroyed_objects.append(id)
 	else:
 		user.carried_objects.erase(id)  # erases the first one only
 	return id
-
-
-## The displayed name of an object slug, by the key its [ObjectData] derives it from.
-func object_name(object_id: StringName) -> String:
-	return String(TranslationServer.translate("OBJECT_%s_NAME" % GameEnums.key_token(object_id)))
 
 
 func recover_den(target, amount: int) -> void:

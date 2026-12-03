@@ -82,7 +82,8 @@ signal encyclopaedia_progress(species_id: StringName, ifp: int)
 ## Any page of a species changed (IFP, fragments, a revealed ability), the Forlorn one included.
 signal encyclopaedia_page_changed(species_id: StringName, forlorn: bool)
 ## IFP crossed a multiple of 3: `count` new true fragments, and as many parasitic ones (plus
-## the extra ones of a high PSY, see [method psy_extra_parasites]), have formed. "New encyclopaedia fragments have formed."
+## the extra ones of a high PSY, see [method psy_extra_parasites]), have formed. "New
+## encyclopaedia fragments have formed."
 signal encyclopaedia_fragments_formed(species_id: StringName, forlorn: bool, count: int)
 ## Correctly arranging fragments revealed an ability, which is usable from now on.
 signal encyclopaedia_ability_unlocked(species_id: StringName, ability_id: StringName)

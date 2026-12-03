@@ -45,8 +45,8 @@ func _check_namesakes() -> void:
 	var r := EncounterManager.make_individual(&"ravbak", false)
 	var m := EncounterManager.new()
 	m.setup([p, q], [r], 1)
-	_check(p.display_name() == "ravbak A", "the first of two is A (%s)" % p.display_name())
-	_check(r.display_name() == "ravbak B", "the second is B (%s)" % r.display_name())
+	_check(p.display_name() == "ravbak 1", "the first of two is 1 (%s)" % p.display_name())
+	_check(r.display_name() == "ravbak 2", "the second is 2 (%s)" % r.display_name())
 	_check(q.display_name() == "kalilk", "a variety present once keeps its name")
 	m.free()
 
@@ -72,8 +72,7 @@ func _check_gains_order() -> void:
 	var text: String = ui._log.get_parsed_text()
 	_check(not early.contains("IFP"), "a gain waits for its turn's header")
 	_check(
-		text.contains("IFP") and text.find("granop") < text.find("IFP"),
-		"...and is logged under it"
+		text.contains("IFP") and text.find("granop") < text.find("IFP"), "...and is logged under it"
 	)
 	var entry = TimelineEntry.new()
 	add_child(entry)

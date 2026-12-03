@@ -137,7 +137,9 @@ func _check_examines() -> void:
 	seen = _appearances(m)
 	_play(m, p0, [_examine(m.rivals[0]), _examine(m.rivals[0]), _examine(m.rivals[0])])
 	await m.run(3)
-	_check(seen == [&"examines"], "the second Examine of one rival calls an agent, once (%s)" % [seen])
+	_check(
+		seen == [&"examines"], "the second Examine of one rival calls an agent, once (%s)" % [seen]
+	)
 	_check(m.coal_vetch_present, "...which is then present")
 	m.free()
 
@@ -184,8 +186,7 @@ func _check_examines() -> void:
 		"an agent's presence halves a player character's Examine"
 	)
 	_check(
-		is_equal_approx(m.examine_factor(m.rivals[0], p0), before),
-		"...and leaves a rival's alone"
+		is_equal_approx(m.examine_factor(m.rivals[0], p0), before), "...and leaves a rival's alone"
 	)
 	m.free()
 
@@ -312,15 +313,16 @@ func _check_config_roundtrip() -> void:
 	_check(ResourceSaver.save(cfg, path) == OK, "a dungeon config with arrivals saves")
 	var back = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
 	_check(
-		back != null and back.coal_vetch_arrivals.size() == 2,
-		"...and loads back with its arrivals"
+		back != null and back.coal_vetch_arrivals.size() == 2, "...and loads back with its arrivals"
 	)
 	if back != null:
 		_check(
-			back.coal_vetch_arrivals[1].tile == Vector3i(7, 0, 12)
-			and back.coal_vetch_arrivals[1].turn == 9
-			and back.has_corruptible_agent
-			and back.corruptible_agent_tile == Vector3i(3, 0, 2),
+			(
+				back.coal_vetch_arrivals[1].tile == Vector3i(7, 0, 12)
+				and back.coal_vetch_arrivals[1].turn == 9
+				and back.has_corruptible_agent
+				and back.corruptible_agent_tile == Vector3i(3, 0, 2)
+			),
 			"...tiles, turns and the corruptible agent intact"
 		)
 	DirAccess.remove_absolute(path)
@@ -328,8 +330,13 @@ func _check_config_roundtrip() -> void:
 
 func _check_arrivals(dm: DungeonManager) -> void:
 	print("[arrivals]")
-	var v := CoalVetch.new(_config([_arrival(Vector3i(0, 0, 0), 3), _arrival(Vector3i(7, 0, 12), 5)]), dm)
-	_check(v.pending_count() == 2 and v.next_due() == 3, "two arrivals are pending, the first on turn 3")
+	var v := CoalVetch.new(
+		_config([_arrival(Vector3i(0, 0, 0), 3), _arrival(Vector3i(7, 0, 12), 5)]), dm
+	)
+	_check(
+		v.pending_count() == 2 and v.next_due() == 3,
+		"two arrivals are pending, the first on turn 3"
+	)
 	_check(v.on_turn(1).is_empty() and v.on_turn(2).is_empty(), "nobody comes before the turn")
 	var came := v.on_turn(3)
 	_check(came.size() == 1, "one agent on turn 3")
@@ -337,7 +344,9 @@ func _check_arrivals(dm: DungeonManager) -> void:
 	_check(dm.agents().size() == 1 and dm.rivals().is_empty(), "...an agent, not a rival group")
 	_check(v.on_turn(4).is_empty(), "nobody on turn 4")
 	came += v.on_turn(5)
-	_check(came.size() == 2 and came[1].tile == Vector3i(7, 0, 12), "the second, on its own tile, on 5")
+	_check(
+		came.size() == 2 and came[1].tile == Vector3i(7, 0, 12), "the second, on its own tile, on 5"
+	)
 	_check(v.pending_count() == 0 and v.arrived == 2, "nothing left to come")
 	for a in dm.agents():
 		a.remove_from_dungeon()
@@ -347,7 +356,9 @@ func _check_shortest_path(dm: DungeonManager) -> void:
 	print("[shortest path]")
 	var flat := dm.tile_search.shortest_path(Vector3i(0, 0, 0), Vector3i(3, 0, 5))
 	var steps: Dictionary = dm.tile_search.walking_distances(Vector3i(0, 0, 0), 20)
-	_check(flat.size() - 1 == steps[Vector3i(3, 0, 5)], "on one floor, as long as the shortest walk")
+	_check(
+		flat.size() - 1 == steps[Vector3i(3, 0, 5)], "on one floor, as long as the shortest walk"
+	)
 	var up := dm.tile_search.shortest_path(Vector3i(0, 0, 0), Vector3i(1, 1, 6))
 	_check(up.size() == 7, "to the floor above: 7 tiles (%d)" % up.size())
 	var at := up.find(Vector3i(1, 0, 3))
@@ -393,8 +404,10 @@ func _check_pursuit(dm: DungeonManager, player) -> void:
 	_check(encounters.is_empty(), "...and no encounter opens")
 	_check(
 		guard == route.size() - 1 + 1 or guard == route.size(),
-		"...in as many turns as the path has steps, after its arrival turn (%d for %d)"
-		% [guard, route.size() - 1]
+		(
+			"...in as many turns as the path has steps, after its arrival turn (%d for %d)"
+			% [guard, route.size() - 1]
+		)
 	)
 
 	# The toll.
@@ -402,7 +415,10 @@ func _check_pursuit(dm: DungeonManager, player) -> void:
 	GameSession.set_den(GameSession.PartySlot.TEAMMATE, 10)
 	var taken := v.catch_player(agent)
 	_check(GameSession.get_den(GameSession.PartySlot.MAIN) == 80, "the toll is 20 DEN from each")
-	_check(GameSession.get_den(GameSession.PartySlot.TEAMMATE) == 1, "...but never takes anyone down to 0")
+	_check(
+		GameSession.get_den(GameSession.PartySlot.TEAMMATE) == 1,
+		"...but never takes anyone down to 0"
+	)
 	_check(taken == 20, "...reporting the larger toll")
 	await get_tree().process_frame
 	_check(dm.agents().is_empty(), "...and the agent leaves")
@@ -425,7 +441,10 @@ func _check_contact(dm: DungeonManager) -> void:
 	dm.agent_caught_player.connect(func(a): caught.append(a))
 	dm.encounter_requested.connect(func(r, _by): encounters.append(r))
 	dm.request_encounter(agent, false)
-	_check(caught == [agent] and encounters.is_empty(), "the player's step into it catches them, no encounter")
+	_check(
+		caught == [agent] and encounters.is_empty(),
+		"the player's step into it catches them, no encounter"
+	)
 	agent.remove_from_dungeon()
 	for c in dm.agent_caught_player.get_connections():
 		dm.agent_caught_player.disconnect(c.callable)
@@ -436,7 +455,9 @@ func _check_contact(dm: DungeonManager) -> void:
 
 func _check_bribes(dm: DungeonManager) -> void:
 	print("[the corruptible agent]")
-	var v := CoalVetch.new(_config([_arrival(Vector3i(0, 0, 0), 10), _arrival(Vector3i(7, 0, 12), 20)], true), dm)
+	var v := CoalVetch.new(
+		_config([_arrival(Vector3i(0, 0, 0), 10), _arrival(Vector3i(7, 0, 12), 20)], true), dm
+	)
 	var mech = v.populate()
 	_check(mech != null and dm.mechanisms_at(Vector3i(3, 0, 2)).has(mech), "it stands on its tile")
 	_check(mech.blocks_walk(), "...an obstacle")
@@ -449,7 +470,10 @@ func _check_bribes(dm: DungeonManager) -> void:
 
 	GameSession.inventory.clear()
 	_check(v.price() == 1, "the first price is the base")
-	_check(not mech.bribe() and v.bribes == 0 and v.next_due() == 10, "with nothing to pay with, nothing happens")
+	_check(
+		not mech.bribe() and v.bribes == 0 and v.next_due() == 10,
+		"with nothing to pay with, nothing happens"
+	)
 	_check(messages.back() == mech.tr("UI_VETCH_BRIBE_POOR") % 1, "...and it says what it wants")
 	_check(mech.on_adjacent_actions(null, Vector3i.ZERO).size() == 1, "the bribe is on offer")
 
@@ -473,7 +497,10 @@ func _check_bribes(dm: DungeonManager) -> void:
 	_check(came.size() == 1, "...and turn 50 brings the first")
 	came = v.on_turn(60)
 	_check(came.size() == 1, "...turn 60 the second, delayed the same")
-	_check(mech.on_adjacent_actions(null, Vector3i.ZERO).is_empty(), "nobody left to delay: no bribe on offer")
+	_check(
+		mech.on_adjacent_actions(null, Vector3i.ZERO).is_empty(),
+		"nobody left to delay: no bribe on offer"
+	)
 	_check(not v.pay(), "...and no payment taken")
 	for a in dm.agents():
 		a.remove_from_dungeon()

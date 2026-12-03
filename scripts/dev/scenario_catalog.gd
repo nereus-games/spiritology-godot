@@ -167,7 +167,6 @@ static func build(id: StringName, dm) -> Vector3i:
 # Building helpers
 # --------------------------------------------------------------------------
 
-
 ## The balance figures a scenario forced, with the value each had before: put back by
 ## [method _reset_session], so that one scenario's odds never leak into the next.
 static var _balance_originals: Dictionary = {}
@@ -637,7 +636,8 @@ static func _psy_high(dm) -> Vector3i:
 
 
 ## Afflictions that reach the encounter. A revealed disarray trap, then a revealed poison trap,
-## then a rival right behind them, so that the poison has not run out when the encounter opens. Poison ticks once a round and can
+## then a rival right behind them, so that the poison has not run out when the encounter opens.
+## Poison ticks once a round and can
 ## end the encounter; disarray turns some of your actions into another kind. A tea drop cures
 ## the poison, on the map or in the encounter.
 static func _afflictions(dm) -> Vector3i:

@@ -48,7 +48,7 @@ var talk_chance_malus := 0.0
 ## nothing of where it comes from. It is the SAME object as the one on the map — every member
 ## of a side afflicted together holds one — so what the encounter spends of it is spent for the
 ## map too, and the manager ticks it once for all its holders, see
-## [method EncounterManager._tick_afflictions].
+## `encounter_afflictions.gd`.
 var affliction = null
 
 ## The objects it carries (slugs, one entry per object). Only a rival is given any, when it is
@@ -168,7 +168,7 @@ func _populate_abilities() -> void:
 				ability_ids.append(aid)
 
 
-## The letter that tells it from others of its variety in this encounter, or "". Set by the
+## The number that tells it from others of its variety in this encounter, or "". Set by the
 ## manager, see [method EncounterManager.setup].
 var name_tag := ""
 
@@ -649,6 +649,34 @@ func mark_used(ability: AbilityData) -> void:
 ## Reuse talent (jézal).
 func clear_used(ability: AbilityData) -> void:
 	_used_single.erase(ability.id)
+
+
+## Tells apart individuals of one variety among `everyone`: each gets a number after its name, in
+## the order given. A variety present once keeps its bare name.
+static func tag_namesakes(everyone: Array) -> void:
+	var by_species := {}
+	for f in everyone:
+		if not by_species.has(f.species_id()):
+			by_species[f.species_id()] = []
+		by_species[f.species_id()].append(f)
+	for group in by_species.values():
+		for n in group.size():
+			group[n].name_tag = str(n + 1) if group.size() > 1 else ""
+
+
+## The `targets` whose exposed weakness is `energy`, at their place in `timeline`. Best-effort:
+## an energy override applied inside an effect is not seen. Enough for Examine Weakness.
+static func weakness_struck(energy: GameEnums.Energy, targets: Array, timeline) -> Array:
+	var out: Array = []
+	if energy == GameEnums.Energy.NONE:
+		return out
+	for target in targets:
+		if (
+			not target.is_dissolved()
+			and energy == target.active_weakness(timeline.position_of(target))
+		):
+			out.append(target)
+	return out
 
 
 ## Breaks the references to OTHER individuals ([member last_damager], [member redirect_to]).

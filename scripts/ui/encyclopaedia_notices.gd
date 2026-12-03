@@ -73,6 +73,4 @@ func _species(species_id: StringName) -> String:
 
 func _ability(ability_id: StringName) -> String:
 	var ab: AbilityData = GameData.ability(ability_id)
-	return (
-		String(TranslationServer.translate(ab.name_key())) if ab != null else String(ability_id)
-	)
+	return String(TranslationServer.translate(ab.name_key())) if ab != null else String(ability_id)

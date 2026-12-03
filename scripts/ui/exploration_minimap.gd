@@ -101,7 +101,12 @@ func _draw() -> void:
 	# Mechanisms on the current storey: on a tile (a solid block) or on the edge between two tiles
 	# (a thin bar, for the gateways, which occupy no tile).
 	for m in get_tree().get_nodes_in_group("dungeon_mechanism"):
-		if not is_instance_valid(m) or m.tile.y != level or not m.shows_on_map() or not _mapped(m.tile):
+		if (
+			not is_instance_valid(m)
+			or m.tile.y != level
+			or not m.shows_on_map()
+			or not _mapped(m.tile)
+		):
 			continue  # an unknown trap does not give itself away on the map
 		# A mechanism may impose its own hue — a guardrail uses the grey of decor, since you never
 		# act on it. Otherwise the orange of interactive mechanisms, dulled once spent.

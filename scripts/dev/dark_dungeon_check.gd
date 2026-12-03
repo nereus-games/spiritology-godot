@@ -84,8 +84,20 @@ func _run_all() -> void:
 		"it names the direction of the rival (south)"
 	)
 	_check(sight.heard_message() == "", "it is not repeated while the rival stays audible")
-	_check(DungeonSight.direction_name(Vector3i(-3, 0, 1)) != DungeonSight.direction_name(Vector3i(3, 0, 1)), "west is not east")
-	_check(DungeonSight.direction_name(Vector3i(0, 0, -2)) != DungeonSight.direction_name(Vector3i(0, 0, 2)), "north is not south")
+	_check(
+		(
+			DungeonSight.direction_name(Vector3i(-3, 0, 1))
+			!= DungeonSight.direction_name(Vector3i(3, 0, 1))
+		),
+		"west is not east"
+	)
+	_check(
+		(
+			DungeonSight.direction_name(Vector3i(0, 0, -2))
+			!= DungeonSight.direction_name(Vector3i(0, 0, 2))
+		),
+		"north is not south"
+	)
 
 	print("[The cue through the turn model]")
 	sight._was_heard = {}

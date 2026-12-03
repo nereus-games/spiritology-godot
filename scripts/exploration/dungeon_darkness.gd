@@ -2,10 +2,13 @@
 ## see — floors, walls, mechanisms and any other prop laid into the dungeon.
 ##
 ## The rules stay in [code]dungeon_sight.gd[/code]; this node only asks
-## [code]tile_visible[/code] for each mesh and applies the answer. It asks every frame while the
-## dungeon is dark, rather than listening for each thing that can change the answer: a step, a
-## flight, a fall, a bridge crossing, a light, the PSY passing rung 4 mid-visit, a chest dropped
-## or a marker rebuilt by a mechanism. In a lit dungeon it touches nothing.
+## [code]tile_visible[/code] for each mesh and applies the answer. Rather than listening for each
+## thing that can change the answer — a step, a flight, a fall, a bridge crossing, the PSY passing
+## rung 4 mid-visit — it looks every frame at what the answer depends on: whether the dungeon is
+## dark, the player's tile, the turn (a mechanism showing its text again). It walks the dungeon
+## only when one of them moved, a light changed, or a mesh appeared under it (a chest dropped, a
+## marker rebuilt): a few hundred tiles cost milliseconds a walk. In a lit dungeon it touches
+## nothing.
 ##
 ## Unseen meshes are PAINTED black rather than hidden, so that they still stand in the way: a lit
 ## room is not to be seen through an unlit wall. The paint is a
@@ -39,6 +42,8 @@ var _black: StandardMaterial3D
 var _applied := false
 var _world: WorldEnvironment
 var _lit_environment: Environment
+## What the dungeon was last shaded from; see [method _view_state]. Emptied to force a walk.
+var _shaded_state: Array = []
 
 
 ## Gives `dm` its darkness, once.
@@ -60,10 +65,25 @@ func _ready() -> void:
 	# material (an armed trap) came out on top.
 	_black.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_dungeon.sight.lit_changed.connect(_on_lit_changed)
+	get_tree().node_added.connect(_on_node_added)
 
 
 func _process(_delta: float) -> void:
-	refresh()
+	var state := _view_state()
+	if state != _shaded_state:
+		_shaded_state = state
+		refresh()
+
+
+## Everything [method DungeonSight.tile_visible] reads that can change without a signal.
+func _view_state() -> Array:
+	return [_dungeon.sight.is_dark(), _dungeon.player_tile(), _dungeon.turn_count]
+
+
+## A mesh appearing under the dungeon is shaded on the next frame, whatever else changed.
+func _on_node_added(node: Node) -> void:
+	if (node is GeometryInstance3D) and _dungeon.is_ancestor_of(node):
+		_shaded_state = []
 
 
 ## Brings the 3D view in line with what the player sees now.

@@ -1,7 +1,9 @@
 ## Critical Mass — gélmi · a lot · [damage, recover DEN]
 ## MECHANIC: every team member gains X DEN, and then, if the whole team is at full DEN, every
 ## rival takes damage.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

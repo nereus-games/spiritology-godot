@@ -15,7 +15,6 @@
 ## tile (x, y, z) spans from its FLOOR, at y * TILE_SIZE, up to one TILE_SIZE above it.
 ## [method tile_to_world] returns that floor: the point an actor stands on, and the origin
 ## mechanisms place their visuals against.
-class_name DungeonManager
 extends Node3D
 
 const DungeonRenderer := preload("res://scripts/exploration/dungeon_renderer.gd")

@@ -2,8 +2,9 @@
 ## MECHANIC: a target on the team becomes immune to Crystal damage and has all damage it takes
 ## halved until its next turn, and (the doc's "info penalty on Talk") what its Talk yields in
 ## IFP is cut by [member BalanceData.hardening_talk_penalty] through its next turn.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
 
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 const NextTurnModifiers := preload("res://scripts/encounter/effects/next_turn_modifiers.gd")
 
 

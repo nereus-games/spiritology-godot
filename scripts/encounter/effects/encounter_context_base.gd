@@ -6,6 +6,9 @@
 ## No `class_name` (the CLI class-cache trap): extended by path.
 extends RefCounted
 
+const _EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const _EncounterTimeline := preload("res://scripts/encounter/encounter_timeline.gd")
+
 const EncounterEvent := preload("res://scripts/encounter/encounter_event.gd")
 const EncounterHistory := preload("res://scripts/encounter/encounter_history.gd")
 
@@ -27,7 +30,7 @@ var ability: AbilityData
 var user  ## The EncounterIndividual using the ability
 var targets: Array = []  ## The EncounterIndividuals it is aimed at
 var all_individuals: Array = []  ## Everyone, for the encounter-wide effects (Tumult)
-var timeline: EncounterTimeline
+var timeline: _EncounterTimeline
 var rng: RandomNumberGenerator
 
 ## The ability's energy for this turn, with Random and Variable already resolved.
@@ -107,12 +110,12 @@ func opponents() -> Array:
 
 ## Whether `who` stands on the other side from the user.
 func is_opponent(who) -> bool:
-	return who is EncounterIndividual and who.is_player != _user_is_player()
+	return who is _EncounterIndividual and who.is_player != _user_is_player()
 
 
 ## Whether `who` is on the user's side, the user excepted.
 func is_ally(who) -> bool:
-	return who is EncounterIndividual and who != user and who.is_player == _user_is_player()
+	return who is _EncounterIndividual and who != user and who.is_player == _user_is_player()
 
 
 ## Everyone else still standing, on either side.
@@ -172,7 +175,7 @@ func _living_order() -> Array:
 
 
 func _user_is_player() -> bool:
-	return user is EncounterIndividual and user.is_player
+	return user is _EncounterIndividual and user.is_player
 
 
 # --- Damage tiers ---
@@ -220,7 +223,7 @@ func largest_same_weakness_group() -> int:
 
 
 func weakness_of(individual) -> GameEnums.Energy:
-	if individual is EncounterIndividual:
+	if individual is _EncounterIndividual:
 		return individual.active_weakness(
 			timeline.position_of(individual) if timeline else GameEnums.TurnPosition.MIDDLE
 		)
@@ -258,14 +261,14 @@ func _random_energy_other_than(current: GameEnums.Energy) -> GameEnums.Energy:
 
 
 ## Whose next turn a timed effect waits for: the given anchor, or else the user.
-func _anchor(anchor) -> EncounterIndividual:
-	if anchor is EncounterIndividual:
+func _anchor(anchor) -> _EncounterIndividual:
+	if anchor is _EncounterIndividual:
 		return anchor
-	return user if user is EncounterIndividual else null
+	return user if user is _EncounterIndividual else null
 
 
 func _name(target) -> String:
-	if target is EncounterIndividual:
+	if target is _EncounterIndividual:
 		return target.display_name()
 	return str(target)
 

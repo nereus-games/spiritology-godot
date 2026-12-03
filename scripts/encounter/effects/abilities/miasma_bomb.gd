@@ -1,7 +1,9 @@
 ## Miasma Bomb — hibulus · Random · mini/small · single use · [damage, limit actions]
 ## MECHANIC: the user and its teammates take mini damage, the rivals small; abilities that are
 ## neither Toxic nor Fluid are unavailable next turn, to everyone.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

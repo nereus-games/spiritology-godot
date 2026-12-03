@@ -16,6 +16,8 @@
 ## No `class_name`: `extends` by path.
 extends "res://scripts/exploration/mechanisms/dungeon_mechanism.gd"
 
+const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
+
 ## +1 for stairs going up, -1 for stairs going down.
 @export var level_delta := 1
 ## The horizontal direction the staircase faces, which orients the visual.

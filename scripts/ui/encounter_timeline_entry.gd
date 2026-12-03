@@ -20,6 +20,9 @@
 ## load. The encounter UI preloads this instead.
 extends Control
 
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+
 ## How long a cell takes to slide to its new place in the order, in seconds.
 const SLIDE_TIME := 0.45
 ## The tint a cell flashes as it slides, fading back to normal.

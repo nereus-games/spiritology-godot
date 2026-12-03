@@ -1,7 +1,9 @@
 ## Love Bombing — forlorn yadol · normal · [ETH loss, change weakness]
 ## MECHANIC: the targeted rival loses X ETH, and as much again per ally of the user sharing the
 ## user's weakness; if the target is then out of ETH and alone, it takes the user's weakness.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

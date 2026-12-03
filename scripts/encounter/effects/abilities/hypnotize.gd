@@ -1,6 +1,8 @@
 ## Hypnotize — jézal · Fluid · [ETH loss, limit actions]
 ## MECHANIC: the targeted rival loses a random action on its next turn, and loses X ETH.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

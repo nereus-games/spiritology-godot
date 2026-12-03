@@ -2,7 +2,10 @@
 ## MECHANIC: the user takes small damage; any rival that uses Talk before the end of the turn
 ## takes damage; other damage that would have hit the user is redirected to a random teammate.
 ## "Before the end of the turn" is until the user's next turn, as for every timed effect.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

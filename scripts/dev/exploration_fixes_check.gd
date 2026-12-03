@@ -5,6 +5,8 @@
 ## As a start scene rather than --script; see geometry_check.gd.
 extends "res://scripts/dev/check_harness.gd"
 
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const ExplorationAction := preload("res://scripts/exploration/exploration_action.gd")

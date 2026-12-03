@@ -14,6 +14,8 @@
 ## ([method flee_needs_qte], `qte.gd`); the 10 ETH are paid either way.
 extends "res://scripts/encounter/talents/talent_script.gd"
 
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+
 const EARLY_TURNS := 3
 const TALK_CHANCE_BONUS := 0.15
 const RUN_AWAY_ETH := 10

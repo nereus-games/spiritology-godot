@@ -9,7 +9,6 @@
 ##
 ## The doc's rule when several reordering effects land in one turn: only the LAST counts.
 ## Requests are therefore held and applied at the end of the turn ([method apply_pending]).
-class_name EncounterTimeline
 extends RefCounted
 
 var order: Array = []  ## The EncounterIndividuals, in turn order

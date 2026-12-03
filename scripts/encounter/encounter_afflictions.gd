@@ -5,6 +5,11 @@
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
 
+const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+
 
 ## Disarray: every action counts as a move of the afflicted ("each player action count as a
 ## movement and has 35% or 100% chance of being a different one than chosen" - the design doc),

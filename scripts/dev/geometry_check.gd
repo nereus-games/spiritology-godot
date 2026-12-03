@@ -7,6 +7,8 @@
 ## exploration scripts that reference them fail to compile.
 extends "res://scripts/dev/check_harness.gd"
 
+const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
+
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")

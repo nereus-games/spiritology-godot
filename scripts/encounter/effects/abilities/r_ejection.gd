@@ -2,7 +2,9 @@
 ## MECHANIC: the user's weakness is hidden from the rivals until its next turn; a coin flip
 ## either strips its weakness OR restores its default one, undoing a change made this turn; and
 ## it is immune to Fluid and Toxic damage until its next turn.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

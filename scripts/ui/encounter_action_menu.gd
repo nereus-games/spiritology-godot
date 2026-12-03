@@ -14,6 +14,11 @@
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
 
+const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+
 const MenuPanel := preload("res://scripts/ui/encounter_menu_panel.gd")
 
 ## The encounter screen, for what only it can do: submit, refuse, label and highlight targets.

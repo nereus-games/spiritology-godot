@@ -16,6 +16,9 @@
 ## encounter loop is tested without its screen.
 extends Node
 
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+
 const ENCOUNTER := preload("res://scenes/encounter/encounter.tscn")
 
 const DEFAULT_PLAYERS := "kalilk,fliritus"

@@ -1,7 +1,9 @@
 ## Banner — zuk · Fluid · medium · [change weakness, damage reduction/immunity]
 ## MECHANIC: the teammate's weakness becomes the user's; Heat and Crystal damage taken by the
 ## team is halved until the end of the turn.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

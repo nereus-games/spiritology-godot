@@ -14,6 +14,8 @@
 ## TODO, from the design doc's "User Interface": the final look (round icons, art).
 extends CanvasLayer
 
+const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
+
 const ExplorationActionMenu := preload("res://scripts/ui/exploration_action_menu.gd")
 const ExplorationContext := preload("res://scripts/exploration/abilities/exploration_context.gd")
 const ExplorationExtraActions := preload("res://scripts/exploration/exploration_extra_actions.gd")

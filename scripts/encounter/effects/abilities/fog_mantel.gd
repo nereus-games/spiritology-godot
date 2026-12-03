@@ -11,7 +11,9 @@
 ## An exploration ability: it is never used inside an encounter, so this script has nothing to
 ## run. The mechanic lives in `scripts/exploration/abilities/impl/fog_mantel.gd`: it hides the
 ## player for a random 5 to 8 tiles, and a sprung trap or an encounter clears it at once.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(_ctx: EncounterContext) -> void:

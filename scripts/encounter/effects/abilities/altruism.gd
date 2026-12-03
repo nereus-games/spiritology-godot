@@ -4,7 +4,9 @@
 ## encounter is given ([member EncounterManager.inventory_view]), with the object picked in the menu
 ## ([member EncounterContext.chosen_object]); a rival, with one it carries.
 ## With nothing to destroy the ability is not usable, and does nothing if forced.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func picks_object() -> bool:

@@ -14,10 +14,12 @@
 ## PATH.
 extends RefCounted
 
+const _EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+
 ## The talent's data. Set by [TalentCatalog].
 var talent: TalentData
 ## Who carries it. Hooks that only concern the bearer compare against this.
-var owner: EncounterIndividual
+var owner: _EncounterIndividual
 
 # --- Logging ---
 

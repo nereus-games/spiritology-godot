@@ -5,6 +5,8 @@
 ## As a start scene rather than --script; see geometry_check.gd.
 extends "res://scripts/dev/check_harness.gd"
 
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+
 const Model := preload("res://scripts/encyclopaedia/encyclopaedia_model.gd")
 
 ## Two species with two encyclopaedia abilities and a Forlorn one apiece.

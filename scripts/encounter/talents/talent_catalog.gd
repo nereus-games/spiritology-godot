@@ -7,6 +7,8 @@
 ## `made is TalentScript` can be checked at all.
 extends RefCounted
 
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+
 const TalentScript := preload("res://scripts/encounter/talents/talent_script.gd")
 const IMPL_DIR := "res://scripts/encounter/talents/impl/"
 

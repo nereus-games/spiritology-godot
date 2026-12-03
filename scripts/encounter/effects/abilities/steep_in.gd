@@ -4,8 +4,9 @@
 ##
 ## A plain Examine ([method ExamineYield.examine], no extra info bonus: the text gives none), made
 ## before the weakness changes hands.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
 
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 const ExamineYield := preload("res://scripts/encounter/effects/examine_yield.gd")
 
 

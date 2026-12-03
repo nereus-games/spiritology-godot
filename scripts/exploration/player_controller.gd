@@ -4,8 +4,9 @@
 ## turns. Asks the [DungeonManager] (the "dungeon" group) about walkability and occupancy, and
 ## starts an encounter on entering a rival's tile. A successful step advances the turn, through
 ## [method DungeonManager.advance_turn].
-class_name PlayerController
 extends Node3D
+
+const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
 
 const AfflictionState := preload("res://scripts/exploration/mechanisms/affliction_state.gd")
 const Gateway := preload("res://scripts/exploration/mechanisms/gateway.gd")

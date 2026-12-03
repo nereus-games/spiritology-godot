@@ -6,8 +6,10 @@
 ## The doc is silent on when the drain starts. The rival loses ETH when the ability lands and
 ## again at the start of each of its own turns, the amount being the one the first drain uses.
 ## Meditating ends the drain and gives the rival back the weaknesses its position implies.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
 
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 const OneOffs := preload("res://scripts/encounter/effects/one_off_rules.gd")
 
 

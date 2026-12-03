@@ -9,6 +9,8 @@
 ## appear and then fails the Steal half the time — is `encounter_objects.gd`'s resolve_steal.
 extends "res://scripts/encounter/talents/talent_script.gd"
 
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+
 
 func modify_menu(_manager, kinds: Array) -> void:
 	kinds.erase(EncounterAction.Kind.TALK)

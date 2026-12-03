@@ -8,6 +8,12 @@
 
 ## Makes `target` likelier to pick the base action `kind` by `bonus`, a probability added on top
 ## of what it already has. A `focus` aims the Talk at someone. Logs it through the context.
+
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+
+
 static func weigh(
 	ctx: EncounterContext,
 	target,

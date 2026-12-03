@@ -1,7 +1,9 @@
 ## Saving Face — sénskor · Variable · medium · normal (10) · [damage, recover DEN]
 ## MECHANIC: a target on the team recovers X DEN, plus Y DEN per teammate sharing its weakness;
 ## the user has a 1-in-3 chance of taking Toxic damage, or 1-in-2 if its own weakness is Toxic.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

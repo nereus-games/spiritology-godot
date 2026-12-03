@@ -7,7 +7,9 @@
 ## it is "that ETH", which the user no longer has to give back a second time. The target is the one
 ## the history says the user's last Glorification was aimed at; with none designated, which a game
 ## never does, nothing is armed.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

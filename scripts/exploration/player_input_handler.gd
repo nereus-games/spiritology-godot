@@ -17,8 +17,10 @@
 ## deflected like anything else, but it only COUNTS the trap down if it commits a turn —
 ## otherwise the trap could be drained by waggling the cursor, without ever spending a turn. See
 ## [method _disarrayed_mouse] and [method _fold_offset].
-class_name PlayerInputHandler
 extends Node
+
+const CameraRig := preload("res://scripts/exploration/camera_rig.gd")
+const PlayerController := preload("res://scripts/exploration/player_controller.gd")
 
 @export var move_repeat_delay := 0.22
 ## Mouse sensitivity, in degrees per pixel moved.

@@ -8,8 +8,15 @@
 ## default every individual has an [AutoAgent], so [method run] resolves the whole encounter
 ## in one go without ever suspending — that is what makes it testable headless. Putting a
 ## [UiAgent] on an individual makes its turns playable; the loop itself does not change.
-class_name EncounterManager
 extends Node
+
+const AutoAgent := preload("res://scripts/encounter/agents/auto_agent.gd")
+const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterAgent := preload("res://scripts/encounter/agents/encounter_agent.gd")
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterTimeline := preload("res://scripts/encounter/encounter_timeline.gd")
 
 ## An individual's chosen action is about to be resolved; [signal turn_taken] will announce it.
 ## What is announced in between (IFP earned) belongs under that turn.

@@ -1,7 +1,9 @@
 ## Insatiability — kalilk · Fluid · [damage, recover DEN]
 ## MECHANIC: the user drains X DEN from every other individual — damage to them, healing for
 ## itself — then loses all its ETH.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

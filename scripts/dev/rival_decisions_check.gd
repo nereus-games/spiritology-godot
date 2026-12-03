@@ -8,6 +8,10 @@
 ## As a start scene rather than --script; see geometry_check.gd.
 extends "res://scripts/dev/check_harness.gd"
 
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+
 const RivalTactics := preload("res://scripts/encounter/agents/rival_tactics.gd")
 
 ## Decisions drawn per measurement.
@@ -16,7 +20,7 @@ const DRAWS := 400
 
 ## A player that only passes: the rivals are what is under test.
 class Passer:
-	extends EncounterAgent
+	extends "res://scripts/encounter/agents/encounter_agent.gd"
 
 	func decide(individual: EncounterIndividual, _manager: EncounterManager) -> EncounterAction:
 		return EncounterAction.of_kind(EncounterAction.Kind.PASS, [individual])

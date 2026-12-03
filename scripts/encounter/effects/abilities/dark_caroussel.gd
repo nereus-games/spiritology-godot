@@ -1,7 +1,9 @@
 ## Dark Caroussel — yadol · Arcane · [change weakness, limit actions]
 ## MECHANIC: two targets swap their current weakness; a random teammate can only use Examine or
 ## Arcane abilities this turn (the mirror of Dark Gambit).
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

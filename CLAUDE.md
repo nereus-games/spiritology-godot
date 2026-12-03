@@ -91,13 +91,16 @@ for the proprietary binaries Nereus distributes, and nothing would warn you. See
 absent from it and fails with "Identifier not declared", even though the script parses
 fine. The rule in force:
 
-- **Data resources** (`resources/*.gd`) declare a `class_name`, like the five that already do.
+- **Data resources** (`resources/*.gd`) declare a `class_name`, and they are the only ones.
 - **Everything else** does not. Reference another script with `const X := preload("res://…")`,
-  and inherit from one with `extends "res://…"`. The 26 subclass files all do this.
+  and inherit from one with `extends "res://…"`.
+- **Constants are inherited**, and a script may not declare one its parent has. A script that
+  others extend (`ability_script.gd`, `encounter_agent.gd`, `dungeon_mechanism.gd`…) therefore
+  names its preloads `_X`; a child, or an inner class of a check, declares its own `X` freely.
 
 `tools/run_checks.sh` rebuilds the cache with `--import` when `.godot/` is missing, so a
-fresh clone works; an existing clone that pulls a new `class_name` will not until it
-reimports.
+fresh clone works; an existing clone whose cache predates a change of `class_name`s will not
+until it reimports (`godot --headless --path . --import`).
 
 **`--check-only` reports autoloads as undefined.** They are not registered in that mode.
 `parse_check.sh` filters exactly those, reading the names from `project.godot` rather than

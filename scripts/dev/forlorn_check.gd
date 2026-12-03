@@ -6,6 +6,9 @@
 ## As a start scene rather than --script; see geometry_check.gd.
 extends "res://scripts/dev/check_harness.gd"
 
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 const RivalSpawner := preload("res://scripts/exploration/rival_spawner.gd")
 const Scouting := preload("res://scripts/exploration/scouting.gd")

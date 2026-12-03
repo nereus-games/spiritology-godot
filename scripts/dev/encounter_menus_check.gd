@@ -6,6 +6,11 @@
 ## As a start scene rather than --script; see geometry_check.gd.
 extends "res://scripts/dev/check_harness.gd"
 
+const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+
 const ENCOUNTER_SCENE := "res://scenes/encounter/encounter.tscn"
 const ABILITY_DIR := "res://data/abilities/"
 ## The widest a list of sub-choices may be, well short of the screen.

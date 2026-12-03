@@ -10,6 +10,13 @@
 ## no autoload at all.
 extends "res://scripts/dev/check_harness.gd"
 
+const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+const EncounterTimeline := preload("res://scripts/encounter/encounter_timeline.gd")
+
 const TalentCatalog := preload("res://scripts/encounter/talents/talent_catalog.gd")
 
 const ABILITY_DIR := "res://data/abilities/"
@@ -35,8 +42,7 @@ var _rng := RandomNumberGenerator.new()
 ## plays abilities and Meditate, so Talk, Examine, Use Object, Steal and Flee would be exercised
 ## by nothing.
 class ScriptedAgent:
-	extends EncounterAgent
-
+	extends "res://scripts/encounter/agents/encounter_agent.gd"
 	var queued: Array = []
 
 	func decide(_individual: EncounterIndividual, _manager: EncounterManager) -> EncounterAction:
@@ -46,7 +52,7 @@ class ScriptedAgent:
 ## Plays scripted actions, then passes — and, every time it is asked, reports the moment through
 ## `spy`, which is how a check looks at the state as each turn begins.
 class SpyAgent:
-	extends EncounterAgent
+	extends "res://scripts/encounter/agents/encounter_agent.gd"
 	var queued: Array = []
 	var spy: Callable
 

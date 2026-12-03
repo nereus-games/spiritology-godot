@@ -19,6 +19,11 @@
 #   tells a reader not to connect to it from outside. Renaming it `submitted` would make it
 #   look like an API. The author's convention beats code contorted to suit a tool.
 #
+# load-constant-name — WIDENED to allow a `_` prefix on a preloaded class. There is no
+#   class_name outside resources/ (see CLAUDE.md), so a script names the classes it uses with
+#   preload constants, and constants are inherited: a script that others extend names them `_X`,
+#   so that a child, or an inner class of a check, can declare its own `X` without colliding.
+#
 # max-line-length stays at 100, comments included.
 
 class-definitions-order:
@@ -54,7 +59,7 @@ function-arguments-number: 10
 function-name: (_on_([A-Z][a-z0-9]*)+(_[a-z0-9]+)*|_?[a-z][a-z0-9]*(_[a-z0-9]+)*)
 function-preload-variable-name: ([A-Z][a-z0-9]*)+
 function-variable-name: '[a-z][a-z0-9]*(_[a-z0-9]+)*'
-load-constant-name: (([A-Z][a-z0-9]*)+|_?[A-Z][A-Z0-9]*(_[A-Z0-9]+)*)
+load-constant-name: (_?([A-Z][a-z0-9]*)+|_?[A-Z][A-Z0-9]*(_[A-Z0-9]+)*)
 loop-variable-name: _?[a-z][a-z0-9]*(_[a-z0-9]+)*
 max-file-lines: 1000
 max-line-length: 100

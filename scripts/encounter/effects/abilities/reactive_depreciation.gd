@@ -3,7 +3,9 @@
 ## that used an action or energy different from the user's loses X ETH, and if it is then out of
 ## ETH it loses an action next turn. Picking that rival from history is approximated by a random
 ## one.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

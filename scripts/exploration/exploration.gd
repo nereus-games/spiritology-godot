@@ -6,6 +6,8 @@
 ## away lands a few tiles off.
 extends Node3D
 
+const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
+
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
 const RivalSpawner := preload("res://scripts/exploration/rival_spawner.gd")

@@ -1,7 +1,7 @@
 ## Drains ETH from the targets.
-class_name EthLossEffect
-extends AbilityEffect
+extends "res://scripts/encounter/effects/ability_effect.gd"
 
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 ## TODO: not a figure the doc gives.
 const DEFAULT_AMOUNT := 5
 

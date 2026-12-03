@@ -11,8 +11,24 @@
 ## [AbilityScript]'s own default, which is a RefCounted with no scene tree around it.
 ##
 ##   EffectCatalog.script_for(ability).execute(ctx)
-class_name EffectCatalog
 extends RefCounted
+
+const AbilityEffect := preload("res://scripts/encounter/effects/ability_effect.gd")
+const AbilityScript := preload("res://scripts/encounter/effects/ability_script.gd")
+const ChangeTurnOrderEffect := preload(
+	"res://scripts/encounter/effects/change_turn_order_effect.gd"
+)
+const ChangeWeaknessEffect := preload("res://scripts/encounter/effects/change_weakness_effect.gd")
+const DamageEffect := preload("res://scripts/encounter/effects/damage_effect.gd")
+const DamageModEffect := preload("res://scripts/encounter/effects/damage_mod_effect.gd")
+const EthLossEffect := preload("res://scripts/encounter/effects/eth_loss_effect.gd")
+const ExamineBonusEffect := preload("res://scripts/encounter/effects/examine_bonus_effect.gd")
+const ForceTalkEffect := preload("res://scripts/encounter/effects/force_talk_effect.gd")
+const LimitActionsEffect := preload("res://scripts/encounter/effects/limit_actions_effect.gd")
+const RecoverActionsEffect := preload("res://scripts/encounter/effects/recover_actions_effect.gd")
+const RecoverDenEffect := preload("res://scripts/encounter/effects/recover_den_effect.gd")
+const RecoverEthEffect := preload("res://scripts/encounter/effects/recover_eth_effect.gd")
+const RedirectDamageEffect := preload("res://scripts/encounter/effects/redirect_damage_effect.gd")
 
 const ABILITY_SCRIPTS_DIR := "res://scripts/encounter/effects/abilities/"
 

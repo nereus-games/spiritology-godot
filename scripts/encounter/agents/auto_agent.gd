@@ -14,9 +14,12 @@
 ## Targeting goes through the manager's shared rule
 ## ([method EncounterManager.candidate_targets]), the same one the player's menu uses, so the two
 ## cannot drift apart.
-class_name AutoAgent
-extends EncounterAgent
+extends "res://scripts/encounter/agents/encounter_agent.gd"
 
+const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
 const RivalTactics := preload("res://scripts/encounter/agents/rival_tactics.gd")
 
 

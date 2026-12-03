@@ -10,15 +10,17 @@
 ## depends on no global type.
 extends Node3D
 
+const _DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
+
 ## The tile this mechanism sits on, derived from its world position at boot.
 var tile: Vector3i
 
-var _dungeon: DungeonManager
+var _dungeon: _DungeonManager
 
 
 func _ready() -> void:
 	add_to_group("dungeon_mechanism")
-	_dungeon = get_tree().get_first_node_in_group("dungeon") as DungeonManager
+	_dungeon = get_tree().get_first_node_in_group("dungeon") as _DungeonManager
 	if _dungeon == null:
 		push_error("[DungeonMechanism] no DungeonManager in the 'dungeon' group.")
 		return

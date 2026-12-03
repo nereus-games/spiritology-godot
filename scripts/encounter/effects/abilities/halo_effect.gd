@@ -14,8 +14,9 @@
 ## rival, the rival's species yields the Examine's IFP times the bonus, `BONUS_PER_CRITERION`
 ## points per criterion met, on top of any bonus the user already carries and its talents'. Picking
 ## a teammate, or being a rival, earns no IFP; the ETH is recovered all the same.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
 
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 const ExamineYield := preload("res://scripts/encounter/effects/examine_yield.gd")
 
 ## Placeholder: the doc gives no figure. It is the bonus this ability granted before it counted

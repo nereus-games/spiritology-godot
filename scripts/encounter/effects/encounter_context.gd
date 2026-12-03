@@ -11,8 +11,11 @@
 ## Every timed effect set through here is anchored to the USER and lasts until its next turn,
 ## unless the call says otherwise — `turns` for longer, `anchor` for the rare effect the doc
 ## times on its target ("until THEIR next turn"). See [EncounterIndividual].
-class_name EncounterContext
 extends "res://scripts/encounter/effects/encounter_context_status.gd"
+
+const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 
 # --- Damage: modifiers, mitigation, redirection ---
 

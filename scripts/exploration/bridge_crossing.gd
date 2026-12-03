@@ -8,6 +8,8 @@
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
 
+const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
+
 ## Maximum camera roll (degrees) at full imbalance — this is what losing your footing looks like.
 const ROLL_DEG := 28.0
 

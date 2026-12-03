@@ -15,6 +15,9 @@
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
 
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+
 ## "Recently", in rounds: the current one and the one before. The doc says "this turn or the
 ## previous one" for damage and just "recently" for aid; the aid follows the damage.
 const RECENT_ROUNDS := 2

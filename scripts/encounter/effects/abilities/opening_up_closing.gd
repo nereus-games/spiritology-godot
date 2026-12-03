@@ -1,6 +1,8 @@
 ## Opening up Closing — ravbak · Crystal · small (7) · [damage]
 ## MECHANIC: damages the user AND the targeted rival; the user flees at the end of the turn.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func takes_user_away() -> bool:

@@ -1,6 +1,8 @@
 ## Worrisome Song — korig · Toxic · small (7) · [change weakness, damage]
 ## MECHANIC: the target takes damage, then its weakness becomes Heat (the mirror of Sad Song).
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

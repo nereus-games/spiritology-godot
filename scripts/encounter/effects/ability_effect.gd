@@ -6,8 +6,9 @@
 ##
 ## Effects never mutate anything directly: everything goes through [EncounterContext],
 ## which is where the damage rules and the logging live.
-class_name AbilityEffect
 extends RefCounted
+
+const _EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 ## The tag this brick answers to.
@@ -16,5 +17,5 @@ func tag() -> StringName:
 
 
 ## Override this.
-func execute(_ctx: EncounterContext) -> void:
+func execute(_ctx: _EncounterContext) -> void:
 	pass

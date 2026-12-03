@@ -14,6 +14,11 @@
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
 
+const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+
 
 ## The chance the rival opens a dialogue this turn, before any ability's weighting: the default
 ## chance plus a share of its variety's Talker chance.

@@ -1,7 +1,7 @@
 ## Gives actions back.
-class_name RecoverActionsEffect
-extends AbilityEffect
+extends "res://scripts/encounter/effects/ability_effect.gd"
 
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 const DEFAULT_AMOUNT := 1
 
 

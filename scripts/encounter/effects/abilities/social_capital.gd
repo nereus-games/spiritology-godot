@@ -1,7 +1,9 @@
 ## Social Capital — oléni · normal · [change weakness, recover ETH]
 ## MECHANIC: a targeted teammate gains X ETH per individual in the encounter, not counting itself
 ## or the user; the user may, or may not, pick it a new weakness out of 2.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

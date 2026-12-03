@@ -8,21 +8,21 @@ extends "res://scripts/encounter/effects/encounter_context_base.gd"
 
 
 func set_weakness(
-	target, energy: GameEnums.Energy, turns := EncounterIndividual.UNTIL_NEXT_TURN, anchor = null
+	target, energy: GameEnums.Energy, turns := _EncounterIndividual.UNTIL_NEXT_TURN, anchor = null
 ) -> void:
-	if target is EncounterIndividual:
+	if target is _EncounterIndividual:
 		if not target.override_weakness(energy, _anchor(anchor), turns):
 			note(_tr("LOG_WEAKNESS_LOCKED") % _name(target))
 			return
 	note(_tr("LOG_WEAKNESS_SET") % [_name(target), _energy_name(energy)])
 
 
-func remove_weakness(target, turns := EncounterIndividual.UNTIL_NEXT_TURN) -> void:
+func remove_weakness(target, turns := _EncounterIndividual.UNTIL_NEXT_TURN) -> void:
 	set_weakness(target, GameEnums.Energy.NONE, turns)
 
 
 func reset_weakness(target) -> void:
-	if target is EncounterIndividual:
+	if target is _EncounterIndividual:
 		if target.weakness_locked:
 			note(_tr("LOG_WEAKNESS_LOCKED") % _name(target))
 			return
@@ -32,7 +32,7 @@ func reset_weakness(target) -> void:
 
 ## Trades two individuals' exposed weaknesses (Dark Gambit, Dark Caroussel).
 func swap_weakness(a, b) -> void:
-	if a is EncounterIndividual and b is EncounterIndividual:
+	if a is _EncounterIndividual and b is _EncounterIndividual:
 		if a.weakness_locked or b.weakness_locked:
 			note(_tr("LOG_WEAKNESS_LOCKED") % _name(a if a.weakness_locked else b))
 			return
@@ -44,12 +44,12 @@ func swap_weakness(a, b) -> void:
 
 
 func lock_weakness(target) -> void:
-	if target is EncounterIndividual:
+	if target is _EncounterIndividual:
 		target.lock_weakness(_anchor(null))
 
 
-func hide_weakness(target, turns := EncounterIndividual.UNTIL_NEXT_TURN) -> void:
-	if target is EncounterIndividual:
+func hide_weakness(target, turns := _EncounterIndividual.UNTIL_NEXT_TURN) -> void:
+	if target is _EncounterIndividual:
 		target.hide_weakness(_anchor(null), turns)
 	note(_tr("LOG_WEAKNESS_HIDDEN") % _name(target))
 
@@ -58,7 +58,7 @@ func hide_weakness(target, turns := EncounterIndividual.UNTIL_NEXT_TURN) -> void
 
 
 func grant_immunity(target, energies: Array) -> void:
-	if target is EncounterIndividual:
+	if target is _EncounterIndividual:
 		for e in energies:
 			target.add_immunity(e, _anchor(null))
 	var names: Array = []
@@ -69,14 +69,14 @@ func grant_immunity(target, energies: Array) -> void:
 
 ## Immune to everything EXCEPT this energy.
 func grant_immunity_except(target, energy: GameEnums.Energy) -> void:
-	if target is EncounterIndividual:
+	if target is _EncounterIndividual:
 		target.set_immune_all_except(energy, _anchor(null))
 	note(_tr("LOG_IMMUNITY_EXCEPT") % [_name(target), _energy_name(energy)])
 
 
 ## Multiplies what one energy does to the target this turn.
 func set_energy_damage_factor(target, energy: GameEnums.Energy, factor: float) -> void:
-	if target is EncounterIndividual:
+	if target is _EncounterIndividual:
 		target.scale_energy_damage(energy, factor, _anchor(null))
 	note(_tr("LOG_ENERGY_DAMAGE_FACTOR") % [_energy_name(energy), _name(target), factor])
 
@@ -84,7 +84,7 @@ func set_energy_damage_factor(target, energy: GameEnums.Energy, factor: float) -
 ## Multiplies ALL damage the target takes until the user's next turn — every energy, and
 ## none. [method modify_damage] is the one-hit version.
 func scale_all_damage(target, factor: float) -> void:
-	if target is EncounterIndividual:
+	if target is _EncounterIndividual:
 		for e in _ENERGY_KEYS:
 			target.scale_energy_damage(e, factor, _anchor(null))
 	note(_tr("LOG_ALL_DAMAGE_FACTOR") % [_name(target), factor])
@@ -100,29 +100,29 @@ func last_of_team_in_order():
 
 
 func lock_den(target) -> void:
-	if target is EncounterIndividual:
+	if target is _EncounterIndividual:
 		target.lock_den(_anchor(null))
 
 
 ## DEN can go neither down nor up (Isotropy).
 func freeze_den(target) -> void:
-	if target is EncounterIndividual:
+	if target is _EncounterIndividual:
 		target.freeze_den(_anchor(null))
 
 
 func lock_eth(target) -> void:
-	if target is EncounterIndividual:
+	if target is _EncounterIndividual:
 		target.lock_eth(_anchor(null))
 
 
 func grant_reflect(target) -> void:
-	if target is EncounterIndividual:
+	if target is _EncounterIndividual:
 		target.set_reflect(_anchor(null))
 	note(_tr("LOG_REFLECT") % _name(target))
 
 
 func grant_full_immunity(target) -> void:
-	if target is EncounterIndividual:
+	if target is _EncounterIndividual:
 		target.set_fully_immune(_anchor(null))
 	note(_tr("LOG_IMMUNITY_FULL") % _name(target))
 
@@ -158,5 +158,5 @@ func abilities_of_key(energy: GameEnums.Energy) -> String:
 ## by then.
 func flee(target) -> void:
 	note(_tr("LOG_FLEES") % _name(target))
-	if target is EncounterIndividual and not departures.has(target):
+	if target is _EncounterIndividual and not departures.has(target):
 		departures.append(target)

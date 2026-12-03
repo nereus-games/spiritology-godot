@@ -2,7 +2,9 @@
 ## MECHANIC: the last rival to have cost the user DEN or ETH loses all its ETH, and takes damage
 ## if its weakness is Heat; the user picks its own next-turn weakness from Fluid, Heat and its
 ## current one.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

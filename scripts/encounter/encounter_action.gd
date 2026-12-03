@@ -15,8 +15,9 @@
 ##   - an ability RUNS it directly, bypassing the menu — [method EncounterContext.flee],
 ##     called by `ghosting` and `opening_up_closing`.
 ## Either way, only one individual leaves: its side carries on without it.
-class_name EncounterAction
 extends RefCounted
+
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
 
 ## [constant Kind.STEAL], like FLEE, is added to the menu by a talent — `steal` (granop)
 ## offers it in place of Talk. It takes an object from the target, at the risk of summoning

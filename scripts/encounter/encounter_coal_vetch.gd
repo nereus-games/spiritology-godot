@@ -4,6 +4,8 @@
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
 
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+
 
 ## Counts an Examine of `target` by `individual`, if it counts: a player character's Examine of
 ## a rival, whether it is the action or an ability's. Returns whether it did.

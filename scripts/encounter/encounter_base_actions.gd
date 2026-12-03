@@ -5,6 +5,11 @@
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
 
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+
 const CoalVetch := preload("res://scripts/encounter/encounter_coal_vetch.gd")
 const Objects := preload("res://scripts/encounter/encounter_objects.gd")
 

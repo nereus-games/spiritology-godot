@@ -1,7 +1,9 @@
 ## Warning — oléni · Variable · [ETH loss, damage reduction/increase or immunity]
 ## MECHANIC: targets another individual, which loses X ETH; damage of this ability's energy dealt
 ## to it is halved until its next turn.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

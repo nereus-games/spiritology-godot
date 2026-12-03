@@ -5,6 +5,8 @@
 ## As a start scene rather than --script; see geometry_check.gd.
 extends "res://scripts/dev/check_harness.gd"
 
+const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
+
 const Parser := preload("res://scripts/dungeon/dungeon_map_parser.gd")
 const Loader := preload("res://scripts/dungeon/dungeon_loader.gd")
 const Plan := preload("res://scripts/dungeon/dungeon_plan.gd")

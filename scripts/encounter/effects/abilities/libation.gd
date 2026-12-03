@@ -1,7 +1,9 @@
 ## Libation — mastél · Fluid · mini · [change weakness, recover DEN]
 ## MECHANIC: the user and a targeted rival both gain X DEN, and their weakness becomes Fluid for
 ## this turn and the next.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

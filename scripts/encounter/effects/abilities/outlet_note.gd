@@ -1,7 +1,9 @@
 ## Outlet Note — érzélak · Fluid · medium · single use · [limit actions, recover DEN]
 ## MECHANIC: a target on the team recovers all its DEN; the user can only use Meditate next
 ## turn.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

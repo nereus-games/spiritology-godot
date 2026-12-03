@@ -1,7 +1,9 @@
 ## Brooding Fire — fliritus · Heat · normal · [change weakness, recover DEN, recover ETH]
 ## MECHANIC: the teammate loses its weakness; if the user's weakness is Heat, the teammate also
 ## gains X DEN and X ETH.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

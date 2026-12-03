@@ -14,6 +14,11 @@
 ## pinned outside the scroll.
 extends CanvasLayer
 
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+const UiAgent := preload("res://scripts/encounter/agents/ui_agent.gd")
+
 ## `rivals` is [method EncounterManager.rival_report]: one entry per rival, in the order
 ## [method begin] received them.
 signal finished(result: StringName, rivals: Array)

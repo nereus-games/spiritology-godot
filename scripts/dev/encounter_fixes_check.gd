@@ -9,13 +9,18 @@
 ## As a start scene rather than --script; see geometry_check.gd.
 extends "res://scripts/dev/check_harness.gd"
 
+const AutoAgent := preload("res://scripts/encounter/agents/auto_agent.gd")
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+
 const ABILITY_DIR := "res://data/abilities/"
 const AfflictionState := preload("res://scripts/exploration/mechanisms/affliction_state.gd")
 
 
 ## Plays queued actions, then passes.
 class Player:
-	extends EncounterAgent
+	extends "res://scripts/encounter/agents/encounter_agent.gd"
 	var queued: Array = []
 
 	func decide(individual: EncounterIndividual, _manager: EncounterManager) -> EncounterAction:

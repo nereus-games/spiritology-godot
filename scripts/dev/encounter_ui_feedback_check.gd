@@ -6,6 +6,10 @@
 ## As a start scene rather than --script; see geometry_check.gd.
 extends "res://scripts/dev/check_harness.gd"
 
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+
 const ENCOUNTER_SCENE := "res://scenes/encounter/encounter.tscn"
 const TimelineEntry := preload("res://scripts/ui/encounter_timeline_entry.gd")
 

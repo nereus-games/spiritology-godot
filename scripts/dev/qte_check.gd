@@ -7,12 +7,16 @@
 ## As a start scene rather than --script; see geometry_check.gd.
 extends "res://scripts/dev/check_harness.gd"
 
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+
 const Qte := preload("res://scripts/encounter/qte.gd")
 
 
 ## Plays queued actions, then passes.
 class Player:
-	extends EncounterAgent
+	extends "res://scripts/encounter/agents/encounter_agent.gd"
 	var queued: Array = []
 
 	func decide(individual: EncounterIndividual, _manager: EncounterManager) -> EncounterAction:

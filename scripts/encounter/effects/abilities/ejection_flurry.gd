@@ -1,7 +1,9 @@
 ## Ejection Flurry — forlorn razél · Arcane · a lot · big (15) · [change next TO, damage]
 ## MECHANIC: the first rival in the order takes damage and moves last next turn. If its weakness
 ## is Fluid, the damage is Fluid energy.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

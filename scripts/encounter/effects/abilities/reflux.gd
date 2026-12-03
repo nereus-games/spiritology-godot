@@ -1,7 +1,9 @@
 ## Reflux — sadakbia · Fluid · medium · [damage reduction/immunity]
 ## MECHANIC: until the user's next turn, damage it takes is halved and the other half is sent
 ## back to the attacker; teammates of the same Spiricosm get this too.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

@@ -9,8 +9,9 @@
 ##   normal).
 ##
 ## An example of a ONE-OFF effect written by hand: an override plus RNG plus a UI request.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
 
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 ## Damage chance per individual — the design doc's "X %", still to be balanced.
 const DAMAGE_CHANCE := 0.5
 

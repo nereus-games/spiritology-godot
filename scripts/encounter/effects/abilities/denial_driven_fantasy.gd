@@ -1,7 +1,9 @@
 ## Denial-Driven Fantasy — yilir · Arcane · mini · [recover ETH]
 ## MECHANIC: requires the user to have a weakness. It recovers X ETH per individual whose
 ## weakness differs, is absent, or is hidden; the turn order readout is hidden (a UI effect).
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

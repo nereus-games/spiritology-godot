@@ -11,6 +11,8 @@
 ## No `class_name` (see dungeon_mechanism.gd): `extends` by path.
 extends "res://scripts/exploration/mechanisms/dungeon_mechanism.gd"
 
+const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
+
 ## The rail's height in metres: below the duo's eyes
 ## ([constant DungeonManager.EYE_HEIGHT]).
 const HEIGHT := 0.3

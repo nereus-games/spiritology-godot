@@ -11,6 +11,9 @@
 ## CLAUDE.md.
 extends RefCounted
 
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+
 
 ## The target's next ability costs no ETH, if it uses one on its next turn.
 static func make_next_ability_free(ctx: EncounterContext, target) -> void:

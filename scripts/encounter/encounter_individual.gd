@@ -17,8 +17,9 @@
 ## Wiping everything at the start of each round, which is what this replaced, cut every effect
 ## short by however far down the order its author stood: Effort of Neutrality used by the
 ## second individual of the order gave back both weaknesses before either could matter.
-class_name EncounterIndividual
 extends RefCounted
+
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 
 var species: SpeciesData
 var is_player: bool

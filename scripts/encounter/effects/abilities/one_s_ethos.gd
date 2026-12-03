@@ -2,8 +2,11 @@
 ## MECHANIC: the first rival in the turn order takes damage; rivals sharing the user's origin
 ## talk 5% more often for the rest of the encounter: 5 points of probability added to their
 ## chance of Talking, for good. Only rivals standing when it is used are concerned.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
 
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 const ActionWeights := preload("res://scripts/encounter/effects/action_weights.gd")
 
 

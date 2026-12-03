@@ -7,13 +7,17 @@
 ## As a start scene rather than --script; see geometry_check.gd.
 extends "res://scripts/dev/check_harness.gd"
 
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+
 const ABILITY_DIR := "res://data/abilities/"
 
 
 ## Plays queued actions, then passes. `spy`, when set, is told each time the individual is asked,
 ## which is how a check looks at the state as a turn begins.
 class Player:
-	extends EncounterAgent
+	extends "res://scripts/encounter/agents/encounter_agent.gd"
 	var queued: Array = []
 	var spy: Callable = Callable()
 

@@ -1,6 +1,7 @@
 ## Sends the user's next incoming damage to someone else (Victimism).
-class_name RedirectDamageEffect
-extends AbilityEffect
+extends "res://scripts/encounter/effects/ability_effect.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func tag() -> StringName:

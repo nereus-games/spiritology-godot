@@ -1,7 +1,9 @@
 ## Black Soaking — forlorn malcouli · Arcane · normal · [change weakness, immunity]
 ## MECHANIC: the user picks a new weakness from 3 random ones, for this turn and the next, and
 ## is immune to Arcane damage until its next turn.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

@@ -1,7 +1,9 @@
 ## Coveted Honour — fopin · Arcane · mini (5) · [damage, recover DEN]
 ## MECHANIC: whichever of the user and its allies is last in the turn order gains X DEN; a random
 ## rival takes damage.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

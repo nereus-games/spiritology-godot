@@ -146,9 +146,10 @@ The dungeon is a **logical grid** and it is the source of truth — floor tiles,
 occupants, edges. Nothing is decided by raycasting. `DungeonManager` holds it, in three parts:
 
 - the **layout** (`dungeon_layout.gd`, `dungeon_manager.layout`) is what level design lays down
-  and the game does not change: floor, holes, pits, the walls the grid implies, the entrance
-  and the exits. It is what a dungeon authoring format will fill, and what a validator will
-  check;
+  and the game does not change: floor, holes, pits, the walls (declared, or implied by the grid),
+  the entrance and the exits. A real dungeon fills it from its map files through
+  `dungeon_loader.gd`, and the validator checks the same files first
+  ([dungeon-tooling.md](dungeon-tooling.md));
 - the **tile searches** (`tile_search.gd`, `dungeon_manager.tile_search`) answer "a free tile
   near here", "what can be reached on foot", "a random tile to teleport to", and "make room
   here" (`push_group_aside`, which moves rivals through the manager's own `release`/`reserve`);
@@ -181,6 +182,19 @@ Two details that are easy to get wrong:
 - A wall block can be the floor of the storey above it, so no slab is drawn on top of one.
   Walls and holes are currently DERIVED from the floor grid rather than declared, which is
   authoring debt recorded in `dungeon_layout.gd`.
+
+**Water** is a layout declaration too (`mark_water`, `set_emerge_tile`). Nobody walks into it on
+purpose: a chosen step into water at the same level is blocked like a wall, with no fall and no
+turn. Falling in is the only way — off a ledge or a narrow bridge, or by a step deflected into
+it under disarray — and a fall ends in water like on a floor: normal fall damage for the height
+(a plank laid at the water's own level is height 0), none for the water, and then the faller comes
+back up on the emerge tile (`DungeonManager.emerge_destination`, the nearest free tile when it is
+occupied), where that tile's mechanisms and the turn resolve. For the rivals, which the design
+doc does not cover, the conservative reading holds: they never step or jump into water on purpose
+(a deflected step into it is a bump, `_open_drop_edge` skips an edge over water, and
+`push_group_aside` never pushes a group into it); one that falls in anyway — off a plank by its own
+balance test, or two rivals meeting on one — comes back up the same way, under the same
+occupancy rule.
 
 **The Coal Vetch in a dungeon** is `coal_vetch.gd`, held by the exploration scene when the
 dungeon lists arrivals (`DungeonConfig.coal_vetch_arrivals`, each a tile and a turn). On a turn

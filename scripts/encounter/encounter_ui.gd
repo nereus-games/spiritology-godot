@@ -204,6 +204,8 @@ func begin(
 	encyclopaedia.text = tr("UI_ACTION_ENCYCLOPAEDIA").to_upper()
 	encyclopaedia.pressed.connect(func(): TransitionManager.open_encyclopaedia())
 	_log_button.get_parent().add_child(encyclopaedia)
+	# Not offered until the duo holds it (GameSession.KEY_ITEM_ENCYCLOPAEDIA).
+	encyclopaedia.visible = GameSession.has_key_item(GameSession.KEY_ITEM_ENCYCLOPAEDIA)
 	# MENU opens the encounter's pause menu, as Escape does.
 	_menu_button.text = tr("UI_ENCOUNTER_MENU")
 	_menu_button.focus_mode = Control.FOCUS_NONE

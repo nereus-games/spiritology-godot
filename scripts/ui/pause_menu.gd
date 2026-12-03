@@ -53,7 +53,11 @@ func _ready() -> void:
 	_box.add_theme_constant_override("separation", 8)
 	column.add_child(_box)
 	_add(&"resume", "UI_PAUSE_RESUME", func() -> void: resumed.emit())
-	_add(&"encyclopaedia", "UI_ACTION_ENCYCLOPAEDIA", func() -> void: encyclopaedia_chosen.emit())
+	# Not listed until the duo holds it (GameSession.KEY_ITEM_ENCYCLOPAEDIA).
+	if GameSession.has_key_item(GameSession.KEY_ITEM_ENCYCLOPAEDIA):
+		_add(
+			&"encyclopaedia", "UI_ACTION_ENCYCLOPAEDIA", func() -> void: encyclopaedia_chosen.emit()
+		)
 	if not in_encounter:
 		_add(&"team", "UI_PAUSE_TEAM", screen_chosen.emit.bind(&"team"))
 		_add(&"map", "UI_PAUSE_MAP", screen_chosen.emit.bind(&"map"))

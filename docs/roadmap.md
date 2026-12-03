@@ -88,8 +88,10 @@ unblock.
     arrivals (`rules.cfg`, `[coal_vetch] arrival_turns`). Design has to give them.
   - **Spawn rules at entry and the event area** are built (`dungeon_entry.gd`, `dungeon_events.gd`;
     see *Decisions taken in code*). What is left: Shadako is a banner line, with no character on
-    the map and no dialogue; and the encyclopaedia, a key item a new game starts without, still
-    opens without it (the I key, the menus): whether it should be locked is a design question.
+    the map and no dialogue. The encyclopaedia, a key item a new game starts without, stays shut
+    until it is given (decided 2026-12-03): no entry for it in the action menu, the pause menu or
+    the encounter's corner, and the I key does nothing. Still open: whether IFP can be earned
+    before it is held (an Examine of decor in a dungeon with no such rule); today they are.
   - **Scenery** (columns, stone trees, the submarine) is read and kept but not drawn
     (`dungeon_loader.gd`).
   - **Ice** (`i`) is plain floor with `surface=ice`; if it is to change how you walk, that is not

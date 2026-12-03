@@ -7,7 +7,10 @@ extends Node
 
 const EncyclopaediaModel := preload("res://scripts/encyclopaedia/encyclopaedia_model.gd")
 
-## The key item that is the encyclopaedia itself ([member key_items]).
+## The key item that is the encyclopaedia itself ([member key_items]). Until the duo holds it, no
+## way into the encyclopaedia is offered: the I key does nothing, and the map's action menu, the
+## pause menu and the encounter's corner list no entry for it. The dev scenario picker's own
+## buttons are not gated.
 const KEY_ITEM_ENCYCLOPAEDIA := &"encyclopaedia"
 
 ## PSY thresholds that decide how much IFP an action earns.

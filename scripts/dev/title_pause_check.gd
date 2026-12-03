@@ -81,6 +81,8 @@ func _check_title() -> void:
 func _check_pause() -> void:
 	print("— the pause menu —")
 	GameSession.current_dungeon = &"dev_world_first"
+	# The title's new game starts without it; the lock itself is encyclopaedia_lock_check's.
+	GameSession.give_key_item(GameSession.KEY_ITEM_ENCYCLOPAEDIA)
 	var scene = EXPLORATION.instantiate()
 	await _make_current(scene)
 	var menu: Control = TransitionManager.open_pause()

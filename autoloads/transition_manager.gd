@@ -194,9 +194,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Opens the encyclopaedia over whatever is on screen, which is paused until it is closed: the
 ## map, an encounter. Returns the screen, or null when there is nothing to do because it is
-## already open, or is the scene itself, or the pause menu is open. The screen refuses a poisoned
-## player above PSY 40.
+## already open, or is the scene itself, or the pause menu is open, or the duo does not hold it
+## yet ([constant GameSession.KEY_ITEM_ENCYCLOPAEDIA]). The screen refuses a poisoned player
+## above PSY 40.
 func open_encyclopaedia() -> Control:
+	if not GameSession.has_key_item(GameSession.KEY_ITEM_ENCYCLOPAEDIA):
+		return null
 	var scene := get_tree().current_scene
 	if scene != null and scene.scene_file_path == ENCYCLOPAEDIA_SCENE:
 		return null

@@ -79,8 +79,8 @@ func is_floor(tile: Vector3i) -> bool:
 
 func set_floor_tiles(tiles: Array) -> void:
 	_floor.clear()
-	for c in tiles:
-		_floor[c] = true
+	for tile in tiles:
+		_floor[tile] = true
 
 
 func add_floor(tile: Vector3i) -> void:
@@ -262,9 +262,9 @@ func is_wall(tile: Vector3i) -> bool:
 ## a rendering matter: the geometry checks assert against it.
 func derive_wall_tiles() -> Dictionary:
 	var wall_tiles := {}
-	for c in _floor:
+	for floor_tile in _floor:
 		for d in NEIGHBOURS:
-			var n: Vector3i = c + d
+			var n: Vector3i = floor_tile + d
 			if _hole.has(n) or _water.has(n):
 				continue  # a deliberate hole, or water: on no account wall it off
 			if (

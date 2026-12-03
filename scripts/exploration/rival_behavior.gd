@@ -201,7 +201,7 @@ func take_turn(player_tile: Vector3i) -> void:
 	# Stairs ahead, approached along their axis: the rival takes them like the player does
 	# (carried two tiles further, plus a floor change). From the wrong side they block like a
 	# wall.
-	var stairs := _stairs_at(next)
+	var stairs := _dungeon.stairs_at(next)
 	if stairs != null:
 		if delta == stairs.face_dir:
 			await _use_level_link(stairs)
@@ -491,13 +491,6 @@ func _nearest_level_link(direction: int) -> Node:
 			best_dist = dist
 			best = m
 	return best
-
-
-func _stairs_at(c: Vector3i) -> Node:
-	for m in _dungeon.mechanisms_at(c):
-		if m.has_method("stairs_destination"):
-			return m
-	return null
 
 
 ## Takes the `link` from the current tile — a staircase to climb, and so on. Returns false when

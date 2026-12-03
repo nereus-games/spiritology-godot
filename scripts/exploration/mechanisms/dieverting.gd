@@ -53,7 +53,7 @@ const DESTROYERS: Array[StringName] = [&"spade", &"rune_stone"]
 ## within `rival_spawn_radius` tiles of the player. Each group is composed by the dungeon's own
 ## spawn rules when it has some; `rival_pool` is only the fallback for a room without, and gives
 ## lone rivals.
-## ## TODO: the design doc says "specifics TBD" for the count and the distance.
+## TODO: the design doc says "specifics TBD" for the count and the distance.
 @export var rival_spawn_max := 3
 @export var rival_spawn_radius := 4
 @export var rival_pool: Array[StringName] = [&"ravbak", &"kalilk"]
@@ -97,7 +97,7 @@ const PIP_LAYOUTS := {
 ## tile as the die, so a 45 cm cube left on the floor would sit below the camera (eyes at
 ## [constant DungeonManager.EYE_HEIGHT]) and be invisible. It therefore jumps into view, a
 ## little past the neighbouring tile — any closer and it fills the screen.
-## ## TODO: in a dead end the airborne die clips into the wall opposite. Cosmetic; revisit with
+## TODO: in a dead end the airborne die clips into the wall opposite. Cosmetic; revisit with
 ## the real visuals.
 const AIR_DISTANCE := 1.45
 const AIR_HEIGHT := 0.45  # cube centre near eye height, so the die sits right on the axis

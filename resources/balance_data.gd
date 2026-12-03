@@ -10,7 +10,7 @@ class_name BalanceData
 extends Resource
 
 ## Starting DEN and ETH, the same for everyone.
-## ## TODO: per-species stats once the doc provides them.
+## TODO: per-species stats once the doc provides them.
 @export var base_den: int = 100
 @export var base_eth: int = 50
 

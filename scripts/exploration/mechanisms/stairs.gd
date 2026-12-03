@@ -7,7 +7,7 @@
 ##
 ## The staircase's tile is NOT floor: you do not stop there, you are carried past it.
 ##
-## ## TODO(dungeon checker): the design doc sets two level-design constraints that nothing
+## TODO(dungeon checker): the design doc sets two level-design constraints that nothing
 ## checks — a staircase must lead to floor, normal or special, and the tile DIRECTLY above it
 ## must be empty. The block of steps rises a full [constant DungeonManager.TILE_SIZE], so a
 ## floor laid over it would cut straight through without a word. Revisit with the dungeon

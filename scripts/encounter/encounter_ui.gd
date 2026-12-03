@@ -83,7 +83,7 @@ var _agent := UiAgent.new()
 ## [GameSession] when the encounter ends.
 var _player_slots: Array = []
 
-## [bridges] Set by whoever opens the encounter, BEFORE [method begin]: reveals one hidden thing
+## Set by whoever opens the encounter, BEFORE [method begin]: reveals one hidden thing
 ## on the map behind it. Handed on to [member EncounterManager.map_reveal].
 var map_reveal: Callable = Callable()
 
@@ -169,8 +169,8 @@ func begin(
 	_manager.object_obtained.connect(_on_object_obtained)
 	# The manager knows no autoloads, so it is handed a way to resolve object slugs.
 	_manager.object_provider = func(id: StringName) -> ObjectData: return GameData.object(id)
-	_manager.map_reveal = map_reveal  # [bridges]
-	_manager.qte_runner = _play_qte  # [bridges]
+	_manager.map_reveal = map_reveal
+	_manager.qte_runner = _play_qte
 	# What the session holds, for the abilities that pay with an object (Altruism): a copy, so
 	# nothing in the encounter can change the inventory other than through object_consumed.
 	_manager.inventory_view = func() -> Dictionary: return GameSession.inventory.duplicate()

@@ -31,7 +31,7 @@ enum Kind { DISARRAY, TELEPORT, POISON }
 
 ## Poison: DEN taken per turn, and how many turns ("loses X DEN for each of Y turns").
 ##
-## ## TODO: X and Y are still letters in the design doc. The values below are placeholders that
+## TODO: X and Y are still letters in the design doc. The values below are placeholders that
 ## have never been balanced — weigh them against rival DEN
 ## ([constant GameSession.RIVAL_DEN_EARLY] and friends) and against fall damage
 ## ([method DungeonManager.fall_damage], which the doc now gives real numbers for), so that

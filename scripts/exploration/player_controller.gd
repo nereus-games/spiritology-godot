@@ -187,7 +187,7 @@ func _step(delta: Vector3i, deflected: bool) -> bool:
 
 	# Stairs ahead, as in the prototype: you are carried two tiles further plus a floor change.
 	# They can ONLY be taken along their own axis (`face_dir`); side-on they block like a wall.
-	var stairs := _stairs_at(target)
+	var stairs := _dungeon.stairs_at(target)
 	if stairs != null:
 		var dest: Vector3i = stairs.stairs_destination(tile, delta)
 		if delta != stairs.face_dir or not _dungeon.is_floor(dest):
@@ -293,7 +293,7 @@ func fall_to(landing: Vector3i, levels: int, into_water := false, come_up_on = n
 ## dungeon and is devitalised — a floor you never reach is a floor too far down to survive. The
 ## step is not silently blocked: the dungeon is at fault, and that should be visible in play.
 ##
-## ## TODO(dungeon checker): a bottomless hole is always an authoring mistake. It should be
+## TODO(dungeon checker): a bottomless hole is always an authoring mistake. It should be
 ## caught when the dungeon loads rather than by falling into it, once a dungeon validator
 ## exists.
 func fall_forever(into: Vector3i) -> void:
@@ -327,14 +327,6 @@ func _random_translation_except(dir: Vector3) -> Vector3:
 func teleport_to(to_tile: Vector3i) -> void:
 	tile = to_tile
 	global_position = _dungeon.tile_to_world(to_tile)
-
-
-## The staircase on tile `c`, recognised by exposing `stairs_destination`, or null.
-func _stairs_at(c: Vector3i) -> Node:
-	for m in _dungeon.mechanisms_at(c):
-		if m.has_method("stairs_destination"):
-			return m
-	return null
 
 
 ## Takes a staircase: a SMOOTH climb or descent to `dest`, another floor two tiles away, then

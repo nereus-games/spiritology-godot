@@ -168,6 +168,14 @@ func can_step(from_tile: Vector3i, to_tile: Vector3i) -> bool:
 	return is_walkable(to_tile) and not is_edge_blocked(from_tile, to_tile)
 
 
+## The staircase on `tile`, recognised by exposing `stairs_destination`, or null.
+func stairs_at(tile: Vector3i) -> Node:
+	for m in mechanisms_at(tile):
+		if m.has_method("stairs_destination"):
+			return m
+	return null
+
+
 ## Whether a mechanism on the tile forbids passage. Independent of occupancy.
 func is_blocked_by_mechanism(tile: Vector3i) -> bool:
 	for m in mechanisms_at(tile):
@@ -336,9 +344,9 @@ func _reveal_nearest_traps(count: int, from_tile: Vector3i) -> Array:
 				candidates.append({"m": m, "tile": tile, "dist": d.x * d.x + d.y * d.y + d.z * d.z})
 	candidates.sort_custom(_closer)
 	var out: Array = []
-	for c in candidates.slice(0, maxi(count, 0)):
-		c.m.reveal()
-		out.append(c.m)
+	for candidate in candidates.slice(0, maxi(count, 0)):
+		candidate.m.reveal()
+		out.append(candidate.m)
 	return out
 
 

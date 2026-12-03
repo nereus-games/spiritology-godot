@@ -49,10 +49,10 @@ func is_usable(_ctx: EncounterContext) -> bool:
 
 
 ## Override for an ability that RECURS: one whose [method execute] calls
-## [method EncounterContext.recur_each_turn] on its target. This runs at the start of each of the
-## bearer's turns, for as long as the effect lasts. `ctx` is the ability's own context, its user
-## being whoever applied it and its only target the bearer. Like a reaction, it cannot set off
-## reactions through the damage it deals.
+## `OneOffs.recur_each_turn` (`one_off_rules.gd`) on its target. This runs at the start of each
+## of the bearer's turns, for as long as the effect lasts. `ctx` is the ability's own context, its
+## user being whoever applied it and its only target the bearer. Like a reaction, it cannot set
+## off reactions through the damage it deals.
 func recur(_ctx: EncounterContext) -> void:
 	pass
 

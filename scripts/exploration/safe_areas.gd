@@ -28,8 +28,8 @@ func _init(dungeon) -> void:
 
 ## Declares tiles as part of a safe area.
 func mark(tiles: Array) -> void:
-	for c in tiles:
-		_tiles[c] = true
+	for tile in tiles:
+		_tiles[tile] = true
 
 
 func has(tile: Vector3i) -> bool:
@@ -59,18 +59,20 @@ func rival_may_enter(tile: Vector3i) -> bool:
 ## elsewhere linked to one serving it. Empty when every area holds.
 func violations() -> Array[String]:
 	var faults: Array[String] = []
-	for c in _tiles:
-		if not _dungeon.is_floor(c):
-			faults.append("%s: safe tile with no floor" % c)
-		for m in _dungeon.mechanisms_at(c):
+	for safe_tile in _tiles:
+		if not _dungeon.is_floor(safe_tile):
+			faults.append("%s: safe tile with no floor" % safe_tile)
+		for m in _dungeon.mechanisms_at(safe_tile):
 			if m.is_hazard():
-				faults.append("%s: hazard in a safe area (%s)" % [c, m.get_script().resource_path])
+				faults.append(
+					"%s: hazard in a safe area (%s)" % [safe_tile, m.get_script().resource_path]
+				)
 		for d in NEIGHBOURS:
-			var n: Vector3i = c + d
-			if _dungeon.is_floor(n) or _dungeon.is_edge_blocked(c, n):
+			var n: Vector3i = safe_tile + d
+			if _dungeon.is_floor(n) or _dungeon.is_edge_blocked(safe_tile, n):
 				continue
 			if _dungeon.layout.is_bottomless(n) or _dungeon.layout.fall_landing(n) != n:
-				faults.append("%s -> %s: ledge with no railing" % [c, n])
+				faults.append("%s -> %s: ledge with no railing" % [safe_tile, n])
 	var config: DungeonConfig = _dungeon.config
 	if config != null:
 		for point in config.spawn_points:

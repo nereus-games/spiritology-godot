@@ -11,10 +11,10 @@
 class_name EncounterManager
 extends Node
 
-## `lines` is the log its effects produced.
 ## An individual's chosen action is about to be resolved; [signal turn_taken] will announce it.
 ## What is announced in between (IFP earned) belongs under that turn.
 signal turn_started(individual: EncounterIndividual)
+## The action was resolved. `lines` is the log its effects produced.
 signal turn_taken(
 	individual: EncounterIndividual, action: EncounterAction, lines: PackedStringArray
 )
@@ -73,19 +73,19 @@ var object_provider: Callable = Callable()
 ## the players own nothing.
 var inventory_view: Callable = Callable()
 
-## [bridges] Reveals one hidden thing on the exploration map the encounter was entered from, and
+## Reveals one hidden thing on the exploration map the encounter was entered from, and
 ## returns whether it found anything. Injected like [member object_provider], for the same
 ## reason: the manager must not reach the dungeon. Invalid in a harness without a map.
 var map_reveal: Callable = Callable()
 
-## [bridges] Plays the quick-time event behind a Run Away that has one (Slick Merchant) for the
+## Plays the quick-time event behind a Run Away that has one (Slick Merchant) for the
 ## individual it is given, and returns whether it was passed; a coroutine may be supplied. Injected
 ## like [member object_provider]: the manager draws nothing. Invalid, as in every check and every
 ## harness without a screen, the QTE is skipped and counts as passed, which is also what makes a
 ## run reproducible. A rival never plays it, whatever is set here. See `qte.gd`.
 var qte_runner: Callable = Callable()
 
-## [bridges] Whether the LAST Talk of the encounter was effective. False until one is resolved.
+## Whether the LAST Talk of the encounter was effective. False until one is resolved.
 var last_talk_effective := false
 
 const ABILITY_DIR := "res://data/abilities/"
@@ -251,7 +251,7 @@ func _tr(key: String) -> String:
 	return tr(key)
 
 
-## [bridges] Asks the map to reveal one hidden thing ([member map_reveal]). False when there is
+## Asks the map to reveal one hidden thing ([member map_reveal]). False when there is
 ## no map or nothing was left to reveal.
 func reveal_on_map() -> bool:
 	return map_reveal.is_valid() and bool(map_reveal.call())

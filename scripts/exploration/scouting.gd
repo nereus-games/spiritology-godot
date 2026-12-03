@@ -37,7 +37,7 @@
 ## - there is none in a dungeon that draws no group at random, once every one of its species is
 ##   known, when the spawn limit is reached, or with no tile for the group to appear on.
 ##
-## ## TODO: the doc's "rare colours" are not built: no variety has one.
+## TODO: the doc's "rare colours" are not built: no variety has one.
 ##
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted

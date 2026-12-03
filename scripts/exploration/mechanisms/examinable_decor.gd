@@ -16,7 +16,7 @@ enum DecorType { GOOEY_MARKS, POSTERS, SCRATCH_MARKS }
 
 ## Spirimonster pools per decor type ("Walls + Decors").
 ##
-## ## TODO: the design doc also lists "mazir" among the gooey marks, but that species has no
+## TODO: the design doc also lists "mazir" among the gooey marks, but that species has no
 ## page, and therefore no `data/species/mazir.tres`. It was drawn without ever giving anything.
 ## Put it back once the species exists.
 const POOLS := {

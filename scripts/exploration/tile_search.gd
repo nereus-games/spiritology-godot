@@ -43,14 +43,14 @@ func free_tiles_for_rivals_near(tile: Vector3i, radius: int) -> Array[Vector3i]:
 		for dz in range(-radius, radius + 1):
 			if absi(dx) + absi(dz) > radius or (dx == 0 and dz == 0):
 				continue
-			var c := tile + Vector3i(dx, 0, dz)
+			var spot := tile + Vector3i(dx, 0, dz)
 			if (
-				_dungeon.is_walkable(c)
-				and _dungeon.occupant_at(c) == null
-				and c != player
-				and not _dungeon.safe_areas.has(c)
+				_dungeon.is_walkable(spot)
+				and _dungeon.occupant_at(spot) == null
+				and spot != player
+				and not _dungeon.safe_areas.has(spot)
 			):
-				found.append(c)
+				found.append(spot)
 	found.shuffle()
 	return found
 
@@ -81,8 +81,8 @@ var no_teleport: Dictionary = {}
 
 
 func forbid_teleport_to(tiles: Array) -> void:
-	for c in tiles:
-		no_teleport[c] = true
+	for tile in tiles:
+		no_teleport[tile] = true
 
 
 ## The shortest way on foot from `from` to `to`, as the tiles to cross, both ends included. Empty
@@ -143,14 +143,14 @@ func _stair_links() -> Dictionary:
 ## Returns `exclude` when there is none.
 func random_floor_tile(exclude: Vector3i, avoid_safe := false) -> Vector3i:
 	var candidates: Array = []
-	for c in _dungeon.layout.floor_tiles():
+	for floor_tile in _dungeon.layout.floor_tiles():
 		if (
-			c != exclude
-			and not no_teleport.has(c)
-			and _dungeon.is_walkable(c)
-			and not (avoid_safe and _dungeon.safe_areas.has(c))
+			floor_tile != exclude
+			and not no_teleport.has(floor_tile)
+			and _dungeon.is_walkable(floor_tile)
+			and not (avoid_safe and _dungeon.safe_areas.has(floor_tile))
 		):
-			candidates.append(c)
+			candidates.append(floor_tile)
 	if candidates.is_empty():
 		return exclude
 	return candidates[randi() % candidates.size()]

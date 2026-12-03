@@ -2,7 +2,7 @@
 class_name EthLossEffect
 extends AbilityEffect
 
-## ## TODO: not a figure the doc gives.
+## TODO: not a figure the doc gives.
 const DEFAULT_AMOUNT := 5
 
 

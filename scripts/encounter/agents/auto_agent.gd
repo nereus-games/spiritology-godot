@@ -28,10 +28,8 @@ func decide(individual: EncounterIndividual, manager: EncounterManager) -> Encou
 		return _rival_decision(individual, manager)
 	var ability := _choose_ability(individual, manager)
 	if ability == null:
-		# Nothing playable left — all spent, or all too expensive. Meditate costs nothing,
-		# needs no target, and the doc grants it to rivals too: better to rebuild ETH than
-		# to waste the turn. Talk and Use/Give Object are open to them as well, but the AI
-		# plays them only when an ability made them likelier (see [method _weighted_action]).
+		# Nothing playable left — all spent, or all too expensive. Meditate costs nothing and
+		# needs no target: better to rebuild ETH than to waste the turn.
 		return EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual])
 	var targets := manager.candidate_targets(individual, ability)
 	return EncounterAction.use_ability(ability, [targets[0]] if not targets.is_empty() else [])

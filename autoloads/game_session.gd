@@ -66,7 +66,7 @@ const RIVAL_DEN_MID := 100
 const RIVAL_DEN_LATE := 125
 
 ## A player character's maximum ETH (Ether).
-## ## TODO: per-species maximum once the doc gives figures. Kept in step with
+## TODO: per-species maximum once the doc gives figures. Kept in step with
 ## [member BalanceData.base_eth].
 const MAX_ETH := 50
 
@@ -420,7 +420,7 @@ func scale_amount(amount: int, factor: float) -> int:
 
 ## Awards the IFP for an action, and returns what was actually added.
 ##
-## The single entry point, because it is where the doc's three restrictions live:
+## The single entry point, because it is where the doc's restrictions live:
 ##   - an ineffective Talk earns nothing;
 ##   - Forlorn falls back to the ordinary row while the main page is incomplete;
 ##   - `yield_factor` scales the table's amount, rounded as [method scale_amount] says (see

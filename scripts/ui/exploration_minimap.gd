@@ -92,11 +92,11 @@ func _draw() -> void:
 	var minz: int = floors[0].z
 	var maxx: int = minx
 	var maxz: int = minz
-	for c in floors + _dungeon.layout.wall_tiles().keys() + _dungeon.layout.water_tiles().keys():
-		minx = mini(minx, c.x)
-		minz = mini(minz, c.z)
-		maxx = maxi(maxx, c.x)
-		maxz = maxi(maxz, c.z)
+	for tile in floors + _dungeon.layout.wall_tiles().keys() + _dungeon.layout.water_tiles().keys():
+		minx = mini(minx, tile.x)
+		minz = mini(minz, tile.z)
+		maxx = maxi(maxx, tile.x)
+		maxz = maxi(maxz, tile.z)
 	var grid := Vector2((maxx - minx + 1) * TILE_PX, (maxz - minz + 1) * TILE_PX)
 	var focus := grid * 0.5
 	if is_instance_valid(_player):
@@ -107,25 +107,27 @@ func _draw() -> void:
 	# you do not see through a ceiling.
 	var level: int = _player.tile.y if is_instance_valid(_player) else 0
 	# Floor slabs: the lower storeys first, the current one over them.
-	for c in floors:
-		if c.y < level and _mapped(c):
+	for tile in floors:
+		if tile.y < level and _mapped(tile):
 			draw_rect(
-				Rect2(_tile_px(c, origin, minx, minz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
+				Rect2(_tile_px(tile, origin, minx, minz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
 				FLOOR_BELOW_COLOR
 			)
 	# Water over the lower storeys' floors and under the current one's, so a plank laid over it
 	# (floor as well) is drawn on top: the water of lower storeys dimmed, this storey's bright.
 	for want_current in [false, true]:
-		for c in _dungeon.layout.water_tiles():
-			if c.y <= level and (c.y == level) == want_current:
+		for tile in _dungeon.layout.water_tiles():
+			if tile.y <= level and (tile.y == level) == want_current:
 				draw_rect(
-					Rect2(_tile_px(c, origin, minx, minz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
+					Rect2(
+						_tile_px(tile, origin, minx, minz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)
+					),
 					WATER_COLOR if want_current else WATER_BELOW_COLOR
 				)
-	for c in floors:
-		if c.y == level and _mapped(c):
+	for tile in floors:
+		if tile.y == level and _mapped(tile):
 			draw_rect(
-				Rect2(_tile_px(c, origin, minx, minz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
+				Rect2(_tile_px(tile, origin, minx, minz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
 				FLOOR_COLOR
 			)
 	# Walls on the current storey, over the floors: a wall may carry the storey above's floor, and
@@ -204,8 +206,8 @@ func _draw_rival_vision(level: int, origin: Vector2, minx: int, minz: int) -> vo
 
 ## Tile to pixel. North is up the map, as on the designers' viewer and in the dungeon editor: +x
 ## goes right and +z down. The map does not turn with the player; the arrow does.
-static func _tile_px(c: Vector3i, origin: Vector2, minx: int, minz: int) -> Vector2:
-	return origin + Vector2((c.x - minx) * TILE_PX, (c.z - minz) * TILE_PX)
+static func _tile_px(tile: Vector3i, origin: Vector2, minx: int, minz: int) -> Vector2:
+	return origin + Vector2((tile.x - minx) * TILE_PX, (tile.z - minz) * TILE_PX)
 
 
 ## An edge mechanism (a gateway): a thin bar on the boundary between `tile` and

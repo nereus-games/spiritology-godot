@@ -8,4 +8,4 @@ func execute(ctx: EncounterContext) -> void:
 	var t = ctx.primary()
 	if t:
 		ctx.drain_eth(t, ctx.dmg(&"small"))
-		ctx.forbid(t, ["UI_ENCOUNTER_ACTION_EXAMINE", "UI_ENCOUNTER_ACTION_OBJECT"])
+		ctx.restrict_to(t, ["UI_ENCOUNTER_ACTION_EXAMINE", "UI_ENCOUNTER_ACTION_OBJECT"], true)

@@ -597,14 +597,11 @@ func grant_full_immunity(target) -> void:
 ## `allowed` carries TRANSLATION KEYS, never text: the UI_ENCOUNTER_ACTION_* the menu
 ## already uses, and the LOG_RESTRICT_* fragments for whatever the design doc phrases in
 ## prose. [method abilities_of_key] builds the energy-dependent ones.
-func restrict_to(target, allowed: Array) -> void:
-	note(_tr("LOG_RESTRICTED") % [_name(target), _labels(allowed)])
-
-
-## [method restrict_to] the other way round, for what the design doc phrases as a ban: `forbidden`
-## names what the target may no longer use. Logs too.
-func forbid(target, forbidden: Array) -> void:
-	note(_tr("LOG_FORBIDDEN") % [_name(target), _labels(forbidden)])
+##
+## With `banned`, `allowed` is the other way round: what the design doc phrases as a ban, naming
+## what the target may no longer use.
+func restrict_to(target, allowed: Array, banned := false) -> void:
+	note(_tr("LOG_FORBIDDEN" if banned else "LOG_RESTRICTED") % [_name(target), _labels(allowed)])
 
 
 func _labels(keys: Array) -> String:

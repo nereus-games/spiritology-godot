@@ -8,4 +8,6 @@ func execute(ctx: EncounterContext) -> void:
 	var t = ctx.primary()
 	if t:
 		ctx.deal_damage(t, ctx.base_damage())
-		ctx.forbid(t, ["UI_ENCOUNTER_ACTION_TALK", ctx.abilities_of_key(GameEnums.Energy.HEAT)])
+		ctx.restrict_to(
+			t, ["UI_ENCOUNTER_ACTION_TALK", ctx.abilities_of_key(GameEnums.Energy.HEAT)], true
+		)

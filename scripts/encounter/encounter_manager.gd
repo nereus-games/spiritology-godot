@@ -125,6 +125,9 @@ var timeline: EncounterTimeline
 var rng := RandomNumberGenerator.new()
 ## Species whose encyclopaedia page is complete — one of the damage conditions.
 var completed_species: Dictionary = {}
+## The PSY score the encounter is played at, handed in by whoever opens it: the manager reads
+## no autoload. See [method psy_above].
+var psy_score := 0
 
 ## How the encounter ended, &"" while it is still running.
 ##
@@ -231,6 +234,11 @@ func _load_talent(slug: StringName) -> TalentData:
 		return null
 	var path := ABILITY_DIR + String(slug) + ".tres"
 	return load(path) as TalentData if ResourceLoader.exists(path) else null
+
+
+## Is the encounter's PSY strictly above rung `rung` of the doc's ladder?
+func psy_above(rung: int) -> bool:
+	return BalanceData.current().psy_above(psy_score, rung)
 
 
 ## Every line this class logs goes through here, so that none of them is ever written out

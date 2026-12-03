@@ -203,15 +203,10 @@ func psy_tier() -> int:
 	return 2
 
 
-## Is the PSY score strictly above rung `rung` (1 to 4) of the doc's ladder? The rungs are
-## [member BalanceData.psy_rung_1] to `_4` (10, 20, 30, 40). Every PSY consequence asks this
-## rather than comparing the score itself.
+## Is the PSY score strictly above rung `rung` (1 to 4) of the doc's ladder? See
+## [method BalanceData.psy_above].
 func psy_above(rung: int) -> bool:
-	var balance := BalanceData.current()
-	var thresholds := [
-		balance.psy_rung_1, balance.psy_rung_2, balance.psy_rung_3, balance.psy_rung_4
-	]
-	return psy_score > thresholds[clampi(rung, 1, 4) - 1]
+	return BalanceData.current().psy_above(psy_score, rung)
 
 
 ## Does the PSY ladder forbid Meditate and objects right now? Rung 4 (PSY above 40) with the

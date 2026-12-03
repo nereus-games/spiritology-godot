@@ -174,6 +174,7 @@ func begin(
 	# Fixing it makes the whole encounter reproducible, which is what the screenshot scene
 	# needs for one version to be comparable with the next.
 	_manager.setup(pf, rf, randi() if seed < 0 else seed, GameSession.completed_species())
+	_manager.psy_score = GameSession.psy_score
 	# Spent whether or not PSY makes use of it: the first encounter of a visit happens once.
 	var first_encounter := GameSession.take_first_encounter()
 	if GameSession.psy_above(4) and pf.size() > 1:

@@ -52,7 +52,7 @@ static func disarrayed(
 						EncounterAction.Kind.EXAMINE, [foes[m.rng.randi() % foes.size()]]
 					)
 				)
-	if action.kind != EncounterAction.Kind.MEDITATE and not meditate_forbidden(individual):
+	if action.kind != EncounterAction.Kind.MEDITATE and not meditate_forbidden(m, individual):
 		options.append(EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual]))
 	if options.is_empty():
 		return action
@@ -64,14 +64,9 @@ static func disarrayed(
 
 ## Whether PSY forbids `individual` to Meditate right now: a player character, poisoned, above
 ## the fourth rung. The menu refuses it; disarray must not hand it one either.
-static func meditate_forbidden(individual: EncounterIndividual) -> bool:
+static func meditate_forbidden(m: EncounterManager, individual: EncounterIndividual) -> bool:
 	var aff = individual.affliction
-	return (
-		individual.is_player
-		and aff != null
-		and aff.has_poison()
-		and GameSession.psy_forbids_while_poisoned(true)
-	)
+	return individual.is_player and aff != null and aff.has_poison() and m.psy_above(4)
 
 
 ## Elapses poison once a round (every [member BalanceData.affliction_poison_round_interval]th),

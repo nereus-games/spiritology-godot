@@ -133,8 +133,8 @@ extends Resource
 @export var decor_spawn_radius: int = 4
 
 ## The doc's PSY ladder, "numbers need testing": a consequence applies once the score is
-## strictly above its rung. [method GameSession.psy_above] reads them, so that no effect
-## hardcodes a threshold.
+## strictly above its rung. [method psy_above] reads them, so that no effect hardcodes a
+## threshold.
 @export var psy_rung_1: int = 10
 @export var psy_rung_2: int = 20
 @export var psy_rung_3: int = 30
@@ -233,6 +233,14 @@ static func current() -> BalanceData:
 
 
 ## ETH cost of a [enum GameEnums.Cost] tier.
+## Is a PSY `score` strictly above rung `rung` (1 to 4) of the doc's ladder? Every PSY
+## consequence asks this, through [method GameSession.psy_above] or, in an encounter, through
+## [method EncounterManager.psy_above], rather than comparing the score itself.
+func psy_above(score: int, rung: int) -> bool:
+	var rungs := [psy_rung_1, psy_rung_2, psy_rung_3, psy_rung_4]
+	return score > rungs[clampi(rung, 1, 4) - 1]
+
+
 func cost_eth(cost: GameEnums.Cost) -> int:
 	match cost:
 		GameEnums.Cost.MINI:

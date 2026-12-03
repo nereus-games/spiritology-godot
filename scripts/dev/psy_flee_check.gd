@@ -149,6 +149,7 @@ func _talk(chance: float, malus: float, seed: int) -> bool:
 	r.talk_chance_malus = malus
 	var m := EncounterManager.new()
 	m.setup([p], [r], seed)
+	m.psy_score = GameSession.psy_score  # as the encounter screen hands it over
 	m.timeline.order = [p, r]
 	for f in [p, r]:
 		m.set_agent(f, Player.new())

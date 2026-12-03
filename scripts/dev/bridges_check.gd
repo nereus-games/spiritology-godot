@@ -4,7 +4,8 @@
 ##   chest or trap on the map it was entered from, through the one handle the encounter is given
 ##   ([member EncounterManager.map_reveal]);
 ## - Static Camouflage: 2 to 4 rival groups shown one at a time, and the choice to take one on or
-##   to keep waiting ([Scouting]).
+##   to keep waiting ([Scouting]); the unknown groups among them, which are not on the map until
+##   taken on.
 ##
 ## Each rule has something it must touch and something it must leave alone.
 ##
@@ -19,6 +20,12 @@ const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
 const StaticCamouflage := preload("res://scripts/exploration/abilities/impl/static_camouflage.gd")
 const ExplorationContext := preload("res://scripts/exploration/abilities/exploration_context.gd")
+const Scouting := preload("res://scripts/exploration/scouting.gd")
+const Litter := preload("res://scripts/exploration/mechanisms/litter.gd")
+
+## The two varieties of the dungeon built for the unknown groups; the check makes one known.
+const KNOWN := &"ravbak"
+const UNKNOWN := &"mastel"
 
 ## Tiles of the two chests in the "chests" scenario, and of a trap this check adds.
 const LOOT_TILE := Vector3i(1, 0, 1)
@@ -65,6 +72,10 @@ func _run_all() -> void:
 	await _check_scouting_choice()
 	await _check_scouting_edges()
 	await _check_scouting_surfaces()
+	await _check_unknown_composition()
+	await _check_unknown_conditions()
+	await _check_unknown_litter()
+	await _check_unknown_engaged()
 	print("")
 	if _fails.is_empty():
 		print("ALL OK")
@@ -456,3 +467,213 @@ func _check_scouting_surfaces() -> void:
 	hud._refresh_actions()
 	_check(hud._action_menu.selected_id() != &"scout_engage", "the usual menu is back afterwards")
 	await _teardown(ctx)
+
+
+# --------------------------------------------------------------------------
+# Static Camouflage's unknown groups
+# --------------------------------------------------------------------------
+
+
+## The "chests" room under spawn rules, with the unknown-group chances set to the given values.
+func _unknown_setup(chance: float, litter_chance: float) -> Dictionary:
+	# A blank encyclopaedia: building a scenario does not clear it.
+	GameSession.reset()
+	var ctx := await _setup()
+	var config := DungeonConfig.new()
+	config.possible_species = [KNOWN, UNKNOWN]
+	config.group_size_min = 2
+	config.group_size_max = 3
+	config.member_max_den_min = 30
+	config.member_max_den_max = 35
+	ctx.dm.config = config
+	GameSession.add_ifp(KNOWN, 5)
+	var balance := BalanceData.current()
+	ctx["saved"] = [
+		balance.camouflage_unknown_chance,
+		balance.camouflage_unknown_litter_chance,
+		balance.forlorn_chance,
+	]
+	balance.camouflage_unknown_chance = chance
+	balance.camouflage_unknown_litter_chance = litter_chance
+	balance.forlorn_chance = 0.0
+	# Taking a group on is only observed here: the exploration scene is not to open it.
+	ctx.dm.encounter_requested.disconnect(ctx.scene._on_encounter_requested)
+	return ctx
+
+
+func _unknown_teardown(ctx: Dictionary) -> void:
+	var balance := BalanceData.current()
+	balance.camouflage_unknown_chance = ctx.saved[0]
+	balance.camouflage_unknown_litter_chance = ctx.saved[1]
+	balance.forlorn_chance = ctx.saved[2]
+	await _teardown(ctx)
+
+
+## Runs a whole watch, waiting every time, and returns what it showed.
+func _watch(ctx: Dictionary, seed: int) -> Array:
+	var scouting = ctx.dm.scouting
+	scouting.begin(ctx.dm.rivals(), _rng(seed), ctx.player)
+	var seen: Array = []
+	while scouting.active:
+		seen.append(scouting.current())
+		scouting.wait()
+	return seen
+
+
+func _unseen_in(seen: Array) -> int:
+	var count := 0
+	for g in seen:
+		if g is Scouting.UnseenGroup:
+			count += 1
+	return count
+
+
+## How many unknown groups twenty watches show.
+func _unseen_over_watches(ctx: Dictionary) -> int:
+	var count := 0
+	for seed in 20:
+		count += _unseen_in(_watch(ctx, seed))
+	return count
+
+
+func _check_unknown_composition() -> void:
+	print("[unknown groups: shown without existing]")
+	var ctx := await _unknown_setup(1.0, 1.0)
+	var dm = ctx.dm
+	var only_unseen := true
+	var counts_ok := true
+	var led_by_unknown := true
+	var within_bounds := true
+	var forlorn := false
+	var companions := {}
+	for seed in 30:
+		var seen := _watch(ctx, seed)
+		counts_ok = counts_ok and seen.size() >= 2 and seen.size() <= 4
+		only_unseen = only_unseen and _unseen_in(seen) == seen.size()
+		for g in seen:
+			if not g is Scouting.UnseenGroup:
+				continue
+			led_by_unknown = led_by_unknown and g.members[0].species_id == UNKNOWN
+			within_bounds = within_bounds and g.members.size() >= 2 and g.members.size() <= 3
+			for m in g.members:
+				within_bounds = within_bounds and m.max_den >= 30 and m.max_den <= 35
+				forlorn = forlorn or m.forlorn
+				companions[m.species_id] = true
+	_check(only_unseen and counts_ok, "at 100 %, an empty map still shows 2 to 4 groups")
+	_check(led_by_unknown, "each holds a species the encyclopaedia knows nothing of")
+	_check(companions.has(KNOWN), "the others are drawn as in any group")
+	_check(within_bounds, "within the dungeon's size and DEN bounds")
+	_check(not forlorn, "none is Forlorn where no rival can be")
+	_check(dm.rivals().is_empty(), "waiting past them leaves nothing on the map")
+	_check(_requested.is_empty(), "and opens no encounter")
+
+	# Forlorn shapes are likelier in them: the spawn's chance times the watch's weight.
+	BalanceData.current().forlorn_chance = 1.0 / BalanceData.current().camouflage_forlorn_weight
+	var all_forlorn := true
+	for g in _watch(ctx, 4):
+		for m in g.members:
+			all_forlorn = all_forlorn and m.forlorn
+	_check(all_forlorn, "their Forlorn chance is raised by the watch's weight")
+
+	# Among the map's groups, at one chance in two.
+	BalanceData.current().camouflage_unknown_chance = 0.5
+	BalanceData.current().camouflage_unknown_litter_chance = 0.5
+	_groups(dm, 4)
+	var unseen := 0
+	var mapped := 0
+	for seed in 30:
+		var seen := _watch(ctx, seed)
+		unseen += _unseen_in(seen)
+		mapped += seen.size() - _unseen_in(seen)
+	_check(unseen > 0 and mapped > 0, "map and unknown groups mix (%d, %d)" % [mapped, unseen])
+	await _unknown_teardown(ctx)
+
+
+func _check_unknown_conditions() -> void:
+	print("[where there is no unknown group]")
+	var ctx := await _unknown_setup(0.0, 0.0)
+	var dm = ctx.dm
+	_groups(dm, 4)
+	_check(_unseen_over_watches(ctx) == 0, "at 0 %, only the map's groups are shown")
+
+	BalanceData.current().camouflage_unknown_chance = 1.0
+	_check(_unseen_over_watches(ctx) > 0, "at 100 %, unknown ones are")
+
+	dm.config.rival_limit = 4
+	_check(_unseen_over_watches(ctx) == 0, "not once the spawn limit is reached")
+	dm.config.rival_limit = 5
+	_check(_unseen_over_watches(ctx) > 0, "but with room for one more")
+	dm.config.rival_limit = 0
+
+	dm.config.group_size_max = 0
+	_check(_unseen_over_watches(ctx) == 0, "not in a dungeon that draws no group at random")
+	dm.config.group_size_max = 3
+
+	var config: DungeonConfig = dm.config
+	dm.config = null
+	_check(_unseen_over_watches(ctx) == 0, "nor in one without spawn rules")
+	dm.config = config
+
+	GameSession.add_ifp(UNKNOWN, 5)
+	_check(_unseen_over_watches(ctx) == 0, "nor once every species is known")
+	_check(_watch(ctx, 2).size() >= 2, "...where the map's groups are still shown")
+	await _unknown_teardown(ctx)
+
+	# Boxed in: nowhere for a group to appear.
+	ctx = await _unknown_setup(1.0, 1.0)
+	dm = ctx.dm
+	var at: Vector3i = dm.player_tile()
+	for delta in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1)]:
+		if dm.is_walkable(at + delta):
+			_group(dm, at + delta, [KNOWN])
+	_check(_unseen_over_watches(ctx) == 0, "nor with no tile for it to appear on")
+	await _unknown_teardown(ctx)
+
+
+func _check_unknown_litter() -> void:
+	print("[unknown groups are likelier next to litter]")
+	var ctx := await _unknown_setup(0.0, 1.0)
+	var dm = ctx.dm
+	var at: Vector3i = dm.player_tile()
+	_check(_unseen_over_watches(ctx) == 0, "away from litter, the ordinary chance applies")
+
+	ScenarioCatalog._place(dm, Litter, at + Vector3i(1, 0, 1))
+	_check(not dm.scouting.by_litter(), "diagonally is not next to it")
+
+	var beside: Vector3i = at + Vector3i(-1, 0, 0)
+	ScenarioCatalog._place(dm, Litter, beside)
+	_check(dm.scouting.by_litter(), "beside it is")
+	_check(_unseen_over_watches(ctx) > 0, "next to litter, the litter chance applies")
+
+	dm.mechanisms_at(beside)[0].recycle(ctx.player)
+	_check(
+		not dm.scouting.by_litter() and _unseen_over_watches(ctx) == 0,
+		"recycled litter is ordinary floor"
+	)
+	await _unknown_teardown(ctx)
+
+
+func _check_unknown_engaged() -> void:
+	print("[taking an unknown group on]")
+	var ctx := await _unknown_setup(1.0, 1.0)
+	var dm = ctx.dm
+	var at: Vector3i = dm.player_tile()
+	dm.scouting.begin(dm.rivals(), _rng(6), ctx.player)
+	dm.scouting.wait()
+	var shown = dm.scouting.current()
+	var species: String = tr(GameData.species(UNKNOWN).name_key())
+	_check(species in dm.scouting.description(), "it is shown with its species")
+	_check(dm.rivals().is_empty(), "it is not on the map while it is only shown")
+	var members: Array = shown.members
+	dm.scouting.engage()
+	_check(dm.rivals().size() == 1, "taking it on puts it, and only it, on the map")
+	if dm.rivals().size() == 1:
+		var group = dm.rivals()[0]
+		_check(_requested.size() == 1 and _requested[0] == group, "and opens its encounter")
+		_check(group.members == members, "with the members that were shown")
+		var away: Vector3i = (group.tile - at).abs()
+		_check(away.x + away.y + away.z == 1, "on the nearest free tile (%s)" % group.tile)
+		_check(dm.occupant_at(group.tile) == group, "which it occupies")
+		_check(dm.mechanisms_at(group.tile).is_empty(), "clear of any mechanism")
+	_check(not dm.scouting.active and not ctx.player.input_locked, "the transformation is over")
+	await _unknown_teardown(ctx)

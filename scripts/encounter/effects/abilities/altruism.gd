@@ -1,9 +1,14 @@
 ## Altruism — érdouss · Fluid · mini · [recover DEN]
 ## MECHANIC: destroys an object from the inventory, picked by the user, then the target gains
 ## X DEN. A player character pays from the session's inventory, through the narrow handle the
-## encounter is given ([member EncounterManager.inventory_view]); a rival, with one it carries.
+## encounter is given ([member EncounterManager.inventory_view]), with the object picked in the menu
+## ([member EncounterContext.chosen_object]); a rival, with one it carries.
 ## With nothing to destroy the ability is not usable, and does nothing if forced.
 extends AbilityScript
+
+
+func picks_object() -> bool:
+	return true
 
 
 func is_usable(ctx: EncounterContext) -> bool:

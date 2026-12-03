@@ -17,6 +17,9 @@ extends RefCounted
 const EncounterEvent := preload("res://scripts/encounter/encounter_event.gd")
 const EncounterHistory := preload("res://scripts/encounter/encounter_history.gd")
 
+## The amount [method recover_actions] is given for "all their actions".
+const ALL_ACTIONS := 99
+
 
 ## Damage added per condition met — weakness struck, shared Spiricosm, completed page,
 ## same species. Conditions add up before being applied. Tuned in `data/balance.tres`.
@@ -49,6 +52,10 @@ var departures: Array = []
 ## What the players own (slug -> count), if the encounter was given a way to tell; see
 ## [member EncounterManager.inventory_view]. Empty Callable otherwise.
 var inventory_view: Callable = Callable()
+
+## The object a player character picked for an ability that destroys one, &"" when none was
+## picked: see [method AbilityScript.picks_object].
+var chosen_object := &""
 
 ## Objects of the players' inventory this effect destroyed. Like [member departures], only
 ## collected: the manager announces them once the effect is over, and the UI removes them.
@@ -228,8 +235,9 @@ func drain_eth(target, amount: int) -> void:
 
 
 ## The object the user would pay with, or &"" when it has none: a rival's own, first in its list,
-## else a player character's, from the stack the players hold most of (the cheapest to lose; the
-## doc says the user picks, and there is no menu for it yet), ties to the first slug.
+## else a player character's, the one it picked ([member chosen_object]; none if the players no
+## longer own it), or with no pick (headless play) one from the stack the players hold most of, the
+## cheapest to lose, ties to the first slug.
 func _object_to_destroy() -> StringName:
 	if not (user is EncounterIndividual):
 		return &""
@@ -238,6 +246,9 @@ func _object_to_destroy() -> StringName:
 	if not inventory_view.is_valid():
 		return &""
 	var owned: Dictionary = inventory_view.call()
+	if chosen_object != &"":
+		var left := int(owned.get(chosen_object, 0)) - destroyed_objects.count(chosen_object)
+		return chosen_object if left > 0 else &""
 	var best := &""
 	var best_count := 0
 	var slugs := owned.keys()
@@ -307,11 +318,19 @@ func redirect_next_damage(from_target, to_target) -> void:
 # They log what would have happened so the mechanic is at least visible. See
 # docs/roadmap.md.
 func limit_actions(target, amount: int) -> void:
-	note(_tr("LOG_ACTIONS_LOST") % [_name(target), amount])
+	if amount == 1:
+		note(_tr("LOG_ACTION_LOST") % _name(target))
+	else:
+		note(_tr("LOG_ACTIONS_LOST") % [_name(target), amount])
 
 
 func recover_actions(target, amount: int) -> void:
-	note(_tr("LOG_ACTIONS_GAINED") % [_name(target), amount])
+	if amount >= ALL_ACTIONS:
+		note(_tr("LOG_ALL_ACTIONS_GAINED") % _name(target))
+	elif amount == 1:
+		note(_tr("LOG_ACTION_GAINED") % _name(target))
+	else:
+		note(_tr("LOG_ACTIONS_GAINED") % [_name(target), amount])
 
 
 func force_talk(target) -> void:
@@ -578,11 +597,18 @@ func grant_full_immunity(target) -> void:
 ## `allowed` carries TRANSLATION KEYS, never text: the UI_ENCOUNTER_ACTION_* the menu
 ## already uses, and the LOG_RESTRICT_* fragments for whatever the design doc phrases in
 ## prose. [method abilities_of_key] builds the energy-dependent ones.
-func restrict_to(target, allowed: Array) -> void:
+##
+## With `banned`, `allowed` is the other way round: what the design doc phrases as a ban, naming
+## what the target may no longer use.
+func restrict_to(target, allowed: Array, banned := false) -> void:
+	note(_tr("LOG_FORBIDDEN" if banned else "LOG_RESTRICTED") % [_name(target), _labels(allowed)])
+
+
+func _labels(keys: Array) -> String:
 	var labels: Array = []
-	for key in allowed:
-		labels.append(String(TranslationServer.translate(key)))
-	note(_tr("LOG_RESTRICTED") % [_name(target), ", ".join(labels)])
+	for key in keys:
+		labels.append(_tr(key))
+	return ", ".join(labels)
 
 
 ## The [method restrict_to] fragment for "abilities of this energy". Separate from

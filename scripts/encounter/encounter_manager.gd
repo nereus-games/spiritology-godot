@@ -843,6 +843,7 @@ func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) 
 	if not free:
 		individual.pay_eth(ability.eth_cost())
 	var ctx := _make_context(individual, ability, action.targets)
+	ctx.chosen_object = action.object_id
 	if free:
 		ctx.note(_tr("LOG_ABILITY_FREE"))
 	EffectCatalog.script_for(ability).execute(ctx)

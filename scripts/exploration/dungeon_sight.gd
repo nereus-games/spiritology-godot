@@ -6,10 +6,10 @@
 ## score is above the fourth rung ([method GameSession.psy_above]).
 ##
 ## Held by the [DungeonManager] as [member DungeonManager.sight]. It holds the rules only; it
-## draws nothing. The one visible effect so far is on the rivals: [method
-## DungeonManager.refresh_sight] hides the ones [method rival_visible] says the player cannot see,
-## and a message carries the cue for the ones heard ([method heard_message]). Drawing the dark
-## itself comes later and should ask [method tile_visible].
+## draws nothing. [method DungeonManager.refresh_sight] hides the rivals [method rival_visible]
+## says the player cannot see, a message carries the cue for the ones heard ([method
+## heard_message]), and [code]dungeon_darkness.gd[/code] paints black the tiles [method
+## tile_visible] says are out of sight.
 ##
 ## Decisions where the doc is silent (also in docs/roadmap.md, "Decisions taken in code"):
 ## - "one tile" is the tile the player stands on and its four neighbours on the same floor

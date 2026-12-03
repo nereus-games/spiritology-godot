@@ -209,6 +209,7 @@ cost would *give* ETH back), never a particular balance.
 | `wave_psy_threshold` / `_extra_groups` | 20 / +1 | waves "grow wider" at a high PSY, unquantified |
 | `decor_psy_threshold` / `decor_spawn_chance` | 20 / 45 % | the figures the doc gives |
 | `decor_spawn_groups_max` / `decor_spawn_radius` | 2 / 4 | "one or more groups nearby" |
+| `camouflage_unknown_chance` / `_litter_chance` | 15 % / 35 % | "X % chances (Y %" next to or on litter) of a group Static Camouflage shows including unknown species |
 | `coal_vetch_examine_threshold` / `_chance` | 2 / 25 % | an agent may appear after repeated Examines of one rival (the doc gives no figure) |
 | `coal_vetch_steal_appear_chance` / `_fail_chance` | 25 % / 50 % | Steal "has a risk" of an agent appearing; with one there, "50 % chance of failing" |
 | `coal_vetch_examine_factor` | 0.5 | nothing: what an agent's presence leaves of a player character's Examine |

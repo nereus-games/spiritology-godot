@@ -229,12 +229,19 @@ species' Forlorn ability, which an ordinary rival lacks), and is what `ifp_earne
 exploration answers by revealing the closest hidden chest or trap. The other direction is
 Static Camouflage: `DungeonManager.scouting` (`scouting.gd`) shows 2 to 4 of the map's groups
 one at a time and swaps the exploration menu for "take this group on" / "keep waiting"; a group
-holding a Forlorn member is likelier to be among those shown, and is shown as such.
+holding a Forlorn member is likelier to be among those shown, and is shown as such. Some of the
+groups shown may be **unknown** ones (`Scouting.UnseenGroup`): a makeup and nothing else, holding
+a species the encyclopaedia knows nothing of, likelier next to litter. Only taking one on puts it
+on the map, through `RivalSpawner`, as an ordinary group.
 
 What the player can see lives in `DungeonManager.sight` (`dungeon_sight.gd`), a model with no
 drawing of its own: darkness (the config flag, or PSY above 40), lit areas, which rivals are
 seen or heard, and Meditate's two-move reveal. `advance_turn` ends by asking it to hide or show
-the rivals (`refresh_sight`) and post the cue for a newly audible one.
+the rivals (`refresh_sight`) and post the cue for a newly audible one. The drawing is
+`dungeon_darkness.gd`, a node the renderer attaches: while the dungeon is dark it asks
+`tile_visible` for every mesh under the dungeon each frame and paints the unseen ones black, with
+a material overlay that leaves the mechanisms' own materials alone. A new visual needs nothing
+as long as it is a child of the dungeon or of a mechanism.
 
 An encounter no longer ends only when a side is dissolved. An individual can **leave**:
 `EncounterManager.withdraw` takes it out of its side and of the turn order, so no targeting

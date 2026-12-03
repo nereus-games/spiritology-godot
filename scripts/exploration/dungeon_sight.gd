@@ -20,8 +20,8 @@
 ##   audible, not on each turn it stays so;
 ## - Meditate's reveal lasts [member BalanceData.dark_reveal_moves] player moves, counted down by
 ##   [method DungeonManager.advance_turn]; meditating again restarts the count;
-## - a lit area is lit for the rest of the visit: tiles in it are fully seen, and rivals standing
-##   on them too. It is not saved between visits (no dungeon state exists yet).
+## - a lit area stays lit: tiles in it are fully seen, and rivals standing on them too. It is kept
+##   from one visit to the next (`dungeon_state.gd`).
 ##
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
@@ -56,6 +56,11 @@ func is_dark() -> bool:
 # --------------------------------------------------------------------------
 # Light
 # --------------------------------------------------------------------------
+
+
+## The lit tiles, as a copy.
+func lit_tiles() -> Array:
+	return _lit.keys()
 
 
 ## Lights every tile of `tiles` for the rest of the visit. The hook an NPC quest calls.

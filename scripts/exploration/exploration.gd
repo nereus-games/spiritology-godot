@@ -11,16 +11,21 @@ const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
 const RivalSpawner := preload("res://scripts/exploration/rival_spawner.gd")
 const DungeonLoader := preload("res://scripts/dungeon/dungeon_loader.gd")
 const CoalVetch := preload("res://scripts/exploration/coal_vetch.gd")
+const DungeonState := preload("res://scripts/exploration/dungeon_state.gd")
 
 ## How many traps Reveal Traps shows on entering a level.
 const REVEAL_TRAPS_COUNT := 3
 
-## DEV: where a devitalised duo goes, standing in for the world map.
+const WORLD_MAP := "res://scenes/ui/world_map.tscn"
+## DEV: where leaving a test scenario goes, since it is on no map.
 const SCENARIO_SELECT := "res://scenes/dev/scenario_select.tscn"
 
 @onready var _dungeon: DungeonManager = $DungeonManager
 
 var _pending_rival: Node
+
+## The duo is on its way out: nothing leaves twice.
+var _left := false
 
 ## Makes rival groups appear, when the dungeon has spawn rules. Null otherwise.
 var _spawner
@@ -44,6 +49,7 @@ func _ready() -> void:
 	_dungeon.bridge_collision.connect(_on_bridge_collision)
 	_dungeon.turn_advanced.connect(_on_turn_advanced)
 	_dungeon.agent_caught_player.connect(_on_agent_caught_player)
+	_dungeon.exit_requested.connect(leave_by_exit)
 	TransitionManager.encounter_finished.connect(_on_encounter_finished)
 	GameSession.party_wiped.connect(_on_party_wiped)
 	# Entering a dungeon fully restores the duo's ETH (the "Game Units" rule), and resets the
@@ -58,7 +64,13 @@ func _ready() -> void:
 	# The scenarios extend towards +z, so the player starts facing it; a real dungeon says which
 	# way its entrance faces.
 	var yaw := PI
-	if ScenarioCatalog.selected_dungeon != &"":
+	var world := GameSession.current_dungeon != &""
+	if world:
+		# A visit from the world map keeps the session the game has built up; a test scenario sets
+		# its own.
+		var scenario := ScenarioCatalog.scenario_for(GameSession.current_dungeon)
+		start = ScenarioCatalog.build(scenario, _dungeon, true)
+	elif ScenarioCatalog.selected_dungeon != &"":
 		var built: Dictionary = DungeonLoader.build(ScenarioCatalog.selected_dungeon, _dungeon)
 		start = built["start"]
 		yaw = built["yaw"]
@@ -68,6 +80,14 @@ func _ready() -> void:
 	# entrance — and, per the design doc, an exit too. Mechanisms that send them back there, like
 	# dieverting, then have a real destination instead of a random fallback.
 	_dungeon.layout.set_entrance(start)
+	# What an earlier visit left behind replaces what level design has just laid down, before
+	# anything is drawn.
+	var state: Dictionary = {}
+	if world:
+		state = GameSession.dungeon_states.get(String(GameSession.current_dungeon), {})
+	var returning := not state.is_empty()
+	if returning:
+		DungeonState.restore(_dungeon, state, start)
 	_dungeon.render_grid()  # builds the visible floor and walls from the logical grid
 	var player := get_node_or_null("Player")
 	if player != null and player.has_method("teleport_to"):
@@ -83,12 +103,12 @@ func _ready() -> void:
 		_dungeon.run_reveal_phase()
 	# Rival groups appear last, once the player stands where they entered: no group may appear
 	# on them or next to them.
-	## TODO: "on first entry" — every entry is a first one for now, since nothing keeps a dungeon's
-	## state between two visits. Once GameSession.dungeon_states does, the groups still on the map
-	## have to be saved and restored instead.
+	# Initial spawns happen on the first visit only: later ones find the groups that were left.
+	# Waves resume either way.
 	if _dungeon.config != null:
 		_spawner = RivalSpawner.new(_dungeon.config, _dungeon)
-		_spawner.populate()
+		if not returning:
+			_spawner.populate()
 		if not _dungeon.config.coal_vetch_arrivals.is_empty():
 			_vetch = CoalVetch.new(_dungeon.config, _dungeon)
 			_vetch.populate()
@@ -237,20 +257,47 @@ func _next_to_rival(tile: Vector3i) -> bool:
 	return false
 
 
+## The player leaves by the exit on `tile`: the main exit and the secondary ones unlock what the
+## dungeon says they do, the entrance nothing.
+func leave_by_exit(tile: Vector3i) -> void:
+	if _left:
+		return
+	var config := _dungeon.config
+	if GameSession.current_dungeon != &"" and config != null:
+		for id in config.unlocked_by_exit(tile, _dungeon.layout.entrance_tile()):
+			GameSession.unlock_dungeon(id)
+	_leave()
+
+
 ## The whole duo has been devitalised — in an encounter, by a fall, by poison. [GameSession]
 ## has already restored DEN to 1 each; the duo leaves the dungeon. It is the one way out of an
 ## encounter that does not come back to exploration.
-##
-## DEV: the scenario picker stands in for the world map.
-## ## TODO: the world map, once it exists.
 func _on_party_wiped() -> void:
 	print("[Exploration] Duo devitalised: leaving the dungeon.")
-	# Only the running scene has anywhere to leave to. A check that builds an exploration scene
-	# under itself is the current scene, and a scene change would swap the check out for the
-	# picker — geometry_check's bottomless fall wipes the duo.
-	if get_tree().current_scene != self:
+	_leave()
+
+
+## Out of the dungeon, by whichever way: what it keeps between visits is written down, and the world
+## map takes over — the scenario picker for a test scenario, which is on no map.
+func _leave() -> void:
+	if _left:
 		return
-	TransitionManager.change_scene(SCENARIO_SELECT)
+	_left = true
+	var destination := SCENARIO_SELECT
+	if GameSession.current_dungeon != &"":
+		GameSession.dungeon_states[String(GameSession.current_dungeon)] = DungeonState.capture(
+			_dungeon
+		)
+		GameSession.current_dungeon = &""
+		destination = WORLD_MAP
+	# Only the running scene has anywhere to leave to. A check that builds an exploration scene
+	# under itself is the current scene, and a scene change would swap the check out —
+	# geometry_check's bottomless fall wipes the duo. Such a scene stays, and can leave again.
+	if get_tree().current_scene != self:
+		_left = false
+		return
+	process_mode = Node.PROCESS_MODE_DISABLED  # no step is taken during the fade
+	TransitionManager.change_scene(destination)
 
 
 func _on_turn_advanced(turn: int) -> void:

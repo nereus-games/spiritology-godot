@@ -241,6 +241,14 @@ func _refresh_actions() -> void:
 		return
 	var contextual := _dungeon.actions_for(_player.tile, _player.facing_delta(), _player)
 	var actions: Array = _extra_actions.combine(contextual)
+	# Leaving, on an exit. After the other actions, so that arriving on the entrance does not leave
+	# it preselected.
+	if _dungeon.layout.is_exit(_player.tile):
+		actions.append(
+			ExplorationAction.new(
+				&"leave", "UI_ACTION_LEAVE", Callable(_dungeon, "request_exit").bind(_player.tile)
+			)
+		)
 	actions.append(
 		ExplorationAction.new(
 			&"encyclopaedia", "UI_ACTION_ENCYCLOPAEDIA", Callable(self, "_open_encyclopaedia")

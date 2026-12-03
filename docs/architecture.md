@@ -163,7 +163,8 @@ manager, held as a member — rather than a growing list of methods on the manag
 A mechanism is a `Node3D` sitting on one tile that registers itself with the manager, the
 same way rivals do. The base is `mechanisms/dungeon_mechanism.gd`, and the hooks are
 `blocks_walk()`, `on_enter(who)`, `on_turn(turn)`, `on_tile_actions(who)`,
-`on_adjacent_actions(who, facing)`, `reset_between_visits()`. Thirteen mechanisms exist on
+`on_adjacent_actions(who, facing)`, and for a second visit `save_state()`, `restore_state()` and
+`reset_between_visits()` (see *Dungeon state between visits*, below). Thirteen mechanisms exist on
 that base: traps, gates, chests, crumbly ground, litter, refresh crystals, the dieverting
 die, cracked walls, examinable decor, narrow bridges, stairs, lifts, guardrails. Gates come
 in four kinds, the fourth being the teleport gate, and lifts can be linked so that stepping
@@ -266,7 +267,32 @@ Decisions taken where the design doc is silent, to revisit when it speaks:
 **Groups appear by the dungeon's rules**, in `DungeonConfig`: S spawn points, P groups on first
 entry, N more every T turns, each composed at random X % of the time and picked from special
 compositions otherwise, plus fixed groups on their own tiles. `rival_spawner.gd` applies them.
-"First entry" is every entry for now, since no dungeon state survives a visit.
+Only the first visit has the initial spawns; waves resume on every visit.
+
+## Leaving, the world map, and coming back
+
+**Exits.** Standing on an exit, the action menu offers to leave (`UI_ACTION_LEAVE`), and
+`DungeonManager.request_exit` hands it to `exploration.gd`. The entrance is an exit and unlocks
+nothing; the dungeon's `side_exits` unlock their own lists, and every other exit is a main one,
+unlocking `DungeonConfig.unlocks` (`GameSession.unlocked_dungeons`, saved). A devitalised duo
+leaves the same way, unlocking nothing. Leaving goes to the world map, or to the scenario picker
+for a test scenario, which keeps and unlocks nothing.
+
+**The world map** (`scripts/ui/world_map.gd`) is the doc's "mostly a menu": the dungeons with
+`on_world_map`, locked ones greyed, bonus ones hidden until unlocked, and under each open dungeon
+the opened paths out of it. It is reached from the scenario picker until a title screen exists. A
+dungeon is built by the test scenario whose `ScenarioData.dungeon` it is, with the session kept
+(`ScenarioCatalog.build(id, dm, true)`); `GameSession.current_dungeon` says which.
+
+**Dungeon state between visits** (`dungeon_state.gd`), into `GameSession.dungeon_states`, as JSON.
+`capture` on leaving, `restore` over the freshly built dungeon on the next visit, before anything
+is drawn. Kept: rival groups where they stood, members and all (one left on the entrance moves
+next to it); opened chests, chests dropped during the visit, sprung and revealed traps (a
+rearming trap rearms but stays seen, per the doc's UI page), gates paid or meditated open,
+recycled litter, a consumed dieverting, lit tiles; and examinable decor, minus the examined
+pieces, each replaced by one of its type on a free `decor_spot`. A mechanism is found again by its
+script, tile and edge. Everything else is built afresh: elevators, cycling gates, crystals and
+dug ground rearm, as `reset_between_visits` already said.
 
 ## The encyclopaedia screens
 

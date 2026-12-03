@@ -22,6 +22,7 @@ func save_game() -> Error:
 		# IFP earned per species by examining decor and ground, capped at 15.
 		"exploration_examine_ifp": _stringify_keys(GameSession.exploration_examine_ifp),
 		"dungeon_states": GameSession.dungeon_states,
+		"unlocked_dungeons": GameSession.unlocked_dungeons,
 		# Inventory: slugs as String, since JSON keys can only be strings.
 		"inventory": _stringify_keys(GameSession.inventory),
 		# The duo's persistent DEN/ETH, per party slot.
@@ -75,6 +76,7 @@ func load_game() -> bool:
 	# Tolerant of a missing key, so that older saves still load.
 	GameSession.exploration_examine_ifp = _intify_values(data.get("exploration_examine_ifp", {}))
 	GameSession.dungeon_states = data.get("dungeon_states", {})
+	GameSession.unlocked_dungeons = data.get("unlocked_dungeons", {})
 	# Keys back to StringName, quantities back to int.
 	GameSession.inventory = _intify_values(data.get("inventory", {}))
 	# Falls back to full DEN/ETH when the key is missing.

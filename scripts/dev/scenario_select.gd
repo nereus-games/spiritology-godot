@@ -11,6 +11,7 @@ const Validator := preload("res://scripts/dungeon/dungeon_validator.gd")
 const EditorLaunch := preload("res://scripts/dungeon/editor/dungeon_editor_launch.gd")
 const Util := preload("res://scripts/dungeon/editor/dungeon_editor_util.gd")
 const EXPLORATION := "res://scenes/exploration/exploration.tscn"
+const WORLD_MAP := "res://scenes/ui/world_map.tscn"
 ## The dungeon editor: a dev tool, reached from here and from nowhere else.
 const DUNGEON_EDITOR := "res://scenes/dev/dungeon_editor.tscn"
 ## The encyclopaedia, until a menu exists to reach it from.
@@ -44,6 +45,7 @@ func _ready() -> void:
 	box.add_child(_build_rival_species_row())
 	box.add_child(_build_psy_row())
 	box.add_child(_build_encyclopaedia_row())
+	box.add_child(_build_world_row())
 
 	# Two tabs under the shared header: the test scenarios, which exercise one mechanism each, and
 	# the real dungeons.
@@ -445,6 +447,27 @@ func _build_encyclopaedia_row() -> Control:
 			TransitionManager.change_scene(ENCYCLOPAEDIA)
 	)
 	row.add_child(sample)
+	return row
+
+
+## DEV: into the world map, until a title screen leads there. A game already under way is resumed;
+## otherwise one starts with the duo and the PSY picked above. Launching a test scenario ends it.
+func _build_world_row() -> Control:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var button := Button.new()
+	button.text = tr("UI_DEV_WORLD_MAP")
+	button.pressed.connect(
+		func() -> void:
+			if not GameSession.world_run:
+				GameSession.reset()
+				GameSession.main_character = ScenarioCatalog.main_species
+				GameSession.teammate = ScenarioCatalog.teammate_species
+				GameSession.psy_score = ScenarioCatalog.psy_score
+				GameSession.world_run = true
+			TransitionManager.change_scene(WORLD_MAP)
+	)
+	row.add_child(button)
 	return row
 
 

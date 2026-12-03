@@ -10,6 +10,7 @@ extends Control
 ## How big one tile is on the mini-map, in pixels.
 const TILE_PX := 11.0
 
+const EXIT_COLOR := Color(0.92, 0.92, 1.0)
 const FLOOR_COLOR := Color(0.30, 0.30, 0.36)
 ## Tiles on a storey BELOW the player's: dimmed, so the edge of the storey you are on — a
 ## platform's lip, a stairwell — reads at a glance.
@@ -133,6 +134,10 @@ func _draw() -> void:
 				Rect2(_tile_px(m.tile, origin, maxx, maxz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
 				color
 			)
+	for e in _dungeon.layout.exit_tiles():
+		if e.y == level and _mapped(e):
+			var corner := _tile_px(e, origin, maxx, maxz)
+			draw_rect(Rect2(corner, Vector2(TILE_PX - 1.0, TILE_PX - 1.0)), EXIT_COLOR, false, 1.0)
 	if show_rival_vision:
 		_draw_rival_vision(level, origin, maxx, maxz)
 	# The player, as an arrow pointing the way they face.

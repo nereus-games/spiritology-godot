@@ -10,7 +10,7 @@
 #
 # max-public-methods: 55 and max-returns: 10 — RAISED, not neutralised. At their defaults
 #   (20 and 6) they flag the files already known to be too big: encounter_individual (55 public
-#   methods) and game_session (54); rival_behavior.take_turn chains 9 guards at the top of the
+#   methods) and game_session (52); rival_behavior.take_turn chains 9 guards at the top of the
 #   function. The threshold sits at what exists: it says nothing about the past, but it blocks
 #   any WORSENING. encounter_context, at 56, came down when it was split into three layers.
 #

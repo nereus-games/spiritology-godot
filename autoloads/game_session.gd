@@ -19,7 +19,7 @@ const FDE_THRESHOLD := 3
 const EXAMINE_DECOR_CAP := 15
 
 ## IFP per (action, PSY tier). Source: design doc, Encyclopaedia / "Obtaining
-## Info Points". Each entry is `[tier 0, tier 1, tier 2]`, indexed by [method psy_tier].
+## Info Points". Each entry is `[tier 0, tier 1, tier 2]`, indexed by [method _psy_tier].
 ##
 ## Forlorn variants are separate rows; falling back from Forlorn to ordinary when the main
 ## page is incomplete happens in [method ifp_amount], not here.
@@ -195,7 +195,7 @@ var inventory: Dictionary = {}
 
 
 ## Which row of [constant IFP_TABLE] the current PSY score selects.
-func psy_tier() -> int:
+func _psy_tier() -> int:
 	if psy_score <= PSY_LOW:
 		return 0
 	if psy_score <= PSY_HIGH:
@@ -236,7 +236,7 @@ func oddity_active(oddity_id: StringName) -> bool:
 ## Called at the end of every encounter: ticks the oddity in force down, and above PSY 20 may
 ## begin a new one. The hook other oddities plug into: add an id to `psy_oddity_ids` and let
 ## the view that shows it ask [method oddity_active].
-func tick_oddities() -> void:
+func _tick_oddities() -> void:
 	if active_oddity != &"":
 		_oddity_left -= 1
 		if _oddity_left <= 0:
@@ -400,7 +400,7 @@ func ifp_amount(
 	var variants: Dictionary = IFP_TABLE[action]
 	# EXAMINE_DECOR has no Forlorn row to fall back from.
 	var by_tier: Array = variants.get(use_forlorn, variants[false])
-	return by_tier[psy_tier()]
+	return by_tier[_psy_tier()]
 
 
 ## Scales a whole number of IFP by a factor, and says how it is rounded: AWAY from the original
@@ -472,12 +472,12 @@ func award_ifp(
 ## Needed OUTSIDE encounters, where no [EncounterIndividual] exists to carry a [TalentScript] —
 ## which is exactly the case for the exploration talents: chests, traps, the map.
 func party_has_talent(talent_id: StringName) -> bool:
-	return party_talent_stacks(talent_id) > 0
+	return _party_talent_stacks(talent_id) > 0
 
 
 ## How many copies of the talent the duo carries — 0, 1, or 2 when both members share the
 ## species.
-func party_talent_stacks(talent_id: StringName) -> int:
+func _party_talent_stacks(talent_id: StringName) -> int:
 	var stacks := 0
 	for member in [main_character, teammate]:
 		if member == &"":
@@ -544,12 +544,12 @@ func restore_party_eth() -> void:
 
 
 ## Devitalised: DEN has reached 0.
-func is_devitalised(slot: PartySlot) -> bool:
+func _is_devitalised(slot: PartySlot) -> bool:
 	return get_den(slot) <= 0
 
 
-func is_party_wiped() -> bool:
-	return is_devitalised(PartySlot.MAIN) and is_devitalised(PartySlot.TEAMMATE)
+func _is_party_wiped() -> bool:
+	return _is_devitalised(PartySlot.MAIN) and _is_devitalised(PartySlot.TEAMMATE)
 
 
 ## `amount` DEN off both characters — the player on the map is the whole duo — then the wipe
@@ -563,7 +563,7 @@ func hurt_duo(amount: int) -> void:
 ## Applies the wipe rule: each member back to 1 DEN, then [signal party_wiped] so that
 ## exploration takes the duo out of the dungeon. Does nothing unless both are down.
 func resolve_party_wipe() -> bool:
-	if not is_party_wiped():
+	if not _is_party_wiped():
 		return false
 	set_den(PartySlot.MAIN, 1)
 	set_den(PartySlot.TEAMMATE, 1)
@@ -574,7 +574,7 @@ func resolve_party_wipe() -> bool:
 ## Updates the FDE counter at the end of an encounter. `all_rivals_devitalised` is true
 ## only on a victory where every rival was dissolved.
 func register_encounter_end(all_rivals_devitalised: bool) -> void:
-	tick_oddities()
+	_tick_oddities()
 	if not all_rivals_devitalised:
 		fde_count = 0
 		return

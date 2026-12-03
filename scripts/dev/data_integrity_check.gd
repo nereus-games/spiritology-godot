@@ -325,7 +325,8 @@ func _check_rival_spawns() -> void:
 		var spawns_asked := (
 			dg.initial_spawns > 0 or (dg.spawns_per_wave > 0 and dg.spawn_interval_turns > 0)
 		)
-		if spawns_asked and dg.spawn_points.is_empty():
+		# A dungeon with map files takes its spawn points from the map (`dungeon_loader.gd`).
+		if spawns_asked and dg.spawn_points.is_empty() and not _map_has_spawn_points(id):
 			bad.append("%s: spawns asked for, but no spawn point" % id)
 		if spawns_asked and dg.possible_species.is_empty() and dg.special_compositions.is_empty():
 			bad.append("%s: spawns asked for, but nothing to compose a group from" % id)
@@ -348,6 +349,16 @@ func _check_rival_spawns() -> void:
 		if dg.has_corruptible_agent and dg.coal_vetch_arrivals.is_empty():
 			bad.append("%s: a corruptible agent, but no agent ever arrives" % id)
 	_check_empty(bad, "every dungeon's rival spawn rules can actually spawn")
+
+
+## Whether `id` has map files holding at least one basic rival spawn point.
+func _map_has_spawn_points(id: StringName) -> bool:
+	if not Parser.slugs().has(id):
+		return false
+	for p in Parser.load_slug(id).placements:
+		if p["kind"] == &"rival_spawn":
+			return true
+	return false
 
 
 # --------------------------------------------------------------------------

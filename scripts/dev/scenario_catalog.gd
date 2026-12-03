@@ -269,6 +269,10 @@ static func reset_session() -> void:
 	GameSession.inventory.clear()
 	GameSession.used_exploration_abilities.clear()
 	GameSession.begin_dungeon_visit()
+	# A test scenario, and a real dungeon played from the dev picker, run with the encyclopaedia in
+	# hand, as they always have: a dungeon whose rivals wait for it is tried that way from the world
+	# map, or by a check that takes it away.
+	GameSession.give_key_item(GameSession.KEY_ITEM_ENCYCLOPAEDIA)
 	AbilityCatalog.dev_granted = []
 	GameSession.set_den(GameSession.PartySlot.MAIN, GameSession.MAX_DEN)
 	GameSession.set_den(GameSession.PartySlot.TEAMMATE, GameSession.MAX_DEN)

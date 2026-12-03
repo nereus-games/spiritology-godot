@@ -87,6 +87,12 @@ func violations() -> Array[String]:
 		if not ("linked" in m):
 			continue
 		for other in m.linked:
-			if is_instance_valid(other) and (_tiles.has(other.tile) or _tiles.has(other.far_end())):
+			if is_instance_valid(other) and platform_serves(_tiles, other.tile, other.far_end()):
 				faults.append("%s: moves a platform serving a safe area" % m.tile)
 	return faults
+
+
+## Whether a lift platform standing on `platform_tile` and running to `far_end` serves one of the
+## `safe` tiles (tile -> true). Shared with the dungeon validator's `LIFT_LINKED_SAFE`.
+static func platform_serves(safe: Dictionary, platform_tile: Vector3i, far_end: Vector3i) -> bool:
+	return safe.has(platform_tile) or safe.has(far_end)

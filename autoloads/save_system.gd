@@ -27,6 +27,8 @@ func save_game() -> Error:
 		"exploration_examine_ifp": _stringify_keys(GameSession.exploration_examine_ifp),
 		"dungeon_states": GameSession.dungeon_states,
 		"unlocked_dungeons": GameSession.unlocked_dungeons,
+		"key_items": GameSession.key_items,
+		"fired_events": GameSession.fired_events,
 		# Inventory: slugs as String, since JSON keys can only be strings.
 		"inventory": _stringify_keys(GameSession.inventory),
 		# The duo's persistent DEN/ETH, per party slot.
@@ -81,6 +83,13 @@ func load_game() -> bool:
 	GameSession.exploration_examine_ifp = _intify_values(_dict(data, "exploration_examine_ifp"))
 	GameSession.dungeon_states = _dict(data, "dungeon_states")
 	GameSession.unlocked_dungeons = _dict(data, "unlocked_dungeons")
+	# A save from before key items existed: the game was played with the encyclopaedia in hand,
+	# and keeps it.
+	if data.has("key_items"):
+		GameSession.key_items = _dict(data, "key_items")
+	else:
+		GameSession.key_items = {String(GameSession.KEY_ITEM_ENCYCLOPAEDIA): true}
+	GameSession.fired_events = _dict(data, "fired_events")
 	# Keys back to StringName, quantities back to int.
 	GameSession.inventory = _intify_values(_dict(data, "inventory"))
 	# Falls back to full DEN/ETH when the key is missing.

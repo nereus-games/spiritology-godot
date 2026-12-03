@@ -19,6 +19,10 @@ const Kinds := preload("res://scripts/dungeon/dungeon_kinds.gd")
 const Writer := preload("res://scripts/dungeon/dungeon_map_writer.gd")
 
 const DungeonLayout := preload("res://scripts/exploration/dungeon_layout.gd")
+const SafeAreas := preload("res://scripts/exploration/safe_areas.gd")
+const Gateway := preload("res://scripts/exploration/mechanisms/gateway.gd")
+const DungeonEntry := preload("res://scripts/exploration/dungeon_entry.gd")
+const DungeonEvents := preload("res://scripts/exploration/dungeon_events.gd")
 ## The four tiles beside one on the same floor; see [constant DungeonLayout.NEIGHBOURS].
 const NEIGHBOURS := DungeonLayout.NEIGHBOURS
 
@@ -70,6 +74,13 @@ const MESSAGES := {
 	"SPAWN_IN_SAFE_AREA": "%s: inside a safe area",
 	"EXIT_UNREACHABLE": "an exit that cannot be reached from the entrance",
 	"UNREACHABLE": "%d floor tile(s) cannot be reached from the entrance (from %s)",
+	"LIFT_LINKED_SAFE": "a linked lift moves the platform at %s, which serves a safe area",
+	"GATE_COST_NO_RATE": "a locked gate asks for %s, which has no rate at the %s tier",
+	"GATE_COST_TIER": "a locked gate costs %d, but its tier asks %d",
+	"EVENT_UNDEFINED": "the event area names '%s', which has no [event.%s] in rules.cfg",
+	"EVENT_BAD_STEPS": "the event area's custom.event_steps is not a whole number: %s",
+	"VETCH_TURNS_MISMATCH": "%d Coal Vetch arrival point(s) but %d turn(s) in [coal_vetch]",
+	"ENTRY_TILES_SHORT": "%d decor and trap(s) to draw at entry but only %d free tile(s)",
 }
 
 var _plan
@@ -103,6 +114,10 @@ func validate(plan, config = null) -> Array:
 	_check_reachability()
 	_check_exits()
 	_check_safe_areas()
+	_check_linked_lifts()
+	_check_gate_costs()
+	_check_events()
+	_check_entry_rules()
 	_check_config()
 	_apply_waivers()
 	return _issues
@@ -215,8 +230,8 @@ func _check_asset(props: Dictionary, tile: Vector3i, source: String) -> void:
 		_add("error", "ASSET_MISSING", tile, [asset], source)
 
 
-## A hole nothing catches is a level-design mistake (`TODO(dungeon checker)` in
-## `player_controller.gd`).
+## A hole nothing catches is a level-design mistake. `player_controller.gd`'s `fall_forever` is the
+## runtime guardrail for the same fault.
 func _check_holes() -> void:
 	for tile in _plan.hole_tiles:
 		if _plan.fall_landing(tile) == tile:
@@ -433,6 +448,87 @@ func _check_safe_areas() -> void:
 				continue
 			if _plan.hole_tiles.has(n) or _plan.fall_landing(n) != n:
 				_add("error", "SAFE_LEDGE", tile, [_tile_label(n)])
+
+
+## A linked lift moves another platform on its own step: one serving a safe area could be taken
+## away from it, and with it the way out. The same rule as [method SafeAreas.violations], through
+## [method SafeAreas.platform_serves].
+func _check_linked_lifts() -> void:
+	var safe: Dictionary = _plan.tiles_with_tag("safe")
+	if safe.is_empty():
+		return
+	var far_ends := {}
+	for p in _plan.placements:
+		if p["kind"] == &"lift":
+			var path: Array = p["props"].get("path", [])
+			far_ends[p["tile"]] = path[-1] if not path.is_empty() else p["tile"]
+	for p in _plan.placements:
+		if p["kind"] != &"lift":
+			continue
+		for other in p["props"].get("linked", []):
+			var far: Vector3i = far_ends.get(other, other)
+			if SafeAreas.platform_serves(safe, other, far):
+				_add("error", "LIFT_LINKED_SAFE", p["tile"], [_tile_label(other)], p["source"])
+
+
+## A locked gate's price follows from its tier and currency ([constant Gateway.LOCKED_COSTS]): the
+## currency must have a rate at that tier, or the gate would ask nothing; and a `cost=` written on
+## the map (as the designers' notes give it) must be the tier's.
+func _check_gate_costs() -> void:
+	for p in _plan.placements:
+		if p["kind"] != &"gate" or p["props"].get("type", "automated") != "locked":
+			continue
+		var props: Dictionary = p["props"]
+		var tier: String = props.get("tier", "early")
+		var currency := StringName(props.get("currency", "spade"))
+		var rates: Dictionary = Gateway.LOCKED_COSTS[Gateway.CostTier[tier.to_upper()]]
+		if not rates.has(currency):
+			_add("error", "GATE_COST_NO_RATE", p["tile"], [currency, tier], p["source"])
+		elif props.has("cost") and int(props["cost"]) != int(rates[currency]):
+			_add(
+				"error",
+				"GATE_COST_TIER",
+				p["tile"],
+				[int(props["cost"]), int(rates[currency])],
+				p["source"]
+			)
+
+
+## Every event area names an event `rules.cfg` defines, and waits a whole number of steps.
+func _check_events() -> void:
+	for name in _plan.zones:
+		var zone: Dictionary = _plan.zones[name]
+		if not zone["tags"].has(DungeonEvents.TAG):
+			continue
+		var tiles: Array = zone["tiles"].keys()
+		tiles.sort_custom(_tile_less)
+		var at = tiles[0] if not tiles.is_empty() else null
+		var event := str(zone["props"].get("custom.event", ""))
+		if DungeonEvents.definition(_plan.rules, StringName(event)).is_empty():
+			_add("error", "EVENT_UNDEFINED", at, [event, event])
+		var steps := str(zone["props"].get("custom.event_steps", "0"))
+		if not steps.is_valid_int() or steps.to_int() < 0:
+			_add("error", "EVENT_BAD_STEPS", at, [steps])
+
+
+## What `rules.cfg` asks for at entry can be laid down: the Coal Vetch's points each have a turn,
+## and the decor and traps drawn at entry have enough free tiles.
+func _check_entry_rules() -> void:
+	var points := 0
+	for p in _plan.placements:
+		if p["kind"] == &"special_spawn" and str(p["props"].get("faction", "")) == "coal_vetch":
+			points += 1
+	var turns = _plan.rule("coal_vetch", "arrival_turns", [])
+	var count: int = turns.size() if typeof(turns) == TYPE_ARRAY else 0
+	if count != points:
+		_add("error" if count > 0 else "warning", "VETCH_TURNS_MISMATCH", null, [points, count])
+	var entry := DungeonEntry.new(_plan.rules)
+	var wanted := entry.decor_count() + entry.trap_count()
+	if wanted > 0:
+		var reached := _reach(_plan.entrance) if _plan.has_entrance else {}
+		var free := DungeonEntry.candidate_tiles(_plan, reached).size()
+		if free < wanted:
+			_add("warning", "ENTRY_TILES_SHORT", null, [wanted, free])
 
 
 func _check_config() -> void:

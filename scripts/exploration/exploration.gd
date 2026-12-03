@@ -15,6 +15,8 @@ const DungeonLoader := preload("res://scripts/dungeon/dungeon_loader.gd")
 const CoalVetch := preload("res://scripts/exploration/coal_vetch.gd")
 const BridgeCrossing := preload("res://scripts/exploration/bridge_crossing.gd")
 const DungeonState := preload("res://scripts/exploration/dungeon_state.gd")
+const DungeonEntry := preload("res://scripts/exploration/dungeon_entry.gd")
+const DungeonEvents := preload("res://scripts/exploration/dungeon_events.gd")
 
 ## How many traps Reveal Traps shows on entering a level.
 const REVEAL_TRAPS_COUNT := 3
@@ -38,6 +40,13 @@ var _spawner
 
 ## Brings the Coal Vetch's agents in, when the dungeon has any. Null otherwise.
 var _vetch
+
+## The dungeon's entry rules (`dungeon_entry.gd`): what is drawn at entry, and whether rivals may
+## spawn.
+var entry: DungeonEntry
+
+## The dungeon's scripted events (`dungeon_events.gd`).
+var events: DungeonEvents
 
 ## The narrow-bridge crossing under way, if any: see `bridge_crossing.gd`.
 var bridge: BridgeCrossing
@@ -68,8 +77,16 @@ func _ready() -> void:
 	if world:
 		# A visit from the world map keeps the session the game has built up; a test scenario sets
 		# its own.
+		# A dungeon of the world map is a test scenario's, or a real one built from its map files.
 		var scenario := ScenarioCatalog.scenario_for(GameSession.current_dungeon)
-		start = ScenarioCatalog.build(scenario, _dungeon, true)
+		if scenario != &"":
+			start = ScenarioCatalog.build(scenario, _dungeon, true)
+		else:
+			var from_maps: Dictionary = DungeonLoader.build(
+				GameSession.current_dungeon, _dungeon, true
+			)
+			start = from_maps["start"]
+			yaw = from_maps["yaw"]
 	elif ScenarioCatalog.selected_dungeon != &"":
 		var built: Dictionary = DungeonLoader.build(ScenarioCatalog.selected_dungeon, _dungeon)
 		start = built["start"]
@@ -86,8 +103,17 @@ func _ready() -> void:
 	if world:
 		state = GameSession.dungeon_states.get(String(GameSession.current_dungeon), {})
 	var returning := not state.is_empty()
+	_dungeon.visit = DungeonState.visit_record(state)
 	if returning:
 		DungeonState.restore(_dungeon, state, start)
+	# What `rules.cfg` lays down at entry, once per game: traps, and decor from the visit it allows.
+	var rules: Dictionary = _dungeon.plan.rules if _dungeon.plan != null else {}
+	entry = DungeonEntry.new(rules, int(_dungeon.visit["number"]))
+	var draw_rng := RandomNumberGenerator.new()
+	draw_rng.randomize()
+	entry.draw(_dungeon, _dungeon.visit, start, draw_rng)
+	events = DungeonEvents.new(_dungeon.plan, _dungeon)
+	events.begin(start)
 	_dungeon.render_grid()  # builds the visible floor and walls from the logical grid
 	var player := get_node_or_null("Player")
 	if player != null and player.has_method("teleport_to"):
@@ -103,14 +129,18 @@ func _ready() -> void:
 		_dungeon.run_reveal_phase()
 	# Rival groups appear last, once the player stands where they entered: no group may appear
 	# on them or next to them.
-	# Initial spawns happen on the first visit only: later ones find the groups that were left.
-	# Waves resume either way.
+	# Initial spawns happen once: later visits find the groups that were left. A dungeon whose
+	# rivals wait for a key item spawns them at the first entry made with it. Waves resume either
+	# way, whenever rivals are allowed.
 	if _dungeon.config != null:
 		_spawner = RivalSpawner.new(_dungeon.config, _dungeon)
-		if not returning:
+		if not bool(_dungeon.visit.get("populated", false)) and entry.rivals_allowed():
 			_spawner.populate()
+			_dungeon.visit["populated"] = true
 		if not _dungeon.config.coal_vetch_arrivals.is_empty():
 			_vetch = CoalVetch.new(_dungeon.config, _dungeon)
+			_vetch.bribes = int(_dungeon.visit.get("vetch_bribes", 0))
+			_dungeon.coal_vetch = _vetch
 			_vetch.populate()
 
 
@@ -315,9 +345,12 @@ func _leave() -> void:
 
 
 func _on_turn_advanced(turn: int) -> void:
+	# The dungeon's events first: one may give what the spawns below wait for.
+	if events != null:
+		events.on_turn(_dungeon.player_tile())
 	# New rival groups every T turns, per the dungeon's spawn rules. PSY, IFP and the like will
 	# hook in here too.
-	if _spawner != null:
+	if _spawner != null and (entry == null or entry.rivals_allowed()):
 		_spawner.on_turn(turn)
 	# The Coal Vetch's agents, if the player has stayed long enough.
 	if _vetch != null and not _vetch.on_turn(turn).is_empty():

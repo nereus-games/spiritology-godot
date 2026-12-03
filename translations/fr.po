@@ -413,6 +413,11 @@ msgstr "Le poison te trouble l'esprit : impossible d'y voir clair pour le moment
 msgid "UI_ACTION_BRIBE_AGENT"
 msgstr "Corrompre l'agent"
 
+# A dungeon event (rules.cfg, [event.shadako_gives_encyclopaedia]): the duo receives the
+# encyclopaedia.
+msgid "EVENT_SHADAKO_GIVES_ENCYCLOPAEDIA"
+msgstr "Le Pr Shadako te confie l'encyclopédie."
+
 msgid "UI_VETCH_ARRIVES"
 msgstr "Un agent de la Coal Vetch est arrivé."
 
@@ -1021,6 +1026,27 @@ msgstr "une sortie inaccessible depuis l'entrée"
 
 msgid "UI_DEV_ISSUE_UNREACHABLE"
 msgstr "%d case(s) de sol inaccessible(s) depuis l'entrée (à partir de %s)"
+
+msgid "UI_DEV_ISSUE_LIFT_LINKED_SAFE"
+msgstr "un ascenseur lié déplace la plateforme en %s, qui dessert une zone sûre"
+
+msgid "UI_DEV_ISSUE_GATE_COST_NO_RATE"
+msgstr "une porte verrouillée demande %s, qui n'a pas de tarif au palier %s"
+
+msgid "UI_DEV_ISSUE_GATE_COST_TIER"
+msgstr "une porte verrouillée coûte %d, mais son palier demande %d"
+
+msgid "UI_DEV_ISSUE_EVENT_UNDEFINED"
+msgstr "la zone d'événement nomme « %s », sans [event.%s] dans rules.cfg"
+
+msgid "UI_DEV_ISSUE_EVENT_BAD_STEPS"
+msgstr "le custom.event_steps de la zone d'événement n'est pas un nombre entier : %s"
+
+msgid "UI_DEV_ISSUE_VETCH_TURNS_MISMATCH"
+msgstr "%d point(s) d'arrivée de la Coal Vetch mais %d tour(s) dans [coal_vetch]"
+
+msgid "UI_DEV_ISSUE_ENTRY_TILES_SHORT"
+msgstr "%d décor(s) et piège(s) à tirer à l'entrée mais seulement %d case(s) libre(s)"
 
 msgid "UI_DEV_RIVAL_SPECIES"
 msgstr "Rivaux :"

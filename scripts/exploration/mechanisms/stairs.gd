@@ -7,11 +7,12 @@
 ##
 ## The staircase's tile is NOT floor: you do not stop there, you are carried past it.
 ##
-## TODO(dungeon checker): the design doc sets two level-design constraints that nothing
-## checks — a staircase must lead to floor, normal or special, and the tile DIRECTLY above it
-## must be empty. The block of steps rises a full [constant DungeonManager.TILE_SIZE], so a
-## floor laid over it would cut straight through without a word. Revisit with the dungeon
-## validator, alongside narrow bridges and bottomless holes.
+## The design doc sets two level-design constraints on a staircase: it leads to floor, normal or
+## special, and the tile DIRECTLY above it is empty (the block of steps rises a full
+## [constant DungeonManager.TILE_SIZE], so a floor laid over it would cut straight through). The
+## dungeon validator checks both on every map file: `STAIRS_DESTINATION`, `STAIRS_ABOVE`, and
+## `STAIRS_APPROACH` for the tile it is taken from (`dungeon_validator.gd`). Nothing here re-checks
+## them at run time.
 ##
 ## No `class_name`: `extends` by path.
 extends "res://scripts/exploration/mechanisms/dungeon_mechanism.gd"

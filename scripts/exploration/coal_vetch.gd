@@ -23,7 +23,9 @@ const CorruptibleAgent := preload("res://scripts/exploration/mechanisms/corrupti
 
 var config: DungeonConfig
 
-## How many times the corruptible agent has been paid in this visit.
+## How many times the corruptible agent has been paid, over every visit of the dungeon: the price
+## keeps rising from one visit to the next (`dungeon_state.gd` keeps the count), while the arrivals
+## start over with each visit, counted from its first turn.
 var bribes := 0
 
 ## How many agents have come so far, whether or not they are still on the map.

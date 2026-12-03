@@ -19,6 +19,7 @@ const Gateway := preload("res://scripts/exploration/mechanisms/gateway.gd")
 const Dieverting := preload("res://scripts/exploration/mechanisms/dieverting.gd")
 
 const FIRST := &"dev_world_first"
+const LAKE := &"norgzevod_frozen_lake"
 const ENTRANCE := Vector3i(2, 0, 0)
 const MAIN_EXIT := Vector3i(2, 0, 10)
 const SIDE_EXIT := Vector3i(4, 0, 5)
@@ -121,7 +122,10 @@ func _check_exits() -> void:
 	print("— exits and the world map —")
 	_new_game()
 	var shown: Dictionary = await _map_shows()
-	_check(shown == {FIRST: true, &"dev_world_next": false}, "a new game: one open, one locked")
+	_check(
+		shown == {FIRST: true, &"dev_world_next": false, LAKE: true},
+		"a new game: two open (the frozen lake is a real dungeon), one locked"
+	)
 
 	var scene = await _enter(FIRST)
 	_check(not await _offers_leave(scene, Vector3i(2, 0, 1)), "no leaving from a plain tile")
@@ -138,7 +142,7 @@ func _check_exits() -> void:
 	_check(GameSession.unlocked_dungeons.has("dev_world_next"), "the main exit: the next one")
 	shown = await _map_shows()
 	_check(
-		shown == {FIRST: true, &"dev_world_next": true, &"dev_world_bonus": true},
+		shown == {FIRST: true, &"dev_world_next": true, &"dev_world_bonus": true, LAKE: true},
 		"the map then opens both, the bonus one included"
 	)
 

@@ -4,8 +4,12 @@
 ## rival, and so cannot be checked in a single command. This script opens it directly, leaves the
 ## player at the moment of choosing, and writes a PNG.
 ##
-## Run with: Godot --path . res://scenes/dev/encounter_shot.tscn -- <out.png> [duo] [rivals]
+## Run with:
+##   Godot --path . res://scenes/dev/encounter_shot.tscn -- <out.png> [duo] [rivals] [view] [log]
 ##   duo and rivals are comma-separated slugs; defaults below.
+##   view: bar (default), abilities, objects or targets, for the first character of the duo;
+##   a few objects are put in the inventory.
+##   log: docked (default, the debug view) or open (the player's view, the LOG panel open).
 ## No --headless: a rendering context is needed, so a window opens briefly.
 ##
 ## This is the ONLY visual check on `encounter_ui.gd`, which no headless check covers: the
@@ -23,6 +27,9 @@ const SETTLE_FRAMES := 40
 ## The seed forced on the encounter. Without it the turn order is random, and two shots of the
 ## SAME code differ, which makes A/B comparison useless.
 const SEED := 20260909
+
+## What the inventory is given, for the views that list or need it.
+const OBJECTS: Array[StringName] = [&"notice", &"rune_stone", &"spade"]
 
 
 func _ready() -> void:
@@ -42,8 +49,35 @@ func _run() -> void:
 
 	for _i in range(SETTLE_FRAMES):
 		await get_tree().process_frame
+	_show_view(ui, args[3] if args.size() > 3 else "bar")
+	if args.size() > 4 and args[4] == "open":
+		ui._toggle_debug_view()
+		ui._toggle_log()
+	for _i in range(SETTLE_FRAMES):
+		await get_tree().process_frame
 
 	var image := get_viewport().get_texture().get_image()
 	var err := image.save_png(out)
 	print("[shot] encounter -> %s (%s)" % [out, "OK" if err == OK else "err %d" % err])
 	get_tree().quit(0 if err == OK else 1)
+
+
+## Puts the screen in the state to photograph, for the first character of the duo.
+func _show_view(ui: Node, view: String) -> void:
+	var manager: EncounterManager = ui._manager
+	var who: EncounterIndividual = manager.players[0]
+	for id in OBJECTS:
+		GameSession.add_object(id)
+	ui._show_actions(who, manager)
+	match view:
+		"abilities":
+			ui._show_abilities(who, manager)
+		"objects":
+			ui._show_objects(who, manager)
+		"targets":
+			ui._show_targets(
+				tr("UI_ENCOUNTER_ACTION_EXAMINE"),
+				manager.living_opponents(who),
+				func(_t): return null,
+				func(): pass
+			)

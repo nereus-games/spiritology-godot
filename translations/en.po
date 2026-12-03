@@ -36,6 +36,10 @@ msgstr "Which ability for %s? (ETH %d/%d)"
 msgid "UI_ENCOUNTER_CHOOSE_OBJECT"
 msgstr "Which object for %s?"
 
+# An ability that destroys an object (Altruism): %s = the ability.
+msgid "UI_ENCOUNTER_CHOOSE_SACRIFICE"
+msgstr "%s: which object to destroy?"
+
 msgid "UI_ENCOUNTER_CHOOSE_TARGET"
 msgstr "Target for %s?"
 
@@ -531,9 +535,8 @@ msgstr "Coal Vetch test corridor"
 # manager prefixes each with the individual's name, so these lines start mid-sentence and
 # never repeat the subject.
 #
-# "[to come]" marks a mechanic the engine cannot express yet: the line says what WOULD have
-# happened, so the ability is visible while the system it needs is missing. See
-# docs/roadmap.md.
+# A line saying something "should" happen and has no effect yet marks a mechanic the engine
+# cannot express: the ability stays visible while the system it needs is missing.
 #
 # %s is a spirimonster's name unless the comment says otherwise, and ORDER IS LOAD-BEARING:
 # GDScript's % takes its arguments positionally.
@@ -693,14 +696,23 @@ msgid "LOG_MOVED_FIRST"
 msgstr "%s will go first next turn."
 
 # Stubs: no action system, no dialogue, no measured information gain.
+msgid "LOG_ACTION_LOST"
+msgstr "%s should lose an action, but this has no effect yet."
+
 msgid "LOG_ACTIONS_LOST"
-msgstr "%s loses %d action(s) [to come]."
+msgstr "%s should lose %d actions, but this has no effect yet."
+
+msgid "LOG_ACTION_GAINED"
+msgstr "%s should regain an action, but this has no effect yet."
 
 msgid "LOG_ACTIONS_GAINED"
-msgstr "%s gains %d action(s) [to come]."
+msgstr "%s should regain %d actions, but this has no effect yet."
+
+msgid "LOG_ALL_ACTIONS_GAINED"
+msgstr "%s should regain all actions, but this has no effect yet."
 
 msgid "LOG_FORCED_TO_TALK"
-msgstr "%s is forced to Talk [to come]."
+msgstr "%s should be forced to Talk, but this has no effect yet."
 
 # %s = the individual made likelier to pick that base action.
 msgid "LOG_WEIGHT_TALK"
@@ -738,13 +750,17 @@ msgstr "the next Meditate of %s is %d step(s) stronger."
 
 # %s = who, %s = the fragments below, comma-separated.
 msgid "LOG_RESTRICTED"
-msgstr "%s may now only: %s [to come]."
+msgstr "%s should only be able to use: %s. This has no effect yet."
+
+# The same for a ban. %s = who, %s = what may no longer be used, comma-separated.
+msgid "LOG_FORBIDDEN"
+msgstr "%s should no longer be able to use: %s. This has no effect yet."
 
 msgid "LOG_FLEES"
 msgstr "%s flees the encounter."
 
-# The fragments LOG_RESTRICTED lists. Each names what the target may still do, in the
-# vocabulary of the design doc. Action names come from the UI_ENCOUNTER_ACTION_* keys.
+# The fragments LOG_RESTRICTED and LOG_FORBIDDEN list, in the vocabulary of the design doc.
+# Action names come from the UI_ENCOUNTER_ACTION_* keys.
 msgid "LOG_RESTRICT_ABILITIES_HEAT"
 msgstr "Heat abilities"
 
@@ -763,23 +779,8 @@ msgstr "Toxic abilities"
 msgid "LOG_RESTRICT_QUARTER_OF_ABILITIES"
 msgstr "a quarter of its abilities"
 
-msgid "LOG_RESTRICT_EXCEPT_TALK"
-msgstr "anything but Talk"
-
-msgid "LOG_RESTRICT_EXCEPT_EXAMINE"
-msgstr "anything but Examine"
-
-msgid "LOG_RESTRICT_EXCEPT_OBJECT"
-msgstr "anything but Objects"
-
-msgid "LOG_RESTRICT_EXCEPT_MEDITATE"
-msgstr "anything but Meditate"
-
-msgid "LOG_RESTRICT_EXCEPT_ABILITIES_HEAT"
-msgstr "anything but Heat abilities"
-
-msgid "LOG_RESTRICT_EXCEPT_LAST_TWO_ABILITIES"
-msgstr "anything but its last 2 abilities"
+msgid "LOG_FORBID_LAST_TWO_ABILITIES"
+msgstr "its last 2 abilities"
 
 # What the manager itself logs, action by action.
 msgid "LOG_NO_ACTION"

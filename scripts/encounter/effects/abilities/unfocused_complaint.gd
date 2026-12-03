@@ -13,4 +13,4 @@ func react(ctx: EncounterContext, event) -> void:
 		return
 	ctx.deal_damage(event.actor, ctx.base_damage())
 	ctx.drain_eth(event.actor, ctx.dmg(&"small"))
-	ctx.restrict_to(event.actor, ["LOG_RESTRICT_EXCEPT_MEDITATE"])
+	ctx.forbid(event.actor, ["UI_ENCOUNTER_ACTION_MEDITATE"])

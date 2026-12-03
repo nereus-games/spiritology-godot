@@ -23,6 +23,7 @@ const TimelineEntry := preload("res://scripts/ui/encounter_timeline_entry.gd")
 const MenuPanel := preload("res://scripts/ui/encounter_menu_panel.gd")
 const QteOverlay := preload("res://scripts/ui/encounter_qte_overlay.gd")
 const Qte := preload("res://scripts/encounter/qte.gd")
+const Layout := preload("res://scripts/ui/encounter_layout.gd")
 
 ## Width of the docked log in the debug view.
 const DEBUG_LOG_WIDTH := 380.0
@@ -80,6 +81,8 @@ var map_reveal: Callable = Callable()
 
 func _ready() -> void:
 	_menu = MenuPanel.new(_prompt, _description, _action_bar, _options)
+	# The bottom panel grows upwards with its lists, and the player's log has to stay above it.
+	$Root/Bottom.item_rect_changed.connect(_lay_out)
 
 
 ## Closes the menu and hands the screen back to the encounter: the panel empties, the
@@ -331,6 +334,7 @@ func _refuse_if_poisoned() -> bool:
 
 func _toggle_log() -> void:
 	_log_panel.visible = not _log_panel.visible
+	_lay_out()
 	_update_turn_label()
 
 
@@ -366,7 +370,13 @@ func _apply_debug_view() -> void:
 		_log_panel.offset_right = 420.0
 		_log_panel.offset_bottom = 200.0
 		_log_panel.visible = false
+	_lay_out()
 	_update_turn_label()
+
+
+func _lay_out() -> void:
+	var reserved := DEBUG_LOG_WIDTH if _debug_view and _log_panel.visible else 0.0
+	Layout.apply($Root, _debug_view, reserved)
 
 
 func _toggle_debug_view() -> void:
@@ -534,14 +544,14 @@ func _show_abilities(individual: EncounterIndividual, manager: EncounterManager)
 	# is costing them, not infer it from a list that quietly shrinks.
 	for a in manager.encounter_abilities(individual):
 		var ability: AbilityData = a
-		var btn := _menu.add_option(
-			_ability_label(ability), func(): _on_ability_chosen(individual, manager, ability)
+		# The mockup's "ability description text area": the description follows the focus.
+		var btn := _menu.add_described_option(
+			_ability_label(ability),
+			_ability_description(ability),
+			func(): _on_ability_chosen(individual, manager, ability)
 		)
 		_menu.set_energy_icon(btn, ability.energy)
 		btn.disabled = not manager.can_play(individual, ability)
-		# The mockup's "ability description text area": the description follows the focus.
-		btn.focus_entered.connect(func(): _menu.set_description(_ability_description(ability)))
-		btn.mouse_entered.connect(func(): _menu.set_description(_ability_description(ability)))
 	_menu.add_option(tr("UI_ENCOUNTER_BACK"), func(): _show_actions(individual, manager))
 	_menu.focus_first_option()
 
@@ -551,22 +561,24 @@ func _show_abilities(individual: EncounterIndividual, manager: EncounterManager)
 func _show_objects(individual: EncounterIndividual, manager: EncounterManager) -> void:
 	_menu.set_prompt(tr("UI_ENCOUNTER_CHOOSE_OBJECT") % individual.display_name())
 	_menu.begin_submenu()
+	_list_inventory(func(id): _on_object_chosen(individual, manager, id))
+	_menu.add_option(tr("UI_ENCOUNTER_BACK"), func(): _show_actions(individual, manager))
+	_menu.focus_first_option()
+
+
+## One option per stack in the inventory, its description following the focus; `on_pick` is given
+## the slug of the one pressed.
+func _list_inventory(on_pick: Callable) -> void:
 	for id in GameSession.inventory:
 		var obj: ObjectData = GameData.object(id)
 		if obj == null:
 			continue  # an inventory slug with no ObjectData behind it; we do not invent one
-		var count: int = GameSession.inventory[id]
 		var object_id: StringName = id
-		var btn := _menu.add_option(
-			"%s ×%d" % [tr(obj.name_key()), count],
-			func(): _on_object_chosen(individual, manager, object_id)
+		_menu.add_described_option(
+			"%s ×%d" % [tr(obj.name_key()), GameSession.inventory[id]],
+			_object_description(obj),
+			func(): on_pick.call(object_id)
 		)
-		# What the object does follows the focus, as an ability's description does.
-		var desc := _object_description(obj)
-		btn.focus_entered.connect(func(): _menu.set_description(desc))
-		btn.mouse_entered.connect(func(): _menu.set_description(desc))
-	_menu.add_option(tr("UI_ENCOUNTER_BACK"), func(): _show_actions(individual, manager))
-	_menu.focus_first_option()
 
 
 ## The object's description, or nothing when the design doc gives none — most objects have one.
@@ -645,17 +657,47 @@ func _ability_label(ability: AbilityData) -> String:
 func _on_ability_chosen(
 	individual: EncounterIndividual, manager: EncounterManager, ability: AbilityData
 ) -> void:
+	if EffectCatalog.script_for(ability).picks_object():
+		_show_sacrifice(individual, manager, ability)
+	else:
+		_aim_ability(individual, manager, ability)
+
+
+## Altruism: "Destroys an item from inventory (user-picked)". The object comes first, then the
+## target if there is a choice of one.
+func _show_sacrifice(
+	individual: EncounterIndividual, manager: EncounterManager, ability: AbilityData
+) -> void:
+	_menu.set_prompt(tr("UI_ENCOUNTER_CHOOSE_SACRIFICE") % tr(ability.name_key()))
+	_menu.begin_submenu()
+	_list_inventory(func(id): _aim_ability(individual, manager, ability, id))
+	_menu.add_option(tr("UI_ENCOUNTER_BACK"), func(): _show_abilities(individual, manager))
+	_menu.focus_first_option()
+
+
+## Submits the ability, after a choice of target if there is one to make. `object_id` is the object
+## picked for an ability that destroys one.
+func _aim_ability(
+	individual: EncounterIndividual,
+	manager: EncounterManager,
+	ability: AbilityData,
+	object_id: StringName = &""
+) -> void:
+	var make := func(chosen: Array) -> EncounterAction:
+		var action := EncounterAction.use_ability(ability, chosen)
+		action.object_id = object_id
+		return action
 	var targets := manager.candidate_targets(individual, ability)
 	if targets.size() <= 1:
 		# One target, or none left: nothing to choose.
-		_submit(EncounterAction.use_ability(ability, targets))
+		_submit(make.call(targets))
 		return
-	_show_targets(
-		tr(ability.name_key()),
-		targets,
-		func(t): return EncounterAction.use_ability(ability, [t]),
-		func(): _show_abilities(individual, manager)
-	)
+	var back := func():
+		if object_id == &"":
+			_show_abilities(individual, manager)
+		else:
+			_show_sacrifice(individual, manager, ability)
+	_show_targets(tr(ability.name_key()), targets, func(t): return make.call([t]), back)
 
 
 ## The generic targeting step. `make_action` builds the action for whichever target is

@@ -88,6 +88,14 @@ func add_option(text: String, on_press: Callable) -> Button:
 	return b
 
 
+## An option whose `description` shows under the prompt while the button has the focus or the mouse.
+func add_described_option(text: String, description: String, on_press: Callable) -> Button:
+	var b := add_option(text, on_press)
+	b.focus_entered.connect(func(): set_description(description))
+	b.mouse_entered.connect(func(): set_description(description))
+	return b
+
+
 ## A button on the action bar. Greyed but ALWAYS visible when unavailable:
 ## « Unusable actions remain visible in the list, but greyed ».
 func add_bar_action(text: String, enabled: bool, on_press: Callable) -> Button:

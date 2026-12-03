@@ -129,6 +129,9 @@ func flush_edits() -> void:
 		return
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused != null and is_ancestor_of(focused):
+		# A number box reads what was typed in it when told to, not when its field loses focus.
+		if focused.get_parent() is SpinBox:
+			focused.get_parent().apply()
 		focused.release_focus()
 
 
@@ -632,6 +635,8 @@ func _edit_template(next: Dictionary, structural: bool) -> void:
 	_templates[StringName(tool.get_slice(":", 1))] = next
 	if structural:
 		_rebuild_tool_box.call_deferred()
+	else:
+		Form.refresh(_tool_box.get_node_or_null("TemplateForm"), next)
 
 
 func _partner_check() -> CheckBox:
@@ -782,6 +787,8 @@ func _apply_form(next: Dictionary, structural: bool) -> void:
 		_say(_refusal())
 	if structural or not ok:
 		_rebuild_selection_box.call_deferred()
+	else:
+		Form.refresh(_sel_box.get_node_or_null("SelectionForm"), next)
 
 
 ## Makes the tile's own properties `next`, one command.

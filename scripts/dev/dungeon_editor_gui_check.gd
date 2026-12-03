@@ -692,6 +692,29 @@ func _check_typed_fields() -> void:
 		"leaving counts it as an unsaved change"
 	)
 	screen._leave_dialog.hide()
+	screen.select_tool("select")
+	var e_box := _free_floor(m, 0, 17)
+	m.place(&"chest", e_box)
+	_click(screen, e_box)
+	var row: Control = screen._sel_box.find_child("Row_loot_min", true, false)
+	var spin: SpinBox = row.get_child(2)
+	_check(row.get_child(0).disabled, "an unset number has nothing to clear")
+	spin.get_line_edit().grab_focus()
+	spin.get_line_edit().text = "4"
+	_click(screen, b)
+	_check(
+		m.placements_at(e_box)[0]["props"].get("loot_min") == 4,
+		"a number typed and not confirmed is kept"
+	)
+	_click(screen, e_box)
+	var field := _field(screen._sel_box, "note")
+	_type(field, "kept")
+	field.text_submitted.emit("kept")
+	var noted: Control = field.get_parent()
+	_check(
+		not noted.get_child(0).disabled and noted.modulate.a == 1.0,
+		"a row typed into reads as set, and can be cleared"
+	)
 	screen.select_tool("kind:chest")
 	_type(_field(screen._tool_box, "note"), "next one")
 	var c := _free_floor(m, 0, 20)

@@ -97,8 +97,27 @@ msgstr "Groupe %d sur %d : %s"
 msgid "UI_SCOUT_MEMBER"
 msgstr "%d x %s"
 
+msgid "UI_SCOUT_MEMBER_FORLORN"
+msgstr "%d x %s (Esseulé)"
+
 msgid "UI_SCOUT_NONE_LEFT"
 msgstr "Il semble qu'aucun autre groupe ne rôde par ici."
+
+# "In the Dark": a rival heard but not seen. %s = one of the compass words below.
+msgid "UI_DARK_HEARD"
+msgstr "Tu entends quelque chose bouger au %s."
+
+msgid "UI_DARK_DIR_NORTH"
+msgstr "nord"
+
+msgid "UI_DARK_DIR_EAST"
+msgstr "est"
+
+msgid "UI_DARK_DIR_SOUTH"
+msgstr "sud"
+
+msgid "UI_DARK_DIR_WEST"
+msgstr "ouest"
 
 # "…" action: pass the turn when nothing else is available. Nothing to translate.
 msgid "UI_ENCOUNTER_ACTION_PASS"
@@ -120,6 +139,10 @@ msgid "UI_ENERGY_VARIABLE"
 msgstr "(variable)"
 
 # Top-left corner of the encounter screen.
+# The map's menu entry and the encounter's corner button.
+msgid "UI_ACTION_ENCYCLOPAEDIA"
+msgstr "Encyclopédie (I)"
+
 msgid "UI_ENCOUNTER_LOG"
 msgstr "JOURNAL"
 
@@ -236,6 +259,42 @@ msgstr "Rester sur place"
 msgid "UI_ACTION_MEDITATE"
 msgstr "Méditer"
 
+# Opens the stack of known exploration abilities (HUD element 4), and its USE / CANCEL submenu.
+msgid "UI_ACTION_ABILITIES"
+msgstr "Capacités"
+
+msgid "UI_ABILITY_USE"
+msgstr "UTILISER"
+
+msgid "UI_ABILITY_CANCEL"
+msgstr "ANNULER"
+
+# Why an ability in the stack cannot be used: already used this visit, or a watch is running.
+msgid "UI_ABILITY_SPENT"
+msgstr "Déjà utilisée pendant cette visite."
+
+msgid "UI_ABILITY_BUSY"
+msgstr "Termine d'abord ce que tu fais."
+
+# --- Encyclopaedia notices on the exploration HUD --------------------------------------
+# %s = the species, %d = fragments formed, %d = the page's percentage.
+msgid "NOTICE_ENC_FRAGMENTS"
+msgstr "%s : %d nouveau(x) fragment(s) (page à %d %%)"
+
+msgid "NOTICE_ENC_FRAGMENTS_FORLORN"
+msgstr "%s, page Forlorn : %d nouveau(x) fragment(s) (page à %d %%)"
+
+# %s = the ability, %s = the species.
+msgid "NOTICE_ENC_ABILITY"
+msgstr "Nouvelle capacité révélée : %s (%s)"
+
+# The main page being complete is also when its Forlorn page opens.
+msgid "NOTICE_ENC_PAGE_COMPLETE"
+msgstr "La page de %s est complète. Sa page Forlorn s'ouvre."
+
+msgid "NOTICE_ENC_FORLORN_COMPLETE"
+msgstr "La page Forlorn de %s est complète."
+
 # --- Exploration: the effect log and the status banner --------------------------------
 # What an exploration ability or an object did, recorded by ExplorationContext, and the
 # lasting afflictions the HUD shows top-left. The exploration unit is the "tile", which
@@ -271,6 +330,28 @@ msgstr "☠ Poison : %d tour(s) (-%d DEN)"
 # PSY above 40 while poisoned: shown when Meditate or an object is tried, in exploration and in encounters.
 msgid "UI_PSY_POISON_FORBIDS"
 msgstr "Le poison te trouble l'esprit : impossible de méditer ou d'utiliser des objets."
+
+# PSY above 40 while poisoned: shown in place of the map, encyclopaedia and team views.
+msgid "UI_PSY_POISON_FORBIDS_VIEW"
+msgstr "Le poison te trouble l'esprit : impossible d'y voir clair pour le moment."
+# The Coal Vetch, in a dungeon.
+msgid "UI_ACTION_BRIBE_AGENT"
+msgstr "Corrompre l'agent"
+
+msgid "UI_VETCH_ARRIVES"
+msgstr "Un agent de la Coal Vetch est arrivé."
+
+# %d = DEN taken from each of the duo.
+msgid "UI_VETCH_CAUGHT"
+msgstr "Un agent de la Coal Vetch vous a rattrapés et a pris %d DEN."
+
+# %d = the price in objects.
+msgid "UI_VETCH_BRIBE_POOR"
+msgstr "L'agent veut %d objet(s)."
+
+# %d = objects paid, %d = turns the other agents are delayed by.
+msgid "UI_VETCH_BRIBE_PAID"
+msgstr "Tu as payé %d objet(s) : les autres agents sont retardés de %d tours."
 
 # %d = the moves still affected.
 msgid "UI_STATUS_DISARRAY"
@@ -402,6 +483,51 @@ msgstr "Un rival seul attend près de l'entrée, deux groupes apparaissent sur d
 
 msgid "DUNGEON_DEV_RIVALS_NAME"
 msgstr "Salle de test des rivaux"
+
+msgid "SCENARIO_DARK_TITLE"
+msgstr "Dans le noir : vue d'une case"
+
+msgid "SCENARIO_DARK_DESC"
+msgstr "Un donjon sombre à PSY 0 : tu ne vois que ta case et les quatre autour. Deux rivaux se cachent dans la salle ; l'un est annoncé par un message quand il passe à portée d'oreille, avec un point cardinal. Méditer montre tous les rivaux pendant 2 déplacements. Vérifie que les rivaux cachés bougent toujours, te rattrapent toujours, et qu'une bombe fumigène marche encore."
+
+msgid "SCENARIO_PSY_MID_TITLE"
+msgstr "PSY 35 : l'échelle jusqu'à 30"
+
+msgid "SCENARIO_PSY_MID_DESC"
+msgstr "La salle des rivaux avec un PSY forcé à 35. La fuite te dépose plus loin, le groupe en face, et sa chance de Parler baisse ; la densité d'un rival est cachée dans l'ordre des tours. Après une rencontre, une étrangeté peut commencer (icônes échangées dans l'encyclopédie, depuis le menu) ; sur le bureau d'assemblage, les fragments abîmés cassent plus souvent et chaque lot apporte un faux fragment de plus. Le donjon n'est pas sombre : c'est au-dessus de 40."
+
+msgid "SCENARIO_PSY_HIGH_TITLE"
+msgstr "PSY 45 : tout ce qui dépasse 40"
+
+msgid "SCENARIO_PSY_HIGH_DESC"
+msgstr "PSY forcé à 45, donc le donjon est sombre. Marche sur le piège à poison, puis essaie de Méditer ou d'utiliser un objet jusqu'à ce que le poison s'estompe (la goutte de thé est un objet, elle est donc refusée aussi). Les rivaux n'ont pas de tour de repos sur la carte. À la première rencontre, ton équipier refuse ta première action, puis une action sur cinq. L'encyclopédie refuse de s'ouvrir tant que tu es empoisonné."
+
+msgid "SCENARIO_AFFLICTIONS_TITLE"
+msgstr "Afflictions portées en rencontre"
+
+msgid "SCENARIO_AFFLICTIONS_DESC"
+msgstr "Un piège de désarroi, puis un piège à poison, puis un rival juste derrière. Avance de deux cases vers le rival : le poison agit une fois par tour de table en rencontre et peut y mettre fin, et le désarroi change certaines de tes actions en une autre, annoncé dans le journal. Une goutte de thé guérit le poison, sur la carte ou en rencontre. Ce que la rencontre dépense est dépensé aussi sur la carte."
+
+msgid "SCENARIO_FORLORN_OBJECTS_TITLE"
+msgstr "Rivaux Forlorn et objets portés"
+
+msgid "SCENARIO_FORLORN_OBJECTS_DESC"
+msgstr "La salle des rivaux, avec les probabilités forcées à 100 % : chaque groupe est Forlorn et porte des objets. Examiner révèle les objets (le journal les nomme), Voler (équipier granop) en prend un, Altruisme en détruit un. Camouflage statique montre les groupes sur la carte, les membres Forlorn marqués. Regarde ensuite l'onglet Forlorn de l'encyclopédie."
+
+msgid "SCENARIO_COAL_VETCH_TITLE"
+msgstr "La Coal Vetch en donjon"
+
+msgid "SCENARIO_COAL_VETCH_DESC"
+msgstr "Un couloir de 20 cases. Un agent arrive au fond au tour 8, un autre au tour 20, et chacun prend le plus court chemin vers toi et enlève 20 DEN à chacun du duo. L'agent corruptible se tient à côté du couloir : fais-lui face pour payer des objets et retarder les agents à venir ; le prix monte de un à chaque fois. En rencontre, examine plusieurs fois un même rival : un agent peut apparaître, divisant ton gain d'Examine par deux, et Voler peut échouer."
+
+msgid "DUNGEON_DEV_DARK_NAME"
+msgstr "Salle de test sombre"
+
+msgid "DUNGEON_DEV_FORLORN_NAME"
+msgstr "Salle de test Forlorn"
+
+msgid "DUNGEON_DEV_COAL_VETCH_NAME"
+msgstr "Couloir de test de la Coal Vetch"
 
 # --- The encounter log ---------------------------------------------------------------
 # One line per thing an action or an ability effect does, as the LOG panel shows it. The
@@ -590,9 +716,9 @@ msgstr "%s va Méditer plus souvent."
 msgid "LOG_WEIGHT_OBJECT"
 msgstr "%s va utiliser des objets plus souvent."
 
-# %d = the bonus, %s = who is examined.
-msgid "LOG_EXAMINE_BONUS"
-msgstr "bonus d'Examen +%d sur %s [à venir]."
+# %s = who is examined, by an ability that adds no info bonus to the Examine.
+msgid "LOG_EXAMINE_MADE"
+msgstr "examine %s."
 
 # %d = info bonus points, %s = whose Examine (or who is examined).
 msgid "LOG_EXAMINE_BOOST"
@@ -666,6 +792,12 @@ msgstr "%s n'a aucune action possible."
 msgid "LOG_TEAMMATE_REFUSES"
 msgstr "refuse d'agir."
 
+msgid "LOG_DISARRAY_DEFLECTED"
+msgstr "%s trébuche et fait autre chose."
+
+msgid "LOG_POISON_DAMAGE"
+msgstr "%s perd %d DEN à cause du poison."
+
 msgid "LOG_PASS"
 msgstr "passe son tour."
 
@@ -703,8 +835,19 @@ msgstr "donne %s à %s."
 msgid "LOG_STEAL_NO_TARGET"
 msgstr "n'a personne à voler."
 
-msgid "LOG_STEAL"
-msgstr "tente de voler %s [objet volé / Coal Vetch à venir]."
+# %s = who is robbed, then the object taken.
+msgid "LOG_STEAL_TAKEN"
+msgstr "vole %s et prend : %s."
+
+# %s = who is robbed.
+msgid "LOG_STEAL_NOTHING"
+msgstr "ne trouve rien à voler sur %s."
+msgid "LOG_VETCH_APPEARS"
+msgstr "Un membre de la Coal Vetch apparaît."
+
+# %s = who is stolen from.
+msgid "LOG_STEAL_FAILS_VETCH"
+msgstr "tente de voler %s, mais la Coal Vetch s'interpose."
 
 # Run Away: the character leaves, its teammate stays. In LOG_FLEE_NO_ETH, %d = the ETH a
 # talent charges for it.
@@ -746,6 +889,20 @@ msgstr "n'a personne à examiner."
 # %s = who is examined, %s = LOG_EXAMINE_INFO_FACTOR or nothing at all.
 msgid "LOG_EXAMINE"
 msgstr "examine %s%s."
+
+# Added to LOG_EXAMINE once an Examine reveals what a rival carries. %s = who, then the objects.
+msgid "LOG_EXAMINE_OBJECTS"
+msgstr "%s porte : %s."
+
+msgid "LOG_EXAMINE_NO_OBJECTS"
+msgstr "%s ne porte rien."
+
+# Altruism: the user destroys an object to pay for the healing. %s = the object.
+msgid "LOG_ALTRUISM_DESTROYS"
+msgstr "détruit %s."
+
+msgid "LOG_ALTRUISM_NO_OBJECT"
+msgstr "n'a aucun objet à détruire."
 
 # Appended to LOG_EXAMINE when a talent changes the yield. %.2f = the factor.
 msgid "LOG_EXAMINE_INFO_FACTOR"
@@ -1318,6 +1475,9 @@ msgstr "Complétion : %d %%"
 msgid "UI_ENCYCLOPAEDIA_HINT_GRID"
 msgstr "Flèches : déplacer le sélecteur · Valider : ouvrir la page · Annuler : retour"
 
+msgid "UI_ENCYCLOPAEDIA_HINT_REFUSED"
+msgstr "Annuler : retour"
+
 msgid "UI_ENCYCLOPAEDIA_HINT_PAGE"
 msgstr "Gauche / Droite : changer d'onglet · Annuler : retour à la grille"
 
@@ -1327,8 +1487,8 @@ msgstr "Page"
 msgid "UI_ENCYCLOPAEDIA_TAB_FORLORN"
 msgstr "Esseulé"
 
-msgid "UI_ENCYCLOPAEDIA_FORLORN_PENDING"
-msgstr "La page de la variété Esseulé n'est pas encore disponible."
+msgid "UI_ENCYCLOPAEDIA_FORLORN_LOCKED"
+msgstr "Un rival esseulé ne livre ses informations supplémentaires qu'une fois la page ordinaire complète."
 
 # %s = a spiricosm (TERM_SPIRICOSM_*).
 msgid "UI_ENCYCLOPAEDIA_SPIRICOSM"
@@ -1406,3 +1566,16 @@ msgstr "Encyclopédie"
 
 msgid "UI_DEV_ENCYCLOPAEDIA_SAMPLE"
 msgstr "Encyclopédie (progression d'exemple)"
+
+# Run Away's quick-time event. %s = the character who runs.
+msgid "UI_QTE_PROMPT"
+msgstr "%s tente de s'échapper : appuie sur Valider quand le repère est dans la zone verte !"
+
+msgid "UI_QTE_PASSED"
+msgstr "Bien joué !"
+
+msgid "UI_QTE_FAILED"
+msgstr "Trop lent, ou trop tôt..."
+
+msgid "LOG_FLEE_QTE_FAILED"
+msgstr "tente de fuir mais rate son coup, et reste dans la rencontre."

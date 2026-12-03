@@ -26,20 +26,12 @@ The four pieces this page used to list are built, and with them most of the abil
 waited on them (see [architecture.md](architecture.md), *The encounter loop*): **reactions**
 (an ability watches what others do or suffer until its user's next turn), an **encounter
 history**, **weighted rival choices**, and **next-turn modifiers**; the one-offs — Shuffle,
-Deflection, Self-Denial, Tactical Retreat — are done too. About 8 markers are left in the
-encounter abilities, across 7 of the 111 scripts, and they no longer share a missing piece of
-engine. The amount an Examine yields is built too (`examine_yield.gd`, see *The encounter loop*):
-Halo Effect, Priming and Catatonia now raise it, as Reconnaissance Glide does. What remains waits on:
-
-- **The other "Examine bonus" abilities**: Absorption Guard, Steep In, Shadow Work and the generic
-  effect only log a bonus (`EncounterContext.grant_examine_bonus`, a stub), and Bystander Effect's
-  "far more information out of Talk and Examine" is logged too. Each says what it should do
-  ("the user Examines it"); converting one is a line, `ExamineYield.examine` or
-  `ExamineYield.boost`, once its figure is chosen.
-- **Rivals carrying objects**: Misty Secret's weight on using objects is recorded and inert;
-  Altruism has nothing to destroy, and the encounter engine rightly knows no inventory (section 4).
-- **A decision on Deflection**: its docstring adds "requires that the user has not used the same
-  action twice", which nothing enforces and which the history could now answer.
+Deflection, Self-Denial, Tactical Retreat — are done too. A few markers are left in the
+encounter abilities, and they no longer share a missing piece of engine. The amount an Examine
+yields is built too (`examine_yield.gd`, see *The encounter loop*): Halo Effect, Priming and
+Catatonia raise it, as Reconnaissance Glide does, and so do the other "Examine bonus" abilities
+(Absorption Guard, Steep In, Shadow Work, Bystander Effect and the generic effect). Deflection
+enforces its condition through the history.
 
 **Five abilities implement nothing** — Anti-Stress, Avoidant Gaze, Distancing, Flow State,
 Self-Sabotage — and fall back on generic per-tag effects: their first line is `# @unimplemented`
@@ -51,16 +43,13 @@ encounter-side scripts are now explicit no-ops that say so.
 
 ## 3. Joining exploration and encounters
 
-- **Afflictions do not reach the encounter.** Disarray still running when an encounter opens
-  should carry into it, and a rival's poison should too; `scripts/encounter/` knows nothing of
-  afflictions. Needs deciding first what "a different action" means in the encounter menu.
-  (`affliction_state.gd`)
-- **Static Camouflage's unknown species and Forlorn shapes.** The watch itself is built (2 to
-  4 groups, one at a time, take one on or keep waiting; `scouting.gd`), but the doc's chances of
-  including unknown species and variations — higher next to litter, and Forlorn shapes likelier
-  than by default — and the rule that it does not stack with a costume wait on the Forlorn
-  individual (section 4) and on the costume rethink (section 5). The groups are shown as text,
-  not as their sprites.
+- **Static Camouflage's unknown species.** The watch itself is built (2 to 4 groups, one at a
+  time, take one on or keep waiting; `scouting.gd`), and Forlorn shapes are likelier in it (a
+  group holding a Forlorn member weighs `camouflage_forlorn_weight` in the draw, and is shown as
+  such). What is left is the doc's chance of including unknown species — groups that are not on
+  the map, higher next to litter — which needs a group that is shown without existing, and the
+  rule that it does not stack with a costume, which waits on the costume rethink (section 5). The
+  groups are shown as text, not as their sprites.
 
 Trick to Reveal now reaches the dungeon through a narrow handle the encounter is given
 (`EncounterManager.map_reveal`, like `object_provider`), and reveals the closest hidden chest or
@@ -96,38 +85,50 @@ unblock.
   their own faults (`safe_areas.violations()`), but only a check calls it. Becomes urgent with
   the first real dungeon. (`dungeon_layout.gd`, `stairs.gd`, `exploration.gd`,
   `player_controller.gd` — tagged `TODO(dungeon checker)`)
-- **Rivals carrying objects.** Examine should "reveal objects they carry", Steal has nothing to
-  take, Altruism has nothing to destroy, and Misty Secret's weight on using objects acts on no
-  one. (`encounter_manager.gd`, `altruism.gd`, `misty_secret.gd`)
+- **Rivals carrying objects** is built (see *Decisions taken in code*). What is left: a rival's
+  objects are not dropped when it is dissolved, and Altruism's user does not pick the object.
+  (`encounter_manager.gd`)
 - **Encyclopaedia detail.** The *model* is built (see architecture.md): pages and Forlorn pages
   with their own percentage, fragments (3 IFP: one true, one parasitic), the 99 % cap, the
   assembly API, the 15 / 30 / Forlorn-15 ability thresholds, the starting duo, and persistence.
-  The amount an Examine yields follows the info bonuses (Reconnaissance Glide, Halo Effect,
-  Priming, Catatonia; `examine_bonus_step` in `data/balance.tres`, a placeholder). What is
-  missing: most `encyclopaedia_*` signals are still announced nowhere (only the assembly screen and
-  the selector's memory listen); and Forlorn variants on the individual. (`encounter_manager.gd`, `encyclopaedia_model.gd`)
+  The amount an Examine yields follows the info bonuses (`examine_bonus_step` in
+  `data/balance.tres`, a placeholder), and the Forlorn variant on the individual
+  (`EncounterIndividual.is_forlorn`) earns its higher IFP. The signals reach the player on the
+  exploration HUD's banner (`encyclopaedia_notices.gd`): fragments formed, an ability revealed, a
+  page assembled (the main one also opens its Forlorn page); progress and page changes are not
+  announced, only the screens listen to them. Nothing announces them in an encounter or on the
+  assembly screen, which have their own feedback. (`encounter_manager.gd`, `encyclopaedia_model.gd`)
 - **The encyclopaedia's screens.** The grid and the read-only page view are built and read the
   fragment model (see [architecture.md](architecture.md), *The encyclopaedia screens*), reachable
-  only from the dev scenario picker. The assembly screen is built too (*The assembly screen*), reached from a page's
+  from anywhere (see *Decisions taken in code*). The assembly screen is built too (*The assembly screen*), reached from a page's
   Accept. What is left: sounds for it (a hook only), art for the fragments, its controls page
-  in the doc (TBD there); the Forlorn tab, a placeholder until the Forlorn individual exists; real icons and the pages'
+  in the doc (TBD there); real icons and the pages'
   remaining sections (personality, environment, routine, the illustration carousel); the order
-  of the pages, which is by identifier meanwhile; and a way in from the real menus, which do
+  of the pages, which is by identifier meanwhile; and its place in the real menus, which do
   not exist. The selector's starting species is remembered by `encyclopaedia_recent.gd`, not
   saved with the session.
-- **Forlorn rivals at spawn.** About 1 % of spawned rivals should be Forlorn. The rest of
-  "Rival Spawning" is built: species weighted by dungeon rarity, the spawn limit, a new group
-  pushing the occupant of a taken spawn point aside, preset compositions in 0 to 50 % of
-  spawns, waves wider at a high PSY, and examined decor spawning rivals above PSY 20. What is
-  left needs the Forlorn individual (see *Encyclopaedia detail*, above): the roll, and the
-  doc's table of bonuses. (`rival_spawner.gd`, `TODO(forlorn)`)
-- **The exploration HUD's final form** — the stack of known abilities with its USE/CANCEL
-  submenu, and the doc's layout. (`hud_exploration.gd`)
-- **The Coal Vetch**, a faction with two entrances, neither implemented. In an encounter, an
-  agent can appear after repeated Examines (`encounter_manager.gd`). In a dungeon, if the player
-  stays too long, agents arrive at hand-placed arrival points on hand-set timestamps and take
-  the shortest path to the player; some dungeons hold a corruptible agent who delays the others
-  for a price that rises each time.
+- **Forlorn rivals at spawn** are built: each member of a composed group (drawn, or from a
+  preset composition; not a hand-placed fixed group) is Forlorn with `forlorn_chance`, 1 %
+  (`rival_spawner.gd`), and carries the flag as `RivalMember.forlorn` into the encounter's
+  `EncounterIndividual.is_forlorn`. The rest of "Rival Spawning" is built too: species weighted
+  by dungeon rarity, the spawn limit, a new group pushing the occupant of a taken spawn point
+  aside, preset compositions in 0 to 50 % of spawns, waves wider at a high PSY, and examined
+  decor spawning rivals above PSY 20. What is left is the doc's table of Forlorn bonuses, which
+  the doc still marks X, Y or TBD: the ones in place are placeholders (section 5).
+- **The exploration HUD's final form** — the functional side is built: the stack of known
+  abilities with its USE / CANCEL submenu (`exploration_ability_stack.gd`, drawn by
+  `exploration_ability_stack_view.gd`, opened by the action menu's "Abilities" entry), and the
+  encyclopaedia notices (see *Encyclopaedia detail*). What is left is the look: the doc's layout
+  and round icons, which are art. (`hud_exploration.gd`)
+- **The Coal Vetch**, a faction with two entrances, both built on a placeholder reading (see
+  *Decisions taken in code*). In an encounter, repeated Examines of one rival or a Steal can
+  call an agent, which makes Steal fail half the time and cuts the player side's Examines
+  (`encounter_manager.gd`). In a dungeon, agents arrive at hand-placed points on hand-set turns,
+  take the shortest path to the player, and a corruptible agent delays them for a price that rises
+  (`coal_vetch.gd`). What is left: the agent has no art, no species and no encounter of its own;
+  nothing keeps its state between visits (waits on *Dungeon state between visits*); the bribe has
+  no screen to choose the objects paid with; no dungeon declares arrivals yet, and the validator
+  only checks their turns.
 - **PSY's consequences.** Built so far (`GameSession.psy_above`): the IFP bands, the narrow
   bridge, the width of spawn waves, rivals spawned by examined decor, and parts of every rung
   but the second.
@@ -144,15 +145,27 @@ unblock.
   (`UI_PSY_POISON_FORBIDS`), and the teammate refuses the first action of a visit's first
   encounter, then one action in five (`EncounterManager.enable_refusal`,
   `psy_teammate_refusal_chance`).
-  Still unbuilt. Above 20: more risk of losing damaged fragments, and temporary oddities such as
-  swapped icons (after event 3). Above 30: one more wrong fragment each time (the wider spawn
-  waves are built, at a placeholder threshold of 20; see section 5). Above 40: poison also
-  forbids the map, encyclopaedia and team views (those views do not exist yet; TODO in
-  `GameSession.psy_forbids_while_poisoned`), and dungeons stay dark. (`game_session.gd`)
-- **Dark dungeons** ("In the Dark"): sight limited to one tile, rivals heard but not seen,
-  Meditate revealing them for 2 moves, and NPC quests that light an area. No implementation.
-- **A QTE**, which Slick Merchant's Run Away should hide behind; until then it always succeeds.
-  (`encounter_manager.gd`)
+  Above 20: damaged fragments are likelier to be destroyed on the assembly desk
+  (`psy_destroy_bonus`), and temporary oddities may begin after an encounter, swapped icons in the
+  encyclopaedia grid being the one so far (`psy_oddity_*`, `GameSession.tick_oddities`). Above 30:
+  one more wrong fragment each time fragments are produced (`psy_extra_parasites`; the wider spawn
+  waves are built, at a placeholder threshold of 20; see section 5). Above 40: poison also forbids
+  the encyclopaedia (`GameSession.psy_forbids_while_poisoned`, asked by the screen on opening).
+  Still unbuilt: the same refusal for the map and team views, which do not exist yet; the oddity
+  gate "after event 3", which the doc leaves unexplained; and further oddities beyond swapped
+  icons. Dungeons staying dark above 40 is built: see *Dark dungeons*, below. (`game_session.gd`)
+- **Dark dungeons** ("In the Dark"). The model is built (`DungeonManager.sight`, `dungeon_sight.gd`):
+  a dungeon is dark when `DungeonConfig.dark` is set or PSY is above 40; sight is then one tile;
+  rivals out of sight are hidden and, within earshot, announced by a message (`UI_DARK_HEARD`);
+  Meditate shows every rival for 2 moves; and `sight.light_tiles`, `light_radius` and `light_box`
+  light an area, which is what an NPC quest would call. Left: the NPC quests themselves, which
+  need NPCs; drawing the dark (the renderer should ask `sight.tile_visible`; the rivals are
+  hidden and the mini-map keeps to what is seen or lit, but the 3D view is not darkened); lit areas
+  are not kept between visits, awaiting `GameSession.dungeon_states`; and the hearing cue is a
+  message only, with no sound. (`dungeon_sight.gd`)
+- **The QTE's finish.** Slick Merchant's Run Away is behind a working quick-time event
+  (`qte.gd`, `encounter_qte_overlay.gd`), but a minimal one: no art, no sound, no controls page in
+  the doc, and the form itself (a marker over a zone) is ours. See section 5.
 - **Save migration** between versions. Only matters once a save format has shipped.
   (`save_system.gd`)
 
@@ -176,14 +189,19 @@ pages the doc has not given yet.
   `hardening_talk_penalty`, 0.36 likewise. All in `data/balance.tres`.
 - The worth of "more info": one point of info bonus is +10 % of an Examine's IFP
   (`examine_bonus_step`; the 10 % is Reconnaissance Glide's figure, borrowed). Halo Effect gives 2
-  points per criterion, Catatonia 2 per step, Priming 2 (all placeholders in their scripts).
+  points per criterion, Catatonia 2 per step, Priming 2, Shadow Work 2 per species, the generic
+  effect 1, Bystander Effect 5 (all placeholders in their scripts).
 - Catatonia's step: each step it earns makes the next Meditate recover and leave a damage bonus
   larger by the per-condition step (`modifier_per_condition`, 0.36, borrowed).
 - Self-Disclosure's unit (one "small" tier per ability used, split equally among the living) and
   Tactical Retreat's rate (1 DEN avoided for 1 ETH).
 - The multipliers for common and normal species against rare ones in spawning (proposed 3 and
   2, not yet answered; `spawn_weight_common` and `spawn_weight_normal` in `data/balance.tres`),
-  and the Forlorn bonuses still marked X, Y or TBD (`rival_spawner.gd`).
+  and the Forlorn bonuses still marked X, Y or TBD. In `data/balance.tres`: the chance
+  (`forlorn_chance`, 1 %, which the doc does give), the Forlorn variant's DEN and ETH
+  (`forlorn_den_factor` and `forlorn_eth_factor`, 1.25 each), and how much likelier a group with
+  a Forlorn member is to be shown by Static Camouflage (`camouflage_forlorn_weight`, 4 against
+  1). The extra IFP are the doc's own table (`GameSession.IFP_TABLE`).
 - Spawning figures the doc leaves open, placeholders in `data/balance.tres`: what "high PSY"
   means for wider waves and by how many groups (`wave_psy_*`; 20 and +1), how many groups and
   how near "one or more groups nearby" is for examined decor (`decor_spawn_groups_max` and
@@ -195,6 +213,46 @@ pages the doc has not given yet.
   (`litter.gd`, `examinable_decor.gd`).
 
 Decisions taken in code, where the doc has to catch up — or say otherwise:
+
+- **PSY and the encyclopaedia** (`balance.tres`, all placeholders). "More risk of losing damaged
+  fragments" above PSY 20 adds `psy_destroy_bonus` (0.25) to the destruction chance of an
+  already damaged fragment, read when the assembly desk opens. "One more wrong fragment each
+  time" above PSY 30 is one extra parasitic fragment per batch of fragments formed by an IFP
+  award (not per fragment, not for the starting duo). "Temporary oddities after event 3": no
+  event 3 is defined anywhere, so nothing gates on it. Instead, above PSY 20, each encounter end
+  starts an oddity with chance `psy_oddity_chance` (0.3), chosen in `psy_oddity_ids`, lasting
+  `psy_oddity_encounters` (3) encounters, in memory only (not saved). "Swapped icons" swaps the
+  icons of the grid's cells in pairs (first with second, ...), each with its own page state.
+  Poison above PSY 40 closes the encyclopaedia screen on opening, with a notice, reading poison
+  from the player node when the screen is not told (`poisoned`).
+- **Slick Merchant's QTE** (`qte.gd`, `qte_*` in `balance.tres`, all placeholders): the doc says
+  only that Run Away is "behind a QTE" that can fail. A marker sweeps a bar (1.2 s from end to end
+  and back), the player presses Accept once, and the press succeeds when the marker is inside a
+  zone 30 % of the bar wide at its middle; no press within 3 s fails. The 10 ETH are paid whether
+  it succeeds or not; a failure leaves the character in the encounter with its turn spent. Only a
+  player character plays it: a rival with the talent gets away unconditionally. Run Away 2 has none,
+  as its text says. Where `EncounterManager.qte_runner` is not set (checks, headless) the QTE is
+  skipped and passed.
+- **Deflection's condition**: "has not used the same action twice" is read as the user's last two
+  turns not being the same action (the same kind, and for abilities the same one; a pass is no
+  action), whatever rounds they fell in. It is `is_usable`: greyed out in the menu, left alone by
+  the automatic agent, and a no-op if used regardless, as Moral Elevation.
+- **The "Examine bonus" abilities** make a real Examine (`ExamineYield.examine`): Absorption Guard
+  and Steep In a plain one (their text gives no bonus, so 0 points; Absorption Guard keeps its
+  unconditional "acts on the user" approximation), Shadow Work one per species present, not per
+  individual, with 2 points each (placeholder), the generic effect 1 point on each target
+  (placeholder). Bystander Effect's "far more" is 5 points on the others' Examines (+50 %) and the
+  same factor on the IFP of their Talks, until the user's next turn (placeholder).
+- **The Forlorn individual.** The doc says only that a Forlorn rival is a variant, yields more
+  IFP once the ordinary page is complete, and has an exclusive ability. Read as: a stronger
+  rival (the DEN and ETH factors above, applied to a spawned member's maximums and to an
+  individual made without a map state), rolled per member rather than per group, only at spawn
+  and not for fixed groups, and never a player character. The Forlorn ability is the variant's
+  alone: an ordinary rival no longer has it, though the data lists it among the species'
+  origin abilities. A Forlorn flag survives encounters the way DEN does. The encyclopaedia's
+  Forlorn tab shows the page's completion, the ability (revealed at 15 arranged fragments) and a
+  line saying the page fills only once the ordinary page is complete; its fragments open the
+  same assembly desk.
 
 - **Info bonuses** add up as points, then multiply with talents (Reconnaissance Glide), and the IFP
   of an Examine are rounded **up** when the factor is above 1 (a penalty rounds down), so that a
@@ -221,11 +279,103 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
 - **Trick to Reveal** reveals the closest hidden chest or trap to the player after an effective
   dialogue; **Static Camouflage** draws the groups it shows at random among those on the map.
 
+- **Rivals carrying objects** (`rival_spawner.gd` `roll_objects`, `rival_member.gd`,
+  `encounter_manager.gd`). At spawn a rival rolls each object its variety may drop (`loot`, the
+  doc's "Potential Loot") with the chance `rival_object_chance` (0.5, a placeholder: the doc gives
+  no odds), once, so Examine only reveals what is already there. The objects live on the map
+  member and ride into encounters with its state (`objects`, `objects_known`), so a stolen one
+  stays stolen and a revealed one stays revealed. Examine reveals them all, by name in the log;
+  only a player character's Examine does, and it also counts when an ability makes one (Halo
+  Effect is untouched). Steal takes one at random from the target's objects (the thief does not
+  choose), costs the turn when there is none, and can fail while a Coal Vetch agent is there; the
+  object goes to the inventory through `EncounterManager.object_obtained`, as a spent one leaves
+  it through `object_consumed`. The engine reaches the inventory through one more handle,
+  `EncounterManager.inventory_view` (a copy of slug -> count), which Altruism alone reads: it
+  needs an object to be usable, destroys one (the players' most plentiful stack, ties by slug,
+  since there is no menu to pick from; a rival's first), then heals. A rival's objects are used
+  by `AutoAgent` only when a weight (Misty Secret) wins the draw: it uses its first object on
+  itself, and spends it from its own belongings, never the players' inventory. Dissolving a
+  rival drops nothing, and giving a rival an object does not make it carry it.
 - **Fleeing** takes out only the character who runs, and the rivals stay on their tile; the
   "50 % chance the rival disappears" was dropped on 2026-09-18, because from the map it looked
   exactly like the whole group being devitalised (`exploration.gd`, `_run_away`).
+- **The Coal Vetch in an encounter** (`coal_vetch_*` in `balance.tres`). The doc gives only
+  Steal's "50 % chance of failing" while an agent is present. An agent is not an individual: it
+  is a flag on the encounter, with no turn and no DEN. It can come after the player side has
+  Examined one rival twice (the old TODO's "two Examines on the same rival", also counting an
+  ability's Examine), each further Examine rolling 25 %, and on a Steal (25 %); once per
+  encounter. While it is there, a player character's Examine yields half its IFP (rounded down)
+  and Steal fails half the time.
+- **The Coal Vetch in a dungeon.** "Stays too long" is the arrivals' own turn, counted from the
+  start of the visit; the turn is the map's unit of time. An arriving agent appears on its tile, or
+  the nearest free one, and does not move the turn it arrives. It takes one step a turn along the
+  shortest path (`TileSearch.shortest_path`), across floors by staircase and not by elevator or
+  fall, sees through stealth, and respects safe areas; with no path or a rival in the way it waits.
+  Reaching the player opens no encounter (an agent is no species): it takes 20 DEN from each of the
+  duo, never below 1, and leaves. The corruption price is objects (1, then 1 more each time), taken
+  from the biggest stacks unless the caller names them; a bribe delays every arrival still to come
+  by 20 turns, not the agents already walking. It is offered next to the corruptible agent while an
+  arrival is pending. Where the doc is silent on the currency, the effect of arriving or the delay,
+  these are placeholders to change.
+- **Reading an encounter.** Individuals of one variety are told apart by a number (ravbak 1,
+  ravbak 2, player characters first), no turn-order number is written beside names, and the target lists show a rival's DEN only where the turn order does (known to the
+  encyclopaedia, PSY not above 30).
+- **Opening the encyclopaedia.** From anywhere: the I key, an entry in the map's menu and a
+  button in the encounter's corner (`TransitionManager.open_encyclopaedia`). It opens over what
+  is on screen, which pauses beneath. Its look and place in the real menus are still to do.
 - **A linked elevator moves empty**, leaving whoever stands on it behind. The doc now describes
   linked elevators, but not who rides them (`elevator.gd`, `linked`).
+
+"In the Dark", built from the one-line description in the doc:
+
+- **The mini-map** shows only the tiles in sight and the lit ones: nothing is remembered once
+  out of sight, since the full map would give away what the darkness hides.
+- **"Sight limited to one tile"** is the player's tile and its four neighbours on the same
+  floor (`dark_sight_range`, 1, Manhattan). A lit tile is seen from anywhere.
+- **"Heard"** is a rival within 4 tiles (`dark_hearing_range`, a placeholder; a floor of
+  difference counts as 2 tiles) that is not seen. The cue is a message, "You hear something
+  moving to the north", posted when a rival becomes audible and not repeated while it stays so.
+  The compass is the dungeon's (north is -z), not the player's facing.
+- **"Revealing them for 2 moves"**: Meditate shows every rival on the map, wherever it is,
+  for the next 2 moves (a turn, as everywhere: a step or a quarter turn). Meditating again
+  restarts the count. A refused Meditate (poison above 40) reveals nothing.
+- **A hidden rival still plays**, chases and starts encounters; walking into one unseen is an
+  encounter like any other.
+- **A lit area** stays lit for the rest of the visit, in a dark dungeon of either kind.
+- **Afflictions in encounters** (`EncounterManager._disarrayed` and `_tick_afflictions`,
+  `affliction_poison_round_interval`). The doc says an active disarray carries into the encounter,
+  "each player action counting as a movement" with a 35 % or 100 % chance of being "a different
+  one than chosen". Read as: every action a character takes (a pass and a teammate's refusal
+  excepted) uses up one move of the disarray, shared by the duo as it is on the map; a deflected
+  action is swapped for an action of another KIND, drawn at random among those possible then:
+  Use Ability, Talk, Examine and Meditate for a player character (a random usable ability, never
+  one that takes its user away, and a random legal target), Use Ability and Meditate for a rival.
+  Never an object (the engine knows no inventory), Flee or Steal. With nothing else possible the
+  action stands and the move is spent. The log says who stumbled. A rival carrying a disarray of
+  its own, which the doc does not mention, is handled the same way.
+  Poison takes its DEN once per round, after the last turn, from everyone who holds it, the
+  whole duo on the player side as on the map, and a round uses up one turn of it (one tick every
+  `affliction_poison_round_interval` rounds, a placeholder of 1). It can dissolve a side and end
+  the encounter at once. An encounter that ends within its first round never ticks.
+  The afflictions enter as the object the map holds (`EncounterIndividual.affliction`), the
+  player's read off the `player` node and a group's handed to each member through
+  `RivalBehavior.encounter_states`, so what the encounter uses up is used up on the map and
+  nothing needs carrying back. Poison that runs out mid-encounter lifts the PSY rung 4 refusal.
+The exploration HUD's ability stack and notices (`exploration_ability_stack.gd`,
+`encyclopaedia_notices.gd`), where the doc's layout was not available to read:
+
+- **The stack** replaces the one-entry-per-ability lines of the action menu with one "Abilities"
+  entry. Every known ability is listed, a spent one greyed rather than hidden (the doc's rule for
+  unusable encounter actions, extended). An ability is usable if unspent this visit and no Static
+  Camouflage watch runs. A spent ability's submenu opens with USE greyed and the cursor on CANCEL;
+  forcing USE posts the reason. USE closes the whole stack, CANCEL goes back to it. Keys: the
+  action menu's (Tab, Shift+Tab, Space/Enter), Backspace or Escape to go back. Poison does not
+  forbid abilities, only Meditate and objects (PSY rung 4).
+- **The notices** are one banner line per event, queued so that several in one frame show one
+  after another, and never cutting a dungeon message short. Fragments formed (every 3 IFP) stand
+  for "a page progressing" instead of every IFP; an ability revealed is announced by name; a
+  main page assembled says its Forlorn page opens (that is when it does); a Forlorn page assembled
+  is announced.
 
 The encyclopaedia, built on 2026-10-22 from the "Encyclopaedia" page, which leaves these open:
 
@@ -282,13 +432,29 @@ The encyclopaedia, built on 2026-10-22 from the "Encyclopaedia" page, which leav
   Selecting is separate from moving: Accept picks up (the grid shows), arrows move, Accept or
   Cancel puts down; Backspace sends a lone fragment back. A refused move shakes the fragment.
   Fragments in the new area are in a fixed shuffled order. Key repeat: 0.28 s then every 0.1 s.
-  The Forlorn tab cannot open the desk yet.
+  The Forlorn tab opens the desk on the Forlorn page.
 - **The screens.** Pages are ordered by species identifier in a grid (6 x 6 for 36 species);
   the doc gives no order.
 
 One is waiting on play rather than on the doc: **how long a level-wide pursuit lasts**
 (`rival_behavior.gd`, `level_pursuit_turns`) has never been tried in game, and goes into the
 doc's "Rivals" page only once it has been.
+
+## Interface, to tidy up
+
+Seen testing in a window (2026-12-03); none blocks a mechanic.
+
+- **The encounter's lists stretch across the whole width** (abilities, objects, targets) and run
+  under the log. (`encounter_menu_panel.gd`)
+- **The open log covers the right edge of the action bar**, most with the sixth action a talent
+  adds. (`encounter.tscn`)
+- **Some log lines still read as drafts**: effects announced "[to come]", and Misty Secret's
+  restriction ("anything but Examine, anything but Objects"). (`translations/*.po`,
+  `encounter_context.gd`)
+- **The ability stack's layout** is a reading of its own, to be compared with Notion; the final
+  look is art. (`exploration_ability_stack_view.gd`)
+- **The encyclopaedia's way in** (the I key, the map menu's entry, the encounter's corner button)
+  is functional only: its place in the real menus is still to be designed.
 
 ## Cosmetic
 

@@ -124,6 +124,17 @@ More pieces let the other abilities say what the doc says:
   other modifiers; Priming, Catatonia), plus the points an ability puts on one Examine (Halo
   Effect, through `ctx.examines`, carried out by the manager when the effect is over), turned into
   a factor by `examine_yield.gd` and multiplied by its talents' `modify_examine_info`.
+- **A QTE behind Slick Merchant's Run Away.** `qte.gd` holds the pure rules (a marker sweeping a
+  bar, a zone, a press and a time limit, figures in `balance.tres`); `_resolve_flee` asks
+  `EncounterManager.qte_runner` for a verdict when the bearer's talent says `flee_needs_qte` and
+  the bearer is a player character. The runner is a bridge, like `object_provider`: the encounter
+  screen sets one that shows `encounter_qte_overlay.gd`, and where it is invalid, as in every
+  check, the QTE is skipped and passed.
+- **The Coal Vetch in an encounter.** Not an individual: `EncounterManager.coal_vetch_present`, a
+  flag with no turn and no DEN, set by `agent_appeared` when repeated Examines of one rival (or
+  Steal's risk) call an agent. It lives on its own dice (`_vetch_rng`), so an encounter replays
+  the same whether an agent could come or not. While it is there, a player character's Examine
+  yields less and Steal can fail.
 
 `EncounterContext` sits at `gdlintrc`'s ceiling on public methods, so these are static helpers
 in `effects/` (`action_weights.gd`, `next_turn_modifiers.gd`, `one_off_rules.gd`) rather than
@@ -171,6 +182,14 @@ Two details that are easy to get wrong:
   Walls and holes are currently DERIVED from the floor grid rather than declared, which is
   authoring debt recorded in `dungeon_layout.gd`.
 
+**The Coal Vetch in a dungeon** is `coal_vetch.gd`, held by the exploration scene when the
+dungeon lists arrivals (`DungeonConfig.coal_vetch_arrivals`, each a tile and a turn). On a turn
+it brings an agent (`coal_vetch_agent.gd`, a `RivalBehavior` that decides differently) in; the
+agent registers as a rival, so it occupies a tile and takes its turn, but `DungeonManager.rivals()`
+leaves it out (`agents()` has them) and meeting it emits `agent_caught_player` instead of opening
+an encounter. Its path is `TileSearch.shortest_path`, across floors by staircase. The corruptible
+agent is a mechanism (`mechanisms/corruptible_agent.gd`) that asks the director to `pay`.
+
 Drawing is separate: `DungeonRenderer` turns the grid into meshes and reads the dungeon only
 through its public API, so anything the drawing needs, the model has to name.
 
@@ -184,14 +203,23 @@ one, which is what hand-built scenarios rely on.
 **Going in**, exploration hands the encounter every member with its current state, so damage
 taken on the map — a fall — is still there. **Coming back**, the encounter hands exploration
 a report, one entry per member (`EncounterManager.rival_report`), and the group takes it:
-dissolved members are gone, the others keep the DEN and ETH they came out with.
+dissolved members are gone, the others keep the DEN and ETH they came out with. A member can be
+its species' **Forlorn** variant (`RivalMember.forlorn`, rolled by `RivalSpawner`): the flag rides
+in the member's state, becomes `EncounterIndividual.is_forlorn` (larger DEN and ETH, and the
+species' Forlorn ability, which an ordinary rival lacks), and is what `ifp_earned` announces.
 
 **The encounter reaches the dungeon through narrow handles, never a reference to it.**
 `EncounterManager.map_reveal` is a callable handed in the way `object_provider` is, set by
 `TransitionManager.open_encounter`; Trick to Reveal calls it after an effective dialogue, and
 exploration answers by revealing the closest hidden chest or trap. The other direction is
 Static Camouflage: `DungeonManager.scouting` (`scouting.gd`) shows 2 to 4 of the map's groups
-one at a time and swaps the exploration menu for "take this group on" / "keep waiting".
+one at a time and swaps the exploration menu for "take this group on" / "keep waiting"; a group
+holding a Forlorn member is likelier to be among those shown, and is shown as such.
+
+What the player can see lives in `DungeonManager.sight` (`dungeon_sight.gd`), a model with no
+drawing of its own: darkness (the config flag, or PSY above 40), lit areas, which rivals are
+seen or heard, and Meditate's two-move reveal. `advance_turn` ends by asking it to hide or show
+the rivals (`refresh_sight`) and post the cue for a newly audible one.
 
 An encounter no longer ends only when a side is dissolved. An individual can **leave**:
 `EncounterManager.withdraw` takes it out of its side and of the turn order, so no targeting

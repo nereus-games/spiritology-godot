@@ -21,6 +21,8 @@ signal finished(result: StringName, rivals: Array)
 ## Preloaded rather than named: see that script's header.
 const TimelineEntry := preload("res://scripts/ui/encounter_timeline_entry.gd")
 const MenuPanel := preload("res://scripts/ui/encounter_menu_panel.gd")
+const QteOverlay := preload("res://scripts/ui/encounter_qte_overlay.gd")
+const Qte := preload("res://scripts/encounter/qte.gd")
 
 ## Width of the docked log in the debug view.
 const DEBUG_LOG_WIDTH := 380.0
@@ -101,6 +103,7 @@ func begin(
 	seed: int = -1
 ) -> void:
 	player_poisoned = _read_player_poison()
+	player_affliction = _read_player_affliction()
 	var pf: Array = []
 	for i in player_ids.size():
 		var f := EncounterManager.make_individual(StringName(player_ids[i]), true)
@@ -110,16 +113,19 @@ func begin(
 			# MAIN, which should not happen.
 			var slot := GameSession.PartySlot.TEAMMATE if i == 1 else GameSession.PartySlot.MAIN
 			f.load_persistent_state(GameSession.get_den(slot), GameSession.get_eth(slot))
+			f.affliction = player_affliction
 			_player_slots.append({"individual": f, "slot": slot})
 	var rf: Array = []
 	for i in rival_ids.size():
-		var f := EncounterManager.make_individual(StringName(rival_ids[i]), false)
+		var state: Dictionary = rival_states[i] if i < rival_states.size() else {}
+		var f := EncounterManager.make_individual(
+			StringName(rival_ids[i]), false, bool(state.get("forlorn", false))
+		)
 		if f == null:
 			continue
 		# Map state: the MAXIMUM is a level design setting (the doc's magnitudes are in
 		# GameSession.RIVAL_DEN_*), while the current value carries over damage already
 		# taken while exploring. Set the max FIRST — the carry-over clamps to it.
-		var state: Dictionary = rival_states[i] if i < rival_states.size() else {}
 		var map_max: int = int(state.get("max_den", 0))
 		if map_max > 0:
 			f.max_den = map_max
@@ -129,20 +135,31 @@ func begin(
 			f.max_eth = map_max_eth
 			f.eth = map_max_eth
 		f.talk_chance_malus = float(state.get("talk_malus", 0.0))
+		f.affliction = state.get("affliction", null)
+		for object_id in state.get("objects", []):
+			f.carried_objects.append(StringName(object_id))
+		f.objects_known = bool(state.get("objects_known", false))
 		var map_den: int = int(state.get("den", 0))
 		if map_den > 0:
 			f.load_persistent_state(map_den, int(state.get("eth", f.eth)))
 		rf.append(f)
 
+	_manager.turn_started.connect(_on_turn_started)
 	_manager.turn_taken.connect(_on_turn_taken)
 	_manager.reaction_noted.connect(_on_reaction_noted)
+	_manager.affliction_noted.connect(_on_affliction_noted)
 	_manager.ended.connect(_on_ended)
 	_manager.departed.connect(_on_departed)
 	_manager.ifp_earned.connect(_on_ifp_earned)
 	_manager.object_consumed.connect(_on_object_consumed)
+	_manager.object_obtained.connect(_on_object_obtained)
 	# The manager knows no autoloads, so it is handed a way to resolve object slugs.
 	_manager.object_provider = func(id: StringName) -> ObjectData: return GameData.object(id)
 	_manager.map_reveal = map_reveal  # [bridges]
+	_manager.qte_runner = _play_qte  # [bridges]
+	# What the session holds, for the abilities that pay with an object (Altruism): a copy, so
+	# nothing in the encounter can change the inventory other than through object_consumed.
+	_manager.inventory_view = func() -> Dictionary: return GameSession.inventory.duplicate()
 	# A negative `seed` means an ordinary encounter, with the turn order drawn at random.
 	# Fixing it makes the whole encounter reproducible, which is what the screenshot scene
 	# needs for one version to be comparable with the next.
@@ -158,6 +175,13 @@ func begin(
 
 	_log_button.pressed.connect(_toggle_log)
 	_log_button.text = tr("UI_ENCOUNTER_LOG")
+	var encyclopaedia := Button.new()
+	encyclopaedia.name = "EncyclopaediaButton"
+	encyclopaedia.flat = true
+	encyclopaedia.focus_mode = Control.FOCUS_NONE
+	encyclopaedia.text = tr("UI_ACTION_ENCYCLOPAEDIA").to_upper()
+	encyclopaedia.pressed.connect(func(): TransitionManager.open_encyclopaedia())
+	_log_button.get_parent().add_child(encyclopaedia)
 	# MENU will open the encounter pause — Monstropaedia, Settings, Leave The Gloom. None of
 	# those screens exists, and the button is HIDDEN until they do. It used to jump straight to
 	# the scenario picker, but an encounter is only ever left for exploration; the picker is
@@ -239,7 +263,7 @@ func _refresh_timeline() -> void:
 			_knows(individual),
 			individual == _acting_individual,
 			individual.active_weakness(position),
-			(i + 1) if _debug_view else 0,
+			_debug_view,
 			_hides_den(individual)
 		)
 	if reordered:
@@ -268,6 +292,25 @@ func _hides_den(individual: EncounterIndividual) -> bool:
 ## PSY rung 4: is the player poisoned, read from the exploration actor the encounter opened
 ## from. Set directly by tests, which have no exploration behind them.
 var player_poisoned := false
+
+## The duo's afflictions, the very object the exploration actor holds, so that what the encounter
+## uses up of them is used up on the map too. Null with no exploration behind the encounter.
+var player_affliction = null
+
+
+func _read_player_affliction():
+	var pl := get_tree().get_first_node_in_group("player")
+	var aff = pl.get("affliction") if pl != null else null
+	return aff if aff != null and aff.is_afflicted() else null
+
+
+## An affliction acted: a line under the turn, and the poison flag follows the poison itself, so
+## that the PSY rung 4 refusal ends with it.
+func _on_affliction_noted(_individual: EncounterIndividual, line: String) -> void:
+	_append("    [color=#b9b9c4]%s[/color]" % line)
+	if player_affliction != null:
+		player_poisoned = player_affliction.has_poison()
+	_refresh_timeline()
 
 
 func _read_player_poison() -> bool:
@@ -634,21 +677,13 @@ func _show_targets(title: String, targets: Array, make_action: Callable, on_back
 	_menu.focus_first_option()
 
 
-## A target as the lists show it: its name and DEN. In the debug view, prefixed with its
-## turn-order NUMBER — with no sprites yet the portraits are blank, and this is the only way to
-## tell two targets of the same variety apart ("draka, draka"). Dropped outside debug: the
-## artwork will do the job.
+## A target as the lists show it: its name, which a number tells from its namesakes, and its DEN
+## where the turn order shows it too (a rival in the encyclopaedia, PSY not above rung 3).
 func _target_label(target: EncounterIndividual) -> String:
-	var label := "%s — DEN %d/%d" % [target.display_name(), target.den, target.max_den]
-	if _debug_view:
-		label = "%d · %s" % [_turn_number(target), label]
+	var label := target.display_name()
+	if _knows(target) and not _hides_den(target):
+		label += " — DEN %d/%d" % [target.den, target.max_den]
 	return label
-
-
-## An individual's 1-based place in the turn order — the number the debug view shows.
-func _turn_number(individual: EncounterIndividual) -> int:
-	var order: Array = _manager.timeline.order if _manager.timeline else []
-	return order.find(individual) + 1
 
 
 ## Brightens the aimed-at rival's artwork and dims the rest.
@@ -672,6 +707,13 @@ func _clear_highlight() -> void:
 				art.modulate = Color(1, 1, 1)
 
 
+## Slick Merchant's Run Away: puts the QTE on screen and waits for it. See `qte.gd`.
+func _play_qte(individual: EncounterIndividual) -> bool:
+	var overlay := QteOverlay.new()
+	$Root.add_child(overlay)
+	return await overlay.play(Qte.from_balance(), individual.display_name())
+
+
 func _submit(action: EncounterAction) -> void:
 	_close_menu()
 	_agent.submit(action)
@@ -686,6 +728,7 @@ func _on_turn_taken(
 	_append("[b]%s[/b] — %s" % [individual.display_name(), _action_verb(individual, action)])
 	for l in lines:
 		_append("    [color=#b9b9c4]%s[/color]" % l)
+	_flush_gains()
 	# DEN, ETH, dissolutions and reordering may all have moved.
 	_refresh_timeline()
 	_update_turn_label()
@@ -733,6 +776,11 @@ func _action_verb(individual: EncounterIndividual, action: EncounterAction) -> S
 			return tr("UI_ENCOUNTER_ACTION_PASS")
 
 
+## Set between a turn's start and its header in the log: gains wait in [member _held_gains].
+var _turn_pending := false
+var _held_gains: Array[String] = []
+
+
 ## The manager announces IFP; this is where they reach the encyclopaedia, with the
 ## restrictions [method GameSession.award_ifp] already enforces.
 func _on_ifp_earned(
@@ -749,12 +797,33 @@ func _on_ifp_earned(
 		var sp: SpeciesData = GameData.species(species_id)
 		var sp_name := tr(sp.name_key()) if sp else String(species_id)
 		var gain := tr("LOG_LINE_IFP") % [gained, sp_name]
-		_append("    [color=#c9b060][i]%s[/i][/color]" % gain)
+		var line := "    [color=#c9b060][i]%s[/i][/color]" % gain
+		if _turn_pending:
+			_held_gains.append(line)
+		else:
+			_append(line)
+
+
+func _on_turn_started(_individual: EncounterIndividual) -> void:
+	_turn_pending = true
+
+
+## The IFP earned while a turn was being resolved, now that its header is in the log.
+func _flush_gains() -> void:
+	_turn_pending = false
+	for line in _held_gains:
+		_append(line)
+	_held_gains.clear()
 
 
 ## "Objects are all consumable items (removed from inventory after use)".
 func _on_object_consumed(object_id: StringName) -> void:
 	GameSession.remove_object(object_id)
+
+
+## Steal: the object taken from a rival goes into the inventory.
+func _on_object_obtained(object_id: StringName) -> void:
+	GameSession.add_object(object_id)
 
 
 ## Someone left before the end: the turn order and the artwork no longer show them.
@@ -763,6 +832,7 @@ func _on_departed(_individual: EncounterIndividual, _reason: StringName) -> void
 
 
 func _on_ended(result: StringName) -> void:
+	_flush_gains()
 	_result = result
 	# Read now: the manager releases its individuals' cross references right after this signal,
 	# and exploration only gets the report once the player has closed the screen.

@@ -144,6 +144,18 @@ static func build(id: StringName, dm) -> Vector3i:
 			return _abilities(dm)
 		&"rivals":
 			return _rivals(dm)
+		&"dark":
+			return _dark(dm)
+		&"psy_mid":
+			return _psy_mid(dm)
+		&"psy_high":
+			return _psy_high(dm)
+		&"afflictions":
+			return _afflictions(dm)
+		&"forlorn_objects":
+			return _forlorn_objects(dm)
+		&"coal_vetch":
+			return _coal_vetch(dm)
 	# Silently falling back to another scenario made an unknown id look like it "worked" for a
 	# while. Something is still built, so the game does not crash, but it is said out loud — and
 	# the checks fail on a reported error.
@@ -154,6 +166,18 @@ static func build(id: StringName, dm) -> Vector3i:
 # --------------------------------------------------------------------------
 # Building helpers
 # --------------------------------------------------------------------------
+
+## The balance figures a scenario forced, with the value each had before: put back by
+## [method _reset_session], so that one scenario's odds never leak into the next.
+static var _balance_originals: Dictionary = {}
+
+
+## Forces a figure of `balance.tres` for the scenario being built (in memory only).
+static func _override_balance(property: StringName, value) -> void:
+	var balance := BalanceData.current()
+	if not _balance_originals.has(property):
+		_balance_originals[property] = balance.get(property)
+	balance.set(property, value)
 
 
 ## A copy of `config` whose every rival is of `species`: the draw has only that variety, and the
@@ -170,6 +194,10 @@ static func _config_forced_to(config: DungeonConfig, species: StringName) -> Dun
 
 
 static func _reset_session() -> void:
+	for property in _balance_originals:
+		BalanceData.current().set(property, _balance_originals[property])
+	_balance_originals.clear()
+	GameSession.psy_score = 0
 	GameSession.inventory.clear()
 	GameSession.used_exploration_abilities.clear()
 	GameSession.begin_dungeon_visit()
@@ -566,3 +594,90 @@ static func _rivals(dm) -> Vector3i:
 	_place(dm, Chest, Vector3i(0, 0, 12))
 	_place(dm, Trap, Vector3i(8, 0, 12), {"kind": Trap.Kind.POISON})
 	return Vector3i(4, 0, 0)
+
+
+## "In the Dark": a dungeon flagged dark (`data/dungeons/dev_dark.tres`), PSY left at 0. Sight is
+## one tile, rivals out of sight are hidden and announced by a message when they come within
+## earshot, and Meditate shows them for 2 moves.
+static func _dark(dm) -> Vector3i:
+	_floor_rect(dm, 0, 0, 5, 13)
+	for pillar in [Vector3i(1, 0, 4), Vector3i(3, 0, 7)]:
+		dm.layout.remove_floor(pillar)
+	_spawn_rival(dm, &"ravbak", Vector3i(2, 0, 8))
+	_spawn_rival(dm, &"kalilk", Vector3i(4, 0, 12))
+	GameSession.add_object(&"smoke_bomb", 2)
+	return Vector3i(2, 0, 0)
+
+
+## PSY 35: the rungs above 10, 20 and 30 in one room (the rival dungeon, `dev_rivals`). Flight
+## lands you off with the group facing you and its Talk chance lowered; the density of a rival is
+## hidden in the turn order; after an encounter an oddity may begin (swapped icons in the
+## encyclopaedia); fragments are likelier to be lost on the assembly desk and one more wrong one
+## comes with each batch. The dungeon is NOT dark yet: that is above 40.
+static func _psy_mid(dm) -> Vector3i:
+	var start := _rivals(dm)
+	GameSession.psy_score = 35
+	return start
+
+
+## PSY 45: everything above 40. The dungeon is dark, a poisoned player cannot Meditate or use
+## objects (tea drop first), rivals have no cooldown turn on the map, the encyclopaedia is closed
+## while poisoned, and the teammate refuses the first action of the first encounter, then one
+## action in five.
+static func _psy_high(dm) -> Vector3i:
+	_floor_rect(dm, 0, 0, 5, 12)
+	_place(dm, Trap, Vector3i(2, 0, 2), {"kind": Trap.Kind.POISON, "revealed": true})
+	_spawn_rival(dm, &"ravbak", Vector3i(2, 0, 9))
+	_spawn_rival(dm, &"kalilk", Vector3i(0, 0, 11))
+	GameSession.add_object(&"tea_drop", 2)
+	GameSession.add_object(&"smoke_bomb", 2)
+	GameSession.psy_score = 45
+	return Vector3i(2, 0, 0)
+
+
+## Afflictions that reach the encounter. A revealed disarray trap, then a revealed poison trap,
+## then a rival right behind them, so that the poison has not run out when the encounter opens.
+## Poison ticks once a round and can
+## end the encounter; disarray turns some of your actions into another kind. A tea drop cures
+## the poison, on the map or in the encounter.
+static func _afflictions(dm) -> Vector3i:
+	_floor_rect(dm, 0, 0, 3, 7)
+	_place(
+		dm,
+		Trap,
+		Vector3i(1, 0, 1),
+		{"kind": Trap.Kind.DISARRAY, "revealed": true, "disarray_min": 8, "disarray_max": 10}
+	)
+	_place(dm, Trap, Vector3i(1, 0, 2), {"kind": Trap.Kind.POISON, "revealed": true})
+	_spawn_rival(dm, &"ravbak", Vector3i(1, 0, 4))
+	GameSession.add_object(&"tea_drop", 1)
+	return Vector3i(1, 0, 0)
+
+
+## Forlorn rivals, and rivals carrying objects. The odds are forced to 100 % for this scenario
+## (`forlorn_chance`, `rival_object_chance`), so every group on the map is Forlorn and carries
+## what its species can. Examine to read the objects, Steal (a granop teammate) to take one,
+## Altruism to destroy one; Static Camouflage shows the groups, Forlorn ones marked.
+static func _forlorn_objects(dm) -> Vector3i:
+	_override_balance(&"forlorn_chance", 1.0)
+	_override_balance(&"rival_object_chance", 1.0)
+	_floor_rect(dm, 0, 0, 9, 13)
+	for pillar in [Vector3i(2, 0, 4), Vector3i(6, 0, 4), Vector3i(4, 0, 9)]:
+		dm.layout.remove_floor(pillar)
+	AbilityCatalog.dev_granted = [&"static_camouflage"]
+	GameSession.add_object(&"smoke_bomb", 3)
+	GameSession.add_object(&"spade", 2)
+	GameSession.add_object(&"tea_drop", 2)
+	return Vector3i(4, 0, 0)
+
+
+## The Coal Vetch in a dungeon (`dev_coal_vetch`): a corridor 20 tiles long. An agent arrives at
+## the far end on turn 8, another on turn 20, and each walks the shortest path to you; reaching
+## you costs 20 DEN each. The corruptible agent stands at the side of the corridor: face it to
+## pay objects and delay the agents still to come, the price rising by one each time.
+static func _coal_vetch(dm) -> Vector3i:
+	_floor_rect(dm, 0, 0, 3, 20)
+	GameSession.add_object(&"spade", 3)
+	GameSession.add_object(&"tea_drop", 3)
+	GameSession.add_object(&"rune_stone", 3)
+	return Vector3i(1, 0, 0)

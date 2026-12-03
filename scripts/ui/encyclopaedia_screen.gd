@@ -26,6 +26,11 @@ signal closed
 ## the species the encyclopaedia last gained information on.
 var start_species: StringName = &""
 
+## Whether the player is poisoned. Left unset, it is read from the exploration actor, if there is
+## one; set directly by tests and by any owner that knows better. Above PSY 40 a poisoned player
+## cannot open the encyclopaedia ([method GameSession.psy_forbids_while_poisoned]).
+var poisoned: bool = false
+
 var _grid: Control
 var _page: Control
 var _body: Control
@@ -65,7 +70,32 @@ func _ready() -> void:
 	_hint.add_theme_color_override("font_color", Color(0.55, 0.58, 0.65))
 	column.add_child(_hint)
 
-	_show_grid()
+	if not poisoned:
+		poisoned = _read_player_poison()
+	if is_forbidden():
+		_show_refusal()
+	else:
+		_show_grid()
+
+
+## True when the PSY ladder keeps this view shut right now.
+func is_forbidden() -> bool:
+	return GameSession.psy_forbids_while_poisoned(poisoned)
+
+
+func _read_player_poison() -> bool:
+	var pl := get_tree().get_first_node_in_group("player")
+	var aff = pl.get("affliction") if pl != null else null
+	return aff != null and aff.has_poison()
+
+
+func _show_refusal() -> void:
+	var warning := Label.new()
+	warning.text = tr("UI_PSY_POISON_FORBIDS_VIEW")
+	warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	warning.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_body.add_child(warning)
+	_hint.text = tr("UI_ENCYCLOPAEDIA_HINT_REFUSED")
 
 
 ## Species in display order: by identifier, a placeholder until the doc orders the pages.
@@ -97,9 +127,9 @@ func _show_page(species_id: StringName) -> void:
 	_show_page_hint()
 
 
-## Whether the page on show has fragments to assemble. The Forlorn tab is a placeholder.
+## Whether the page on show (the tab on show) has fragments to assemble.
 func _can_assemble() -> bool:
-	return _page != null and not _page.forlorn_tab and Source.can_assemble(start_species)
+	return _page != null and Source.can_assemble(start_species, _page.forlorn_tab)
 
 
 ## Puts the assembly desk of the page on show over the screen. It is the same scene that anything
@@ -108,14 +138,18 @@ func _can_assemble() -> bool:
 func _open_assembly() -> void:
 	_assembly = ASSEMBLY_SCENE.instantiate()
 	_assembly.species_id = start_species
+	_assembly.forlorn = _page.forlorn_tab
 	_assembly.closed.connect(_close_assembly)
 	add_child(_assembly)
 
 
 func _close_assembly() -> void:
+	var on_forlorn_tab: bool = _assembly.forlorn
 	_assembly.queue_free()
 	_assembly = null
 	_show_page(start_species)
+	_page.set_forlorn_tab(on_forlorn_tab)
+	_show_page_hint()
 
 
 func _show_page_hint() -> void:

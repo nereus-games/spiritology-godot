@@ -27,6 +27,10 @@ extends Resource
 ## Scripted rivals and special factions present here, such as The Coal Vetch.
 @export var special_rivals: Array[StringName] = []
 
+## Is this dungeon dark? Sight is then limited and rivals are heard rather than seen; see
+## [DungeonSight]. A PSY above the fourth rung makes any dungeon dark, whatever this says.
+@export var dark := false
+
 ## Ambient music, loaded with the rest of the dungeon's assets.
 @export_file("*.ogg", "*.wav") var ambient_music: String = ""
 
@@ -71,6 +75,18 @@ extends Resource
 ## Groups whose composition AND position level design sets outside the spawn system — a tutorial
 ## rival, a boss. Each appears once, on its own [member RivalGroupData.tile], on first entry.
 @export var fixed_groups: Array[RivalGroupData] = []
+
+@export_group("Coal Vetch")
+
+## Agents of the Coal Vetch who arrive if the player stays too long: each one at its own arrival
+## point on its own turn of the visit, and then on the shortest path to the player. Empty means
+## the Coal Vetch never comes to this dungeon.
+@export var coal_vetch_arrivals: Array[CoalVetchArrival] = []
+
+## Whether one agent can be corrupted: standing on [member corruptible_agent_tile], it delays every
+## agent still to arrive, for a price in objects that rises each time.
+@export var has_corruptible_agent: bool = false
+@export var corruptible_agent_tile: Vector3i = Vector3i.ZERO
 
 
 ## Every variety a rival group can be made of here — random, special or fixed. What has to be

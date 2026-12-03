@@ -18,10 +18,9 @@
 ## Varieties of a random group are weighted by their rarity in the dungeon: rare 1, normal and
 ## common by [BalanceData].
 ##
-## ## TODO(forlorn): about 1 % of spawned rivals should be Forlorn, with the doc's table of
-## bonuses. That needs the Forlorn individual (roadmap, section 4): a variant of a species on
-## [RivalMember] and in the encounter. The roll belongs in [method spawn_group], once a member can
-## carry the flag.
+## Forlorn: each member of a composed group (drawn or picked from a special composition, not a
+## fixed group) is its species' Forlorn variant with the chance [member BalanceData.forlorn_chance],
+## about 1 %, rolled once as the group is composed ([method roll_forlorn]).
 ##
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
@@ -175,12 +174,26 @@ func roll_composition() -> Array:
 	var can_draw := not config.possible_species.is_empty() and config.group_size_max > 0
 	var can_pick := not config.special_compositions.is_empty()
 	var draw := can_draw and (not can_pick or rng.randf() < config.random_composition_chance)
+	var members: Array = []
 	if draw:
-		return _draw_members()
-	if can_pick:
+		members = _draw_members()
+	elif can_pick:
 		var index := rng.randi_range(0, config.special_compositions.size() - 1)
-		return _members_of(config.special_compositions[index])
-	return []
+		members = _members_of(config.special_compositions[index])
+	roll_forlorn(members)
+	return members
+
+
+## Makes each of `members` Forlorn with the chance [member BalanceData.forlorn_chance]. Returns
+## how many became so.
+func roll_forlorn(members: Array) -> int:
+	var chance := BalanceData.current().forlorn_chance
+	var made := 0
+	for m in members:
+		if rng.randf() < chance:
+			m.make_forlorn()
+			made += 1
+	return made
 
 
 ## The weight of a variety in a random draw: its rarity here, rare 1, normal and common from
@@ -213,7 +226,9 @@ func _draw_members() -> Array:
 		var species := _draw_species()
 		var max_den := rng.randi_range(config.member_max_den_min, config.member_max_den_max)
 		var max_eth := rng.randi_range(config.member_max_eth_min, config.member_max_eth_max)
-		members.append(RivalMember.new(species, max_den, max_eth))
+		var member := RivalMember.new(species, max_den, max_eth)
+		member.objects = roll_objects(species)
+		members.append(member)
 	return members
 
 
@@ -223,8 +238,26 @@ func _members_of(group: RivalGroupData) -> Array:
 		return members
 	for m in group.members:
 		if m != null:
-			members.append(RivalMember.new(m.species_id, m.max_den, m.max_eth))
+			var member := RivalMember.new(m.species_id, m.max_den, m.max_eth)
+			member.objects = roll_objects(m.species_id)
+			members.append(member)
 	return members
+
+
+## The objects a new rival of this variety carries: each one the variety may drop (`loot` in its
+## data) with the chance [member BalanceData.rival_object_chance]. Rolled once, here, so what a
+## rival carries is fixed from its first appearance and an Examine only reveals it.
+func roll_objects(species: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	var path := "res://data/species/%s.tres" % species
+	if not ResourceLoader.exists(path):
+		return out
+	var data: SpeciesData = load(path)
+	var chance := BalanceData.current().rival_object_chance
+	for id in data.loot:
+		if rng.randf() < chance:
+			out.append(id)
+	return out
 
 
 ## Puts a group of `members` on `tile`. It registers itself with the dungeon once in the tree.

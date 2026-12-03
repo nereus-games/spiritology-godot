@@ -48,6 +48,7 @@ func _run_all() -> void:
 	await _check_voluntary_step()
 	await _check_ledge()
 	await _check_bridge()
+	await _check_leaving_sideways()
 	await _check_disarray()
 	await _check_emerge_occupied()
 	await _check_emerge_mechanism()
@@ -334,6 +335,56 @@ func _check_bridge() -> void:
 	await scene._fall_off_bridge(player)
 	_check(player.tile == EMERGE, "off a plank over the water from two storeys up: the emerge tile")
 	_check(_den() == _after_fall(2), "...with the 10 DEN of a 2-storey fall (%s)" % [_den()])
+	await _teardown(ctx)
+
+
+## Completes the balance test on the plank at `PLANK`, heading `dir`.
+func _cross(ctx: Dictionary, dir: Vector3i) -> void:
+	var scene = ctx.scene
+	var bridge = null
+	for m in ctx.dm.mechanisms_at(PLANK):
+		if m.has_method("is_engaged"):
+			bridge = m
+	ctx.player.teleport_to(PLANK)
+	bridge.engage(dir, false)
+	scene._begin_bridge_tile(bridge, ctx.player)
+	bridge._engaged = false  # as `advance` leaves it, or the live scene drives it again
+	await scene._advance_bridge_tile(ctx.player)
+	for i in 120:
+		if ctx.player.is_at_rest():
+			break
+		await get_tree().process_frame
+
+
+## A plank boarded from its side leads the balance test off it: never into the water or into
+## whatever else is there as if it were ground.
+func _check_leaving_sideways() -> void:
+	var ctx := await _setup()
+	var dm = ctx.dm
+	var wet := Vector3i.ZERO
+	for d in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]:
+		if dm.layout.is_open_water(PLANK + d):
+			wet = d
+	_check(wet != Vector3i.ZERO, "(fixture) the plank has water beside it")
+	await _cross(ctx, wet)
+	_check(
+		ctx.player.tile == EMERGE,
+		"crossing off the side of a plank is a fall into the water (%s)" % ctx.player.tile
+	)
+	_check(not ctx.player.input_locked, "...with the controls free again")
+	await _teardown(ctx)
+	ctx = await _setup()
+	dm = ctx.dm
+	var solid: Vector3i = PLANK + wet
+	dm.layout._water.erase(solid)
+	dm.layout.declare_wall(solid)
+	var turns: int = dm.turn_count
+	await _cross(ctx, wet)
+	_check(
+		ctx.player.tile == PLANK,
+		"...and against a wall it stops on the plank (%s)" % ctx.player.tile
+	)
+	_check(dm.turn_count == turns + 1, "...the turn spent")
 	await _teardown(ctx)
 
 

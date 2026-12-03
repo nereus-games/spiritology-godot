@@ -336,21 +336,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				_remove_selected(false)
 				get_viewport().set_input_as_handled()
 		_:
-			var index := _floor_key(event)
+			var index := Util.floor_key(event)
 			if index >= 0 and index < model.floors.size() and not ctrl:
 				set_floor(model.floors[index])
 				get_viewport().set_input_as_handled()
-
-
-## 0 to 8 for the number keys 1 to 9, -1 for any other. By the key's position, not by what it
-## types: the unshifted top row of a French keyboard types symbols.
-static func _floor_key(event: InputEventKey) -> int:
-	var code: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
-	if code >= KEY_1 and code <= KEY_9:
-		return code - KEY_1
-	if code >= KEY_KP_1 and code <= KEY_KP_9:
-		return code - KEY_KP_1
-	return -1
 
 
 # --------------------------------------------------------------------------

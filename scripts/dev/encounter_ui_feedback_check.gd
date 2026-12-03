@@ -111,3 +111,16 @@ func _check_slide(ui) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_check(not _entry_of(ui, first).is_sliding(), "a refresh with the same order slides nothing")
+	# A rival's turn and the end of the round run in one go: the row is rebuilt, then rebuilt
+	# again for the new order before it has laid the first rebuild out.
+	ui._refresh_timeline()
+	order[0] = first
+	order[order.size() - 1] = last
+	ui._refresh_timeline()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(
+		not _entry_of(ui, middle).is_sliding(),
+		"two rebuilds in one frame: a cell that kept its place still does not slide"
+	)
+	_check(_entry_of(ui, last).is_sliding(), "and one that moved does")

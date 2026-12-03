@@ -64,6 +64,12 @@ var _awaiting_close := false
 var _acting_individual: EncounterIndividual = null
 ## The order the turn-order row last showed, to tell when it changed.
 var _shown_order: Array = []
+## Where each individual's cell stood on screen, by its centre, as of the last time the row was
+## laid out: what a slide starts from. Not read off the cells at rebuild time, since two
+## rebuilds can come within one frame, before the first is laid out.
+var _cell_centres: Dictionary = {}
+## Counts rebuilds, so that a record of the centres waiting for a layout knows it is stale.
+var _timeline_build := 0
 ## When F4 was last pressed, in msec; a second press soon after leaves the encounter.
 var _leave_asked_at := -100000
 
@@ -221,6 +227,18 @@ func _build_rival_art(rivals: Array) -> void:
 
 ## The turn order changed: once the new row is laid out, each cell that changed place slides
 ## from its old centre to its new one. Only the cells that moved, so the eye goes to them.
+## Notes where the cells stand once the row has laid out rebuild number `build`, unless another
+## rebuild has come since.
+func _record_cell_centres(build: int) -> void:
+	await get_tree().process_frame
+	if build != _timeline_build:
+		return
+	_cell_centres.clear()
+	for c in _timeline_row.get_children():
+		if c.has_meta("individual") and not c.is_queued_for_deletion():
+			_cell_centres[c.get_meta("individual")] = c.global_position.x + c.size.x * 0.5
+
+
 func _slide_moved_cells(old_centres: Dictionary) -> void:
 	await get_tree().process_frame  # the row lays its new cells out first
 	for c in _timeline_row.get_children():
@@ -238,11 +256,8 @@ func _slide_moved_cells(old_centres: Dictionary) -> void:
 ## Rebuilds the turn order display. Called after every turn, because the order itself can
 ## change mid-encounter. When it has, the cells that moved slide from where they were.
 func _refresh_timeline() -> void:
-	# Where each individual's cell stood, by its centre, before the row is rebuilt.
-	var old_centres := {}
+	var old_centres := _cell_centres.duplicate()
 	for c in _timeline_row.get_children():
-		if c.has_meta("individual"):
-			old_centres[c.get_meta("individual")] = c.global_position.x + c.size.x * 0.5
 		# Out of the row at once: freed only at the end of the frame, an old cell would still be
 		# laid out beside the new ones and show for a frame.
 		_timeline_row.remove_child(c)
@@ -269,6 +284,8 @@ func _refresh_timeline() -> void:
 		)
 	if reordered:
 		_slide_moved_cells(old_centres)
+	_timeline_build += 1
+	_record_cell_centres(_timeline_build)
 	# A dissolved rival fades, like its cell in the turn order; one that left is gone. Hidden
 	# through its alpha rather than `visible`, so the others do not slide along the row.
 	for c in _rivals_row.get_children():

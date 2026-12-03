@@ -154,6 +154,18 @@ func abilities_used(who) -> int:
 	return n
 
 
+## The last `n` different abilities `who` used, most recent first.
+func last_abilities(who, n: int) -> Array:
+	var out: Array = []
+	for i in range(_turns.size() - 1, -1, -1):
+		var t: Turn = _turns[i]
+		if t.actor == who and t.kind == EncounterAction.Kind.ABILITY and not out.has(t.ability_id):
+			out.append(t.ability_id)
+			if out.size() >= n:
+				break
+	return out
+
+
 ## `who`'s most recent use of the ability, or null.
 func last_use(who, ability_id: StringName) -> Turn:
 	for i in range(_turns.size() - 1, -1, -1):

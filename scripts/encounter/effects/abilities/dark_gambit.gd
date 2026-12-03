@@ -3,6 +3,7 @@
 ## Toxic abilities this turn (the mirror of Dark Caroussel).
 extends "res://scripts/encounter/effects/ability_script.gd"
 
+const ActionRules := preload("res://scripts/encounter/action_rules.gd")
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
@@ -13,5 +14,8 @@ func execute(ctx: EncounterContext) -> void:
 	var mate = ctx.random_of(ctx.allies())
 	if mate:
 		ctx.restrict_to(
-			mate, ["UI_ENCOUNTER_ACTION_EXAMINE", ctx.abilities_of_key(GameEnums.Energy.TOXIC)]
+			mate,
+			["UI_ENCOUNTER_ACTION_EXAMINE", ctx.abilities_of_key(GameEnums.Energy.TOXIC)],
+			false,
+			ActionRules.Lasting.UNTIL_USER_TURN
 		)

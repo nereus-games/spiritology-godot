@@ -3,6 +3,7 @@
 ## the rest of the encounter, or until it Meditates.
 extends "res://scripts/encounter/effects/ability_script.gd"
 
+const ActionRules := preload("res://scripts/encounter/action_rules.gd")
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
@@ -11,5 +12,8 @@ func execute(ctx: EncounterContext) -> void:
 	if t:
 		ctx.deal_damage(t, ctx.base_damage())
 		ctx.restrict_to(
-			t, ["UI_ENCOUNTER_ACTION_TALK", ctx.abilities_of_key(GameEnums.Energy.HEAT)], true
+			t,
+			["UI_ENCOUNTER_ACTION_TALK", ctx.abilities_of_key(GameEnums.Energy.HEAT)],
+			true,
+			ActionRules.Lasting.UNTIL_MEDITATE
 		)

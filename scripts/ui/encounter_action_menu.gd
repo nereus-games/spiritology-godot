@@ -4,7 +4,9 @@
 ##
 ## The action list comes from the design doc, and so does the display rule: "Unusable actions
 ## remain visible in the list, but greyed" — grey them, never hide them. The "…" action is added
-## ON TOP, and only when nothing else is available at all.
+## ON TOP, and only when nothing else is available at all. What the restrictions and bans on the
+## individual forbid ([method EncounterManager.kind_allowed], [method EncounterManager.can_play])
+## is greyed like the rest.
 ##
 ## Flee and Steal are NOT base actions: a talent ADDS them, replacing Talk or Use Ability.
 ## [method EncounterManager.menu_kinds] applies the individual's talents and returns what is
@@ -46,12 +48,13 @@ func show_actions(individual: EncounterIndividual, manager: EncounterManager) ->
 	var foes := manager.living_opponents(individual)
 	# Base actions AFTER the talents have had their say.
 	var kinds := manager.menu_kinds(individual)
+	var allowed := func(kind): return manager.kind_allowed(individual, kind)
 
 	# Meditate costs nothing, needs no target, and no talent removes it — the player's
-	# safety net.
+	# safety net, unless an ability forbids it.
 	panel.add_bar_action(
 		tr("UI_ENCOUNTER_ACTION_MEDITATE"),
-		true,
+		allowed.call(EncounterAction.Kind.MEDITATE),
 		func():
 			if not ui._refuse_if_poisoned():
 				ui._submit(EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual]))
@@ -67,7 +70,7 @@ func show_actions(individual: EncounterIndividual, manager: EncounterManager) ->
 		var talkable := manager.talk_targets(individual)
 		panel.add_bar_action(
 			tr("UI_ENCOUNTER_ACTION_TALK"),
-			not talkable.is_empty(),
+			not talkable.is_empty() and allowed.call(EncounterAction.Kind.TALK),
 			func():
 				_pick_target(
 					individual,
@@ -80,7 +83,7 @@ func show_actions(individual: EncounterIndividual, manager: EncounterManager) ->
 	if kinds.has(EncounterAction.Kind.EXAMINE):
 		panel.add_bar_action(
 			tr("UI_ENCOUNTER_ACTION_EXAMINE"),
-			not foes.is_empty(),
+			not foes.is_empty() and allowed.call(EncounterAction.Kind.EXAMINE),
 			func():
 				_pick_target(
 					individual,
@@ -92,7 +95,7 @@ func show_actions(individual: EncounterIndividual, manager: EncounterManager) ->
 		)
 	panel.add_bar_action(
 		tr("UI_ENCOUNTER_ACTION_OBJECT"),
-		not GameSession.inventory.is_empty(),
+		not GameSession.inventory.is_empty() and allowed.call(EncounterAction.Kind.USE_OBJECT),
 		func():
 			if not ui._refuse_if_poisoned():
 				show_objects(individual, manager)
@@ -103,14 +106,17 @@ func show_actions(individual: EncounterIndividual, manager: EncounterManager) ->
 		# ETH for it that the character does not have (Slick Merchant).
 		panel.add_bar_action(
 			tr("UI_ENCOUNTER_ACTION_FLEE"),
-			individual.eth >= manager.flee_cost(individual),
+			(
+				individual.eth >= manager.flee_cost(individual)
+				and allowed.call(EncounterAction.Kind.FLEE)
+			),
 			func(): ui._submit(EncounterAction.of_kind(EncounterAction.Kind.FLEE))
 		)
 	if kinds.has(EncounterAction.Kind.STEAL):
 		# Steal aims at a rival, like Examine.
 		panel.add_bar_action(
 			tr("UI_ENCOUNTER_ACTION_STEAL"),
-			not foes.is_empty(),
+			not foes.is_empty() and allowed.call(EncounterAction.Kind.STEAL),
 			func():
 				_pick_target(
 					individual,

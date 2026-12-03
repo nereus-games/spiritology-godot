@@ -4,6 +4,8 @@
 ## No `class_name` (the CLI class-cache trap): extended by path.
 extends "res://scripts/encounter/effects/encounter_context_base.gd"
 
+const ActionRules := preload("res://scripts/encounter/action_rules.gd")
+
 # --- Weakness ---
 
 
@@ -127,16 +129,84 @@ func grant_full_immunity(target) -> void:
 	note(_tr("LOG_IMMUNITY_FULL") % _name(target))
 
 
-## Narrows what the target may do. The action system does not exist; this logs.
+## Narrows what the target may do, for as long as `lasting` says ([enum ActionRules.Lasting]).
 ##
-## `allowed` carries TRANSLATION KEYS, never text: the UI_ENCOUNTER_ACTION_* the menu
-## already uses, and the LOG_RESTRICT_* fragments for whatever the design doc phrases in
-## prose. [method abilities_of_key] builds the energy-dependent ones.
+## `allowed` carries TRANSLATION KEYS, never text: the UI_ENCOUNTER_ACTION_* the menu already uses
+## for base actions, and the LOG_RESTRICT_ABILITIES_* that [method abilities_of_key] builds for
+## an energy's abilities. They are both what the rule names and what the log says
+## ([constant ActionRules.KEY_KINDS]). A list naming abilities alone restricts the abilities alone.
 ##
 ## With `banned`, `allowed` is the other way round: what the design doc phrases as a ban, naming
 ## what the target may no longer use.
-func restrict_to(target, allowed: Array, banned := false) -> void:
-	note(_tr("LOG_FORBIDDEN" if banned else "LOG_RESTRICTED") % [_name(target), _labels(allowed)])
+func restrict_to(
+	target, allowed: Array, banned := false, lasting := ActionRules.Lasting.NEXT_TURN
+) -> void:
+	if target is _EncounterIndividual:
+		_put_rule(target, ActionRules.from_keys(allowed, banned), lasting)
+	_note_rule(target, _labels(allowed), banned, lasting)
+
+
+## The same for abilities named one by one (Parasiting's quarter, Litmus Test's last two). A
+## restriction judges the abilities alone. `key` makes a later one replace this one.
+func restrict_abilities(
+	target, ability_ids: Array, banned: bool, lasting: ActionRules.Lasting, key := ""
+) -> void:
+	var rule := ActionRules.Rule.new()
+	rule.ban = banned
+	rule.abilities_only = not banned
+	rule.ability_ids = ability_ids.duplicate()
+	if target is _EncounterIndividual:
+		_put_rule(target, rule, lasting, key)
+	var names: Array = []
+	for aid in ability_ids:
+		var path := "res://data/abilities/%s.tres" % aid
+		var a: AbilityData = load(path) if ResourceLoader.exists(path) else null
+		names.append(_tr(a.name_key()) if a else String(aid))
+	_note_rule(target, ", ".join(names), banned, lasting)
+
+
+## The ids of the target's encounter abilities still in its repertoire.
+func encounter_ability_ids(target) -> Array:
+	var out: Array = []
+	if not (target is _EncounterIndividual):
+		return out
+	for aid in target.ability_ids:
+		var path := "res://data/abilities/%s.tres" % aid
+		if not ResourceLoader.exists(path):
+			continue
+		var a := load(path) as AbilityData
+		if a != null and a.type == GameEnums.AbilityType.ENCOUNTER and not target.is_spent(a):
+			out.append(aid)
+	return out
+
+
+func _put_rule(target, rule, lasting: ActionRules.Lasting, key := "") -> void:
+	match lasting:
+		ActionRules.Lasting.NEXT_TURN:
+			# Two of its own turns: the one that begins next is the turn it is restricted in,
+			# whether or not the current turn is its own; the one after ends it.
+			ActionRules.add(target, rule, target, 2, key)
+		ActionRules.Lasting.UNTIL_USER_TURN:
+			ActionRules.add(target, rule, _anchor(null), _EncounterIndividual.UNTIL_NEXT_TURN, key)
+		ActionRules.Lasting.UNTIL_MEDITATE:
+			rule.ends_on_meditate = true
+			ActionRules.add(target, rule, null, _EncounterIndividual.FOR_ENCOUNTER, key)
+		_:
+			ActionRules.add(target, rule, null, _EncounterIndividual.FOR_ENCOUNTER, key)
+
+
+func _note_rule(target, what: String, banned: bool, lasting: ActionRules.Lasting) -> void:
+	var how_long := ""
+	match lasting:
+		ActionRules.Lasting.NEXT_TURN:
+			how_long = _tr("LOG_LASTING_NEXT_TURN")
+		ActionRules.Lasting.UNTIL_USER_TURN:
+			how_long = _tr("LOG_LASTING_UNTIL_TURN_OF") % _name(user)
+		ActionRules.Lasting.UNTIL_MEDITATE:
+			how_long = _tr("LOG_LASTING_UNTIL_MEDITATE")
+		_:
+			how_long = _tr("LOG_LASTING_ENCOUNTER")
+	note(_tr("LOG_FORBIDDEN" if banned else "LOG_RESTRICTED") % [_name(target), what, how_long])
 
 
 func _labels(keys: Array) -> String:

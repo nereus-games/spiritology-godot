@@ -30,7 +30,8 @@ static func talk_chance(individual: EncounterIndividual) -> float:
 
 ## Every action worth considering, as {action, score}: each usable ability on each legal target,
 ## and Meditate. Abilities that take the user out of the encounter are left out, and so are all
-## of them while a talent has taken Use Ability off the menu (Slick Merchant on round 1).
+## of them while a talent has taken Use Ability off the menu (Slick Merchant on round 1). What the
+## restrictions and bans on the rival forbid is left out too; the list may then be empty.
 static func options(individual: EncounterIndividual, manager: EncounterManager) -> Array:
 	var out: Array = []
 	var abilities: Array = []
@@ -49,8 +50,39 @@ static func options(individual: EncounterIndividual, manager: EncounterManager) 
 				)
 			)
 	var meditate := EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual])
-	out.append(_option(meditate, meditate_score(individual)))
+	if manager.action_allowed(individual, meditate):
+		out.append(_option(meditate, meditate_score(individual)))
 	return out
+
+
+## How the examined rival reacts to a player character's Examine (see
+## [method EncounterManager.examine_reaction]): a Talk to the examiner on the rival's own chance of
+## opening a dialogue ([method talk_chance]), otherwise the scored draw among its abilities aimed
+## at the examiner. Falls back on the one possible when the other is not; null when neither is.
+static func examine_reaction(
+	individual: EncounterIndividual,
+	examiner: EncounterIndividual,
+	manager: EncounterManager,
+	rng: RandomNumberGenerator
+) -> EncounterAction:
+	var talk: EncounterAction = null
+	if (
+		manager.menu_kinds(individual).has(EncounterAction.Kind.TALK)
+		and manager.talk_targets(individual).has(examiner)
+	):
+		talk = EncounterAction.of_kind(EncounterAction.Kind.TALK, [examiner])
+		if not manager.action_allowed(individual, talk):
+			talk = null
+	var challenges: Array = []
+	for o in options(individual, manager):
+		var action: EncounterAction = o.action
+		if action.kind == EncounterAction.Kind.ABILITY and action.targets == [examiner]:
+			challenges.append(o)
+	if challenges.is_empty():
+		return talk
+	if talk != null and rng.randf() < talk_chance(individual):
+		return talk
+	return choose(challenges, rng)
 
 
 static func _option(action: EncounterAction, score: float) -> Dictionary:
@@ -61,6 +93,9 @@ static func _option(action: EncounterAction, score: float) -> Dictionary:
 ## [member BalanceData.rival_choice_sharpness]: the higher the sharpness, the more the best
 ## option dominates.
 static func choose(options_list: Array, rng: RandomNumberGenerator) -> EncounterAction:
+	if options_list.is_empty():
+		# Everything forbidden: the doc's "…", which passes without giving up its place.
+		return EncounterAction.of_kind(EncounterAction.Kind.PASS)
 	var sharpness := BalanceData.current().rival_choice_sharpness
 	var weights: Array[float] = []
 	var total := 0.0
@@ -69,7 +104,7 @@ static func choose(options_list: Array, rng: RandomNumberGenerator) -> Encounter
 		weights.append(w)
 		total += w
 	if total <= 0.0:
-		return options_list.back().action  # Meditate, always last
+		return options_list.back().action  # Meditate, last when it is allowed
 	var draw := rng.randf() * total
 	for i in options_list.size():
 		draw -= weights[i]

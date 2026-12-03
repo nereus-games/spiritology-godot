@@ -1206,9 +1206,6 @@ msgstr "Couloir de test de la Coal Vetch"
 # manager prefixes each with the individual's name, so these lines start mid-sentence and
 # never repeat the subject.
 #
-# A line saying something "should" happen and has no effect yet marks a mechanic the engine
-# cannot express: the ability stays visible while the system it needs is missing.
-#
 # %s is a spirimonster's name unless the comment says otherwise, and ORDER IS LOAD-BEARING:
 # GDScript's % takes its arguments positionally.
 
@@ -1388,24 +1385,25 @@ msgstr "%s passera en dernier au prochain tour."
 msgid "LOG_MOVED_FIRST"
 msgstr "%s passera en premier au prochain tour."
 
-# Stubs: no action system, no dialogue, no measured information gain.
+# Losing and regaining actions, being made to Talk. %s = who.
 msgid "LOG_ACTION_LOST"
-msgstr "%s devrait perdre une action, mais cela n'a pas encore d'effet."
+msgstr "%s perdra une action à son prochain tour."
 
 msgid "LOG_ACTIONS_LOST"
-msgstr "%s devrait perdre %d actions, mais cela n'a pas encore d'effet."
+msgstr "%s perdra %d actions à son prochain tour."
 
 msgid "LOG_ACTION_GAINED"
-msgstr "%s devrait récupérer une action, mais cela n'a pas encore d'effet."
+msgstr "%s récupère une action."
 
 msgid "LOG_ACTIONS_GAINED"
-msgstr "%s devrait récupérer %d actions, mais cela n'a pas encore d'effet."
+msgstr "%s récupère %d actions."
 
 msgid "LOG_ALL_ACTIONS_GAINED"
-msgstr "%s devrait récupérer toutes ses actions, mais cela n'a pas encore d'effet."
+msgstr "%s récupère toutes ses actions."
 
+# %s = who is made to Talk, %s = to whom: whoever made it.
 msgid "LOG_FORCED_TO_TALK"
-msgstr "%s devrait être forcé de Parler, mais cela n'a pas encore d'effet."
+msgstr "%s Parlera à %s à son prochain tour."
 
 # %s = the individual made likelier to pick that base action.
 msgid "LOG_WEIGHT_TALK"
@@ -1441,13 +1439,55 @@ msgstr "le prochain Parler de %s rapporte autant d'IFP qu'un Examen."
 msgid "LOG_NEXT_MEDITATE_BOOSTED"
 msgstr "la prochaine Méditation de %s est renforcée de %d palier(s)."
 
-# %s = who, %s = the fragments below, comma-separated.
+# %s = who, %s = the fragments below, comma-separated, %s = how long (LOG_LASTING_*).
 msgid "LOG_RESTRICTED"
-msgstr "%s ne devrait plus pouvoir utiliser que : %s. Cela n'a pas encore d'effet."
+msgstr "%s ne peut plus utiliser que : %s (%s)."
 
 # The same for a ban. %s = who, %s = what may no longer be used, comma-separated.
 msgid "LOG_FORBIDDEN"
-msgstr "%s ne devrait plus pouvoir utiliser : %s. Cela n'a pas encore d'effet."
+msgstr "%s ne peut plus utiliser : %s (%s)."
+
+# How long a restriction or a ban lasts, the last %s of the two lines above.
+msgid "LOG_LASTING_NEXT_TURN"
+msgstr "à son prochain tour"
+
+# %s = the ability's user.
+msgid "LOG_LASTING_UNTIL_TURN_OF"
+msgstr "jusqu'au prochain tour de %s"
+
+msgid "LOG_LASTING_ENCOUNTER"
+msgstr "jusqu'à la fin de la rencontre"
+
+msgid "LOG_LASTING_UNTIL_MEDITATE"
+msgstr "jusqu'à la fin de la rencontre ou sa prochaine Méditation"
+
+# Litmus Test on an individual that has used no ability yet.
+msgid "LOG_NO_ABILITY_TO_FORBID"
+msgstr "%s n'a encore utilisé aucune capacité : rien n'est interdit."
+
+# Regaining actions with none lost.
+msgid "LOG_NO_ACTION_TO_REGAIN"
+msgstr "%s n'avait aucune action à récupérer."
+
+# As its turn begins. %s = who, %s = the actions lost, comma-separated.
+msgid "LOG_ACTIONS_LOST_NOW"
+msgstr "%s ne peut pas utiliser %s pour ce tour."
+
+# A line of its own, before the forced Talk is played. %s = who.
+msgid "LOG_TALK_FORCED"
+msgstr "%s doit Parler."
+
+# A forbidden action submitted anyway. Starts mid-sentence. %s = the action.
+msgid "LOG_ACTION_REFUSED"
+msgstr "ne peut pas utiliser %s : c'est interdit. Le tour est perdu."
+
+# Meditating ended Troublesome Secret's or Numbing Secret's ban. %s = who.
+msgid "LOG_BANS_LIFTED_BY_MEDITATE"
+msgstr "%s peut de nouveau utiliser ce qui lui était interdit jusqu'à sa Méditation."
+
+# The examined rival reacts at once. %s = the rival, %s = the examiner.
+msgid "LOG_EXAMINE_REACTION"
+msgstr "%s réagit à l'examen de %s."
 
 msgid "LOG_FLEES"
 msgstr "%s prend la fuite."
@@ -1468,12 +1508,6 @@ msgstr "capacités Arcane"
 
 msgid "LOG_RESTRICT_ABILITIES_TOXIC"
 msgstr "capacités Toxique"
-
-msgid "LOG_RESTRICT_QUARTER_OF_ABILITIES"
-msgstr "un quart de ses capacités"
-
-msgid "LOG_FORBID_LAST_TWO_ABILITIES"
-msgstr "ses 2 dernières capacités"
 
 # What the manager itself logs, action by action.
 msgid "LOG_NO_ACTION"

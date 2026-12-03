@@ -455,6 +455,9 @@ func _check_side_flight() -> void:
 		var runner := ScriptedAgent.new()
 		runner.queued = [EncounterAction.of_kind(EncounterAction.Kind.FLEE)]
 		m2.set_agent(f, runner)
+	# The rivals stand by: a Role Model drawn first would make a character Talk instead of running.
+	for r in m2.rivals:
+		m2.set_agent(r, ScriptedAgent.new())
 	var res2 := await m2.run(1)
 	_check(res2 == &"fled", "both characters run: the encounter ends as a flight (%s)" % res2)
 	_check(

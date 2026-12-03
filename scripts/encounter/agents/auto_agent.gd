@@ -11,6 +11,9 @@
 ## damaging ability, ravbak would open every encounter with Opening up Closing and be gone by the
 ## second turn.
 ##
+## Neither ever picks what the restrictions and bans on it forbid ([method
+## EncounterManager.action_allowed]); with nothing left, it passes — the doc's "…".
+##
 ## Targeting goes through the manager's shared rule
 ## ([method EncounterManager.candidate_targets]), the same one the player's menu uses, so the two
 ## cannot drift apart.
@@ -31,11 +34,25 @@ func decide(individual: EncounterIndividual, manager: EncounterManager) -> Encou
 		return _rival_decision(individual, manager)
 	var ability := _choose_ability(individual, manager)
 	if ability == null:
-		# Nothing playable left — all spent, or all too expensive. Meditate costs nothing and
-		# needs no target: better to rebuild ETH than to waste the turn.
-		return EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual])
+		# Nothing playable left — all spent, too expensive or forbidden. Meditate costs nothing
+		# and needs no target: better to rebuild ETH than to waste the turn.
+		return _fallback(individual, manager)
 	var targets := manager.candidate_targets(individual, ability)
 	return EncounterAction.use_ability(ability, [targets[0]] if not targets.is_empty() else [])
+
+
+## Meditate if allowed, else an Examine or a Talk on the first rival, else the "…".
+func _fallback(individual: EncounterIndividual, manager: EncounterManager) -> EncounterAction:
+	var foes := manager.living_opponents(individual)
+	var candidates: Array = [EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual])]
+	if not foes.is_empty():
+		for kind in [EncounterAction.Kind.EXAMINE, EncounterAction.Kind.TALK]:
+			if manager.menu_kinds(individual).has(kind):
+				candidates.append(EncounterAction.of_kind(kind, [foes[0]]))
+	for action in candidates:
+		if manager.action_allowed(individual, action):
+			return action
+	return EncounterAction.of_kind(EncounterAction.Kind.PASS, [individual])
 
 
 ## A rival's turn: Talk on its variety's chance, otherwise the scored draw.
@@ -43,6 +60,7 @@ func _rival_decision(individual: EncounterIndividual, manager: EncounterManager)
 	var talk_targets: Array = manager.talk_targets(individual)
 	if (
 		manager.menu_kinds(individual).has(EncounterAction.Kind.TALK)
+		and manager.kind_allowed(individual, EncounterAction.Kind.TALK)
 		and not talk_targets.is_empty()
 	):
 		if manager.rng.randf() < RivalTactics.talk_chance(individual):
@@ -81,12 +99,18 @@ func _weighted_action(
 	var talk := 0.0
 	if (
 		manager.menu_kinds(individual).has(EncounterAction.Kind.TALK)
+		and manager.kind_allowed(individual, EncounterAction.Kind.TALK)
 		and not talk_targets.is_empty()
 	):
 		talk = individual.action_bonus(EncounterAction.Kind.TALK)
-	var meditate := individual.action_bonus(EncounterAction.Kind.MEDITATE)
+	var meditate := 0.0
+	if manager.kind_allowed(individual, EncounterAction.Kind.MEDITATE):
+		meditate = individual.action_bonus(EncounterAction.Kind.MEDITATE)
 	var use := 0.0
-	if not individual.carried_objects.is_empty():
+	if (
+		not individual.carried_objects.is_empty()
+		and manager.kind_allowed(individual, EncounterAction.Kind.USE_OBJECT)
+	):
 		use = individual.action_bonus(EncounterAction.Kind.USE_OBJECT)
 	if talk <= 0.0 and meditate <= 0.0 and use <= 0.0:
 		return null

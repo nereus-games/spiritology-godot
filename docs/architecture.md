@@ -125,7 +125,7 @@ More pieces let the other abilities say what the doc says:
   above 1, down below.
 - **The yield of an Examine.** `EncounterManager.examine_factor` is the factor on an Examine's IFP:
   the examiner's info bonus points (`EncounterIndividual.examine_bonus_points`, timed like the
-  other modifiers; Priming, Catatonia), plus the points an ability puts on one Examine (Halo
+  other modifiers, each source on its own timer; Priming, Catatonia), plus the points an ability puts on one Examine (Halo
   Effect, through `ctx.examines`, carried out by the manager when the effect is over), turned into
   a factor by `examine_yield.gd` and multiplied by its talents' `modify_examine_info`.
 - **A QTE behind Slick Merchant's Run Away.** `qte.gd` holds the pure rules (a marker sweeping a
@@ -139,6 +139,19 @@ More pieces let the other abilities say what the doc says:
   Steal's risk) call an agent. It lives on its own dice (`_vetch_rng`), so an encounter replays
   the same whether an agent could come or not. While it is there, a player character's Examine
   yields less and Steal can fail.
+- **What an individual may do** (`action_rules.gd`). Restrictions ("can only use Meditate"), bans
+  ("can no longer use Examine") and lost actions are rules on the individual
+  (`EncounterIndividual.action_rules`), timed like its other effects, or for the encounter, or
+  until it Meditates. `EncounterManager.can_play`, `action_allowed` and `kind_allowed` read them,
+  so the menu greys what they forbid (with the "…" on top when nothing is left), `AutoAgent` and
+  disarray never pick it, and `_take_turn` refuses a forbidden action submitted anyway: the turn
+  is lost. A lost action is drawn as the individual's next turn begins, among the kinds it could
+  play, and banned for that turn. A forced Talk is played at the start of the turn without asking
+  the agent, aimed at whoever forced it, and outranks the rules.
+- **The examined rival's reaction.** After a player character's Examine, the rival may react at
+  once (`BaseActions.examine_reaction`): a Talk to the examiner or an ability on it. It is not a
+  turn — the rival keeps its own, and the history does not record it — and it has its own dice
+  (`_reaction_rng`), so an encounter where nobody Examines replays as before.
 
 Some rules are static helpers in `effects/` (`action_weights.gd`, `next_turn_modifiers.gd`,
 `one_off_rules.gd`) rather than methods of the context, from when the context had no room left

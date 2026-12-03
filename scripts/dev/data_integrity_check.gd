@@ -270,7 +270,8 @@ func _check_balance() -> void:
 		"coal_vetch_examine_chance",
 		"coal_vetch_steal_appear_chance",
 		"coal_vetch_steal_fail_chance",
-		"coal_vetch_examine_factor"
+		"coal_vetch_examine_factor",
+		"examine_reaction_chance"
 	]:
 		if not (0.0 <= float(b.get(field)) and float(b.get(field)) <= 1.0):
 			bad.append("%s = %s (must be 0..1)" % [field, b.get(field)])

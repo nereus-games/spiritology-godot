@@ -3,6 +3,7 @@
 ## rest of the encounter, or until it Meditates.
 extends "res://scripts/encounter/effects/ability_script.gd"
 
+const ActionRules := preload("res://scripts/encounter/action_rules.gd")
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
@@ -10,4 +11,9 @@ func execute(ctx: EncounterContext) -> void:
 	var t = ctx.primary()
 	if t:
 		ctx.drain_eth(t, ctx.dmg(&"small"))
-		ctx.restrict_to(t, ["UI_ENCOUNTER_ACTION_EXAMINE", "UI_ENCOUNTER_ACTION_OBJECT"], true)
+		ctx.restrict_to(
+			t,
+			["UI_ENCOUNTER_ACTION_EXAMINE", "UI_ENCOUNTER_ACTION_OBJECT"],
+			true,
+			ActionRules.Lasting.UNTIL_MEDITATE
+		)

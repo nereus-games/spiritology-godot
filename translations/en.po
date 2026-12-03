@@ -1203,9 +1203,6 @@ msgstr "Coal Vetch test corridor"
 # manager prefixes each with the individual's name, so these lines start mid-sentence and
 # never repeat the subject.
 #
-# A line saying something "should" happen and has no effect yet marks a mechanic the engine
-# cannot express: the ability stays visible while the system it needs is missing.
-#
 # %s is a spirimonster's name unless the comment says otherwise, and ORDER IS LOAD-BEARING:
 # GDScript's % takes its arguments positionally.
 
@@ -1384,24 +1381,25 @@ msgstr "%s will go last next turn."
 msgid "LOG_MOVED_FIRST"
 msgstr "%s will go first next turn."
 
-# Stubs: no action system, no dialogue, no measured information gain.
+# Losing and regaining actions, being made to Talk. %s = who.
 msgid "LOG_ACTION_LOST"
-msgstr "%s should lose an action, but this has no effect yet."
+msgstr "%s will lose an action on its next turn."
 
 msgid "LOG_ACTIONS_LOST"
-msgstr "%s should lose %d actions, but this has no effect yet."
+msgstr "%s will lose %d actions on its next turn."
 
 msgid "LOG_ACTION_GAINED"
-msgstr "%s should regain an action, but this has no effect yet."
+msgstr "%s regains an action."
 
 msgid "LOG_ACTIONS_GAINED"
-msgstr "%s should regain %d actions, but this has no effect yet."
+msgstr "%s regains %d actions."
 
 msgid "LOG_ALL_ACTIONS_GAINED"
-msgstr "%s should regain all actions, but this has no effect yet."
+msgstr "%s regains all its actions."
 
+# %s = who is made to Talk, %s = to whom: whoever made it.
 msgid "LOG_FORCED_TO_TALK"
-msgstr "%s should be forced to Talk, but this has no effect yet."
+msgstr "%s will Talk to %s on its next turn."
 
 # %s = the individual made likelier to pick that base action.
 msgid "LOG_WEIGHT_TALK"
@@ -1437,13 +1435,55 @@ msgstr "the next Talk of %s yields as much IFP as an Examine."
 msgid "LOG_NEXT_MEDITATE_BOOSTED"
 msgstr "the next Meditate of %s is %d step(s) stronger."
 
-# %s = who, %s = the fragments below, comma-separated.
+# %s = who, %s = the fragments below, comma-separated, %s = how long (LOG_LASTING_*).
 msgid "LOG_RESTRICTED"
-msgstr "%s should only be able to use: %s. This has no effect yet."
+msgstr "%s can only use: %s (%s)."
 
 # The same for a ban. %s = who, %s = what may no longer be used, comma-separated.
 msgid "LOG_FORBIDDEN"
-msgstr "%s should no longer be able to use: %s. This has no effect yet."
+msgstr "%s can no longer use: %s (%s)."
+
+# How long a restriction or a ban lasts, the last %s of the two lines above.
+msgid "LOG_LASTING_NEXT_TURN"
+msgstr "on its next turn"
+
+# %s = the ability's user.
+msgid "LOG_LASTING_UNTIL_TURN_OF"
+msgstr "until the next turn of %s"
+
+msgid "LOG_LASTING_ENCOUNTER"
+msgstr "until the end of the encounter"
+
+msgid "LOG_LASTING_UNTIL_MEDITATE"
+msgstr "until the end of the encounter, or its next Meditate"
+
+# Litmus Test on an individual that has used no ability yet.
+msgid "LOG_NO_ABILITY_TO_FORBID"
+msgstr "%s has used no ability yet: nothing is forbidden."
+
+# Regaining actions with none lost.
+msgid "LOG_NO_ACTION_TO_REGAIN"
+msgstr "%s had no action to regain."
+
+# As its turn begins. %s = who, %s = the actions lost, comma-separated.
+msgid "LOG_ACTIONS_LOST_NOW"
+msgstr "%s cannot use %s this turn."
+
+# A line of its own, before the forced Talk is played. %s = who.
+msgid "LOG_TALK_FORCED"
+msgstr "%s is made to Talk."
+
+# A forbidden action submitted anyway. Starts mid-sentence. %s = the action.
+msgid "LOG_ACTION_REFUSED"
+msgstr "cannot use %s: it is forbidden. The turn is lost."
+
+# Meditating ended Troublesome Secret's or Numbing Secret's ban. %s = who.
+msgid "LOG_BANS_LIFTED_BY_MEDITATE"
+msgstr "%s may use again what was banned until it Meditated."
+
+# The examined rival reacts at once. %s = the rival, %s = the examiner.
+msgid "LOG_EXAMINE_REACTION"
+msgstr "%s reacts to being examined by %s."
 
 msgid "LOG_FLEES"
 msgstr "%s flees the encounter."
@@ -1464,12 +1504,6 @@ msgstr "Arcane abilities"
 
 msgid "LOG_RESTRICT_ABILITIES_TOXIC"
 msgstr "Toxic abilities"
-
-msgid "LOG_RESTRICT_QUARTER_OF_ABILITIES"
-msgstr "a quarter of its abilities"
-
-msgid "LOG_FORBID_LAST_TWO_ABILITIES"
-msgstr "its last 2 abilities"
 
 # What the manager itself logs, action by action.
 msgid "LOG_NO_ACTION"

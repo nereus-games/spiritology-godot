@@ -138,14 +138,14 @@ func _check_abilities(ui) -> void:
 		costs.size() >= 2 and costs[0] < costs[-1], "abilities of different costs (%s)" % [costs]
 	)
 	who.eth = costs[0]
-	ui._show_actions(who, m)
+	ui._actions.show_actions(who, m)
 	_bar_button(ui, "UI_ENCOUNTER_ACTION_ABILITY").pressed.emit()
 	var listed := _buttons(ui._options)
 	var greyed := 0
 	var mismatched := 0
 	for a in m.encounter_abilities(who):
 		for b in listed:
-			if b.text == ui._ability_label(a):
+			if b.text == ui._actions.ability_label(a):
 				if b.disabled:
 					greyed += 1
 				if b.disabled == m.can_play(who, a):
@@ -161,7 +161,7 @@ func _check_objects(ui) -> void:
 	print("[the object list]")
 	var who: EncounterIndividual = await _await_choice(ui)
 	GameSession.add_object(&"tea_drop", 2)
-	ui._show_actions(who, ui._manager)
+	ui._actions.show_actions(who, ui._manager)
 	var objects := _bar_button(ui, "UI_ENCOUNTER_ACTION_OBJECT")
 	_check(not objects.disabled, "holding an object makes Objects available")
 	objects.pressed.emit()
@@ -174,7 +174,7 @@ func _check_objects(ui) -> void:
 		var give_to := tr("UI_ENCOUNTER_GIVE_TO") % ui._target_label(ui._manager.rivals[0])
 		_check(_option(ui, use_on) != null, "it can be used on the character itself")
 		_check(_option(ui, give_to) != null, "or given to a rival")
-	ui._show_actions(who, ui._manager)
+	ui._actions.show_actions(who, ui._manager)
 
 
 func _check_poisoned_meditate(ui) -> void:

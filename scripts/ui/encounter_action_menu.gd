@@ -1,0 +1,339 @@
+## The encounter screen's menu: the action bar, then abilities, objects and targets, until a
+## choice becomes an [EncounterAction] handed back to the screen ([method show_actions] is where it
+## starts, every turn a player character plays).
+##
+## The action list comes from the design doc, and so does the display rule: "Unusable actions
+## remain visible in the list, but greyed" — grey them, never hide them. The "…" action is added
+## ON TOP, and only when nothing else is available at all.
+##
+## Flee and Steal are NOT base actions: a talent ADDS them, replacing Talk or Use Ability.
+## [method EncounterManager.menu_kinds] applies the individual's talents and returns what is
+## actually on offer; an action a talent removed is ABSENT, not greyed, because the talent
+## replaces it rather than forbidding it.
+##
+## No `class_name` (the CLI class-cache trap): preloaded.
+extends RefCounted
+
+const MenuPanel := preload("res://scripts/ui/encounter_menu_panel.gd")
+
+## The encounter screen, for what only it can do: submit, refuse, label and highlight targets.
+var ui
+var panel: MenuPanel
+
+
+func _init(p_ui, p_panel: MenuPanel) -> void:
+	ui = p_ui
+	panel = p_panel
+
+
+## The mockup's horizontal action bar, in its order:
+## MEDITATE · CHALLENGE · TALK · EXAMINE · OBJECTS.
+func show_actions(individual: EncounterIndividual, manager: EncounterManager) -> void:
+	panel.set_prompt(
+		(
+			tr("UI_ENCOUNTER_CHOOSE_ACTION")
+			% [individual.display_name(), individual.eth, individual.max_eth]
+		)
+	)
+	panel.clear_options()
+	panel.clear_bar()
+	panel.set_description("")
+	var foes := manager.living_opponents(individual)
+	# Base actions AFTER the talents have had their say.
+	var kinds := manager.menu_kinds(individual)
+
+	# Meditate costs nothing, needs no target, and no talent removes it — the player's
+	# safety net.
+	panel.add_bar_action(
+		tr("UI_ENCOUNTER_ACTION_MEDITATE"),
+		true,
+		func():
+			if not ui._refuse_if_poisoned():
+				ui._submit(EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual]))
+	)
+	if kinds.has(EncounterAction.Kind.ABILITY):
+		panel.add_bar_action(
+			tr("UI_ENCOUNTER_ACTION_ABILITY"),
+			not manager.usable_abilities(individual).is_empty(),
+			func(): show_abilities(individual, manager)
+		)
+	if kinds.has(EncounterAction.Kind.TALK):
+		# Serene Waves widens Talk to the teammate.
+		var talkable := manager.talk_targets(individual)
+		panel.add_bar_action(
+			tr("UI_ENCOUNTER_ACTION_TALK"),
+			not talkable.is_empty(),
+			func():
+				_pick_target(
+					individual,
+					manager,
+					EncounterAction.Kind.TALK,
+					tr("UI_ENCOUNTER_ACTION_TALK"),
+					talkable
+				)
+		)
+	if kinds.has(EncounterAction.Kind.EXAMINE):
+		panel.add_bar_action(
+			tr("UI_ENCOUNTER_ACTION_EXAMINE"),
+			not foes.is_empty(),
+			func():
+				_pick_target(
+					individual,
+					manager,
+					EncounterAction.Kind.EXAMINE,
+					tr("UI_ENCOUNTER_ACTION_EXAMINE"),
+					foes
+				)
+		)
+	panel.add_bar_action(
+		tr("UI_ENCOUNTER_ACTION_OBJECT"),
+		not GameSession.inventory.is_empty(),
+		func():
+			if not ui._refuse_if_poisoned():
+				show_objects(individual, manager)
+	)
+	# Actions a talent added; never available by default.
+	if kinds.has(EncounterAction.Kind.FLEE):
+		# Run Away takes no target: the character leaves, its teammate stays. Greyed when a talent charges
+		# ETH for it that the character does not have (Slick Merchant).
+		panel.add_bar_action(
+			tr("UI_ENCOUNTER_ACTION_FLEE"),
+			individual.eth >= manager.flee_cost(individual),
+			func(): ui._submit(EncounterAction.of_kind(EncounterAction.Kind.FLEE))
+		)
+	if kinds.has(EncounterAction.Kind.STEAL):
+		# Steal aims at a rival, like Examine.
+		panel.add_bar_action(
+			tr("UI_ENCOUNTER_ACTION_STEAL"),
+			not foes.is_empty(),
+			func():
+				_pick_target(
+					individual,
+					manager,
+					EncounterAction.Kind.STEAL,
+					tr("UI_ENCOUNTER_ACTION_STEAL"),
+					foes
+				)
+		)
+
+	var first := panel.first_enabled_bar_action()
+	if first == null:
+		# "If for some reason no action is available (not even Meditate), a '…' action is
+		# added on top of the list" — passes the turn without losing your place in the
+		# order.
+		var pass_btn := panel.add_bar_action(
+			tr("UI_ENCOUNTER_ACTION_PASS"),
+			true,
+			func(): ui._submit(EncounterAction.of_kind(EncounterAction.Kind.PASS))
+		)
+		panel.move_bar_action_first(pass_btn)
+		first = pass_btn
+	panel.show_bar(true)
+	first.grab_focus()  # the mockup frames "TALK": there is always a visible focus
+
+
+## Picks the target of a non-combat action: immediate when there is only one, a choice
+## otherwise. Used by Talk, Examine and Steal.
+func _pick_target(
+	individual: EncounterIndividual,
+	manager: EncounterManager,
+	kind: EncounterAction.Kind,
+	title: String,
+	targets: Array
+) -> void:
+	if targets.size() <= 1:
+		ui._submit(EncounterAction.of_kind(kind, targets))
+		return
+	show_targets(
+		title,
+		targets,
+		func(t): return EncounterAction.of_kind(kind, [t]),
+		func(): show_actions(individual, manager)
+	)
+
+
+func show_abilities(individual: EncounterIndividual, manager: EncounterManager) -> void:
+	panel.set_prompt(
+		(
+			tr("UI_ENCOUNTER_CHOOSE_ABILITY")
+			% [individual.display_name(), individual.eth, individual.max_eth]
+		)
+	)
+	panel.begin_submenu()
+	# Unaffordable abilities stay visible and greyed: the player should see what their ETH
+	# is costing them, not infer it from a list that quietly shrinks.
+	for a in manager.encounter_abilities(individual):
+		var ability: AbilityData = a
+		# The mockup's "ability description text area": the description follows the focus.
+		var btn := panel.add_described_option(
+			ability_label(ability),
+			ability_description(ability),
+			func(): _on_ability_chosen(individual, manager, ability)
+		)
+		panel.set_energy_icon(btn, ability.energy)
+		btn.disabled = not manager.can_play(individual, ability)
+	panel.add_option(tr("UI_ENCOUNTER_BACK"), func(): show_actions(individual, manager))
+	panel.focus_first_option()
+
+
+## The inventory, in an encounter. The target may be oneself or the teammate ("Use") or a
+## rival ("Give"), so both sides are offered — unlike ability targeting.
+func show_objects(individual: EncounterIndividual, manager: EncounterManager) -> void:
+	panel.set_prompt(tr("UI_ENCOUNTER_CHOOSE_OBJECT") % individual.display_name())
+	panel.begin_submenu()
+	_list_inventory(func(id): _on_object_chosen(individual, manager, id))
+	panel.add_option(tr("UI_ENCOUNTER_BACK"), func(): show_actions(individual, manager))
+	panel.focus_first_option()
+
+
+## One option per stack in the inventory, its description following the focus; `on_pick` is given
+## the slug of the one pressed.
+func _list_inventory(on_pick: Callable) -> void:
+	for id in GameSession.inventory:
+		var obj: ObjectData = GameData.object(id)
+		if obj == null:
+			continue  # an inventory slug with no ObjectData behind it; we do not invent one
+		var object_id: StringName = id
+		panel.add_described_option(
+			"%s ×%d" % [tr(obj.name_key()), GameSession.inventory[id]],
+			_object_description(obj),
+			func(): on_pick.call(object_id)
+		)
+
+
+## The object's description, or nothing when the design doc gives none — most objects have one.
+func _object_description(obj: ObjectData) -> String:
+	var key := obj.description_key()
+	var text := tr(key)
+	return "" if text == key else text
+
+
+func _on_object_chosen(
+	individual: EncounterIndividual, manager: EncounterManager, object_id: StringName
+) -> void:
+	var obj: ObjectData = GameData.object(object_id)
+	_show_object_targets(individual, manager, obj)
+
+
+## Where the object goes. The doc's rule is "Use if target is player character, Give if target is
+## rival", and one list of names hid that choice: every option now says which it is. Characters
+## come first — using it is the common case — and the description under the list says what each
+## choice does.
+func _show_object_targets(
+	individual: EncounterIndividual, manager: EncounterManager, obj: ObjectData
+) -> void:
+	panel.set_prompt(tr("UI_ENCOUNTER_USE_OR_GIVE") % tr(obj.name_key()))
+	panel.begin_submenu()
+	var own_side: Array = [individual]
+	for f in manager.allies_of(individual):
+		if f != individual and not f.is_dissolved():
+			own_side.append(f)
+	var use_hint := _object_description(obj)
+	var give_hint := tr("UI_ENCOUNTER_GIVE_HINT")
+	for t in own_side + manager.living_opponents(individual):
+		var target: EncounterIndividual = t
+		var giving := target.is_player != individual.is_player
+		var verb := tr("UI_ENCOUNTER_GIVE_TO" if giving else "UI_ENCOUNTER_USE_ON")
+		var btn := panel.add_option(
+			verb % ui._target_label(target),
+			func():
+				var a := EncounterAction.of_kind(EncounterAction.Kind.USE_OBJECT, [target])
+				a.object_id = obj.id
+				ui._submit(a)
+		)
+		var hint := give_hint if giving else use_hint
+		btn.focus_entered.connect(
+			func():
+				ui._highlight_target(target)
+				panel.set_description(hint)
+		)
+		btn.mouse_entered.connect(
+			func():
+				ui._highlight_target(target)
+				panel.set_description(hint)
+		)
+	panel.add_option(tr("UI_ENCOUNTER_BACK"), func(): show_objects(individual, manager))
+	panel.focus_first_option()
+
+
+## The ability's description, or "" while the .po files have none for it — most abilities have
+## no text yet, and the description area then stays hidden rather than showing the raw key.
+func ability_description(ability: AbilityData) -> String:
+	var text := tr(ability.desc_key())
+	return "" if text == ability.desc_key() else text
+
+
+func ability_label(ability: AbilityData) -> String:
+	var name := tr(ability.name_key())
+	# Energies with no icon are named in the label instead, so the energy is never a
+	# mystery.
+	if ability.energy == GameEnums.Energy.RANDOM:
+		name += " " + tr("UI_ENERGY_RANDOM")
+	elif ability.energy == GameEnums.Energy.VARIABLE:
+		name += " " + tr("UI_ENERGY_VARIABLE")
+	return name if ability.eth_cost() == 0 else "%s — ETH %d" % [name, ability.eth_cost()]
+
+
+func _on_ability_chosen(
+	individual: EncounterIndividual, manager: EncounterManager, ability: AbilityData
+) -> void:
+	if EffectCatalog.script_for(ability).picks_object():
+		_show_sacrifice(individual, manager, ability)
+	else:
+		_aim_ability(individual, manager, ability)
+
+
+## Altruism: "Destroys an item from inventory (user-picked)". The object comes first, then the
+## target if there is a choice of one.
+func _show_sacrifice(
+	individual: EncounterIndividual, manager: EncounterManager, ability: AbilityData
+) -> void:
+	panel.set_prompt(tr("UI_ENCOUNTER_CHOOSE_SACRIFICE") % tr(ability.name_key()))
+	panel.begin_submenu()
+	_list_inventory(func(id): _aim_ability(individual, manager, ability, id))
+	panel.add_option(tr("UI_ENCOUNTER_BACK"), func(): show_abilities(individual, manager))
+	panel.focus_first_option()
+
+
+## Submits the ability, after a choice of target if there is one to make. `object_id` is the object
+## picked for an ability that destroys one.
+func _aim_ability(
+	individual: EncounterIndividual,
+	manager: EncounterManager,
+	ability: AbilityData,
+	object_id: StringName = &""
+) -> void:
+	var make := func(chosen: Array) -> EncounterAction:
+		var action := EncounterAction.use_ability(ability, chosen)
+		action.object_id = object_id
+		return action
+	var targets := manager.candidate_targets(individual, ability)
+	if targets.size() <= 1:
+		# One target, or none left: nothing to choose.
+		ui._submit(make.call(targets))
+		return
+	var back := func():
+		if object_id == &"":
+			show_abilities(individual, manager)
+		else:
+			_show_sacrifice(individual, manager, ability)
+	show_targets(tr(ability.name_key()), targets, func(t): return make.call([t]), back)
+
+
+## The generic targeting step. `make_action` builds the action for whichever target is
+## picked; `on_back` reopens the menu it came from.
+func show_targets(title: String, targets: Array, make_action: Callable, on_back: Callable) -> void:
+	panel.set_prompt(tr("UI_ENCOUNTER_CHOOSE_TARGET") % title)
+	panel.begin_submenu()
+	for t in targets:
+		var target: EncounterIndividual = t
+		var btn := panel.add_option(
+			ui._target_label(target), func(): ui._submit(make_action.call(target))
+		)
+		# A restrained version of the mockup's highlight, which also calls for a bouncing
+		# arrow and a slight zoom: the aimed-at rival's artwork brightens, and the turn
+		# order picks it out.
+		btn.focus_entered.connect(func(): ui._highlight_target(target))
+		btn.mouse_entered.connect(func(): ui._highlight_target(target))
+	panel.add_option(tr("UI_ENCOUNTER_BACK"), on_back)
+	panel.focus_first_option()

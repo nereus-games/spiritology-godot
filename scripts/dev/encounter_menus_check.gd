@@ -66,7 +66,7 @@ func _check_layout() -> void:
 	var bottom: Control = ui.get_node("Root/Bottom")
 
 	print("[the docked log]")
-	ui._show_actions(who, ui._manager)
+	ui._actions.show_actions(who, ui._manager)
 	# A sixth action beside the five the screen shows.
 	ui._menu.add_bar_action(_tr("UI_ENCOUNTER_ACTION_EXAMINE"), true, func(): pass)
 	await _settle()
@@ -77,15 +77,17 @@ func _check_layout() -> void:
 		log_panel.get_global_rect().end.x <= root.size.x + 0.5,
 		"the log stays on screen (ends at %.0f)" % log_panel.get_global_rect().end.x
 	)
-	ui._show_abilities(who, ui._manager)
+	ui._actions.show_abilities(who, ui._manager)
 	ui._menu.set_description("a long description of an ability ".repeat(12))
 	await _settle()
 	_check_list(ui, log_panel, "abilities")
 	_check_left_of_log([ui._description], log_panel, "the description")
-	ui._show_objects(who, ui._manager)
+	ui._actions.show_objects(who, ui._manager)
 	await _settle()
 	_check_list(ui, log_panel, "objects")
-	ui._show_targets("", ui._manager.living_opponents(who), func(_t): return null, func(): pass)
+	ui._actions.show_targets(
+		"", ui._manager.living_opponents(who), func(_t): return null, func(): pass
+	)
 	await _settle()
 	_check_list(ui, log_panel, "targets")
 	ui._toggle_log()
@@ -94,18 +96,18 @@ func _check_layout() -> void:
 
 	print("[the player's log]")
 	ui._toggle_debug_view()
-	ui._show_actions(who, ui._manager)
+	ui._actions.show_actions(who, ui._manager)
 	ui._toggle_log()
 	await _settle()
 	_check(log_panel.visible, "the log is open")
 	_check_above_bottom(ui, log_panel, "the action bar")
 	var resting := log_panel.offset_bottom
-	ui._show_abilities(who, ui._manager)
+	ui._actions.show_abilities(who, ui._manager)
 	for i in 5:
 		ui._menu.add_option("…", func(): pass)
 	await _settle()
 	_check_above_bottom(ui, log_panel, "a long list")
-	ui._show_actions(who, ui._manager)
+	ui._actions.show_actions(who, ui._manager)
 	await _settle()
 	_check(
 		absf(log_panel.offset_bottom - resting) < 1.0,
@@ -179,7 +181,7 @@ func _walk_altruism(ui, who: EncounterIndividual) -> void:
 	if not who.ability_ids.has(&"altruism"):
 		who.ability_ids.append(&"altruism")
 	who.den = 40
-	ui._show_abilities(who, ui._manager)
+	ui._actions.show_abilities(who, ui._manager)
 	var altruism := _tr("ABILITY_ALTRUISM_NAME")
 	if not _press(ui._options, altruism):
 		return

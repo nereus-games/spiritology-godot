@@ -66,15 +66,21 @@ func _check_descriptions() -> void:
 	if with_text == null:
 		with_text = GameData.ability(&"one_s_ethos")
 	_check(
-		ui._ability_description(without) == "",
-		"no text in the .po: no description, not the key (%s)" % ui._ability_description(without)
+		ui._actions.ability_description(without) == "",
+		(
+			"no text in the .po: no description, not the key (%s)"
+			% ui._actions.ability_description(without)
+		)
 	)
 	_check(
-		with_text != null and ui._ability_description(with_text) == tr(with_text.desc_key()),
+		(
+			with_text != null
+			and ui._actions.ability_description(with_text) == tr(with_text.desc_key())
+		),
 		"a description that exists is shown"
 	)
 	_check(
-		with_text != null and ui._ability_description(with_text) != with_text.desc_key(),
+		with_text != null and ui._actions.ability_description(with_text) != with_text.desc_key(),
 		"and it is a sentence, not its key"
 	)
 	ui.queue_free()

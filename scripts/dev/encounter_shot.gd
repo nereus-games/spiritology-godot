@@ -68,14 +68,14 @@ func _show_view(ui: Node, view: String) -> void:
 	var who: EncounterIndividual = manager.players[0]
 	for id in OBJECTS:
 		GameSession.add_object(id)
-	ui._show_actions(who, manager)
+	ui._actions.show_actions(who, manager)
 	match view:
 		"abilities":
-			ui._show_abilities(who, manager)
+			ui._actions.show_abilities(who, manager)
 		"objects":
-			ui._show_objects(who, manager)
+			ui._actions.show_objects(who, manager)
 		"targets":
-			ui._show_targets(
+			ui._actions.show_targets(
 				tr("UI_ENCOUNTER_ACTION_EXAMINE"),
 				manager.living_opponents(who),
 				func(_t): return null,

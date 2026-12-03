@@ -220,7 +220,8 @@ cost would *give* ETH back), never a particular balance.
 | `affliction_poison_round_interval` | 1 | nothing — poison is counted in map turns; one tick every this many encounter rounds |
 | `rival_rest_turns` | 3 | nothing — a group's pause after an encounter is our own |
 | `spawn_weight_common` / `_normal` | 3 / 2 | a rare species weighs 1; the multipliers are proposed, unanswered |
-| `wave_psy_threshold` / `_extra_groups` | 20 / +1 | waves "grow wider" at a high PSY, unquantified |
+| `wave_psy_threshold` / `_extra_groups` | 30 / +1 | the threshold is the doc's ("more Rival Spawning" above PSY 30); the extra groups are not given |
+| `forlorn_bonus_*` | +1 % / +1 % / +3 % / +3 % | the doc's modifiers to the Forlorn chance: main character, teammate of the rival's Spiricosm; its page complete; every other page complete |
 | `decor_psy_threshold` / `decor_spawn_chance` | 20 / 45 % | the figures the doc gives |
 | `decor_spawn_groups_max` / `decor_spawn_radius` | 2 / 4 | "one or more groups nearby" |
 | `camouflage_unknown_chance` / `_litter_chance` | 15 % / 35 % | "X % chances (Y %" next to or on litter) of a group Static Camouflage shows including unknown species |

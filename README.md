@@ -53,8 +53,8 @@ the duo's species is chosen in the header. Walking into a rival opens an encount
 ## Checks
 
 ```bash
-./tools/run_checks.sh     # headless regression suite (~25 s)
-./tools/parse_check.sh    # parses every GDScript file (~45 s)
+./tools/run_checks.sh     # headless regression suite (~15 s)
+./tools/parse_check.sh    # parses every GDScript file (~15 s)
 ```
 
 Two things headless checks cannot judge are covered by screenshot scenes, which open a

@@ -17,13 +17,14 @@ Requires **Godot 4.7**, and the binary is not on the PATH on the author's machin
 
 ```bash
 godot --path .                 # runs the game — the title screen; test scenarios from there
-./tools/run_checks.sh          # 50 headless regression checks (~25 s)
-./tools/parse_check.sh         # parses every GDScript file (~45 s)
+./tools/run_checks.sh          # 50 headless regression checks, one per core (~15 s)
+./tools/parse_check.sh         # parses every GDScript file, one per core (~15 s)
 ./tools/validate_dungeons.sh   # level-design rules on data/dungeons/<slug>/ (CI runs it)
 ./tools/dungeon_preview.sh dump|png|stats|walk <slug>   # look at a dungeon without playing it
 ```
 
-`run_checks.sh` takes filters: `./tools/run_checks.sh encounter data`.
+`run_checks.sh` takes filters: `./tools/run_checks.sh encounter data`. Both run one Godot per
+core; `JOBS=1` runs them one at a time.
 
 Two things headless checks cannot judge have screenshot scenes. They open a window briefly
 and write a PNG — no editor involved:

@@ -1,8 +1,18 @@
 name: CI
 
+# A branch with a pull request is checked once, through the pull request; pushing to it would
+# otherwise run everything twice. Branches without one can be run by hand.
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+# A new push makes the run for the previous one pointless: it is cancelled. Never on main,
+# where every merge keeps its own result.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   # Must stay in step with `config/features` in project.godot. The archive name follows
@@ -50,7 +60,8 @@ jobs:
         run: "$GODOT --headless --version"
 
       # Both scripts rebuild the global class cache themselves; it is absent from a freshly
-      # cloned repository (.godot/ is not versioned) — see tools/lib.sh.
+      # cloned repository (.godot/ is not versioned) — see tools/lib.sh. Both run one Godot
+      # per core (JOBS in tools/lib.sh).
 
       - name: Parse every script
         run: ./tools/parse_check.sh
@@ -74,7 +85,7 @@ jobs:
           done
 
       - name: Upload the dungeon previews
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: dungeon-previews
           path: dungeon-previews

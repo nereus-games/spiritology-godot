@@ -41,12 +41,15 @@ done
 echo "Godot     : $GODOT"
 echo "Project   : $PROJECT_DIR"
 echo "Autoloads : ${autoloads[*]:-none} (identifiers ignored under --check-only)"
+echo "Jobs      : $JOBS"
 echo
 
-failed=()
-total=0
-while IFS= read -r file; do
-	total=$((total + 1))
+log_dir="$(mktemp -d)"
+trap 'rm -rf "$log_dir"' EXIT
+
+## Parses one file and writes its real errors, if any, to $2; an empty file means it parsed.
+parse_one() {
+	local file="$1" result="$2" output code errors
 	output="$("$GODOT" --headless --path "$PROJECT_DIR" --check-only --script "res://$file" 2>&1)"
 	code=$?
 	errors="$(grep -E 'Parse Error|Compile Error' <<<"$output" | grep -vE "$ignore_re")"
@@ -55,12 +58,31 @@ while IFS= read -r file; do
 	if [[ $code -ge 128 ]]; then
 		errors="Godot died with signal $((code - 128))"$'\n'"$(tail -5 <<<"$output")"
 	fi
-	if [[ -n "$errors" ]]; then
-		failed+=("$file")
-		echo "FAIL $file"
-		sed -e 's/^/      | /' <<<"$errors"
-	fi
+	printf '%s' "$errors" >"$result"
+}
+
+files=()
+while IFS= read -r file; do
+	files+=("$file")
 done < <(cd "$PROJECT_DIR" && find . -name '*.gd' -not -path './.godot/*' -not -path './.claude/*' | sed 's|^\./||' | sort)
+
+for i in "${!files[@]}"; do
+	wait_for_slot
+	parse_one "${files[$i]}" "$log_dir/$i" &
+done
+wait
+
+# Reported in file order, whatever order the parses finished in.
+failed=()
+total=${#files[@]}
+for i in "${!files[@]}"; do
+	if [[ -s "$log_dir/$i" ]]; then
+		failed+=("${files[$i]}")
+		echo "FAIL ${files[$i]}"
+		sed -e 's/^/      | /' "$log_dir/$i"
+		echo
+	fi
+done
 
 echo
 if [[ ${#failed[@]} -eq 0 ]]; then

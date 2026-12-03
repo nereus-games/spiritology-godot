@@ -6,6 +6,17 @@
 
 GODOT="${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}"
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# How many Godot processes a sweep runs at once. Each is single-threaded for most of its short
+# life, so one per core is what makes a sweep take a fraction of its serial time.
+JOBS="${JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)}"
+
+## Blocks until fewer than $JOBS background jobs are running. Polls, because macOS still ships
+## bash 3.2, which has no `wait -n`.
+wait_for_slot() {
+	while [[ $(jobs -rp | wc -l) -ge $JOBS ]]; do
+		sleep 0.05
+	done
+}
 
 ## Checks that the Godot binary is usable, and exits 2 otherwise.
 require_godot() {

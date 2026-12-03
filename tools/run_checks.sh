@@ -76,19 +76,32 @@ fi
 log_dir="$(mktemp -d)"
 trap 'rm -rf "$log_dir"' EXIT
 
-failed=()
 printf '%s\n' "Godot   : $GODOT"
 printf '%s\n' "Project : $PROJECT_DIR"
-printf '%s\n\n' "Checks  : ${#scenes[@]}"
+printf '%s\n\n' "Checks  : ${#scenes[@]} ($JOBS at a time)"
 
+## Runs one check, leaving its output in <name>.log and "<code> <seconds>" in <name>.result.
+run_one() {
+	local name="$1" start=$SECONDS code
+	run_with_timeout "$log_dir/$name.log" \
+		"$GODOT" --headless --path "$PROJECT_DIR" "res://scenes/dev/$name.tscn"
+	code=$?
+	echo "$code $((SECONDS - start))" >"$log_dir/$name.result"
+}
+
+# The checks share nothing but the read-only project (each writes under its own user://
+# directory, if at all), so they run side by side; the report below keeps their order.
+for scene in "${scenes[@]}"; do
+	wait_for_slot
+	run_one "$(basename "$scene" .tscn)" &
+done
+wait
+
+failed=()
 for scene in "${scenes[@]}"; do
 	name="$(basename "$scene" .tscn)"
 	out="$log_dir/$name.log"
-	printf '%-26s ' "$name"
-	start=$SECONDS
-	run_with_timeout "$out" "$GODOT" --headless --path "$PROJECT_DIR" "res://scenes/dev/$name.tscn"
-	code=$?
-	elapsed=$((SECONDS - start))
+	read -r code elapsed <"$log_dir/$name.result"
 
 	reason=""
 	if [[ $code -eq 124 ]]; then
@@ -102,9 +115,9 @@ for scene in "${scenes[@]}"; do
 	fi
 
 	if [[ -z "$reason" ]]; then
-		printf 'OK    %3ds\n' "$elapsed"
+		printf '%-26s OK    %3ds\n' "$name" "$elapsed"
 	else
-		printf 'FAIL  %3ds  — %s\n' "$elapsed" "$reason"
+		printf '%-26s FAIL  %3ds  — %s\n' "$name" "$elapsed" "$reason"
 		failed+=("$name")
 		sed -e 's/^/      | /' "$out" | tail -20
 	fi

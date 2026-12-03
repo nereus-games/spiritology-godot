@@ -38,6 +38,13 @@ The encounter screen is reachable in game only by walking into a rival, so that 
 is the only quick way to look at it. It uses a fixed seed, so two runs of the same code
 give the same image and an A/B comparison means something.
 
+To drive the game in a window with an automation tool (computer use), launch it with
+`godot --path . -- --no-mouse-capture`: the cursor stays free, so the tool's clicks and moves
+no longer swing the camera (mouse look is off; turn with the keys). Debug builds only. A key
+pressed and released at once is enough to step or turn. The bindings are physical, so send the
+QWERTY *positions* — `w` `a` `s` `d` to step, `q` `e` to turn, or the arrows — whatever the
+keyboard layout.
+
 **Prefer the command line to the editor.** Everything above runs without opening Godot.
 
 ## Rules that are not preferences

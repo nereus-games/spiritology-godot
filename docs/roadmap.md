@@ -112,7 +112,7 @@ unblock.
     are edited by hand; a stranger's first dungeon is `New dungeon` in the Dungeons tab, untried.
   - **The CI step that uploads the dungeon previews** (`dungeon-previews`) has never run on GitHub.
 - **Rivals carrying objects** is built (see *Decisions taken in code*). What is left: a rival's
-  objects are not dropped when it is dissolved, and the design doc export says nothing of it.
+  objects are not dropped when it is dissolved, and the design doc says nothing of it.
   (`encounter_manager.gd`)
 - **Encyclopaedia detail.** The *model* is built (see architecture.md): pages and Forlorn pages
   with their own percentage, fragments (3 IFP: one true, one parasitic), the 99 % cap, the
@@ -210,7 +210,7 @@ pages the doc has not given yet.
 - **A reading of the level-design rules against the doc.** The validator's rules, the kinds and
   property names in `dungeon_kinds.gd` (trap types, gate types and tiers, decor types) and the
   water rules above were written from the code and from the designers' answers, not from the Notion
-  page: a second pass from a clone that has `notion-export/` should check them.
+  page: a second pass should check them against it.
 - Object magnitudes, written "X %" and "Y DEN" (`object_data.gd`).
 - Trap poison damage and duration, still letters (`trap.gd`).
 - The dieverting's rival count and distance, "specifics TBD" (`dieverting.gd`).

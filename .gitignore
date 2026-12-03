@@ -20,5 +20,5 @@ export_presets.cfg
 # OS
 .DS_Store
 
-# Local Notion export — a throwaway working copy, never versioned
+# The design doc is private and read in Notion: a stray export must never be committed
 notion-export/

@@ -27,7 +27,10 @@ func on_talk_resolved(manager, speaker, target, _effective: bool) -> void:
 	# Only when talking to a TEAMMATE: same side, and not oneself.
 	if target.is_player != owner.is_player or target == owner:
 		return
+	var before: int = target.den
 	target.recover_den(TEAMMATE_DEN)
+	# Help like any other: Moral Elevation, on the other side, looks for it in the history.
+	manager.history.record_aid(owner, target, manager.history.AidKind.DEN, target.den - before)
 	target.override_weakness(GameEnums.Energy.NONE, owner)  # until the owner's next turn
 	manager.note_talent(
 		_tr("LOG_TALENT_SERENE_WAVES") % [_label(), target.display_name(), TEAMMATE_DEN]

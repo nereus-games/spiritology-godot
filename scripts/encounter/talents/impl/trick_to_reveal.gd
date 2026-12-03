@@ -15,7 +15,8 @@ extends "res://scripts/encounter/talents/talent_script.gd"
 
 
 func on_encounter_end(manager, result: StringName) -> void:
-	if result == &"defeat" or not manager.last_talk_effective:
+	# The map is the duo's: a rival érzélak reveals nothing.
+	if result == &"defeat" or not owner.is_player or not manager.last_talk_effective:
 		return
 	if manager.reveal_on_map():
 		manager.note_talent(_tr("LOG_TALENT_TRICK_TO_REVEAL") % _label())

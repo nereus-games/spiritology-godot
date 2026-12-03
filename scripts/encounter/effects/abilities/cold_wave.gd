@@ -7,7 +7,7 @@ extends AbilityScript
 
 func execute(ctx: EncounterContext) -> void:
 	var r = ctx.user.last_damager
-	if r and not r.is_dissolved() and r.is_player != ctx.user.is_player:
+	if r and not r.is_dissolved() and not r.has_left() and r.is_player != ctx.user.is_player:
 		ctx.drain_eth(r, r.eth)  # all of its ETH
 		if ctx.weakness_of(r) == GameEnums.Energy.HEAT:
 			ctx.deal_damage(r, ctx.base_damage())

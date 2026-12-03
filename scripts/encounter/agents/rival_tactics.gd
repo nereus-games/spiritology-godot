@@ -24,10 +24,14 @@ static func talk_chance(individual: EncounterIndividual) -> float:
 
 
 ## Every action worth considering, as {action, score}: each usable ability on each legal target,
-## and Meditate. Abilities that take the user out of the encounter are left out, as before.
+## and Meditate. Abilities that take the user out of the encounter are left out, and so are all
+## of them while a talent has taken Use Ability off the menu (Slick Merchant on round 1).
 static func options(individual: EncounterIndividual, manager: EncounterManager) -> Array:
 	var out: Array = []
-	for a in manager.usable_abilities(individual):
+	var abilities: Array = []
+	if manager.menu_kinds(individual).has(EncounterAction.Kind.ABILITY):
+		abilities = manager.usable_abilities(individual)
+	for a in abilities:
 		if EffectCatalog.script_for(a).takes_user_away():
 			continue
 		var targets := manager.candidate_targets(individual, a)

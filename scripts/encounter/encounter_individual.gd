@@ -58,7 +58,8 @@ var affliction = null
 var carried_objects: Array[StringName] = []
 ## Whether an Examine has revealed [member carried_objects] to the players.
 var objects_known := false
-## When set, the next damage taken goes to this individual instead (Victimism).
+## When set, the next damage taken goes to this individual instead (Victimism, Unavailability).
+## Timed like any other effect, and spent by the hit it redirects; see [method redirect_damage].
 var redirect_to: EncounterIndividual = null
 
 ## A timed effect lasts until its anchor's next turn begins. See the class description.
@@ -278,6 +279,25 @@ func scale_energy_damage(
 func set_reflect(anchor: EncounterIndividual = null, turns := UNTIL_NEXT_TURN) -> void:
 	reflect_to_attacker = true
 	_arm("reflect", anchor, turns)
+
+
+## Sends the next damage it takes to `to` instead. The first hit spends it; if none comes, it
+## runs out like any timed effect.
+func redirect_damage(
+	to: EncounterIndividual, anchor: EncounterIndividual = null, turns := UNTIL_NEXT_TURN
+) -> void:
+	redirect_to = to
+	_arm("redirect", anchor, turns)
+
+
+## Who takes a hit aimed at it, spending the redirection if there is one. A redirection to an
+## individual that is no longer in a state to take it falls back on this one.
+func take_redirection() -> EncounterIndividual:
+	var to := redirect_to
+	if to == null:
+		return self
+	_expire("redirect")
+	return self if to.has_left() or to.is_dissolved() else to
 
 
 ## Immune to this energy for the turn.
@@ -583,6 +603,8 @@ func _expire(key: String) -> void:
 			eth_locked = false
 		"reflect":
 			reflect_to_attacker = false
+		"redirect":
+			redirect_to = null
 		"outgoing_bonus":
 			outgoing_damage_bonus = 0.0
 

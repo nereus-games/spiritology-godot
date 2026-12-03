@@ -151,6 +151,7 @@ func begin(
 	_manager.turn_taken.connect(_on_turn_taken)
 	_manager.reaction_noted.connect(_on_reaction_noted)
 	_manager.affliction_noted.connect(_on_affliction_noted)
+	_manager.line_noted.connect(_on_line_noted)
 	_manager.ended.connect(_on_ended)
 	_manager.departed.connect(_on_departed)
 	_manager.ifp_earned.connect(_on_ifp_earned)
@@ -311,6 +312,10 @@ func _on_affliction_noted(_individual: EncounterIndividual, line: String) -> voi
 	if player_affliction != null:
 		player_poisoned = player_affliction.has_poison()
 	_refresh_timeline()
+
+
+func _on_line_noted(line: String) -> void:
+	_append("    [color=#b9b9c4]%s[/color]" % line)
 
 
 func _read_player_poison() -> bool:

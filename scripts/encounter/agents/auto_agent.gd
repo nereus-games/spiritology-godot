@@ -51,6 +51,8 @@ func _rival_decision(individual: EncounterIndividual, manager: EncounterManager)
 
 
 func _choose_ability(individual: EncounterIndividual, manager: EncounterManager) -> AbilityData:
+	if not manager.menu_kinds(individual).has(EncounterAction.Kind.ABILITY):
+		return null
 	var fallback: AbilityData = null
 	for a in manager.usable_abilities(individual):
 		if EffectCatalog.script_for(a).takes_user_away():

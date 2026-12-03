@@ -12,8 +12,8 @@ extends RefCounted
 ## could do this turn: Use Ability, Talk, Examine or Meditate for a player character, Use Ability
 ## or Meditate for a rival (the two the doc leaves it). Objects are never the replacement, since
 ## the manager knows no inventory, nor are Flee and Steal, which a talent adds and which a
-## stumble should not trigger. With no other kind possible the action stands, and the move is
-## spent all the same. A pass costs no move: nothing was chosen.
+## stumble should not trigger, nor a Meditate that PSY forbids. With no other kind possible the
+## action stands, and the move is spent all the same. A pass costs no move: nothing was chosen.
 static func disarrayed(
 	m, individual: EncounterIndividual, action: EncounterAction
 ) -> EncounterAction:
@@ -52,7 +52,7 @@ static func disarrayed(
 						EncounterAction.Kind.EXAMINE, [foes[m.rng.randi() % foes.size()]]
 					)
 				)
-	if action.kind != EncounterAction.Kind.MEDITATE:
+	if action.kind != EncounterAction.Kind.MEDITATE and not meditate_forbidden(individual):
 		options.append(EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual]))
 	if options.is_empty():
 		return action
@@ -60,6 +60,18 @@ static func disarrayed(
 	# Held until the swapped action is announced, so that the line sits under its own turn.
 	m._deflection_note = m._tr("LOG_DISARRAY_DEFLECTED") % individual.display_name()
 	return swapped
+
+
+## Whether PSY forbids `individual` to Meditate right now: a player character, poisoned, above
+## the fourth rung. The menu refuses it; disarray must not hand it one either.
+static func meditate_forbidden(individual: EncounterIndividual) -> bool:
+	var aff = individual.affliction
+	return (
+		individual.is_player
+		and aff != null
+		and aff.has_poison()
+		and GameSession.psy_forbids_while_poisoned(true)
+	)
 
 
 ## Elapses poison once a round (every [member BalanceData.affliction_poison_round_interval]th),

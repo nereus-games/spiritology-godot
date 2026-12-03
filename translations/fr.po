@@ -1286,6 +1286,10 @@ msgstr "la faiblesse de %s change."
 msgid "LOG_WEAKNESS_SET"
 msgstr "faiblesse de %s : %s."
 
+# %s = whose DEN is locked or frozen (Growth Mindset, Isotropy).
+msgid "LOG_DAMAGE_BLOCKED"
+msgstr "la DEN de %s ne peut pas baisser : aucun dégât."
+
 msgid "LOG_WEAKNESS_LOCKED"
 msgstr "la faiblesse de %s ne peut pas changer."
 

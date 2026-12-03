@@ -72,15 +72,46 @@ unblock.
   doc conditions Talk's rewards on an effective dialogue without giving the rule, and its drafts
   make it depend on objects given to the rival. Everything built on Talk is provisional,
   including pacifying a rival as a way out of an encounter. (`encounter_manager.gd`, Talk)
-- **A dungeon authoring format, and a validator.** An authored dungeon will fill
-  `dungeon_layout.gd`, which holds the floor, holes, pits, walls and exits and nothing that
-  happens on them, and the validator will check that object. Walls and holes are derived from
-  the floor grid instead of declared; the doc's level-design rules — stairs lead to floor with
-  nothing directly above, a narrow bridge always spans a floor, no bottomless hole — are
-  checked only on the dev scenario, and caught at runtime otherwise. Safe areas already report
-  their own faults (`safe_areas.violations()`), but only a check calls it. Becomes urgent with
-  the first real dungeon. (`dungeon_layout.gd`, `stairs.gd`, `exploration.gd`,
-  `player_controller.gd` — tagged `TODO(dungeon checker)`)
+- **Dungeon tooling** is built (see [dungeon-tooling.md](dungeon-tooling.md)): a text format for a
+  dungeon (`data/dungeons/<slug>/floor_*.map` and `rules.cfg`), its parser, writer and validator
+  (CI runs it), a loader that builds one into a playable dungeon, an importer from the designers'
+  map viewer, water in the engine, preview tools (`dump`, `png`, `stats`, `walk`) and a graphical
+  editor. One real dungeon is in, the Norgzévod frozen lake. What is left:
+  - **The lake's underground is work in progress** (floors -2 and -1): its one known fault is
+    waived in `rules.cfg` (`BRIDGE_NO_WAY_BACK`), and the waiver reports itself the day the way
+    back up is drawn, so the line gets removed.
+  - **The lake has no `DungeonConfig`**, so no rival group appears: the species and limits are not
+    written. Its map already holds 14 basic rival spawn points (the config takes them from the
+    map) and 5 `special_spawn faction=coal_vetch` points, which nothing reads yet:
+    `DungeonConfig.coal_vetch_arrivals` wants a tile and a turn, and the turns come from design.
+  - **Spawn rules at entry** (`rules.cfg`, `[spawn_at_entry]`): 10 rivals, 13 examinable decor, 4
+    traps. Only the rivals are used, through the config; decor and traps drawn at random at entry
+    have no code, nor have the two conditions beside them: no decor on the first visit, no rival
+    while the encyclopaedia is not owned. They need a flag on the session for owning the
+    encyclopaedia, and a visit count (*Dungeon state between visits*).
+  - **The event area** (the hatched zone, `event_area` tag): after 4 steps taken from the area,
+    Shadako gives the encyclopaedia. It is data only (`custom.event`, `custom.event_steps`); no
+    system runs it.
+  - **Scenery** (columns, stone trees, the submarine) is read and kept but not drawn
+    (`dungeon_loader.gd`).
+  - **Ice** (`i`) is plain floor with `surface=ice`; if it is to change how you walk, that is not
+    written anywhere.
+  - **The three `TODO(dungeon checker)` markers** (`stairs.gd`, `exploration.gd`,
+    `player_controller.gd`) still describe rules the validator now checks: their comments should
+    point at the validator's rule codes, the runtime guardrails staying as they are.
+  - **Validator rules not written**: that a linked lift does not serve a safe area (only
+    `safe_areas.violations()` knows), that a locked gate's cost matches its tier, that the edge
+    falls drawn on the designers' maps match the ledges of the layout (the importer drops them),
+    and the rules a second reading of the doc finds (see *Waiting on Notion*).
+  - **The importer is a bootstrap** (`tools/import_mapper.py`): a second run overwrites hand edits;
+    it reads stair directions, gate edges, cracked-wall axes and exit lines off the floor images
+    by colour, which breaks quietly if the viewer's art changes; it guesses the start tile's
+    facing (north) and drops locked gates and elevators (the lake has none).
+  - **The editor** was looked at in screenshots and covered by checks, not exercised by hand tool
+    by tool: expect rough edges. A save loses the comments written by hand in a `.map` file (use
+    `note=`); `rules.cfg` is never rewritten but for the emerge tile, so waivers and spawn rules
+    are edited by hand; a stranger's first dungeon is `New dungeon` in the Dungeons tab, untried.
+  - **The CI step that uploads the dungeon previews** (`dungeon-previews`) has never run on GitHub.
 - **Rivals carrying objects** is built (see *Decisions taken in code*). What is left: a rival's
   objects are not dropped when it is dissolved, and Altruism's user does not pick the object.
   (`encounter_manager.gd`)
@@ -174,6 +205,10 @@ pages the doc has not given yet.
   Self-Sabotage have only tags, flavour text or a name in the doc. They need a mechanic written
   in Notion before there is anything to implement.
 - Per-species DEN and ETH (`balance_data.gd`, `game_session.gd` `MAX_ETH`).
+- **A reading of the level-design rules against the doc.** The validator's rules, the kinds and
+  property names in `dungeon_kinds.gd` (trap types, gate types and tiers, decor types) and the
+  water rules above were written from the code and from the designers' answers, not from the Notion
+  page: a second pass from a clone that has `notion-export/` should check them.
 - Object magnitudes, written "X %" and "Y DEN" (`object_data.gd`).
 - Trap poison damage and duration, still letters (`trap.gd`).
 - The dieverting's rival count and distance, "specifics TBD" (`dieverting.gd`).
@@ -331,6 +366,31 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
 - **A linked elevator moves empty**, leaving whoever stands on it behind. The doc now describes
   linked elevators, but not who rides them (`elevator.gd`, `linked`).
 
+- **Water** (`dungeon_layout.gd`, `player_controller.gd`, `rival_behavior.gd`). The designers: nobody
+  walks into water on purpose; you can fall in off a narrow bridge, off a floor above with no
+  railing, or by a step that disarray deflects; the normal fall damage applies and the water adds
+  none; you come back up on a tile the level names (`[water] emerge` in `rules.cfg`). Read as: a
+  chosen step into water at the same level is blocked like a wall (no fall, no turn); a plank laid
+  on the water's own level is a fall of height 0; the emerge tile's mechanisms and the turn
+  resolve as after any arrival, and an occupied emerge tile gives way to the nearest free one.
+  **Rivals follow the same rules and emerge on the same tile** (confirmed by the designers on
+  2026-12-03): they never go into water on purpose, a deflected step is a bump, and one that falls
+  in off a plank comes back up like the player, never onto an occupied tile. With no emerge tile
+  declared the faller stays where they were and a warning is pushed (the validator reports
+  `WATER_NO_EMERGE`). The surface is drawn 4 cm under floor level so a plank never shares a plane
+  with it. Nothing speaks of what a rival falling in does to its DEN beyond the normal fall.
+- **Dungeon files** (`scripts/dungeon/`). Read as designers' conventions, from the frozen lake
+  and their answers: one map per storey, storeys linked by sharing coordinates; a staircase is
+  drawn on both storeys it joins, in the same cell, and the viewer's wide bar is the way up (the
+  lower storey's tile climbs, the upper's descends; a flight drawn over several cells is a ramp of
+  floor ending in one stairs tile); an exit or the entrance is left across a border (`exit_edge`)
+  and the dungeon's entrance counts as an exit, as in the doc; a brown block is cosmetic, the floor
+  of the underground; a transparent cell is no ground. Every unreachable region is an error unless
+  a tag (`unreachable_ok`) or a waiver in `rules.cfg` says otherwise; the tags `safe`,
+  `no_teleport` and `unreachable_ok` are the only ones that mean something, the rest are kept.
+  A `no_teleport` zone is respected by every random teleport (`TileSearch.forbid_teleport_to`),
+  rivals included, but not by a teleport gate's fixed arrival tile, which the validator refuses.
+
 "In the Dark", built from the one-line description in the doc:
 
 - **The mini-map** shows only the tiles in sight and the lit ones: nothing is remembered once
@@ -445,6 +505,24 @@ The encyclopaedia, built on 2026-10-22 from the "Encyclopaedia" page, which leav
 One is waiting on play rather than on the doc: **how long a level-wide pursuit lasts**
 (`rival_behavior.gd`, `level_pursuit_turns`) has never been tried in game, and goes into the
 doc's "Rivals" page only once it has been.
+
+## To ask the designers
+
+Conventions the importer reads off the viewer's images, or guesses, that deserve to be written in
+its legend or its export so nobody has to infer them (gathered while converting the frozen lake):
+
+- Stairs: direction (the wide bar is up, said by the designers on 2026-12-03, not yet in the
+  legend), and an icon on **both** storeys for each flight (P28 and Q28 on floor 1 had none on
+  floor 0).
+- Start tile: the view cone gives the way the player faces, the green line under *ENTRY* the way
+  out; neither is in the export. Exits likewise: the green line is a border, not a tile.
+- Annotation boxes: an extent. *No teleport here* was a label with a pin; the zone it names
+  (AB24 to AB28 and AA28) had to be told.
+- A cell's note in plain words where a rule hangs on it (the hatched event area, the spawn rules
+  at entry), rather than a box whose position means nothing.
+- Water: where the player comes back up (F25 on the lake, still to be drawn on the map).
+- Locked gates: the cost and tier; the importer leaves them out.
+- The underground floors, finished, with the way back up.
 
 ## Interface, to tidy up
 

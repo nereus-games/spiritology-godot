@@ -238,8 +238,8 @@ func restore_state(_state: Dictionary) -> void:
 	pass
 
 
-## Reset on entering a dungeon again, after [method restore_state]: what a new visit rearms. No-op by
-## default.
+## Reset on entering a dungeon again, after [method restore_state]: what a new visit rearms. No-op
+## by default.
 func reset_between_visits() -> void:
 	pass
 

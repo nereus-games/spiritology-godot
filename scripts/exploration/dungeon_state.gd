@@ -1,15 +1,15 @@
 ## What a dungeon keeps between two visits, written into [member GameSession.dungeon_states].
 ##
-## The design doc ("Exit + Reentry"): environments and examinable decor stay the same; rivals who had
-## not disappeared stay where they were when the player left; initial spawns do not happen again,
-## periodic spawns resume. And ("Walls + Decors"): unexamined special decor keeps its position,
-## examined ones disappear when the players leave, and as many new ones are placed at random among
-## the places level design allows ([member DungeonConfig.decor_spots]).
+## The design doc ("Exit + Reentry"): environments and examinable decor stay the same; rivals who
+## had not disappeared stay where they were when the player left; initial spawns do not happen
+## again, periodic spawns resume. And ("Walls + Decors"): unexamined special decor keeps its
+## position, examined ones disappear when the players leave, and as many new ones are placed at
+## random among the places level design allows ([member DungeonConfig.decor_spots]).
 ##
 ## [method capture] is called on leaving and [method restore] on a later visit, over the dungeon
-## freshly built from level design: what the state says replaces what was built. A mechanism says what
-## it keeps through `save_state` and `restore_state`; whatever it does not keep starts afresh, which
-## is how elevators, cycling gateways, crystals and dug ground behave.
+## freshly built from level design: what the state says replaces what was built. A mechanism says
+## what it keeps through `save_state` and `restore_state`; whatever it does not keep starts afresh,
+## which is how elevators, cycling gateways, crystals and dug ground behave.
 ##
 ## Everything stored is plain JSON, since [SaveSystem] writes it as such: a tile is [x, y, z], and
 ## numbers read back as floats.
@@ -160,18 +160,21 @@ static func _restore_decor(dm, decor: Array) -> void:
 static func _pack_group(rival) -> Dictionary:
 	var members: Array = []
 	for m in rival.members:
-		members.append(
-			{
-				"species": String(m.species_id),
-				"den": m.den,
-				"max_den": m.max_den,
-				"eth": m.eth,
-				"max_eth": m.max_eth,
-				"talk_malus": m.talk_malus,
-				"objects": _strings(m.objects),
-				"objects_known": m.objects_known,
-				"forlorn": m.forlorn,
-			}
+		(
+			members
+			. append(
+				{
+					"species": String(m.species_id),
+					"den": m.den,
+					"max_den": m.max_den,
+					"eth": m.eth,
+					"max_eth": m.max_eth,
+					"talk_malus": m.talk_malus,
+					"objects": _strings(m.objects),
+					"objects_known": m.objects_known,
+					"forlorn": m.forlorn,
+				}
+			)
 		)
 	return {"tile": _pack(rival.tile), "fall_chance": rival.bridge_fall_chance, "members": members}
 

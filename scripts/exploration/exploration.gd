@@ -9,6 +9,7 @@ extends Node3D
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
 const RivalSpawner := preload("res://scripts/exploration/rival_spawner.gd")
+const DungeonLoader := preload("res://scripts/dungeon/dungeon_loader.gd")
 const CoalVetch := preload("res://scripts/exploration/coal_vetch.gd")
 const DungeonState := preload("res://scripts/exploration/dungeon_state.gd")
 
@@ -59,15 +60,22 @@ func _ready() -> void:
 	# DEV: builds the chosen test scenario (populating the grid and the session) and places the
 	# player. Done LAST so that the state the scenario sets — objects, abilities marked as used —
 	# is not wiped by the dungeon-entry logic above.
+	var start: Vector3i
+	# The scenarios extend towards +z, so the player starts facing it; a real dungeon says which
+	# way its entrance faces.
+	var yaw := PI
 	var world := GameSession.current_dungeon != &""
-	var scenario: StringName = (
-		ScenarioCatalog.scenario_for(GameSession.current_dungeon)
-		if world
-		else ScenarioCatalog.selected_id
-	)
-	# A visit from the world map keeps the session the game has built up; a test scenario sets its
-	# own.
-	var start: Vector3i = ScenarioCatalog.build(scenario, _dungeon, world)
+	if world:
+		# A visit from the world map keeps the session the game has built up; a test scenario sets
+		# its own.
+		var scenario := ScenarioCatalog.scenario_for(GameSession.current_dungeon)
+		start = ScenarioCatalog.build(scenario, _dungeon, true)
+	elif ScenarioCatalog.selected_dungeon != &"":
+		var built: Dictionary = DungeonLoader.build(ScenarioCatalog.selected_dungeon, _dungeon)
+		start = built["start"]
+		yaw = built["yaw"]
+	else:
+		start = ScenarioCatalog.build(ScenarioCatalog.selected_id, _dungeon)
 	# DEV: the player starts where they would enter the dungeon, which makes that tile the
 	# entrance — and, per the design doc, an exit too. Mechanisms that send them back there, like
 	# dieverting, then have a real destination instead of a random fallback.
@@ -84,10 +92,10 @@ func _ready() -> void:
 	var player := get_node_or_null("Player")
 	if player != null and player.has_method("teleport_to"):
 		player.teleport_to(start)
-		# The scenarios extend towards +z, while the player looks towards -z by default — at the
-		# wall behind them. Turn them towards the dungeon, body and yaw target alike.
+		# The player looks towards -z by default, at the wall behind them in a scenario. Turn
+		# them towards the dungeon, body and yaw target alike.
 		if player.has_method("set_start_yaw"):
-			player.set_start_yaw(PI)
+			player.set_start_yaw(yaw)
 	# Reveal Traps (razél): "when entering a dungeon level, reveals the position of the 3 closest
 	# traps". Asked of the reveal phase, which is run at once so the map shows them from the start.
 	if GameSession.party_has_talent(&"reveal_traps"):
@@ -408,7 +416,8 @@ func _advance_bridge_tile(player) -> void:
 
 
 ## Falling off the bridge: the character drops to the FLOOR below, as deep as level design made
-## it, and takes NORMAL fall damage, exactly like stepping into empty space.
+## it, and takes NORMAL fall damage, exactly like stepping into empty space. Over water the fall
+## ends in the water, which hands the character back on the emerge tile.
 func _fall_off_bridge(player) -> void:
 	# You fall from whichever tile you are closest to: the one ahead if you are past halfway AND
 	# there is genuinely empty space below it — otherwise you are already over solid floor.
@@ -417,12 +426,14 @@ func _fall_off_bridge(player) -> void:
 	if (
 		_active_bridge != null
 		and _active_bridge.balance().progress >= 0.5
-		and _dungeon.layout.fall_landing(ahead) != ahead
+		and _dungeon.layout.has_drop(ahead)
 	):
 		from_tile = ahead
 	_finish_bridge(player)
-	var landing := _dungeon.layout.fall_landing(from_tile)
-	if landing == from_tile:
+	# Water counts as a place a fall ends: the plank's own tile when it lies over water (height 0),
+	# or water further down.
+	var landing := _dungeon.layout.fall_end(from_tile)
+	if not _dungeon.layout.has_drop(from_tile):
 		# Nothing below: the bridge spans no gap at all, which is incomplete level design. Catch
 		# yourself on the plank rather than vanishing.
 		## TODO(dungeon checker): the design doc requires a narrow bridge to ALWAYS span a floor,
@@ -434,7 +445,9 @@ func _fall_off_bridge(player) -> void:
 		return
 	player.teleport_to(from_tile)
 	# Watching rivals are told by `fall_to`, through `DungeonManager.notify_level_change`.
-	await player.fall_to(landing, from_tile.y - landing.y)
+	await player.fall_to(
+		landing, from_tile.y - landing.y, _dungeon.layout.drops_into_water(from_tile)
+	)
 
 
 ## A rival steps onto the plank the player is on: both fall, land on the SAME tile, and the
@@ -444,15 +457,21 @@ func _on_bridge_collision(rival, tile: Vector3i) -> void:
 	var player := get_node_or_null("Player")
 	if player == null or not is_instance_valid(rival):
 		return
-	var landing := _dungeon.layout.fall_landing(tile)
-	if landing == tile:
+	if not _dungeon.layout.has_drop(tile):
 		return  # nothing empty under this plank: nobody falls
+	var landing := _dungeon.layout.fall_end(tile)
 	var levels := tile.y - landing.y
+	var water := _dungeon.layout.drops_into_water(tile)
 	_finish_bridge(player)  # the crossing is cut short
 	player.teleport_to(tile)
-	# The player occupies no tile, so the rival can land exactly on theirs.
-	var rival_alive: bool = rival.drop_to(landing, levels)
-	await player.fall_to(landing, levels)
+	# The player occupies no tile, so the rival can land exactly on theirs. Out of the water, both
+	# come back up together: the rival on the emerge tile (or the free one nearest), and the player
+	# on the rival's tile, for the encounter.
+	var rival_alive: bool = rival.drop_to(landing, levels, water)
+	if water and rival_alive and is_instance_valid(rival):
+		await player.fall_to(landing, levels, true, rival.tile)
+	else:
+		await player.fall_to(landing, levels, water)
 	if rival_alive and is_instance_valid(rival):
 		_dungeon.request_encounter(rival, true)
 

@@ -30,10 +30,15 @@ const Guardrail := preload("res://scripts/exploration/mechanisms/guardrail.gd")
 const AbilityCatalog := preload(
 	"res://scripts/exploration/abilities/exploration_ability_catalog.gd"
 )
+const MapParser := preload("res://scripts/dungeon/dungeon_map_parser.gd")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
 
 ## The scenario picked on the selection screen; the first one by default.
 static var selected_id: StringName = &"movement"
+
+## The real dungeon picked on the selection screen's second tab, or empty when it is a scenario
+## that was. `exploration.gd` builds this one in preference.
+static var selected_dungeon: StringName = &""
 
 ## The species the mini personality quiz can give the MAIN CHARACTER (the design doc's
 ## "Introduction / Mini Personality Quiz", Available Results).
@@ -119,6 +124,36 @@ static func find(id: StringName) -> ScenarioData:
 	return null
 
 
+## The REAL dungeons, for the selection screen's second tab: every [DungeonConfig] that no test
+## scenario runs under. `dev_rivals` belongs to the "rivals" scenario, so it is a test fixture
+## and stays out; whatever is left in `data/dungeons/` is a dungeon proper. Sorted by id so the
+## list does not depend on the order the directory was read in.
+static func real_dungeons() -> Array:
+	var owned := {}
+	for scenario in list():
+		if scenario.dungeon != null:
+			owned[scenario.dungeon.id] = true
+	var out: Array = []
+	for config in GameData.all_dungeons():
+		if not owned.has(config.id):
+			out.append(config)
+	out.sort_custom(func(a, b) -> bool: return String(a.id) < String(b.id))
+	return out
+
+
+## The ids of every real dungeon, from either source: a [DungeonConfig] no scenario runs under, or
+## a folder of maps in `data/dungeons/`. A dungeon can be one, the other, or both. Sorted.
+static func real_dungeon_ids() -> Array:
+	var ids := {}
+	for config in real_dungeons():
+		ids[config.id] = true
+	for slug in MapParser.slugs():
+		ids[slug] = true
+	var out: Array = ids.keys()
+	out.sort()
+	return out
+
+
 ## Builds the scenario into `dm` and returns the player's starting tile. A scenario that runs
 ## under a [DungeonConfig] hands it to `dm`, where exploration picks it up.
 ##
@@ -128,7 +163,7 @@ static func build(id: StringName, dm, keep_session := false) -> Vector3i:
 	_reset_balance()
 	AbilityCatalog.dev_granted = []
 	if not keep_session:
-		_reset_session()
+		reset_session()
 	var record := find(id)
 	dm.config = record.dungeon if record != null else null
 	if dm.config != null and rival_species_override != &"":
@@ -158,6 +193,8 @@ static func build(id: StringName, dm, keep_session := false) -> Vector3i:
 			return _abilities(dm)
 		&"rivals":
 			return _rivals(dm)
+		&"water":
+			return _water(dm)
 		&"dark":
 			return _dark(dm)
 		&"psy_mid":
@@ -188,7 +225,7 @@ static func build(id: StringName, dm, keep_session := false) -> Vector3i:
 # --------------------------------------------------------------------------
 
 ## The balance figures a scenario forced, with the value each had before: put back by
-## [method _reset_session], so that one scenario's odds never leak into the next.
+## [method reset_session], so that one scenario's odds never leak into the next.
 static var _balance_originals: Dictionary = {}
 
 
@@ -219,8 +256,11 @@ static func _reset_balance() -> void:
 	_balance_originals.clear()
 
 
-## A test scenario starts from a session of its own, which ends any game under way.
-static func _reset_session() -> void:
+## Puts the session in the state a dungeon visit starts from: empty bag, fresh abilities, full
+## DEN and ETH, and the duo picked on the selection screen. A test scenario starts from a session
+## of its own, which ends any game under way.
+static func reset_session() -> void:
+	_reset_balance()
 	GameSession.current_dungeon = &""
 	GameSession.world_run = false
 	GameSession.psy_score = 0
@@ -252,6 +292,11 @@ static func _floor_rect_y(dm, x0: int, z0: int, w: int, d: int, y: int) -> void:
 	for x in range(x0, x0 + w):
 		for z in range(z0, z0 + d):
 			dm.layout.add_floor(Vector3i(x, y, z))
+
+
+## Public face of [method _place], for the dungeon loader.
+static func place(dm, script, tile: Vector3i, props: Dictionary = {}) -> Node:
+	return _place(dm, script, tile, props)
 
 
 ## Instantiates a mechanism, applies `props`, puts it on `tile` and adds it to the dungeon.
@@ -411,7 +456,7 @@ static func _build_bridge_map(dm, disarray_trap: bool = true) -> Vector3i:
 		var c := Vector3i(1, 2, z)
 		dm.layout.add_floor(c)
 		dm.layout.mark_pit(c)
-		_spawn_plank(dm, c)
+		spawn_plank(dm, c)
 		_place(dm, NarrowBridge, c)
 	# Floor of the ravine, 2 storeys down, catching a fall along the whole length of the bridge.
 	_floor_rect_y(dm, 0, 2, 4, 5, 0)  # x 0..3, z 2..6
@@ -444,10 +489,10 @@ static func _build_bridge_map(dm, disarray_trap: bool = true) -> Vector3i:
 
 ## A bridge plank: a narrow brown box along the direction of travel, its top face level with the
 ## tile's floor — which the pit marking left empty.
-static func _spawn_plank(dm, tile: Vector3i) -> void:
+static func spawn_plank(dm, tile: Vector3i, along_x := false) -> void:
 	var mi := MeshInstance3D.new()
 	var box := BoxMesh.new()
-	box.size = Vector3(0.35, 0.1, dm.TILE_SIZE)
+	box.size = Vector3(dm.TILE_SIZE, 0.1, 0.35) if along_x else Vector3(0.35, 0.1, dm.TILE_SIZE)
 	mi.mesh = box
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.52, 0.38, 0.24)
@@ -620,6 +665,64 @@ static func _rivals(dm) -> Vector3i:
 	_place(dm, Chest, Vector3i(0, 0, 12))
 	_place(dm, Trap, Vector3i(8, 0, 12), {"kind": Trap.Kind.POISON})
 	return Vector3i(4, 0, 0)
+
+
+## Water, and the three ways into it. Nobody walks into water on purpose; you fall in, and come
+## back up on the emerge tile with the damage of the fall and nothing more.
+##
+##   ground (y = 0)  x 0..8, z 0..17. A pond at x 2..5, z 3..5; a channel across z 13..15 with a
+##                   plank over it at x = 4. The emerge tile is (1, 0, 1), near the start.
+##   storey 1        one landing, (7, 1, 9), between two flights of stairs at x = 7.
+##   storey 2        a platform at x 2..7, z 6..7. Its north edge is unrailed: west of x = 6 it
+##                   overhangs the pond, east of it the ground, so the same step costs the same
+##                   10 DEN and ends either in the water or on the floor.
+##
+## A revealed disarray trap sits at (6, 0, 2), just before the pond's east shore.
+static func _water(dm) -> Vector3i:
+	_floor_rect_y(dm, 0, 0, 9, 18, 0)
+	# The pond: removing the floor and declaring the water. A tile that is water is not a wall.
+	for x in range(2, 6):
+		for z in range(3, 6):
+			_water_tile(dm, Vector3i(x, 0, z))
+	# The channel, bank to bank, and the plank across it at x = 4: a bridge laid ON the water, at
+	# height 0, so falling off it costs nothing.
+	for x in range(0, 9):
+		for z in range(13, 16):
+			_water_tile(dm, Vector3i(x, 0, z))
+	for x in [-1, 9]:
+		for z in range(13, 16):
+			dm.layout.declare_wall(Vector3i(x, 0, z))  # the bank, so the channel ends in a wall
+	for z in range(13, 16):
+		var plank := Vector3i(4, 0, z)
+		dm.layout.add_floor(plank)
+		dm.layout.mark_pit(plank)
+		spawn_plank(dm, plank)
+		_place(dm, NarrowBridge, plank)
+	dm.layout.set_emerge_tile(Vector3i(1, 0, 1))
+
+	# The way up: two flights at x = 7, with a landing between them, to a platform two storeys up.
+	_floor_rect_y(dm, 2, 6, 6, 2, 2)  # x 2..7, z 6..7
+	dm.layout.add_floor(Vector3i(7, 1, 9))
+	for flight in [Vector3i(7, 0, 10), Vector3i(7, 1, 8)]:
+		var up: Vector3i = flight
+		var down: Vector3i = up + Vector3i(0, 1, 0)
+		dm.layout.remove_floor(up)  # a flight's tile is not walkable: you are carried past it
+		_place(dm, Stairs, up, {"level_delta": 1, "face_dir": Vector3i(0, 0, -1)})
+		_place(dm, Stairs, down, {"level_delta": -1, "face_dir": Vector3i(0, 0, 1)})
+
+	_place(
+		dm,
+		Trap,
+		Vector3i(6, 0, 2),
+		{"kind": Trap.Kind.DISARRAY, "revealed": true, "disarray_min": 6, "disarray_max": 8}
+	)
+	return Vector3i(4, 0, 0)
+
+
+## A water tile: not floor, and marked as water.
+static func _water_tile(dm, tile: Vector3i) -> void:
+	dm.layout.remove_floor(tile)
+	dm.layout.mark_water(tile)
 
 
 ## "In the Dark": a dungeon flagged dark (`data/dungeons/dev_dark.tres`), PSY left at 0. Sight is

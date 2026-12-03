@@ -90,8 +90,8 @@ func is_spent() -> bool:
 	return not _active
 
 
-## The design doc ("User Interface"): after a first activation a trap is always visible, even when it
-## reactivates on a later visit. So rearming leaves [member revealed] alone.
+## The design doc ("User Interface"): after a first activation a trap is always visible, even when
+## it reactivates on a later visit. So rearming leaves [member revealed] alone.
 func reset_between_visits() -> void:
 	if reactivates:
 		_active = true

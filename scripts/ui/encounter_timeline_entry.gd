@@ -60,6 +60,8 @@ var _body: VBoxContainer
 var _name_label: Label
 var _frame: PanelContainer
 var _portrait: TextureRect
+## The first letter of the name, shown where a variety has no artwork yet.
+var _initial: Label
 var _den_label: Label
 var _eth_label: Label
 var _weakness_icon: TextureRect
@@ -88,6 +90,11 @@ func _init() -> void:
 	# and not a ceiling. The cell would take the whole screen.
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_frame.add_child(_portrait)
+	_initial = Label.new()
+	_initial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_initial.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_initial.add_theme_font_size_override("font_size", 30)
+	_frame.add_child(_initial)
 	_body.add_child(_frame)
 
 	var stats := HBoxContainer.new()
@@ -219,6 +226,8 @@ func _fill(
 	var side := SIZE_ACTIVE if active else SIZE_IDLE
 	_portrait.custom_minimum_size = Vector2(side, side)
 	_portrait.texture = _portrait_texture(individual)
+	_initial.visible = _portrait.texture == null
+	_initial.text = individual.display_name().left(1).to_upper()
 	_portrait.modulate = Color(1, 1, 1) if not individual.is_dissolved() else Color(0.35, 0.35, 0.4)
 
 	var frame_box := StyleBoxFlat.new()

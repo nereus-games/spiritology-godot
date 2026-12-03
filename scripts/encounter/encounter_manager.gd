@@ -12,6 +12,9 @@ class_name EncounterManager
 extends Node
 
 ## `lines` is the log its effects produced.
+## An individual's chosen action is about to be resolved; [signal turn_taken] will announce it.
+## What is announced in between (IFP earned) belongs under that turn.
+signal turn_started(individual: EncounterIndividual)
 signal turn_taken(
 	individual: EncounterIndividual, action: EncounterAction, lines: PackedStringArray
 )
@@ -182,6 +185,7 @@ func setup(
 	_deflection_note = ""
 	_vetch_rng.seed = seed ^ 0xC0A1
 	_agents.clear()
+	_tag_namesakes()
 	timeline = EncounterTimeline.new()
 	# "Turn order is defined at random when the encounter begins". Not cosmetic: position
 	# decides which weakness each individual exposes, so a fixed order would freeze the
@@ -197,6 +201,19 @@ func setup(
 ## Two individuals of the same species on one side stack the talent, which is what `stacks`
 ## carries — counted on the bearer's own side, and held at 1 for talents the doc does not
 ## make stackable.
+## Tells apart individuals of one variety: each gets a letter after its name, A, B and so on,
+## player characters first. A variety present once keeps its bare name.
+func _tag_namesakes() -> void:
+	var by_species := {}
+	for f in all_players + all_rivals:
+		if not by_species.has(f.species_id()):
+			by_species[f.species_id()] = []
+		by_species[f.species_id()].append(f)
+	for group in by_species.values():
+		for i in group.size():
+			group[i].name_tag = char(65 + i) if group.size() > 1 else ""
+
+
 ## Arms the teammate's refusals. `first_action` makes its very next action a refusal; after
 ## that, each action is refused with [member BalanceData.psy_teammate_refusal_chance], drawn
 ## from [member rng]. The manager knows no autoload, so the caller decides whether PSY allows it.
@@ -475,6 +492,7 @@ func _take_turn(individual: EncounterIndividual) -> void:
 	var dissolved_before := rivals.filter(func(f): return f.is_dissolved())
 	_action_damage = 0
 	var weakness_then := individual.active_weakness(timeline.position_of(individual))
+	turn_started.emit(individual)
 	await _resolve_action(individual, action)
 	history.record_turn(individual, action, _action_damage, weakness_then)
 	_react_to_action(individual, action)

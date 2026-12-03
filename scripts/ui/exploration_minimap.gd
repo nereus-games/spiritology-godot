@@ -69,20 +69,23 @@ func _draw() -> void:
 		maxx = maxi(maxx, c.x)
 		maxz = maxi(maxz, c.z)
 	var grid := Vector2((maxx - minx + 1) * TILE_PX, (maxz - minz + 1) * TILE_PX)
-	var origin := (size - grid) * 0.5
+	var focus := grid * 0.5
+	if is_instance_valid(_player):
+		focus = _tile_px(_player.tile, Vector2.ZERO, maxx, maxz) + Vector2(TILE_PX, TILE_PX) * 0.5
+	var origin := map_origin(grid, size, focus)
 
 	# The player's current storey: what is below is dimmed, what is above is not mapped at all —
 	# you do not see through a ceiling.
 	var level: int = _player.tile.y if is_instance_valid(_player) else 0
 	# Floor slabs: the lower storeys first, the current one over them.
 	for c in floors:
-		if c.y < level:
+		if c.y < level and _mapped(c):
 			draw_rect(
 				Rect2(_tile_px(c, origin, maxx, maxz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
 				FLOOR_BELOW_COLOR
 			)
 	for c in floors:
-		if c.y == level:
+		if c.y == level and _mapped(c):
 			draw_rect(
 				Rect2(_tile_px(c, origin, maxx, maxz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
 				FLOOR_COLOR
@@ -90,7 +93,7 @@ func _draw() -> void:
 	# Walls on the current storey, over the floors: a wall may carry the storey above's floor, and
 	# on this storey what you should see is a wall.
 	for w in _dungeon.layout.wall_tiles():
-		if w.y == level:
+		if w.y == level and _mapped(w):
 			draw_rect(
 				Rect2(_tile_px(w, origin, maxx, maxz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
 				WALL_COLOR
@@ -98,7 +101,7 @@ func _draw() -> void:
 	# Mechanisms on the current storey: on a tile (a solid block) or on the edge between two tiles
 	# (a thin bar, for the gateways, which occupy no tile).
 	for m in get_tree().get_nodes_in_group("dungeon_mechanism"):
-		if not is_instance_valid(m) or m.tile.y != level or not m.shows_on_map():
+		if not is_instance_valid(m) or m.tile.y != level or not m.shows_on_map() or not _mapped(m.tile):
 			continue  # an unknown trap does not give itself away on the map
 		# A mechanism may impose its own hue — a guardrail uses the grey of decor, since you never
 		# act on it. Otherwise the orange of interactive mechanisms, dulled once spent.
@@ -119,6 +122,22 @@ func _draw() -> void:
 	if is_instance_valid(_player):
 		var p := _tile_px(_player.tile, origin, maxx, maxz) + Vector2(TILE_PX, TILE_PX) * 0.5
 		_draw_player_arrow(p)
+
+
+## Where the grid's corner goes in a frame of `frame` pixels: centred along an axis it fits in,
+## and otherwise following `focus` (the player, in grid pixels) without leaving an empty margin.
+static func map_origin(grid: Vector2, frame: Vector2, focus: Vector2) -> Vector2:
+	var origin := (frame - grid) * 0.5
+	for axis in 2:
+		if grid[axis] > frame[axis]:
+			origin[axis] = clampf(frame[axis] * 0.5 - focus[axis], frame[axis] - grid[axis], 0.0)
+	return origin
+
+
+## Does the map show `tile`? In a dark dungeon only what the player sees or what is lit: the
+## map would otherwise give away what the darkness hides.
+func _mapped(tile: Vector3i) -> bool:
+	return _dungeon.sight.tile_visible(tile)
 
 
 ## DEV: every rival on this storey, and the tiles it sees — red when it is chasing the player.

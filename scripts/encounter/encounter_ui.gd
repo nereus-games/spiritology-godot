@@ -144,6 +144,7 @@ func begin(
 			f.load_persistent_state(map_den, int(state.get("eth", f.eth)))
 		rf.append(f)
 
+	_manager.turn_started.connect(_on_turn_started)
 	_manager.turn_taken.connect(_on_turn_taken)
 	_manager.reaction_noted.connect(_on_reaction_noted)
 	_manager.affliction_noted.connect(_on_affliction_noted)
@@ -729,6 +730,7 @@ func _on_turn_taken(
 	_append("[b]%s[/b] — %s" % [individual.display_name(), _action_verb(individual, action)])
 	for l in lines:
 		_append("    [color=#b9b9c4]%s[/color]" % l)
+	_flush_gains()
 	# DEN, ETH, dissolutions and reordering may all have moved.
 	_refresh_timeline()
 	_update_turn_label()
@@ -776,6 +778,11 @@ func _action_verb(individual: EncounterIndividual, action: EncounterAction) -> S
 			return tr("UI_ENCOUNTER_ACTION_PASS")
 
 
+## Set between a turn's start and its header in the log: gains wait in [member _held_gains].
+var _turn_pending := false
+var _held_gains: Array[String] = []
+
+
 ## The manager announces IFP; this is where they reach the encyclopaedia, with the
 ## restrictions [method GameSession.award_ifp] already enforces.
 func _on_ifp_earned(
@@ -792,7 +799,23 @@ func _on_ifp_earned(
 		var sp: SpeciesData = GameData.species(species_id)
 		var sp_name := tr(sp.name_key()) if sp else String(species_id)
 		var gain := tr("LOG_LINE_IFP") % [gained, sp_name]
-		_append("    [color=#c9b060][i]%s[/i][/color]" % gain)
+		var line := "    [color=#c9b060][i]%s[/i][/color]" % gain
+		if _turn_pending:
+			_held_gains.append(line)
+		else:
+			_append(line)
+
+
+func _on_turn_started(_individual: EncounterIndividual) -> void:
+	_turn_pending = true
+
+
+## The IFP earned while a turn was being resolved, now that its header is in the log.
+func _flush_gains() -> void:
+	_turn_pending = false
+	for line in _held_gains:
+		_append(line)
+	_held_gains.clear()
 
 
 ## "Objects are all consumable items (removed from inventory after use)".
@@ -811,6 +834,7 @@ func _on_departed(_individual: EncounterIndividual, _reason: StringName) -> void
 
 
 func _on_ended(result: StringName) -> void:
+	_flush_gains()
 	_result = result
 	# Read now: the manager releases its individuals' cross references right after this signal,
 	# and exploration only gets the report once the player has closed the screen.

@@ -168,12 +168,18 @@ func _populate_abilities() -> void:
 				ability_ids.append(aid)
 
 
+## The letter that tells it from others of its variety in this encounter, or "". Set by the
+## manager, see [method EncounterManager.setup].
+var name_tag := ""
+
+
 func species_id() -> StringName:
 	return species.id if species else &""
 
 
 func display_name() -> String:
-	return String(TranslationServer.translate(species.name_key())) if species else "?"
+	var text := String(TranslationServer.translate(species.name_key())) if species else "?"
+	return text if name_tag == "" else "%s %s" % [text, name_tag]
 
 
 func is_dissolved() -> bool:

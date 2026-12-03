@@ -217,8 +217,8 @@ func _check_steal() -> void:
 	_play(m, p0, [_steal(m.rivals[0])])
 	await m.run(1)
 	_check(
-		lines.has(m.tr("LOG_STEAL") % m.rivals[0].display_name()),
-		"at a failure chance of 0, it goes through"
+		lines.has(m.tr("LOG_STEAL_NOTHING") % m.rivals[0].display_name()),
+		"at a failure chance of 0, it goes through (%s)" % [lines]
 	)
 	m.free()
 

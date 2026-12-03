@@ -1,0 +1,98 @@
+## Headless check on what a session of testing in a window turned up: IFP logged under the turn
+## that earned them, namesakes told apart, a portrait for a variety without artwork, and a
+## mini-map that follows the player and keeps the dark.
+##
+## Run with: Godot --headless --path . res://scenes/dev/window_fixes_check.tscn
+## As a start scene rather than --script; see geometry_check.gd.
+extends Node
+
+const ENCOUNTER_SCENE := "res://scenes/encounter/encounter.tscn"
+const TimelineEntry := preload("res://scripts/ui/encounter_timeline_entry.gd")
+const Minimap := preload("res://scripts/ui/exploration_minimap.gd")
+
+var _fails: Array[String] = []
+
+
+func _check(cond: bool, label: String) -> void:
+	if cond:
+		print("  OK   %s" % label)
+	else:
+		print("  FAIL %s" % label)
+		_fails.append(label)
+
+
+func _ready() -> void:
+	_run_all()
+
+
+func _run_all() -> void:
+	await get_tree().process_frame
+	_check_namesakes()
+	await _check_gains_order()
+	_check_minimap()
+	print("")
+	if _fails.is_empty():
+		print("ALL OK")
+	else:
+		print("FAILURES: %s" % [_fails])
+	get_tree().quit(0 if _fails.is_empty() else 1)
+
+
+func _check_namesakes() -> void:
+	print("[namesakes]")
+	var p := EncounterManager.make_individual(&"ravbak", true)
+	var q := EncounterManager.make_individual(&"kalilk", true)
+	var r := EncounterManager.make_individual(&"ravbak", false)
+	var m := EncounterManager.new()
+	m.setup([p, q], [r], 1)
+	_check(p.display_name() == "ravbak A", "the first of two is A (%s)" % p.display_name())
+	_check(r.display_name() == "ravbak B", "the second is B (%s)" % r.display_name())
+	_check(q.display_name() == "kalilk", "a variety present once keeps its name")
+	m.free()
+
+
+func _check_gains_order() -> void:
+	print("[gains and portraits]")
+	GameSession.reset()
+	var ui = load(ENCOUNTER_SCENE).instantiate()
+	get_tree().root.add_child(ui)
+	ui.begin([&"granop", &"razel"], [&"kalilk"], {}, [], 5)
+	for i in 3:
+		await get_tree().process_frame
+	var m: EncounterManager = ui._manager
+	var me: EncounterIndividual = m.all_players[0]
+	var logged: Array[String] = []
+	ui._log.clear()
+	m.turn_started.emit(me)
+	m.ifp_earned.emit(&"kalilk", GameEnums.IfpAction.EXAMINE_RIVAL, false, true, 1.0)
+	var early: String = ui._log.get_parsed_text()
+	m.turn_taken.emit(
+		me, EncounterAction.of_kind(EncounterAction.Kind.EXAMINE), PackedStringArray(["line"])
+	)
+	var text: String = ui._log.get_parsed_text()
+	_check(not early.contains("IFP"), "a gain waits for its turn's header")
+	_check(
+		text.contains("IFP") and text.find("granop") < text.find("IFP"),
+		"...and is logged under it"
+	)
+	var entry = TimelineEntry.new()
+	add_child(entry)
+	entry._fill(me, true, false, GameEnums.Energy.HEAT, 1, false)
+	_check(entry._initial.visible and entry._initial.text == "G", "no artwork: the initial shows")
+	entry._fill(m.all_rivals[0], true, false, GameEnums.Energy.HEAT, 2, false)
+	_check(not entry._initial.visible, "with artwork it does not")
+	entry.free()
+	ui.queue_free()
+
+
+func _check_minimap() -> void:
+	print("[mini-map]")
+	var frame := Vector2(170, 170)
+	var small: Vector2 = Minimap.map_origin(Vector2(55, 99), frame, Vector2.ZERO)
+	_check(small == (frame - Vector2(55, 99)) * 0.5, "a map that fits stays centred")
+	var tall := Vector2(55, 231)
+	for y in [5.0, 115.0, 226.0]:
+		var origin: Vector2 = Minimap.map_origin(tall, frame, Vector2(27, y))
+		var at: float = origin.y + y
+		_check(at >= 0.0 and at <= frame.y, "a tall map keeps the player in frame (%d)" % int(y))
+		_check(origin.y <= 0.0 and origin.y + tall.y >= frame.y, "...with no empty margin")

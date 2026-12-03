@@ -97,8 +97,18 @@ func recycle(_who: Node) -> void:
 	GameSession.refresh_random_exploration_ability()
 
 
-## Persistence between visits: recycled litter stays ordinary floor, for good. Replacing
-## examined decor is handled at the dungeon level.
+func save_state() -> Dictionary:
+	return {"recycled": _recycled}
+
+
+func restore_state(state: Dictionary) -> void:
+	_recycled = bool(state.get("recycled", false))
+	if _recycled:
+		_remove_marker()
+
+
+## Persistence between visits: recycled litter stays ordinary floor, for good. What was only
+## examined can be examined again: "once per visit".
 func reset_between_visits() -> void:
 	pass
 

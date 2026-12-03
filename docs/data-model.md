@@ -23,8 +23,8 @@ Run after **any** edit under `data/` or `translations/`:
 | `data/species/<slug>.tres` | `SpeciesData` | 36 |
 | `data/abilities/<slug>.tres` | `AbilityData` **and** `TalentData` | 111 + 10 |
 | `data/objects/<slug>.tres` | `ObjectData` | 6 |
-| `data/dungeons/<slug>.tres` | `DungeonConfig` | 1 (`dev_rivals`, for the "rivals" test scenario) |
-| `data/scenarios/<slug>.tres` | `ScenarioData` | 10 (the dev test scenarios) |
+| `data/dungeons/<slug>.tres` | `DungeonConfig` | 7, all for test scenarios; three of them (`dev_world_*`) make up the world map |
+| `data/scenarios/<slug>.tres` | `ScenarioData` | 21 (the dev test scenarios) |
 
 Abilities and talents deliberately share one directory: in Notion they are one database,
 distinguished by a `Type` column. `GameData` routes them into separate registries by
@@ -152,6 +152,10 @@ A `DungeonConfig` says how rival groups appear, and every figure is per dungeon:
 | `fixed_groups` | `RivalGroupData` with a `tile`: tutorials, bosses, once on entry |
 | `coal_vetch_arrivals` | `CoalVetchArrival` — a `tile` and a `turn` of the visit: an agent arrives there then, and hunts the player. Empty, the Coal Vetch never comes |
 | `has_corruptible_agent` / `corruptible_agent_tile` | one agent who, for a price in objects that rises each time, delays every agent still to arrive |
+| `on_world_map` / `open_from_start` / `bonus` | listed on the world map; enterable from a new game; hidden there until unlocked |
+| `unlocks` | what leaving by the main exit unlocks: every exit of the layout but the entrance and the side exits |
+| `side_exits` | `DungeonSideExit` — a `tile` and its own `unlocks`: the doc's secondary exits, towards bonus dungeons |
+| `decor_spots` | where a new examinable decor may stand on a later visit, in place of one that was examined |
 
 A `RivalGroupData` lists `RivalMemberData` — a species, a maximum DEN and ETH — as
 sub-resources of the dungeon file. The integrity check refuses rules that cannot spawn;
@@ -205,6 +209,7 @@ cost would *give* ETH back), never a particular balance.
 | `wave_psy_threshold` / `_extra_groups` | 20 / +1 | waves "grow wider" at a high PSY, unquantified |
 | `decor_psy_threshold` / `decor_spawn_chance` | 20 / 45 % | the figures the doc gives |
 | `decor_spawn_groups_max` / `decor_spawn_radius` | 2 / 4 | "one or more groups nearby" |
+| `camouflage_unknown_chance` / `_litter_chance` | 15 % / 35 % | "X % chances (Y %" next to or on litter) of a group Static Camouflage shows including unknown species |
 | `coal_vetch_examine_threshold` / `_chance` | 2 / 25 % | an agent may appear after repeated Examines of one rival (the doc gives no figure) |
 | `coal_vetch_steal_appear_chance` / `_fail_chance` | 25 % / 50 % | Steal "has a risk" of an agent appearing; with one there, "50 % chance of failing" |
 | `coal_vetch_examine_factor` | 0.5 | nothing: what an agent's presence leaves of a player character's Examine |

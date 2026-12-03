@@ -90,11 +90,23 @@ func is_spent() -> bool:
 	return not _active
 
 
+## The design doc ("User Interface"): after a first activation a trap is always visible, even when
+## it reactivates on a later visit. So rearming leaves [member revealed] alone.
 func reset_between_visits() -> void:
 	if reactivates:
 		_active = true
-		revealed = false
 		_respawn_marker()  # back to the armed look
+
+
+func save_state() -> Dictionary:
+	return {"active": _active, "revealed": revealed}
+
+
+func restore_state(state: Dictionary) -> void:
+	_active = bool(state.get("active", true))
+	revealed = revealed or bool(state.get("revealed", false))
+	if not _active:
+		_mark_spent()
 
 
 func _trigger(who: Node) -> void:

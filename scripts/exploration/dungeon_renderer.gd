@@ -10,9 +10,13 @@
 ## No `class_name` (the CLI class-cache trap): obtained by `preload`.
 extends RefCounted
 
+const DungeonDarkness := preload("res://scripts/exploration/dungeon_darkness.gd")
+
 const FLOOR_COLOR := Color(0.24, 0.24, 0.30)
 const PIT_COLOR := Color(0.12, 0.12, 0.16)
 const WALL_COLOR := Color(0.14, 0.14, 0.17)
+## The mark of a way out.
+const EXIT_COLOR := Color(0.85, 0.85, 0.95)
 ## Water: a flat, saturated blue that nothing else in the dungeon shares, so a pond reads as one.
 const WATER_COLOR := Color(0.12, 0.38, 0.72)
 ## A safe area's floor: the same slab, tinted green, so the player can tell where it starts.
@@ -24,6 +28,7 @@ const SAFE_FLOOR_COLOR := Color(0.22, 0.34, 0.27)
 ## tile below) on each floor tile with NO wall underneath — where there is a wall, its top face
 ## serves as the floor, per the design doc's "Walls + Decors".
 static func render_grid(dm, wall_tiles: Dictionary) -> void:
+	render_exits(dm)
 	var floor_mat := _material(FLOOR_COLOR)
 	var safe_mat := _material(SAFE_FLOOR_COLOR)
 	for c in dm.layout.floor_tiles():
@@ -32,14 +37,18 @@ static func render_grid(dm, wall_tiles: Dictionary) -> void:
 		if wall_tiles.has(c + Vector3i.DOWN):
 			continue  # a wall block serves as the floor, so no slab on top of it
 		var mat := safe_mat if dm.safe_areas.has(c) else floor_mat
-		dm.add_child(_make_slab(dm, dm.tile_to_world(c), mat))
+		var slab := _make_slab(dm, dm.tile_to_world(c), mat)
+		slab.set_meta(DungeonDarkness.TILE_META, c)
+		dm.add_child(slab)
 
 	# Water: a thin slab like a floor, its top just under the tile's floor level. A plank laid over
 	# it is a floor tile as well, drawn by whoever placed it, above the water.
 	var water_mat := _water_material()
 	for c in dm.layout.water_tiles():
 		var pos: Vector3 = dm.tile_to_world(c) + Vector3(0.0, -dm.WATER_SURFACE_DROP, 0.0)
-		dm.add_child(_make_slab(dm, pos, water_mat))
+		var surface := _make_slab(dm, pos, water_mat)
+		surface.set_meta(DungeonDarkness.TILE_META, c)
+		dm.add_child(surface)
 
 	# Pits get a dark bottom slab below them ONLY when there is no real floor further down —
 	# otherwise we would hide the very ravine you are meant to be able to fall into.
@@ -50,7 +59,9 @@ static func render_grid(dm, wall_tiles: Dictionary) -> void:
 		if dm.layout.is_water(c):
 			continue  # the water of its own tile is the bottom
 		var pos: Vector3 = dm.tile_to_world(c) + Vector3(0.0, -dm.PIT_DEPTH, 0.0)
-		dm.add_child(_make_slab(dm, pos, pit_mat))
+		var bottom := _make_slab(dm, pos, pit_mat)
+		bottom.set_meta(DungeonDarkness.TILE_META, c)
+		dm.add_child(bottom)
 
 	var wall_mat := _material(WALL_COLOR)
 	for w in wall_tiles:
@@ -59,7 +70,30 @@ static func render_grid(dm, wall_tiles: Dictionary) -> void:
 		var top_mat: StandardMaterial3D = (
 			floor_mat if dm.layout.floor_tiles().has(w + Vector3i.UP) else null
 		)
-		dm.add_child(_make_wall_block(dm, dm.tile_to_world(w), wall_mat, top_mat))
+		var block := _make_wall_block(dm, dm.tile_to_world(w), wall_mat, top_mat)
+		block.set_meta(DungeonDarkness.TILE_META, w)
+		if top_mat != null:
+			block.get_child(0).set_meta(DungeonDarkness.TILE_META, w + Vector3i.UP)
+		dm.add_child(block)
+	# What a dark dungeon leaves unseen is painted out; see `dungeon_darkness.gd`.
+	DungeonDarkness.attach(dm)
+
+
+## A flat mark on each of the exits other than the entrance, so that a way out can be found.
+static func render_exits(dm) -> void:
+	var mat := _material(EXIT_COLOR)
+	mat.emission_enabled = true
+	mat.emission = EXIT_COLOR
+	for tile in dm.layout.exit_tiles():
+		if dm.layout.has_entrance() and tile == dm.layout.entrance_tile():
+			continue
+		var mi := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(0.7, 0.02, 0.7) * dm.TILE_SIZE
+		mi.mesh = box
+		mi.material_override = mat
+		mi.position = dm.tile_to_world(tile) + Vector3(0.0, 0.01, 0.0)
+		dm.add_child(mi)
 
 
 ## Minimal rendering of a demo room: one flat floor in a single piece, plus wall boxes around

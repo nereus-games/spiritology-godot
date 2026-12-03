@@ -20,6 +20,13 @@ func takes_user_away() -> bool:
 	return false
 
 
+## Whether a player character picks an object of the inventory when choosing the ability — Altruism.
+## The menu asks for it and puts it in [member EncounterAction.object_id]. Rivals and the automatic
+## agent pick none, and the ability then follows its own rule.
+func picks_object() -> bool:
+	return false
+
+
 ## Override for an ability that REACTS: one whose [method execute] calls
 ## [method EncounterContext.watch_reactions], and which is then asked about everything that
 ## happens until its user's next turn.

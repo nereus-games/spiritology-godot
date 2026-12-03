@@ -34,6 +34,27 @@ extends Resource
 ## Ambient music, loaded with the rest of the dungeon's assets.
 @export_file("*.ogg", "*.wav") var ambient_music: String = ""
 
+@export_group("World map")
+
+## Whether the world map lists this dungeon.
+@export var on_world_map := false
+
+## Whether it can be entered from the start of a game, before any exit has unlocked it.
+@export var open_from_start := false
+
+## A "bonus" dungeon, reached through a secondary exit: hidden from the world map until unlocked.
+@export var bonus := false
+
+## The dungeons the MAIN exit unlocks. Every exit of the layout is a main one, except the entrance
+## and the tiles listed in [member side_exits].
+@export var unlocks: Array[StringName] = []
+
+## The secondary exits, each with what it unlocks.
+@export var side_exits: Array[DungeonSideExit] = []
+
+## Where a new examinable decor may be placed on a later visit, in place of one that was examined.
+@export var decor_spots: Array[Vector3i] = []
+
 @export_group("Rival spawns")
 
 ## S: the tiles where a rival group may appear. How many there are is the dungeon's S.
@@ -98,6 +119,17 @@ func all_rival_species() -> Array[StringName]:
 			if member != null and not out.has(member.species_id):
 				out.append(member.species_id)
 	return out
+
+
+## What leaving by `tile` unlocks, `entrance` being the dungeon's entry tile: nothing there, a side
+## exit's own list on a side exit, and the main exit's anywhere else.
+func unlocked_by_exit(tile: Vector3i, entrance: Vector3i) -> Array[StringName]:
+	if tile == entrance:
+		return []
+	for side in side_exits:
+		if side != null and side.tile == tile:
+			return side.unlocks
+	return unlocks
 
 
 ## Translation key of the displayed name: DUNGEON_<ID>_NAME.

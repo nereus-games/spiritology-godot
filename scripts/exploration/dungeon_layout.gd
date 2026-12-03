@@ -56,10 +56,9 @@ var _has_emerge := false
 
 # Per the design doc ("Dungeons"), you leave a dungeon by reaching an EXIT and interacting
 # with it, and "the dungeon entry counts as an exit point". These tiles are declared by level
-# design — in dev, by the test scenario. Today they serve the mechanisms that send the player
-# back to them, such as dieverting.
-# ## TODO: leaving the dungeon proper — the exit interaction, and a world map to return to — is
-# still unwired. A devitalised duo does leave, for the scenario picker; see `exploration.gd`.
+# design — in dev, by the test scenario. The player leaves by them (see `exploration.gd`), and the
+# mechanisms that send them back, such as dieverting, go there. What leaving by one unlocks is the
+# [DungeonConfig]'s to say.
 var _entrance: Vector3i
 var _has_entrance := false
 var _exits: Array[Vector3i] = []
@@ -318,6 +317,10 @@ func add_exit(tile: Vector3i) -> void:
 
 func exit_tiles() -> Array[Vector3i]:
 	return _exits.duplicate()
+
+
+func is_exit(tile: Vector3i) -> bool:
+	return tile in _exits
 
 
 func has_exit() -> bool:

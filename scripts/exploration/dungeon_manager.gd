@@ -68,6 +68,9 @@ signal encounter_requested(rival: Node, initiated_by_rival: bool)
 ## is the exploration scene's to say ([method Exploration._on_agent_caught_player]).
 signal agent_caught_player(agent: Node)
 
+## The player chooses to leave the dungeon from the exit on `tile`.
+signal exit_requested(tile: Vector3i)
+
 ## A rival steps onto the narrow-bridge tile the player is on: both fall.
 signal bridge_collision(rival: Node, tile: Vector3i)
 
@@ -578,6 +581,12 @@ func actions_for(from_tile: Vector3i, facing: Vector3i, who: Node) -> Array:
 	for m in mechanisms_at(from_tile + facing):
 		actions.append_array(m.on_adjacent_actions(who, facing))
 	return actions
+
+
+## The player interacts with the exit they stand on. Leaving is the exploration scene's business.
+func request_exit(tile: Vector3i) -> void:
+	if layout.is_exit(tile):
+		exit_requested.emit(tile)
 
 
 ## Teleports an actor to a random free floor tile — the teleport trap. Returns the tile it

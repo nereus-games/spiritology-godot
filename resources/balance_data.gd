@@ -279,3 +279,8 @@ func damage(tier: StringName) -> int:
 @export var forlorn_den_factor: float = 1.25
 @export var forlorn_eth_factor: float = 1.25
 @export var camouflage_forlorn_weight: int = 4
+## Static Camouflage's unknown groups: the chance that each place of a watch shows a group that
+## is not on the map, holding a species the encyclopaedia knows nothing of, and the same used
+## next to litter. The doc writes "X %" and "Y %": PLACEHOLDERS. See `scouting.gd`.
+@export_range(0.0, 1.0) var camouflage_unknown_chance: float = 0.15
+@export_range(0.0, 1.0) var camouflage_unknown_litter_chance: float = 0.35

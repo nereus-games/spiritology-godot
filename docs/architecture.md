@@ -163,7 +163,8 @@ manager, held as a member — rather than a growing list of methods on the manag
 A mechanism is a `Node3D` sitting on one tile that registers itself with the manager, the
 same way rivals do. The base is `mechanisms/dungeon_mechanism.gd`, and the hooks are
 `blocks_walk()`, `on_enter(who)`, `on_turn(turn)`, `on_tile_actions(who)`,
-`on_adjacent_actions(who, facing)`, `reset_between_visits()`. Thirteen mechanisms exist on
+`on_adjacent_actions(who, facing)`, and for a second visit `save_state()`, `restore_state()` and
+`reset_between_visits()` (see *Dungeon state between visits*, below). Thirteen mechanisms exist on
 that base: traps, gates, chests, crumbly ground, litter, refresh crystals, the dieverting
 die, cracked walls, examinable decor, narrow bridges, stairs, lifts, guardrails. Gates come
 in four kinds, the fourth being the teleport gate, and lifts can be linked so that stepping
@@ -228,12 +229,19 @@ species' Forlorn ability, which an ordinary rival lacks), and is what `ifp_earne
 exploration answers by revealing the closest hidden chest or trap. The other direction is
 Static Camouflage: `DungeonManager.scouting` (`scouting.gd`) shows 2 to 4 of the map's groups
 one at a time and swaps the exploration menu for "take this group on" / "keep waiting"; a group
-holding a Forlorn member is likelier to be among those shown, and is shown as such.
+holding a Forlorn member is likelier to be among those shown, and is shown as such. Some of the
+groups shown may be **unknown** ones (`Scouting.UnseenGroup`): a makeup and nothing else, holding
+a species the encyclopaedia knows nothing of, likelier next to litter. Only taking one on puts it
+on the map, through `RivalSpawner`, as an ordinary group.
 
 What the player can see lives in `DungeonManager.sight` (`dungeon_sight.gd`), a model with no
 drawing of its own: darkness (the config flag, or PSY above 40), lit areas, which rivals are
 seen or heard, and Meditate's two-move reveal. `advance_turn` ends by asking it to hide or show
-the rivals (`refresh_sight`) and post the cue for a newly audible one.
+the rivals (`refresh_sight`) and post the cue for a newly audible one. The drawing is
+`dungeon_darkness.gd`, a node the renderer attaches: while the dungeon is dark it asks
+`tile_visible` for every mesh under the dungeon each frame and paints the unseen ones black, with
+a material overlay that leaves the mechanisms' own materials alone. A new visual needs nothing
+as long as it is a child of the dungeon or of a mechanism.
 
 An encounter no longer ends only when a side is dissolved. An individual can **leave**:
 `EncounterManager.withdraw` takes it out of its side and of the turn order, so no targeting
@@ -259,7 +267,37 @@ Decisions taken where the design doc is silent, to revisit when it speaks:
 **Groups appear by the dungeon's rules**, in `DungeonConfig`: S spawn points, P groups on first
 entry, N more every T turns, each composed at random X % of the time and picked from special
 compositions otherwise, plus fixed groups on their own tiles. `rival_spawner.gd` applies them.
-"First entry" is every entry for now, since no dungeon state survives a visit.
+Only the first visit has the initial spawns; waves resume on every visit.
+
+## Leaving, the world map, and coming back
+
+**Exits.** Standing on an exit, the action menu offers to leave (`UI_ACTION_LEAVE`), and
+`DungeonManager.request_exit` hands it to `exploration.gd`. The entrance is an exit and unlocks
+nothing; the dungeon's `side_exits` unlock their own lists, and every other exit is a main one,
+unlocking `DungeonConfig.unlocks` (`GameSession.unlocked_dungeons`, saved). A devitalised duo
+leaves the same way, unlocking nothing. Leaving goes to the world map, or to the scenario picker
+for a test scenario, which keeps and unlocks nothing.
+
+**The world map** (`scripts/ui/world_map.gd`) is the doc's "mostly a menu": the dungeons with
+`on_world_map`, locked ones greyed, bonus ones hidden until unlocked, and under each open dungeon
+the opened paths out of it. It is reached from the scenario picker until a title screen exists. A
+dungeon is built by the test scenario whose `ScenarioData.dungeon` it is, with the session kept
+(`ScenarioCatalog.build(id, dm, true)`); `GameSession.current_dungeon` says which.
+
+**Title screen and pause.** Boot leads to `scenes/ui/title_screen.tscn`: Continue loads the one
+save, New game starts one with the picker's duo, and a dev entry reaches the scenario picker. The
+`pause` key (Escape) or a MENU button opens `pause_menu.gd` through `TransitionManager.open_pause`,
+over the map or the encounter, which stop beneath it as they do under the encyclopaedia.
+
+**Dungeon state between visits** (`dungeon_state.gd`), into `GameSession.dungeon_states`, as JSON.
+`capture` on leaving, `restore` over the freshly built dungeon on the next visit, before anything
+is drawn. Kept: rival groups where they stood, members and all (one left on the entrance moves
+next to it); opened chests, chests dropped during the visit, sprung and revealed traps (a
+rearming trap rearms but stays seen, per the doc's UI page), gates paid or meditated open,
+recycled litter, a consumed dieverting, lit tiles; and examinable decor, minus the examined
+pieces, each replaced by one of its type on a free `decor_spot`. A mechanism is found again by its
+script, tile and edge. Everything else is built afresh: elevators, cycling gates, crystals and
+dug ground rearm, as `reset_between_visits` already said.
 
 ## The encyclopaedia screens
 

@@ -22,9 +22,6 @@ const ExplorationMinimap := preload("res://scripts/ui/exploration_minimap.gd")
 const AbilityStackView := preload("res://scripts/ui/exploration_ability_stack_view.gd")
 const EncyclopaediaNotices := preload("res://scripts/ui/encyclopaedia_notices.gd")
 
-## DEV: the test-scenario selection screen, where the MENU button leads. Temporary.
-const SCENARIO_SELECT := "res://scenes/dev/scenario_select.tscn"
-
 ## The slots shown, in order: main character then teammate.
 const SLOTS: Array[GameSession.PartySlot] = [
 	GameSession.PartySlot.MAIN,
@@ -241,14 +238,22 @@ func _refresh_actions() -> void:
 		return
 	var contextual := _dungeon.actions_for(_player.tile, _player.facing_delta(), _player)
 	var actions: Array = _extra_actions.combine(contextual)
+	# Leaving, on an exit. After the other actions, so that arriving on the entrance does not leave
+	# it preselected.
+	if _dungeon.layout.is_exit(_player.tile):
+		actions.append(
+			ExplorationAction.new(
+				&"leave", "UI_ACTION_LEAVE", Callable(_dungeon, "request_exit").bind(_player.tile)
+			)
+		)
 	actions.append(
 		ExplorationAction.new(
 			&"encyclopaedia", "UI_ACTION_ENCYCLOPAEDIA", Callable(self, "_open_encyclopaedia")
 		)
 	)
-	# The MENU button is always there. DEV: it goes back to the scenario selection.
+	# The MENU entry is always there: the pause menu, as Escape opens it.
 	actions.append(
-		ExplorationAction.new(&"menu", "UI_ACTION_MENU", Callable(self, "_open_scenario_select"))
+		ExplorationAction.new(&"menu", "UI_ACTION_MENU", Callable(TransitionManager, "open_pause"))
 	)
 	_action_menu.set_actions(actions)
 
@@ -351,11 +356,6 @@ func toggle_rival_vision() -> void:
 ## The encyclopaedia, over the map. Its key, `open_encyclopaedia`, does the same from anywhere.
 func _open_encyclopaedia() -> void:
 	TransitionManager.open_encyclopaedia()
-
-
-## DEV: back to the scenario selection screen, from the MENU button.
-func _open_scenario_select() -> void:
-	TransitionManager.change_scene(SCENARIO_SELECT)
 
 
 # --------------------------------------------------------------------------

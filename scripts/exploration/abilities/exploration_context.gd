@@ -117,7 +117,7 @@ func cross_faced_cracked_wall() -> bool:
 
 ## Scouting (static camouflage): the player holds still to watch the wandering rival groups, 2 to
 ## 4 of them one at a time, and chooses whether to take one on. See [Scouting]; the HUD offers
-## the choice. The unknown-species rolls are a TODO there.
+## the choice, and some of the groups shown may be unknown ones, not on the map.
 func scout_groups() -> void:
 	if dungeon == null:
 		return

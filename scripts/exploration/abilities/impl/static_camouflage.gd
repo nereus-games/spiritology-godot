@@ -5,9 +5,9 @@
 ## species and variations are likelier near litter.
 ##
 ## The reveal and the choice are [Scouting], started through
-## [method ExplorationContext.scout_groups]. Forlorn shapes are likelier under it
-## ([Scouting]); not stacking with a costume and unknown species are not built (see the TODO in
-## [Scouting]).
+## [method ExplorationContext.scout_groups]. Forlorn shapes are likelier under it, and it may
+## show unknown groups ([Scouting]). Not stacking with a costume is not built: the costume is up
+## for a rethink.
 extends "res://scripts/exploration/abilities/exploration_ability.gd"
 
 

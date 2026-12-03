@@ -336,6 +336,15 @@ func _deactivate() -> void:
 	_mark_spent()
 
 
+func save_state() -> Dictionary:
+	return {"active": _active}
+
+
+func restore_state(state: Dictionary) -> void:
+	if not bool(state.get("active", true)):
+		_deactivate()
+
+
 ## A consumed die, rolled or destroyed, does not come back on the next visit.
 func reset_between_visits() -> void:
 	pass

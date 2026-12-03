@@ -36,6 +36,10 @@ msgstr "Capacité de %s ? (ETH %d/%d)"
 msgid "UI_ENCOUNTER_CHOOSE_OBJECT"
 msgstr "Quel objet pour %s ?"
 
+# An ability that destroys an object (Altruism): %s = the ability.
+msgid "UI_ENCOUNTER_CHOOSE_SACRIFICE"
+msgstr "%s : quel objet détruire ?"
+
 msgid "UI_ENCOUNTER_CHOOSE_TARGET"
 msgstr "Cible de %s ?"
 
@@ -143,11 +147,53 @@ msgstr "(variable)"
 msgid "UI_ACTION_ENCYCLOPAEDIA"
 msgstr "Encyclopédie (I)"
 
+msgid "UI_ACTION_LEAVE"
+msgstr "Quitter le donjon"
+
 msgid "UI_ENCOUNTER_LOG"
 msgstr "JOURNAL"
 
 msgid "UI_ENCOUNTER_MENU"
 msgstr "MENU"
+
+msgid "UI_PAUSE_TITLE"
+msgstr "Pause"
+
+msgid "UI_PAUSE_RESUME"
+msgstr "Reprendre"
+
+msgid "UI_PAUSE_OBJECTS"
+msgstr "Objets"
+
+msgid "UI_PAUSE_SETTINGS"
+msgstr "Paramètres"
+
+msgid "UI_PAUSE_LEAVE"
+msgstr "Quitter le Terne"
+
+msgid "UI_PAUSE_LEAVE_WARNING"
+msgstr "Retour à l'écran-titre. La partie a été sauvegardée à ta dernière sortie de donjon : ce qui s'est passé depuis sera perdu."
+
+msgid "UI_PAUSE_LEAVE_WARNING_TEST"
+msgstr "Retour à l'écran-titre. Un scénario de test ne garde rien."
+
+msgid "UI_PAUSE_LEAVE_YES"
+msgstr "Quitter"
+
+msgid "UI_PAUSE_LEAVE_NO"
+msgstr "Rester"
+
+msgid "UI_TITLE_GAME"
+msgstr "Spiritology"
+
+msgid "UI_TITLE_SCENARIOS"
+msgstr "Scénarios de test"
+
+msgid "UI_TITLE_OVERWRITE"
+msgstr "Une partie est sauvegardée. Appuie encore sur Nouvelle partie pour la remplacer."
+
+msgid "UI_TITLE_LOAD_FAILED"
+msgstr "La sauvegarde n'a pas pu être lue."
 
 # Round number, pinned at the top of the log (stays put while scrolling). %d = number.
 # FR says "tour" for a round as for a turn; "ronde" is not the word.
@@ -974,7 +1020,7 @@ msgid "SCENARIO_MOVEMENT_TITLE"
 msgstr "Déplacement & regard"
 
 msgid "SCENARIO_MOVEMENT_DESC"
-msgstr "Salle vide avec piliers. Observe : fluidité du regard (souris), des rotations (Q/E) et du pas-à-pas (WASD). Échap libère le curseur."
+msgstr "Salle vide avec piliers. Observe : fluidité du regard (souris), des rotations (Q/E) et du pas-à-pas (WASD). Échap ouvre la pause, qui libère le curseur."
 
 msgid "SCENARIO_TRAPS_TITLE"
 msgstr "Pièges (poison · téléport · disarray)"
@@ -1051,6 +1097,15 @@ msgstr "Personne n'entre dans l'eau volontairement : avancer vers la mare bleue,
 msgid "DUNGEON_DEV_RIVALS_NAME"
 msgstr "Salle de test des rivaux"
 
+msgid "DUNGEON_DEV_WORLD_FIRST_NAME"
+msgstr "Premier donjon d'essai"
+
+msgid "DUNGEON_DEV_WORLD_NEXT_NAME"
+msgstr "Donjon d'essai suivant"
+
+msgid "DUNGEON_DEV_WORLD_BONUS_NAME"
+msgstr "Donjon d'essai bonus"
+
 msgid "DUNGEON_NORGZEVOD_FROZEN_LAKE_NAME"
 msgstr "Lac gelé de Norgzévod"
 
@@ -1090,6 +1145,24 @@ msgstr "La Coal Vetch en donjon"
 msgid "SCENARIO_COAL_VETCH_DESC"
 msgstr "Un couloir de 20 cases. Un agent arrive au fond au tour 8, un autre au tour 20, et chacun prend le plus court chemin vers toi et enlève 20 DEN à chacun du duo. L'agent corruptible se tient à côté du couloir : fais-lui face pour payer des objets et retarder les agents à venir ; le prix monte de un à chaque fois. En rencontre, examine plusieurs fois un même rival : un agent peut apparaître, divisant ton gain d'Examine par deux, et Voler peut échouer."
 
+msgid "SCENARIO_WORLD_FIRST_TITLE"
+msgstr "Carte principale : premier donjon"
+
+msgid "SCENARIO_WORLD_FIRST_DESC"
+msgstr "Au fond, la sortie principale ; la marque sur le côté est une sortie secondaire. Depuis la carte principale, sors puis reviens : ce qui a été ouvert le reste."
+
+msgid "SCENARIO_WORLD_NEXT_TITLE"
+msgstr "Carte principale : donjon suivant"
+
+msgid "SCENARIO_WORLD_NEXT_DESC"
+msgstr "Un couloir avec une sortie au fond."
+
+msgid "SCENARIO_WORLD_BONUS_TITLE"
+msgstr "Carte principale : donjon bonus"
+
+msgid "SCENARIO_WORLD_BONUS_DESC"
+msgstr "Une petite salle avec un coffre et un décor à examiner."
+
 msgid "DUNGEON_DEV_DARK_NAME"
 msgstr "Salle de test sombre"
 
@@ -1104,9 +1177,8 @@ msgstr "Couloir de test de la Coal Vetch"
 # manager prefixes each with the individual's name, so these lines start mid-sentence and
 # never repeat the subject.
 #
-# "[to come]" marks a mechanic the engine cannot express yet: the line says what WOULD have
-# happened, so the ability is visible while the system it needs is missing. See
-# docs/roadmap.md.
+# A line saying something "should" happen and has no effect yet marks a mechanic the engine
+# cannot express: the ability stays visible while the system it needs is missing.
 #
 # %s is a spirimonster's name unless the comment says otherwise, and ORDER IS LOAD-BEARING:
 # GDScript's % takes its arguments positionally.
@@ -1267,14 +1339,23 @@ msgid "LOG_MOVED_FIRST"
 msgstr "%s passera en premier au prochain tour."
 
 # Stubs: no action system, no dialogue, no measured information gain.
+msgid "LOG_ACTION_LOST"
+msgstr "%s devrait perdre une action, mais cela n'a pas encore d'effet."
+
 msgid "LOG_ACTIONS_LOST"
-msgstr "%s perd %d action(s) [à venir]."
+msgstr "%s devrait perdre %d actions, mais cela n'a pas encore d'effet."
+
+msgid "LOG_ACTION_GAINED"
+msgstr "%s devrait récupérer une action, mais cela n'a pas encore d'effet."
 
 msgid "LOG_ACTIONS_GAINED"
-msgstr "%s gagne %d action(s) [à venir]."
+msgstr "%s devrait récupérer %d actions, mais cela n'a pas encore d'effet."
+
+msgid "LOG_ALL_ACTIONS_GAINED"
+msgstr "%s devrait récupérer toutes ses actions, mais cela n'a pas encore d'effet."
 
 msgid "LOG_FORCED_TO_TALK"
-msgstr "%s est forcé de Parler [à venir]."
+msgstr "%s devrait être forcé de Parler, mais cela n'a pas encore d'effet."
 
 # %s = the individual made likelier to pick that base action.
 msgid "LOG_WEIGHT_TALK"
@@ -1312,13 +1393,17 @@ msgstr "la prochaine Méditation de %s est renforcée de %d palier(s)."
 
 # %s = who, %s = the fragments below, comma-separated.
 msgid "LOG_RESTRICTED"
-msgstr "%s ne peut plus faire que : %s [à venir]."
+msgstr "%s ne devrait plus pouvoir utiliser que : %s. Cela n'a pas encore d'effet."
+
+# The same for a ban. %s = who, %s = what may no longer be used, comma-separated.
+msgid "LOG_FORBIDDEN"
+msgstr "%s ne devrait plus pouvoir utiliser : %s. Cela n'a pas encore d'effet."
 
 msgid "LOG_FLEES"
 msgstr "%s prend la fuite."
 
-# The fragments LOG_RESTRICTED lists. Each names what the target may still do, in the
-# vocabulary of the design doc. Action names come from the UI_ENCOUNTER_ACTION_* keys.
+# The fragments LOG_RESTRICTED and LOG_FORBIDDEN list, in the vocabulary of the design doc.
+# Action names come from the UI_ENCOUNTER_ACTION_* keys.
 msgid "LOG_RESTRICT_ABILITIES_HEAT"
 msgstr "capacités Chaleur"
 
@@ -1337,23 +1422,8 @@ msgstr "capacités Toxique"
 msgid "LOG_RESTRICT_QUARTER_OF_ABILITIES"
 msgstr "un quart de ses capacités"
 
-msgid "LOG_RESTRICT_EXCEPT_TALK"
-msgstr "tout sauf Parler"
-
-msgid "LOG_RESTRICT_EXCEPT_EXAMINE"
-msgstr "tout sauf Examiner"
-
-msgid "LOG_RESTRICT_EXCEPT_OBJECT"
-msgstr "tout sauf les Objets"
-
-msgid "LOG_RESTRICT_EXCEPT_MEDITATE"
-msgstr "tout sauf Méditer"
-
-msgid "LOG_RESTRICT_EXCEPT_ABILITIES_HEAT"
-msgstr "tout sauf les capacités Chaleur"
-
-msgid "LOG_RESTRICT_EXCEPT_LAST_TWO_ABILITIES"
-msgstr "tout sauf ses 2 dernières capacités"
+msgid "LOG_FORBID_LAST_TWO_ABILITIES"
+msgstr "ses 2 dernières capacités"
 
 # What the manager itself logs, action by action.
 msgid "LOG_NO_ACTION"
@@ -2136,6 +2206,24 @@ msgstr "Encyclopédie"
 
 msgid "UI_DEV_ENCYCLOPAEDIA_SAMPLE"
 msgstr "Encyclopédie (progression d'exemple)"
+
+msgid "UI_DEV_WORLD_MAP"
+msgstr "Carte principale"
+
+msgid "UI_DEV_BACK_TO_TITLE"
+msgstr "Écran-titre"
+
+msgid "UI_WORLD_MAP_TITLE"
+msgstr "Carte principale"
+
+msgid "UI_WORLD_MAP_LOCKED"
+msgstr "???"
+
+msgid "UI_WORLD_MAP_PATH"
+msgstr "chemin vers : %s"
+
+msgid "UI_WORLD_MAP_BACK"
+msgstr "Écran-titre"
 
 # Run Away's quick-time event. %s = the character who runs.
 msgid "UI_QTE_PROMPT"

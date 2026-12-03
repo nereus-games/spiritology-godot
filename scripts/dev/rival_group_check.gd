@@ -322,7 +322,10 @@ func _check_closing_key(ctx: Dictionary) -> void:
 	TransitionManager.open_encounter([&"draka", &"kalilk"], [&"kalilk"], {}, [])
 	var ui = TransitionManager._encounter
 	await get_tree().process_frame
-	var ui_menu_visible := [ui._menu_button.visible]
+	# MENU opens the pause menu over the encounter, not a way out to the scenario picker.
+	ui._menu_button.pressed.emit()
+	var menu_pauses := [TransitionManager.is_paused() and TransitionManager._encounter == ui]
+	TransitionManager.close_pause()
 	# The encounter is over: the screen waits for a key to close.
 	ui._result = &"fled"
 	ui._rival_report = []
@@ -349,7 +352,7 @@ func _check_closing_key(ctx: Dictionary) -> void:
 		is_instance_valid(scene) and TransitionManager._fade.modulate.a == 0.0,
 		"and the same key does not go on to leave the scenario"
 	)
-	_check(not ui_menu_visible[0], "the encounter offers no shortcut to the scenario picker")
+	_check(menu_pauses[0], "the encounter's MENU opens the pause menu, not the scenario picker")
 
 
 ## An encounter is left for exploration, and only a devitalised duo leaves the dungeon.

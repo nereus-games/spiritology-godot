@@ -132,18 +132,25 @@ var _paused_beneath: Dictionary = {}
 var _mouse_mode_before_encyclopaedia := Input.MOUSE_MODE_CAPTURED
 
 
-## The encyclopaedia can be opened from anywhere, on its own key.
+## The encyclopaedia can be opened from anywhere, on its own key; the pause menu, over the map or an
+## encounter, on its own.
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("open_encyclopaedia") and open_encyclopaedia() != null:
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("pause") and toggle_pause():
 		get_viewport().set_input_as_handled()
 
 
 ## Opens the encyclopaedia over whatever is on screen, which is paused until it is closed: the
 ## map, an encounter. Returns the screen, or null when there is nothing to do because it is
-## already open, or is the scene itself. The screen refuses a poisoned player above PSY 40.
+## already open, or is the scene itself, or the pause menu is open. The screen refuses a poisoned
+## player above PSY 40.
 func open_encyclopaedia() -> Control:
 	var scene := get_tree().current_scene
 	if _encyclopaedia != null or (scene != null and scene.scene_file_path == ENCYCLOPAEDIA_SCENE):
+		return null
+	# Over the pause menu, its own Encyclopaedia entry is the way: it closes the pause first.
+	if _pause != null:
 		return null
 	_mouse_mode_before_encyclopaedia = requested_mouse_mode
 	_paused_beneath.clear()
@@ -193,3 +200,93 @@ func _restore_scene_hud() -> void:
 		if is_instance_valid(layer):
 			layer.visible = true
 	_hidden_hud.clear()
+
+
+# --------------------------------------------------------------------------
+# The pause menu
+# --------------------------------------------------------------------------
+
+const TITLE_SCENE := "res://scenes/ui/title_screen.tscn"
+const PauseMenu := preload("res://scripts/ui/pause_menu.gd")
+## Above the map's HUD and the encounter overlay, below the encyclopaedia.
+const PAUSE_LAYER := 40
+
+var _pause: CanvasLayer
+var _pause_paused: Dictionary = {}
+var _mouse_mode_before_pause := Input.MOUSE_MODE_CAPTURED
+## What held the keyboard focus beneath — an encounter's action — given back on closing.
+var _focus_before_pause: Control
+
+
+## Opens the pause menu, or closes it when it is open. "Unpause is the same button as pause"
+## (design doc, "User Interface"). Only the map and an encounter pause. True when it did something.
+func toggle_pause() -> bool:
+	if _pause != null:
+		close_pause()
+		return true
+	return open_pause() != null
+
+
+func is_paused() -> bool:
+	return _pause != null
+
+
+## The pause menu over the map, or over the encounter when one is open: what is beneath stops
+## until it closes. Null where there is nothing to pause, or the encyclopaedia is open.
+func open_pause() -> Control:
+	var scene := get_tree().current_scene
+	if _pause != null or _encyclopaedia != null or scene == null:
+		return null
+	if _encounter == null and not scene.has_node("DungeonManager"):
+		return null
+	_mouse_mode_before_pause = requested_mouse_mode
+	_focus_before_pause = get_viewport().gui_get_focus_owner()
+	_pause_paused.clear()
+	for node in [scene, _encounter]:
+		if node != null:
+			_pause_paused[node] = node.process_mode
+			node.process_mode = Node.PROCESS_MODE_DISABLED
+	var menu: Control = PauseMenu.new()
+	menu.in_encounter = _encounter != null
+	_pause = CanvasLayer.new()
+	_pause.layer = PAUSE_LAYER
+	get_tree().root.add_child(_pause)
+	_pause.add_child(menu)
+	menu.resumed.connect(close_pause)
+	menu.encyclopaedia_chosen.connect(
+		func() -> void:
+			close_pause()
+			open_encyclopaedia()
+	)
+	menu.leave_chosen.connect(leave_the_gloom)
+	_request_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	return menu
+
+
+func close_pause() -> void:
+	if _pause == null:
+		return
+	_pause.queue_free()
+	_pause = null
+	for node in _pause_paused:
+		if is_instance_valid(node):
+			node.process_mode = _pause_paused[node]
+	_pause_paused.clear()
+	_request_mouse_mode(_mouse_mode_before_pause)
+	if is_instance_valid(_focus_before_pause) and _focus_before_pause.is_visible_in_tree():
+		_focus_before_pause.grab_focus()
+	_focus_before_pause = null
+
+
+## "Leave The Gloom": back to the title screen, from the map or an encounter. The game was saved
+## when the duo last left a dungeon; what happened since, in this visit, is not kept.
+func leave_the_gloom() -> void:
+	_pause_paused.clear()  # the scene goes, nothing to give back
+	if _pause != null:
+		_pause.queue_free()
+		_pause = null
+	GameSession.current_dungeon = &""
+	if _encounter != null:
+		abandon_encounter(TITLE_SCENE)
+	else:
+		change_scene(TITLE_SCENE)

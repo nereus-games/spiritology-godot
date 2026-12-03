@@ -11,4 +11,4 @@ func execute(ctx: EncounterContext) -> void:
 	for f in ctx.others():
 		if ctx.rng.randf() < 0.5:
 			ctx.remove_weakness(f)
-			ctx.recover_actions(f, 99)
+			ctx.recover_actions(f, ctx.ALL_ACTIONS)

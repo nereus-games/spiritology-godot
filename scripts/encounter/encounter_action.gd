@@ -26,7 +26,9 @@ enum Kind { ABILITY, TALK, EXAMINE, MEDITATE, USE_OBJECT, FLEE, STEAL, PASS }
 var kind: Kind = Kind.ABILITY
 var ability: AbilityData = null  ## Kind.ABILITY uniquement
 var targets: Array = []  ## The EncounterIndividuals it is aimed at
-var object_id: StringName = &""  ## Kind.USE_OBJECT uniquement
+## The object used or given (USE_OBJECT), or picked to be destroyed (an ability that asks for one,
+## see [method AbilityScript.picks_object]).
+var object_id: StringName = &""
 
 
 static func use_ability(p_ability: AbilityData, p_targets: Array) -> EncounterAction:

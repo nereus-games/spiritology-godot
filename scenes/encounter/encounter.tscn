@@ -74,6 +74,8 @@ horizontal_alignment = 1
 
 [node name="Description" type="Label" parent="Root/Bottom"]
 visible = false
+custom_minimum_size = Vector2(720, 0)
+size_flags_horizontal = 4
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -82,6 +84,8 @@ alignment = 1
 theme_override_constants/separation = 34
 
 [node name="Options" type="VBoxContainer" parent="Root/Bottom"]
+custom_minimum_size = Vector2(460, 0)
+size_flags_horizontal = 4
 alignment = 1
 theme_override_constants/separation = 2
 
@@ -103,6 +107,7 @@ grow_vertical = 2
 theme_override_constants/separation = 8
 
 [node name="TurnLabel" type="Label" parent="Root/LogPanel/VBox"]
+autowrap_mode = 3
 
 [node name="Log" type="RichTextLabel" parent="Root/LogPanel/VBox"]
 bbcode_enabled = true

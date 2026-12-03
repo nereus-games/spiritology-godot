@@ -55,7 +55,7 @@ while IFS= read -r file; do
 		echo "FAIL $file"
 		sed -e 's/^/      | /' <<<"$errors"
 	fi
-done < <(cd "$PROJECT_DIR" && find . -name '*.gd' -not -path './.godot/*' | sed 's|^\./||' | sort)
+done < <(cd "$PROJECT_DIR" && find . -name '*.gd' -not -path './.godot/*' -not -path './.claude/*' | sed 's|^\./||' | sort)
 
 echo
 if [[ ${#failed[@]} -eq 0 ]]; then

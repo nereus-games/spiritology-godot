@@ -166,6 +166,18 @@ var exploration_examine_ifp: Dictionary = {}
 ## Per-dungeon persistent state: dungeon_id -> Dictionary of visited tiles and the like.
 var dungeon_states: Dictionary = {}
 
+## The dungeons exits have unlocked on the world map: id -> true. Those open from the start are not
+## listed here ([method is_dungeon_unlocked]).
+var unlocked_dungeons: Dictionary = {}
+
+## The dungeon entered from the world map, or empty for a dev test scenario, which keeps nothing and
+## unlocks nothing. A visit in progress is not saved.
+var current_dungeon: StringName = &""
+
+## Is a game started from the world map under way? A test scenario overwrites the session, and ends
+## it.
+var world_run := false
+
 ## Exploration abilities already spent this dungeon visit. Each is usable ONCE per visit;
 ## the litter's Recycle action refreshes one at random, a refresh crystal refreshes all.
 ## Cleared on entering a dungeon.
@@ -644,6 +656,19 @@ func reset_exploration_abilities() -> void:
 	used_exploration_abilities.clear()
 
 
+func is_dungeon_unlocked(config: DungeonConfig) -> bool:
+	return config.open_from_start or unlocked_dungeons.has(String(config.id))
+
+
+## Unlocks a dungeon on the world map. True when it was locked until now.
+func unlock_dungeon(dungeon_id: StringName) -> bool:
+	var config: DungeonConfig = GameData.dungeon(dungeon_id)
+	if config == null or is_dungeon_unlocked(config):
+		return false
+	unlocked_dungeons[String(dungeon_id)] = true
+	return true
+
+
 ## Entering a dungeon: the next encounter is the first of the visit.
 func begin_dungeon_visit() -> void:
 	first_encounter_pending = true
@@ -668,6 +693,9 @@ func reset() -> void:
 	encyclopaedia.clear()
 	exploration_examine_ifp.clear()
 	dungeon_states.clear()
+	unlocked_dungeons.clear()
+	current_dungeon = &""
+	world_run = false
 	used_exploration_abilities.clear()
 	first_encounter_pending = true
 	inventory.clear()

@@ -110,6 +110,14 @@ static func title_for(id: StringName) -> String:
 	return String(id)
 
 
+## The scenario that builds the dungeon `dungeon_id` of the world map, or an empty name.
+static func scenario_for(dungeon_id: StringName) -> StringName:
+	for s in list():
+		if s.dungeon != null and s.dungeon.id == dungeon_id and s.dungeon.on_world_map:
+			return s.id
+	return &""
+
+
 ## The scenario record with this id, or null.
 static func find(id: StringName) -> ScenarioData:
 	for s in list():
@@ -150,8 +158,14 @@ static func real_dungeon_ids() -> Array:
 
 ## Builds the scenario into `dm` and returns the player's starting tile. A scenario that runs
 ## under a [DungeonConfig] hands it to `dm`, where exploration picks it up.
-static func build(id: StringName, dm) -> Vector3i:
-	reset_session()
+##
+## `keep_session` is for a visit from the world map: the duo, its gauges and its belongings are the
+## game's own, and only what a visit resets is reset.
+static func build(id: StringName, dm, keep_session := false) -> Vector3i:
+	_reset_balance()
+	AbilityCatalog.dev_granted = []
+	if not keep_session:
+		reset_session()
 	var record := find(id)
 	dm.config = record.dungeon if record != null else null
 	if dm.config != null and rival_species_override != &"":
@@ -195,6 +209,12 @@ static func build(id: StringName, dm) -> Vector3i:
 			return _forlorn_objects(dm)
 		&"coal_vetch":
 			return _coal_vetch(dm)
+		&"world_first":
+			return _world_first(dm)
+		&"world_next":
+			return _world_next(dm)
+		&"world_bonus":
+			return _world_bonus(dm)
 	# Silently falling back to another scenario made an unknown id look like it "worked" for a
 	# while. Something is still built, so the game does not crash, but it is said out loud — and
 	# the checks fail on a reported error.
@@ -232,12 +252,19 @@ static func _config_forced_to(config: DungeonConfig, species: StringName) -> Dun
 	return forced
 
 
-## Puts the session in the state a dungeon visit starts from: empty bag, fresh abilities, full
-## DEN and ETH, and the duo picked on the selection screen.
-static func reset_session() -> void:
+static func _reset_balance() -> void:
 	for property in _balance_originals:
 		BalanceData.current().set(property, _balance_originals[property])
 	_balance_originals.clear()
+
+
+## Puts the session in the state a dungeon visit starts from: empty bag, fresh abilities, full
+## DEN and ETH, and the duo picked on the selection screen. A test scenario starts from a session
+## of its own, which ends any game under way.
+static func reset_session() -> void:
+	_reset_balance()
+	GameSession.current_dungeon = &""
+	GameSession.world_run = false
 	GameSession.psy_score = 0
 	GameSession.inventory.clear()
 	GameSession.used_exploration_abilities.clear()
@@ -785,3 +812,31 @@ static func _coal_vetch(dm) -> Vector3i:
 	GameSession.add_object(&"tea_drop", 3)
 	GameSession.add_object(&"rune_stone", 3)
 	return Vector3i(1, 0, 0)
+
+
+## DEV: the three small dungeons of the world map, enough to walk the whole loop. The first has its
+## main exit at the far end and a secondary one on the side, which opens the bonus dungeon; a chest,
+## a rearming trap, examinable decor and rivals, so that what a second visit keeps can be seen.
+static func _world_first(dm) -> Vector3i:
+	_floor_rect(dm, 0, 0, 5, 11)
+	for pillar in [Vector3i(1, 0, 4), Vector3i(3, 0, 7)]:
+		dm.layout.remove_floor(pillar)
+	dm.layout.add_exit(Vector3i(2, 0, 10))
+	dm.layout.add_exit(Vector3i(4, 0, 5))
+	_place(dm, Chest, Vector3i(0, 0, 2))
+	_place(dm, Trap, Vector3i(2, 0, 3), {"kind": Trap.Kind.POISON, "reactivates": true})
+	_place(dm, ExaminableDecor, Vector3i(0, 0, 6))
+	return Vector3i(2, 0, 0)
+
+
+static func _world_next(dm) -> Vector3i:
+	_floor_rect(dm, 0, 0, 3, 9)
+	dm.layout.add_exit(Vector3i(1, 0, 8))
+	return Vector3i(1, 0, 0)
+
+
+static func _world_bonus(dm) -> Vector3i:
+	_floor_rect(dm, 0, 0, 5, 5)
+	_place(dm, Chest, Vector3i(2, 0, 3))
+	_place(dm, ExaminableDecor, Vector3i(0, 0, 4), {"decor_type": 2})
+	return Vector3i(2, 0, 0)

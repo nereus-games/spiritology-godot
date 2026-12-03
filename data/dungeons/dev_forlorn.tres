@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DungeonConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/dungeon_config.gd" id="1_dungeon"]
+
+[resource]
+script = ExtResource("1_dungeon")
+id = &"dev_forlorn"
+possible_species = Array[StringName]([&"ravbak", &"kalilk", &"skorpis", &"fliritus"])
+spawn_points = Array[Vector3i]([Vector3i(1, 0, 6), Vector3i(7, 0, 6), Vector3i(1, 0, 11), Vector3i(7, 0, 11), Vector3i(4, 0, 10)])
+initial_spawns = 3
+spawns_per_wave = 1
+spawn_interval_turns = 15
+random_composition_chance = 1.0
+group_size_min = 1
+group_size_max = 2
+member_max_den_min = 40
+member_max_den_max = 60
+member_max_eth_min = 30
+member_max_eth_max = 50

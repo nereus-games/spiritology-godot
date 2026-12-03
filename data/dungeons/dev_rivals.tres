@@ -50,7 +50,7 @@ tile = Vector3i(1, 0, 3)
 [resource]
 script = ExtResource("1_dungeon")
 id = &"dev_rivals"
-possible_species = Array[StringName]([&"ravbak", &"kalilk", &"skorpis", &"fliritus"])
+possible_species = Array[StringName]([&"akturlin", &"basipik", &"draka", &"erdouss", &"erzelak", &"firulis", &"fliritus", &"fonechal", &"fopin", &"gaiaz", &"gelmi", &"granop", &"hibulus", &"jezal", &"kalilk", &"korig", &"kurkab", &"lulupea", &"malcouli", &"mastel", &"matzal", &"niyat", &"oleni", &"podargolo", &"ravbak", &"razel", &"sadakbia", &"senskor", &"skorpis", &"sopiark", &"spodra", &"vernal", &"vilgane", &"yadol", &"yilir", &"zuk"])
 spawn_points = Array[Vector3i]([Vector3i(1, 0, 7), Vector3i(7, 0, 7), Vector3i(1, 0, 11), Vector3i(7, 0, 11), Vector3i(4, 0, 12), Vector3i(4, 0, 7)])
 initial_spawns = 2
 spawns_per_wave = 1

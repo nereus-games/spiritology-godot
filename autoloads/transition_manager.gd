@@ -48,6 +48,11 @@ const ENCOUNTER_SCENE := "res://scenes/encounter/encounter.tscn"
 signal encounter_finished(result: StringName, rivals: Array)
 
 var _encounter: CanvasLayer
+## The mouse mode the map had when the encounter opened, given back when it closes.
+var _mouse_mode_before_encounter := Input.MOUSE_MODE_CAPTURED
+## The mouse mode this manager last asked for. A headless run ignores [member Input.mouse_mode],
+## so this is what a check can read.
+var requested_mouse_mode := Input.MOUSE_MODE_CAPTURED
 
 ## Exploration CanvasLayers hidden for the duration of an encounter, to restore after.
 var _hidden_hud: Array[CanvasLayer] = []
@@ -79,6 +84,9 @@ func open_encounter(
 		exploration.process_mode = Node.PROCESS_MODE_DISABLED
 		_hide_scene_hud(exploration)
 
+	# The map captures the mouse for free look; the encounter is a menu with a scrollable log.
+	_mouse_mode_before_encounter = Input.mouse_mode
+	_request_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	_encounter = load(ENCOUNTER_SCENE).instantiate()
 	get_tree().root.add_child(_encounter)
 	_encounter.finished.connect(_on_encounter_finished.bind(exploration))
@@ -90,10 +98,79 @@ func _on_encounter_finished(result: StringName, rivals: Array, exploration: Node
 	if is_instance_valid(_encounter):
 		_encounter.queue_free()
 	_encounter = null
+	_request_mouse_mode(_mouse_mode_before_encounter)
 	if is_instance_valid(exploration):
 		exploration.process_mode = Node.PROCESS_MODE_INHERIT
 		_restore_scene_hud()
 	encounter_finished.emit(result, rivals)
+
+
+func _request_mouse_mode(mode: Input.MouseMode) -> void:
+	requested_mouse_mode = mode
+	Input.mouse_mode = mode
+
+
+## DEV: drops the open encounter without finishing it and goes to `scene_path`, taking the
+## exploration behind it away too. Nothing is reported: there is no map left to report to.
+## The encounter's debug view uses it to get back to the scenario picker.
+func abandon_encounter(scene_path: String) -> void:
+	close_encyclopaedia()
+	if is_instance_valid(_encounter):
+		_encounter.queue_free()
+	_encounter = null
+	_hidden_hud.clear()
+	change_scene(scene_path)
+
+
+const ENCYCLOPAEDIA_SCENE := "res://scenes/ui/encyclopaedia.tscn"
+## Above the map's HUD and the encounter overlay.
+const ENCYCLOPAEDIA_LAYER := 50
+
+var _encyclopaedia: CanvasLayer
+## What the encyclopaedia paused, each with the process mode to give back.
+var _paused_beneath: Dictionary = {}
+var _mouse_mode_before_encyclopaedia := Input.MOUSE_MODE_CAPTURED
+
+
+## The encyclopaedia can be opened from anywhere, on its own key.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("open_encyclopaedia") and open_encyclopaedia() != null:
+		get_viewport().set_input_as_handled()
+
+
+## Opens the encyclopaedia over whatever is on screen, which is paused until it is closed: the
+## map, an encounter. Returns the screen, or null when there is nothing to do because it is
+## already open, or is the scene itself. The screen refuses a poisoned player above PSY 40.
+func open_encyclopaedia() -> Control:
+	var scene := get_tree().current_scene
+	if _encyclopaedia != null or (scene != null and scene.scene_file_path == ENCYCLOPAEDIA_SCENE):
+		return null
+	_mouse_mode_before_encyclopaedia = requested_mouse_mode
+	_paused_beneath.clear()
+	for node in [scene, _encounter]:
+		if node != null:
+			_paused_beneath[node] = node.process_mode
+			node.process_mode = Node.PROCESS_MODE_DISABLED
+	var screen: Control = load(ENCYCLOPAEDIA_SCENE).instantiate()
+	_encyclopaedia = CanvasLayer.new()
+	_encyclopaedia.layer = ENCYCLOPAEDIA_LAYER
+	get_tree().root.add_child(_encyclopaedia)
+	screen.closed.connect(close_encyclopaedia)
+	_encyclopaedia.add_child(screen)
+	_request_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	return screen
+
+
+func close_encyclopaedia() -> void:
+	if _encyclopaedia == null:
+		return
+	_encyclopaedia.queue_free()
+	_encyclopaedia = null
+	for node in _paused_beneath:
+		if is_instance_valid(node):
+			node.process_mode = _paused_beneath[node]
+	_paused_beneath.clear()
+	_request_mouse_mode(_mouse_mode_before_encyclopaedia)
 
 
 ## Hides the exploration scene's CanvasLayers for the duration of an encounter.

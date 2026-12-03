@@ -23,6 +23,7 @@ const SafeAreas := preload("res://scripts/exploration/safe_areas.gd")
 const Scouting := preload("res://scripts/exploration/scouting.gd")
 const DungeonLayout := preload("res://scripts/exploration/dungeon_layout.gd")
 const TileSearch := preload("res://scripts/exploration/tile_search.gd")
+const DungeonSight := preload("res://scripts/exploration/dungeon_sight.gd")
 
 ## Tile size in world units (metres). A wall block is 1 m x 1 m x 1 m.
 const TILE_SIZE := 1.0
@@ -63,6 +64,10 @@ signal turn_advanced(turn: int)
 ## Emitted when a move lands on a tile held by an opposing individual.
 signal encounter_requested(rival: Node, initiated_by_rival: bool)
 
+## An agent of the Coal Vetch has reached the player, or the player walked into it. What follows
+## is the exploration scene's to say ([method Exploration._on_agent_caught_player]).
+signal agent_caught_player(agent: Node)
+
 ## A rival steps onto the narrow-bridge tile the player is on: both fall.
 signal bridge_collision(rival: Node, tile: Vector3i)
 
@@ -94,6 +99,9 @@ var scouting = Scouting.new(self)
 
 ## Looking for tiles — a free one nearby, the ones within walking reach, a random one.
 var tile_search = TileSearch.new(self)
+
+## What the player can see: the dark, the light, the rivals heard but not seen.
+var sight = DungeonSight.new(self)
 
 ## The dungeon's level-design configuration — which rival groups appear, where and when. Null
 ## for a room built by hand with no such rules, as most test scenarios are.
@@ -249,6 +257,7 @@ func register_rival(rival: Node) -> void:
 		return
 	_rivals.append(rival)
 	reserve(world_to_tile(rival.global_position), rival)
+	refresh_sight()
 
 
 func unregister_rival(rival: Node) -> void:
@@ -275,6 +284,29 @@ func advance_turn() -> void:
 					m.on_turn(turn_count)
 	# Per-actor lingering effects (poison), after the rivals have played.
 	_tick_actor_afflictions()
+	# Sight last: Meditate's reveal runs down by this move, then the rivals are shown or hidden
+	# where they now stand, and a rival that has come within earshot is announced.
+	sight.on_move()
+	refresh_sight()
+	var heard: String = sight.heard_message()
+	if heard != "":
+		post_message(heard)
+
+
+## Shows or hides every rival according to [member sight]. A hidden rival keeps playing; it is
+## only not drawn. Called whenever something that sight depends on has changed.
+func refresh_sight() -> void:
+	if _player == null:
+		return
+	for rival in _rivals:
+		if is_instance_valid(rival):
+			rival.visible = sight.rival_visible(rival)
+
+
+## Meditate in the dark: shows every rival for the next few moves.
+func reveal_rivals() -> void:
+	sight.reveal_rivals()
+	refresh_sight()
 
 
 ## Asks for the `count` closest unrevealed traps to `from_tile` to be revealed in the next
@@ -367,8 +399,17 @@ func post_message(text: String) -> void:
 	message_posted.emit(text)
 
 
+## An agent of the Coal Vetch is no group of spirimonsters, so meeting one opens no encounter.
 func request_encounter(rival: Node, initiated_by_rival: bool) -> void:
+	if _is_agent(rival):
+		agent_caught_player.emit(rival)
+		return
 	encounter_requested.emit(rival, initiated_by_rival)
+
+
+## An agent has met the player — on its own move, see [method request_encounter] for the player's.
+func agent_reached_player(agent: Node) -> void:
+	agent_caught_player.emit(agent)
 
 
 ## Two characters meet on the SAME narrow-bridge tile: both fall, per the design doc. The
@@ -378,9 +419,28 @@ func request_bridge_collision(rival: Node, tile: Vector3i) -> void:
 	bridge_collision.emit(rival, tile)
 
 
-## Registered rivals, as a copy — the caller is free to dissolve some while iterating.
+## Registered rival GROUPS, as a copy — the caller is free to dissolve some while iterating. The
+## Coal Vetch's agents are registered too (they take turns and occupy tiles) but are no groups:
+## see [method agents].
 func rivals() -> Array[Node]:
-	return _rivals.duplicate()
+	var out: Array[Node] = []
+	for r in _rivals:
+		if not _is_agent(r):
+			out.append(r)
+	return out
+
+
+## The Coal Vetch's agents on the map, as a copy.
+func agents() -> Array[Node]:
+	var out: Array[Node] = []
+	for r in _rivals:
+		if _is_agent(r):
+			out.append(r)
+	return out
+
+
+func _is_agent(who: Node) -> bool:
+	return is_instance_valid(who) and who.has_method("is_coal_vetch_agent")
 
 
 ## An actor has CHANGED FLOOR — a fall, stairs, tomorrow an elevator or anything else. The
@@ -547,6 +607,7 @@ func teleport_actor_to(who: Node, dest: Vector3i) -> Vector3i:
 		_occupants[dest] = who
 	if who.has_method("teleport_to"):
 		who.teleport_to(dest)
+	refresh_sight()
 	return dest
 
 

@@ -1,9 +1,15 @@
 ## Plays an individual automatically — every rival, and players in headless runs.
 ##
-## SCAFFOLDING, not a design from the doc: the first usable offensive ability, else the
-## first usable one at all, aimed at the first legal target. It never plays an ability that
-## takes its user out of the encounter: picking the first damaging ability, ravbak would open
-## every encounter with Opening up Closing and be gone by the second turn.
+## A RIVAL weighs its options: a chance to open a dialogue, then a draw among its abilities on
+## each target and Meditate, each scored from the situation ([code]rival_tactics.gd[/code]).
+##
+## A PLAYER character played headless keeps the SCAFFOLDING, so that the checks' replays stay
+## readable: the first usable offensive ability, else the first usable one at all, aimed at the
+## first legal target.
+##
+## Neither ever plays an ability that takes its user out of the encounter: picking the first
+## damaging ability, ravbak would open every encounter with Opening up Closing and be gone by the
+## second turn.
 ##
 ## Targeting goes through the manager's shared rule
 ## ([method EncounterManager.candidate_targets]), the same one the player's menu uses, so the two
@@ -11,20 +17,37 @@
 class_name AutoAgent
 extends EncounterAgent
 
+const RivalTactics := preload("res://scripts/encounter/agents/rival_tactics.gd")
+
 
 func decide(individual: EncounterIndividual, manager: EncounterManager) -> EncounterAction:
 	var weighted := _weighted_action(individual, manager)
 	if weighted != null:
 		return weighted
+	if not individual.is_player:
+		return _rival_decision(individual, manager)
 	var ability := _choose_ability(individual, manager)
 	if ability == null:
 		# Nothing playable left — all spent, or all too expensive. Meditate costs nothing,
 		# needs no target, and the doc grants it to rivals too: better to rebuild ETH than
 		# to waste the turn. Talk and Use/Give Object are open to them as well, but the AI
-		# does not play them — Talk needs the dialogue system, and rivals carry no objects.
+		# plays them only when an ability made them likelier (see [method _weighted_action]).
 		return EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual])
 	var targets := manager.candidate_targets(individual, ability)
 	return EncounterAction.use_ability(ability, [targets[0]] if not targets.is_empty() else [])
+
+
+## A rival's turn: Talk on its variety's chance, otherwise the scored draw.
+func _rival_decision(individual: EncounterIndividual, manager: EncounterManager) -> EncounterAction:
+	var talk_targets: Array = manager.talk_targets(individual)
+	if (
+		manager.menu_kinds(individual).has(EncounterAction.Kind.TALK)
+		and not talk_targets.is_empty()
+	):
+		if manager.rng.randf() < RivalTactics.talk_chance(individual):
+			var target = talk_targets[manager.rng.randi_range(0, talk_targets.size() - 1)]
+			return EncounterAction.of_kind(EncounterAction.Kind.TALK, [target])
+	return RivalTactics.choose(RivalTactics.options(individual, manager), manager.rng)
 
 
 func _choose_ability(individual: EncounterIndividual, manager: EncounterManager) -> AbilityData:
@@ -45,7 +68,7 @@ func _choose_ability(individual: EncounterIndividual, manager: EncounterManager)
 ## number, which keeps every earlier replay as it was. A weight is a probability added to the
 ## chance of that action; together they stop at 1. The remainder is the usual choice.
 ##
-## Using an object is weighted but never played: rivals carry no objects yet (TODO).
+## Using an object is played when the individual carries one: the first it holds, on itself.
 func _weighted_action(
 	individual: EncounterIndividual, manager: EncounterManager
 ) -> EncounterAction:
@@ -59,7 +82,10 @@ func _weighted_action(
 	):
 		talk = individual.action_bonus(EncounterAction.Kind.TALK)
 	var meditate := individual.action_bonus(EncounterAction.Kind.MEDITATE)
-	if talk <= 0.0 and meditate <= 0.0:
+	var use := 0.0
+	if not individual.carried_objects.is_empty():
+		use = individual.action_bonus(EncounterAction.Kind.USE_OBJECT)
+	if talk <= 0.0 and meditate <= 0.0 and use <= 0.0:
 		return null
 	var draw := manager.rng.randf()
 	if draw < minf(talk, 1.0):
@@ -69,4 +95,8 @@ func _weighted_action(
 		return EncounterAction.of_kind(EncounterAction.Kind.TALK, [target])
 	if draw < minf(talk + meditate, 1.0):
 		return EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual])
+	if draw < minf(talk + meditate + use, 1.0):
+		var action := EncounterAction.of_kind(EncounterAction.Kind.USE_OBJECT, [individual])
+		action.object_id = individual.carried_objects[0]
+		return action
 	return null

@@ -280,6 +280,28 @@ func _can_see(player_tile: Vector3i) -> bool:
 	return _line_clear(player_tile)
 
 
+## DEV: the tiles this rival can see right now — on its storey, within [member vision_range],
+## with a clear line. Whether the player standing there would be noticed also depends on the
+## player being hidden ([method DungeonManager.rivals_ignore_player]). Read by the minimap's
+## rival-vision debug view.
+func seen_tiles() -> Array[Vector3i]:
+	var out: Array[Vector3i] = []
+	if _dungeon == null:
+		return out
+	for t in _dungeon.layout.floor_tiles():
+		if t.y != tile.y or t == tile:
+			continue
+		var d: Vector3i = (t - tile).abs()
+		if d.x + d.z <= vision_range and _line_clear(t):
+			out.append(t)
+	return out
+
+
+## DEV: whether the rival is after the player — in sight, or remembered for a few turns.
+func is_chasing() -> bool:
+	return _has_target or _level_pursuit > 0
+
+
 ## Walks the tiles from the rival to `to_tile`, one axis-aligned step at a time along the straight
 ## line between them, and stops at the first obstacle: an opaque edge (a closed gateway,
 ## [method DungeonManager.is_edge_opaque]) or a tile that is not floor (a wall). Without a
@@ -575,8 +597,15 @@ func encounter_species() -> Array:
 
 
 ## The state each member enters the encounter with, parallel to [method encounter_species].
+##
+## An afflicted group hands its [member affliction] to every member, the object itself: what the
+## encounter spends of it (poison turns, disarray moves) is spent on the map as well.
 func encounter_states() -> Array:
-	return members.map(func(m): return m.encounter_state())
+	var states: Array = members.map(func(m): return m.encounter_state())
+	if affliction.is_afflicted():
+		for state in states:
+			state["affliction"] = affliction
+	return states
 
 
 ## Writes back how the encounter left the group. `report` is

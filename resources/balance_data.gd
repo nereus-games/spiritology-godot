@@ -54,6 +54,34 @@ extends Resource
 @export var action_weight_bonus: float = 0.36
 @export var ethos_talk_bonus: float = 0.05
 
+## Rivals carrying objects: the chance that a spawned rival carries each object its variety may
+## drop (`loot` in its data). The doc lists "Potential Loot" per variety and no odds, so this is a
+## placeholder, rolled once per potential object when the rival is spawned.
+@export_range(0.0, 1.0) var rival_object_chance: float = 0.5
+## RIVAL DECISIONS. How a rival chooses its action (`scripts/encounter/agents/rival_tactics.gd`).
+## Only the existence of a default Talk chance, raised by the variety's Talker chance, comes from
+## the design doc; every figure below is a placeholder, and the scoring itself is invented.
+##
+## Default chance a rival opens a dialogue on its turn, and the share of its variety's Talker
+## chance added to it.
+@export var rival_talk_chance_base: float = 0.05
+@export var rival_talker_weight: float = 0.5
+## Native abilities ("commonly use their native Abilities") score this much more, relatively.
+@export var rival_native_bonus: float = 0.5
+## The ability played on the rival's previous turn scores this share less.
+@export var rival_repeat_malus: float = 0.5
+## How much a missing share of DEN or ETH makes healing, recovering or Meditating worth.
+@export var rival_support_need: float = 2.0
+## Score of an ability that hinders or protects (weakness, actions, ETH loss, turn order...).
+@export var rival_utility_score: float = 0.6
+## Score of a hit that would dissolve its target: this much more, relatively.
+@export var rival_finish_bonus: float = 1.0
+## Meditate's score with a full ETH.
+@export var rival_meditate_base: float = 0.2
+## Scores are raised to this power before the draw: 1 keeps their ratios, higher favours the
+## best option.
+@export var rival_choice_sharpness: float = 2.0
+
 ## Running away from an encounter: "teleporting 3 to 5 tiles away", counted in steps actually
 ## walkable from where the encounter took place. Figures the doc gives.
 @export var flee_distance_min: int = 3
@@ -72,6 +100,11 @@ extends Resource
 ## not stack when the duo flees the same group twice. It only counts while the PSY score is still
 ## above the first rung when the Talk happens.
 @export var psy_flee_talk_malus: float = 0.1
+
+## Poison carried into an encounter takes its DEN every this many rounds, after the round's last
+## turn, and one such tick uses up one turn of the poison. The doc counts poison in map turns and
+## says nothing of encounters: one tick a round is the placeholder.
+@export var affliction_poison_round_interval: int = 1
 
 ## Turns a group still on the map stays put after an encounter, so that it does not open the
 ## next one straight away. The doc says nothing about it: a placeholder, see
@@ -111,10 +144,29 @@ extends Resource
 ## dungeon visit, then this chance each time it is asked to act. The doc says "1 in 5".
 @export_range(0.0, 1.0) var psy_teammate_refusal_chance: float = 0.2
 
+## "In the Dark": how far the player sees (1 tile), how far a rival is still heard, and for how
+## many moves Meditate shows the rivals (2). The first and last are the doc's; the hearing range
+## is a placeholder.
+@export var dark_sight_range: int = 1
+@export var dark_hearing_range: int = 4
+@export var dark_reveal_moves: int = 2
+
 ## Hardening: "info penalty on Talk". The doc gives no figure; the penalty reuses the step the
 ## game already applies per condition, so a hardened individual's Talk yields
 ## (1 - hardening_talk_penalty) of the IFP it would. Between 0 (no penalty) and 1 (nothing).
 @export_range(0.0, 1.0) var hardening_talk_penalty: float = 0.36
+
+## The quick-time event behind Slick Merchant's Run Away ("QTE" in the doc, which describes
+## nothing of it): a marker sweeps back and forth along a bar and the player presses Accept while it
+## is inside a zone. All four figures are placeholders; see `qte.gd`.
+## Seconds for the marker to go from one end of the bar to the other and back.
+@export_range(0.1, 10.0) var qte_period: float = 1.2
+## Where the zone is centred along the bar, 0 (start) to 1 (end).
+@export_range(0.0, 1.0) var qte_zone_center: float = 0.5
+## The zone's width as a fraction of the bar.
+@export_range(0.01, 1.0) var qte_zone_width: float = 0.3
+## Seconds before the attempt is given up, which fails it.
+@export_range(0.1, 30.0) var qte_time_limit: float = 3.0
 
 ## Page assembly ("Page Assembly / Fragment Manipulation"). The doc writes the chance of
 ## destroying an already damaged fragment as "X %", and says the stain spreads "slowly",
@@ -128,6 +180,41 @@ extends Resource
 ## The stain stops at this fraction of the fragment: "almost the whole fragment, until only the
 ## edges are visible". Strictly below 1, or the edges would vanish too.
 @export_range(0.0, 0.99) var puzzle_stain_max: float = 0.85
+
+## PSY above the second rung: "more risk of losing damaged fragments". Added to
+## [member puzzle_destroy_chance] (the sum is capped at 1). The doc gives no figure.
+@export_range(0.0, 1.0) var psy_destroy_bonus: float = 0.25
+## PSY above the third rung: every time fragments are produced, this many wrong (parasitic)
+## fragments come on top of the usual one per true fragment. The doc says "one more".
+@export var psy_extra_parasites: int = 1
+## PSY above the second rung: "temporary oddities, such as swapped icons". When an encounter
+## ends, an oddity begins with this chance, picked among [member psy_oddity_ids], and lasts
+## [member psy_oddity_encounters] further encounters. The doc says only "after event 3": what
+## that event is has not been written down, so nothing gates on it yet.
+@export_range(0.0, 1.0) var psy_oddity_chance: float = 0.3
+@export var psy_oddity_encounters: int = 3
+@export var psy_oddity_ids: PackedStringArray = PackedStringArray(["swapped_icons"])
+## The Coal Vetch in an encounter. The doc gives one figure, Steal's 50 % chance of failing while
+## an agent is there; the rest is ours. An agent can come after the player side has Examined one
+## rival [member coal_vetch_examine_threshold] times (the old TODO said "two"): from then on every
+## Examine of it rolls [member coal_vetch_examine_chance]. Steal rolls
+## [member coal_vetch_steal_appear_chance] ("a risk of a member appearing"). While an agent is
+## present, a player character's Examine yields only [member coal_vetch_examine_factor] of its IFP.
+@export var coal_vetch_examine_threshold: int = 2
+@export_range(0.0, 1.0) var coal_vetch_examine_chance: float = 0.25
+@export_range(0.0, 1.0) var coal_vetch_steal_appear_chance: float = 0.25
+@export_range(0.0, 1.0) var coal_vetch_steal_fail_chance: float = 0.5
+@export_range(0.0, 1.0) var coal_vetch_examine_factor: float = 0.5
+
+## The Coal Vetch in a dungeon. A corruptible agent delays every agent still to arrive by
+## [member coal_vetch_delay_turns] turns; the price is a number of objects, [member
+## coal_vetch_bribe_base] the first time and [member coal_vetch_bribe_step] more each time after.
+## An agent that reaches the player takes [member coal_vetch_catch_den] DEN from each member of the
+## duo, never below 1, and leaves.
+@export var coal_vetch_delay_turns: int = 20
+@export var coal_vetch_bribe_base: int = 1
+@export var coal_vetch_bribe_step: int = 1
+@export var coal_vetch_catch_den: int = 20
 
 const PATH := "res://data/balance.tres"
 
@@ -179,3 +266,16 @@ func damage(tier: StringName) -> int:
 		&"big":
 			return damage_big
 	return damage_normal
+
+
+## Forlorn variants. The doc: about 1 % of spawned rivals are Forlorn ([member forlorn_chance]),
+## and a Forlorn rival is a stronger, richer-yielding variant; the bonuses are still marked X, Y
+## or TBD there. PLACEHOLDERS: a Forlorn rival's maximum DEN and ETH are its group's, times these
+## factors ([method RivalMember.make_forlorn]); the extra IFP it yields is in
+## [constant GameSession.IFP_TABLE]. Under Static Camouflage a watched group holding a Forlorn
+## member is [member camouflage_forlorn_weight] times as likely to be among the groups shown, the
+## doc having Forlorn shapes "likelier than by default" without a figure.
+@export_range(0.0, 1.0) var forlorn_chance: float = 0.01
+@export var forlorn_den_factor: float = 1.25
+@export var forlorn_eth_factor: float = 1.25
+@export var camouflage_forlorn_weight: int = 4

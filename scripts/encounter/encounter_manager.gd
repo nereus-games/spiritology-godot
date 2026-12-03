@@ -12,15 +12,26 @@ class_name EncounterManager
 extends Node
 
 ## `lines` is the log its effects produced.
+## An individual's chosen action is about to be resolved; [signal turn_taken] will announce it.
+## What is announced in between (IFP earned) belongs under that turn.
+signal turn_started(individual: EncounterIndividual)
 signal turn_taken(
 	individual: EncounterIndividual, action: EncounterAction, lines: PackedStringArray
 )
 ## An ability that was watching for something reacted to it. `lines` is what it did. Announced
 ## separately from [signal turn_taken] because the one who reacts is not the one whose turn it is.
 signal reaction_noted(reactor: EncounterIndividual, ability: AbilityData, lines: PackedStringArray)
+## An affliction carried in from the map acted: poison took DEN off `individual`, or disarray
+## turned its action into another. `line` is already translated. Announced apart from
+## [signal turn_taken] because poison belongs to no turn.
+signal affliction_noted(individual: EncounterIndividual, line: String)
 ## How the encounter ended — see [method _check_end] for when each one applies:
 ## &"victory", &"defeat", &"fled", &"pacified", &"rivals_fled", &"timeout".
 signal ended(result: StringName)
+
+## A member of the Coal Vetch has appeared in the encounter. `cause` is [constant VETCH_EXAMINES]
+## or [constant VETCH_STEAL]. It happens at most once per encounter.
+signal agent_appeared(cause: StringName)
 
 ## An individual left the encounter before its end. `reason` is [constant FLED] or
 ## [constant PACIFIED].
@@ -45,19 +56,40 @@ signal ifp_earned(
 ## removes it from the inventory, for the same reason as [signal ifp_earned].
 signal object_consumed(object_id: StringName)
 
+## A player character came away with an object taken from a rival (Steal). The UI puts it in the
+## inventory, as it removes a consumed one.
+signal object_obtained(object_id: StringName)
+
 ## Turns an object slug into [ObjectData]. Injected by the UI, again so that the manager
 ## needs no autoload.
 var object_provider: Callable = Callable()
+
+## What the players own, as a Dictionary of slug -> count: a copy, never the inventory itself.
+## Injected like [member object_provider] and for the same reason; the one thing that asks for it
+## is Altruism, whose user pays with an object. Invalid in a harness without an inventory, where
+## the players own nothing.
+var inventory_view: Callable = Callable()
 
 ## [bridges] Reveals one hidden thing on the exploration map the encounter was entered from, and
 ## returns whether it found anything. Injected like [member object_provider], for the same
 ## reason: the manager must not reach the dungeon. Invalid in a harness without a map.
 var map_reveal: Callable = Callable()
 
+## [bridges] Plays the quick-time event behind a Run Away that has one (Slick Merchant) for the
+## individual it is given, and returns whether it was passed; a coroutine may be supplied. Injected
+## like [member object_provider]: the manager draws nothing. Invalid, as in every check and every
+## harness without a screen, the QTE is skipped and counts as passed, which is also what makes a
+## run reproducible. A rival never plays it, whatever is set here. See `qte.gd`.
+var qte_runner: Callable = Callable()
+
 ## [bridges] Whether the LAST Talk of the encounter was effective. False until one is resolved.
 var last_talk_effective := false
 
 const ABILITY_DIR := "res://data/abilities/"
+
+## Why a Coal Vetch agent came: repeated Examines of one rival, or the risk Steal carries.
+const VETCH_EXAMINES := &"examines"
+const VETCH_STEAL := &"steal"
 
 ## Why an individual left: it ran away (Run Away, a smoke bomb, Ghosting)...
 const FLED := &"fled"
@@ -72,6 +104,9 @@ const TalentCatalog := preload("res://scripts/encounter/talents/talent_catalog.g
 const EncounterEvent := preload("res://scripts/encounter/encounter_event.gd")
 const EncounterHistory := preload("res://scripts/encounter/encounter_history.gd")
 const ExamineYield := preload("res://scripts/encounter/effects/examine_yield.gd")
+const Afflictions := preload("res://scripts/encounter/encounter_afflictions.gd")
+const Objects := preload("res://scripts/encounter/encounter_objects.gd")
+const CoalVetch := preload("res://scripts/encounter/encounter_coal_vetch.gd")
 
 ## The individuals still IN the encounter, dissolved ones included. One who leaves is taken out
 ## of these lists and out of the turn order, so that no targeting rule, no talent and no
@@ -120,6 +155,20 @@ var history := EncounterHistory.new()
 var _refusing: EncounterIndividual = null
 var _refuse_next := false
 
+## Whether a member of the Coal Vetch is in the encounter. It is not an individual: it has no
+## turn, no DEN and nobody to target it, and only changes the rules while it is there (see
+## `encounter_coal_vetch.gd`, [method examine_factor] and `encounter_objects.gd`).
+var coal_vetch_present := false
+
+## Examines the player side made of each rival, by rival: what repeated Examines are counted on.
+var _examine_counts: Dictionary = {}
+## The line announcing that disarray swapped the action being resolved, until its turn is out.
+var _deflection_note := ""
+
+## The Coal Vetch's own dice. Kept apart from [member rng] on purpose: an agent that may or may
+## not appear must not shift every other roll of a seeded encounter.
+var _vetch_rng := RandomNumberGenerator.new()
+
 
 ## Prepares the encounter. Resets the agents, so set any [UiAgent] AFTER calling this.
 func setup(
@@ -134,7 +183,12 @@ func setup(
 	result = &""
 	_refusing = null
 	_refuse_next = false
+	coal_vetch_present = false
+	_examine_counts.clear()
+	_deflection_note = ""
+	_vetch_rng.seed = seed ^ 0xC0A1
 	_agents.clear()
+	EncounterIndividual.tag_namesakes(all_players + all_rivals)
 	timeline = EncounterTimeline.new()
 	# "Turn order is defined at random when the encounter begins". Not cosmetic: position
 	# decides which weakness each individual exposes, so a fixed order would freeze the
@@ -145,11 +199,6 @@ func setup(
 	_collect_talents()
 
 
-## Builds a [TalentScript] for every individual carrying a talent.
-##
-## Two individuals of the same species on one side stack the talent, which is what `stacks`
-## carries — counted on the bearer's own side, and held at 1 for talents the doc does not
-## make stackable.
 ## Arms the teammate's refusals. `first_action` makes its very next action a refusal; after
 ## that, each action is refused with [member BalanceData.psy_teammate_refusal_chance], drawn
 ## from [member rng]. The manager knows no autoload, so the caller decides whether PSY allows it.
@@ -204,12 +253,14 @@ func note_talent(line: String) -> void:
 
 
 ## Builds an individual from a species slug.
-static func make_individual(species_id: StringName, is_player: bool) -> EncounterIndividual:
+static func make_individual(
+	species_id: StringName, is_player: bool, forlorn: bool = false
+) -> EncounterIndividual:
 	var sp: SpeciesData = load("res://data/species/%s.tres" % species_id)
 	if sp == null:
 		push_error("[EncounterManager] unknown species: %s" % species_id)
 		return null
-	return EncounterIndividual.new(sp, is_player)
+	return EncounterIndividual.new(sp, is_player, forlorn)
 
 
 # --- Agents ---
@@ -352,6 +403,11 @@ func run(max_rounds: int = 30) -> StringName:
 			var res := _check_end()
 			if res != &"":
 				return _finish(res)
+		# Poison runs on rounds, like it runs on map turns: after everyone has played.
+		if Afflictions.tick(self):
+			var poisoned_res := _check_end()
+			if poisoned_res != &"":
+				return _finish(poisoned_res)
 		timeline.apply_pending()
 	return _finish(&"timeout")
 
@@ -417,10 +473,12 @@ func _take_turn(individual: EncounterIndividual) -> void:
 			[_tr("LOG_TEAMMATE_REFUSES")]
 		)
 		return
+	action = Afflictions.disarrayed(self, individual, action)
 	var dissolved_before := rivals.filter(func(f): return f.is_dissolved())
 	_action_damage = 0
 	var weakness_then := individual.active_weakness(timeline.position_of(individual))
-	_resolve_action(individual, action)
+	turn_started.emit(individual)
+	await _resolve_action(individual, action)
 	history.record_turn(individual, action, _action_damage, weakness_then)
 	_react_to_action(individual, action)
 	if individual.is_player:
@@ -459,87 +517,16 @@ func _resolve_action(individual: EncounterIndividual, action: EncounterAction) -
 		EncounterAction.Kind.EXAMINE:
 			_resolve_examine(individual, action)
 		EncounterAction.Kind.USE_OBJECT:
-			_resolve_object(individual, action)
+			Objects.resolve_use(self, individual, action)
 		EncounterAction.Kind.STEAL:
-			_resolve_steal(individual, action)
+			Objects.resolve_steal(self, individual, action)
 		EncounterAction.Kind.FLEE:
-			_resolve_flee(individual, action)
+			await _resolve_flee(individual, action)
 		EncounterAction.Kind.PASS:
 			# The doc's "…" action: passes the turn WITHOUT giving up your place.
 			_emit_turn(individual, action, [_tr("LOG_PASS")])
 		_:
 			_emit_turn(individual, action, [_tr("LOG_ACTION_UNRESOLVED") % action.label()])
-
-
-## Use / Give Object: "select object and target (can be a rival); Use if target is player
-## character, Give if target is rival".
-##
-## The object is spent EITHER WAY — "Objects are all consumable items" — including when the
-## effect does nothing in an encounter. Giving one to a rival is itself the useful gesture.
-##
-## Removing it from the inventory does not happen here; the manager announces
-## [signal object_consumed] and the UI relays it.
-func _resolve_object(individual: EncounterIndividual, action: EncounterAction) -> void:
-	var obj: ObjectData = (
-		object_provider.call(action.object_id) if object_provider.is_valid() else null
-	)
-	if obj == null:
-		_emit_turn(individual, action, [_tr("LOG_OBJECT_NOT_FOUND") % action.object_id])
-		return
-	var target := _first_target(action)
-	if target == null:
-		target = individual
-	var given := not target.is_player
-	object_consumed.emit(action.object_id)
-	var lines: Array = []
-	match obj.effect:
-		GameEnums.ObjectEffect.HEAL_DEN:
-			# "gives Y DEN to a target" — Y is a placeholder in the doc, so magnitude stays
-			# 0 and the balance value stands in.
-			var amount: int = (
-				obj.magnitude if obj.magnitude > 0 else BalanceData.current().object_heal_den
-			)
-			var before := target.den
-			target.recover_den(amount)
-			lines.append(
-				(
-					_tr("LOG_OBJECT_HEAL_GIVEN" if given else "LOG_OBJECT_HEAL_USED")
-					% [tr(obj.name_key()), target.display_name(), before, target.den]
-				)
-			)
-		GameEnums.ObjectEffect.FLEE_ENCOUNTER when not given:
-			# "allows to Run away from an encounter" — for the character it is used on, like Run
-			# Away: the other one stays in. Given to a rival it is only a gift, and falls through
-			# to the default below.
-			lines.append(_tr("LOG_OBJECT_FLEE_USED") % [tr(obj.name_key()), target.display_name()])
-			_emit_turn(individual, action, lines)
-			withdraw(target, FLED)
-			return
-		_:
-			# NONE, CURE_POISON, DISGUISE, DIG, AVOID_PURSUIT do nothing IN AN ENCOUNTER.
-			# Notice is explicitly "no effect" and exists to be given away; the rest belong
-			# to exploration — crumbly ground, poison, pursuit.
-			lines.append(
-				(
-					_tr("LOG_OBJECT_GIVEN" if given else "LOG_OBJECT_USED")
-					% [tr(obj.name_key()), target.display_name()]
-				)
-			)
-	_emit_turn(individual, action, lines)
-
-
-## Steal, from granop's talent: "takes an object from the target, but has a risk of a
-## member of The Coal Vetch appearing; if present, Steal has a 50 % chance of failing".
-##
-## A stub, because stealing supposes rivals CARRY objects — nothing says which — and the
-## Coal Vetch does not exist. The action is routed and logged anyway, so the chain from
-## menu to resolution is whole the day those systems arrive.
-func _resolve_steal(individual: EncounterIndividual, action: EncounterAction) -> void:
-	var target := _first_target(action)
-	if target == null:
-		_emit_turn(individual, action, [_tr("LOG_STEAL_NO_TARGET")])
-		return
-	_emit_turn(individual, action, [_tr("LOG_STEAL") % target.display_name()])
 
 
 ## Run Away, put in the menu by a talent (run_away_2, slick_merchant). Only the character who
@@ -549,17 +536,40 @@ func _resolve_steal(individual: EncounterIndividual, action: EncounterAction) ->
 ## What happens next is exploration's business: the duo lands 3-5 tiles away, and the rivals
 ## still in the encounter stay where they were. The encounter only records who left.
 ##
-## slick_merchant charges 10 ETH, through [method flee_cost].
-## ## TODO: slick_merchant's QTE, which can make the attempt fail. There is no QTE system; until
-## there is, its Run Away always succeeds.
+## slick_merchant charges 10 ETH, through [method flee_cost], and puts a QTE behind the attempt
+## ([method flee_needs_qte]). The ETH is paid whether or not it is passed: it is the price of the
+## attempt. A failed attempt leaves the character in the encounter, its turn spent. Only a player
+## character plays the QTE; a rival always gets away.
 func _resolve_flee(individual: EncounterIndividual, action: EncounterAction) -> void:
 	var cost := flee_cost(individual)
 	if individual.eth < cost:
 		_emit_turn(individual, action, [_tr("LOG_FLEE_NO_ETH") % cost])
 		return
 	individual.pay_eth(cost)
+	if flee_needs_qte(individual) and not await _play_qte(individual):
+		_emit_turn(individual, action, [_tr("LOG_FLEE_QTE_FAILED")])
+		return
 	_emit_turn(individual, action, [_tr("LOG_FLEE")])
 	withdraw(individual, FLED)
+
+
+## Whether this individual's Run Away is behind a QTE: one of its talents says so, and it is a
+## player character (a rival does not play one).
+func flee_needs_qte(individual: EncounterIndividual) -> bool:
+	if not individual.is_player:
+		return false
+	for t in _talents:
+		if t.owner == individual and t.flee_needs_qte(self):
+			return true
+	return false
+
+
+## Passed, when nothing is there to play it.
+func _play_qte(individual: EncounterIndividual) -> bool:
+	if not qte_runner.is_valid():
+		return true
+	@warning_ignore("redundant_await")
+	return bool(await qte_runner.call(individual))
 
 
 ## What running away costs this individual in ETH — 0 unless one of its talents charges for
@@ -619,11 +629,14 @@ func rival_report() -> Array:
 			outcome = f.departure
 		var entry := {
 			"species_id": f.species_id(),
+			"forlorn": f.is_forlorn,
 			"den": f.den,
 			"max_den": f.max_den,
 			"eth": f.eth,
 			"max_eth": f.max_eth,
 			"outcome": outcome,
+			"objects": f.carried_objects.duplicate(),
+			"objects_known": f.objects_known,
 		}
 		out.append(entry)
 	return out
@@ -691,8 +704,8 @@ func _resolve_talk(individual: EncounterIndividual, action: EncounterAction) -> 
 
 
 ## Examine: "gets info on rival; reveals objects they carry; rival may react with Talk or
-## Challenge". Revealing objects and the rival's reaction both need systems that do not
-## exist; the IFP, at least, are awarded — Examine "works all the time".
+## Challenge". The IFP are awarded — Examine "works all the time" — and the rival's objects are
+## revealed; its reaction needs a system that does not exist.
 func _resolve_examine(individual: EncounterIndividual, action: EncounterAction) -> void:
 	var target := _first_target(action)
 	if target == null:
@@ -704,18 +717,21 @@ func _resolve_examine(individual: EncounterIndividual, action: EncounterAction) 
 	ifp_earned.emit(
 		target.species_id(), GameEnums.IfpAction.EXAMINE_RIVAL, _is_forlorn(target), true, info
 	)
-	# TODO: "reveals objects they carry" — rivals carry none, and the examined rival's
-	# Talk/Challenge reaction is unwritten.
-	# TODO: Coal Vetch — two Examines on the same rival, or one ability, should give some
-	# chance of an agent appearing mid-encounter. No such system exists.
+	# TODO: the examined rival's Talk/Challenge reaction is unwritten.
 	var suffix := _tr("LOG_EXAMINE_INFO_FACTOR") % info if not is_equal_approx(info, 1.0) else ""
-	_emit_turn(individual, action, [_tr("LOG_EXAMINE") % [target.display_name(), suffix]])
+	var lines: Array = [_tr("LOG_EXAMINE") % [target.display_name(), suffix]]
+	# Repeated Examines of one rival draw the Coal Vetch's eye.
+	if CoalVetch.count_examine(self, individual, target) and CoalVetch.may_appear(self, target):
+		lines.append(CoalVetch.appears(self, VETCH_EXAMINES))
+	lines.append_array(Objects.reveal(self, individual, target))
+	_emit_turn(individual, action, lines)
 
 
 ## The factor on the IFP of an Examine of `target` by `individual`: its info bonus points, plus
 ## `extra_points` an ability puts on this one Examine (Halo Effect), as
 ## [method ExamineYield.factor_for] values them, times what each of its talents makes of it
-## (Reconnaissance Glide).
+## (Reconnaissance Glide), and by [member BalanceData.coal_vetch_examine_factor] once a Coal Vetch
+## agent is present.
 func examine_factor(
 	individual: EncounterIndividual, target: EncounterIndividual, extra_points := 0
 ) -> float:
@@ -723,6 +739,9 @@ func examine_factor(
 	for t in _talents:
 		if t.owner == individual:
 			info = t.modify_examine_info(self, target, info)
+	# An agent watching makes a player character's Examine yield less.
+	if coal_vetch_present and individual.is_player:
+		info *= BalanceData.current().coal_vetch_examine_factor
 	return info
 
 
@@ -755,6 +774,8 @@ func _carry_out_examines(individual: EncounterIndividual, ctx: EncounterContext)
 			true,
 			examine_factor(individual, target, entry[1])
 		)
+		if CoalVetch.count_examine(self, individual, target) and CoalVetch.may_appear(self, target):
+			encounter_log.append(CoalVetch.appears(self, VETCH_EXAMINES))
 
 
 # --- Next-turn modifiers ---
@@ -778,11 +799,8 @@ func _talk_yield(individual: EncounterIndividual, effective: bool) -> Array:
 
 
 ## Whether this individual is its species' Forlorn variant.
-## TODO: Forlorn variants are not modelled on the individual at all — [SpeciesData] carries
-## only a Forlorn ability and sprite. Until they are, the higher Forlorn IFP can
-## never be earned.
-func _is_forlorn(_individual: EncounterIndividual) -> bool:
-	return false
+func _is_forlorn(individual: EncounterIndividual) -> bool:
+	return individual != null and individual.is_forlorn
 
 
 func _first_target(action: EncounterAction) -> EncounterIndividual:
@@ -797,6 +815,15 @@ func _emit_turn(individual: EncounterIndividual, action: EncounterAction, lines:
 	for l in packed:
 		encounter_log.append(_tr("LOG_LINE") % [individual.display_name(), l])
 	turn_taken.emit(individual, action, packed)
+	_flush_deflection_note(individual)
+
+
+## Announces the disarray swap held for the turn that has just been logged, if any.
+func _flush_deflection_note(individual: EncounterIndividual) -> void:
+	if _deflection_note == "":
+		return
+	affliction_noted.emit(individual, _deflection_note)
+	_deflection_note = ""
 
 
 func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) -> void:
@@ -806,7 +833,10 @@ func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) 
 	var ability := action.ability
 	# Which targets have their exposed weakness struck — captured BEFORE the effect runs,
 	# since the effect may change weaknesses on its way through. Feeds Examine Weakness.
-	var touched := _weakness_touched_targets(individual, ability, action.targets)
+	var energy := ability.energy
+	if energy == GameEnums.Energy.RANDOM or energy == GameEnums.Energy.VARIABLE:
+		energy = _round_energy
+	var touched := EncounterIndividual.weakness_struck(energy, action.targets, timeline)
 	# Paid BEFORE the effect, so that an ability which restores ETH cannot refund itself.
 	# Agents only ever offer what is affordable; pay_eth clamps at 0 regardless.
 	var free := individual.consume_free_ability()
@@ -818,13 +848,17 @@ func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) 
 	EffectCatalog.script_for(ability).execute(ctx)
 	_action_damage = ctx.damage_dealt
 	_carry_out_examines(individual, ctx)
+	for object_id in ctx.destroyed_objects:
+		object_consumed.emit(object_id)
 	individual.mark_used(ability)
 	# Reuse (jézal) can hand a single-use ability back.
 	if ability.single_use:
 		for t in _talents:
 			if t.owner == individual and t.wants_reuse(self, individual, ability):
 				individual.clear_used(ability)
-				note_talent(_tr("LOG_TALENT_REUSE") % [individual.display_name(), ability.id])
+				note_talent(
+					_tr("LOG_TALENT_REUSE") % [individual.display_name(), tr(ability.name_key())]
+				)
 				break
 	# Examine Weakness (gélmi): information gleaned whenever a weakness is struck.
 	for target in touched:
@@ -833,6 +867,7 @@ func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) 
 	for l in ctx.log_lines:
 		encounter_log.append(_tr("LOG_LINE_ABILITY") % [individual.display_name(), ability.id, l])
 	turn_taken.emit(individual, action, ctx.log_lines)
+	_flush_deflection_note(individual)
 	_announce_reactions(ctx.reactions_noted)
 	# Departures happen at the END of the turn — Opening up Closing's "the user flees at the end
 	# of the turn" — so that the rest of the effect still sees everyone.
@@ -854,6 +889,7 @@ func _make_context(
 	ctx.completed_species = completed_species
 	ctx.resolved_energy = _round_energy
 	ctx.history = history
+	ctx.inventory_view = inventory_view
 	return ctx
 
 
@@ -907,27 +943,6 @@ func _announce_reactions(noted: Array) -> void:
 		for l in lines:
 			encounter_log.append(_tr("LOG_LINE_ABILITY") % [reactor.display_name(), ability.id, l])
 		reaction_noted.emit(reactor, ability, lines)
-
-
-## Targets whose exposed weakness matches the ability's effective energy.
-##
-## Best-effort: Random and Variable resolve through [member _round_energy], as
-## [EncounterContext] does, but an energy override applied inside an effect is not seen.
-## Enough for Examine Weakness, whose own effect is a stub anyway.
-func _weakness_touched_targets(
-	_user: EncounterIndividual, ability: AbilityData, targets: Array
-) -> Array:
-	var energy := ability.energy if ability else GameEnums.Energy.NONE
-	if energy == GameEnums.Energy.RANDOM or energy == GameEnums.Energy.VARIABLE:
-		energy = _round_energy
-	if energy == GameEnums.Energy.NONE:
-		return []
-	var out: Array = []
-	for target in targets:
-		if target is EncounterIndividual and not target.is_dissolved():
-			if energy == target.active_weakness(timeline.position_of(target)):
-				out.append(target)
-	return out
 
 
 ## The encounter is over once one side has nobody standing left IN it — dissolved, or gone.

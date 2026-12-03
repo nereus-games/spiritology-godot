@@ -1,29 +1,23 @@
 # Dungeon tooling: format, validator, editor
 
-A proposal, not a description. Nothing here exists yet except where it says so. It follows
-the order the rest of the project was prepared in: a net before a refactor, a format before an
-editor, a validator before either is trusted.
+How a dungeon is authored, checked, looked at, edited and played. It follows the order the rest of
+the project was prepared in: a net before a refactor, a format before an editor, a validator
+before either is trusted. *Status* says what is built; *Still open* what is not.
 
-## Where things stand
+## Where things started
 
-- A dungeon's **layout** is `dungeon_layout.gd`: floor, holes, pits, derived walls, entrance,
-  exits. It is filled tile by tile by code — one builder per test scenario in
-  `scenario_catalog.gd`. There is **no authored dungeon** and no file a level designer could
-  write.
+- A dungeon's **layout** is `dungeon_layout.gd`: floor, holes, pits, walls, entrance, exits.
+  It used to be filled tile by tile by code only, one builder per test scenario in
+  `scenario_catalog.gd`; a dungeon is now data, loaded by `dungeon_loader.gd`.
 - What sits **on** the layout (traps, gates, chests, stairs, lifts, bridges, decor…) is
-  instantiated by the same builders with `_place(dm, Script, tile, props)`.
-- The **rules** of a dungeon (spawns, species, rarity) are a `DungeonConfig` `.tres`, and
-  those are already checked by `data_integrity_check` and `geometry_check`.
-- The **level-design rules** from the design doc are checked almost nowhere:
-  - stairs lead to floor and nothing sits directly above them (`stairs.gd`);
-  - a narrow bridge always spans a floor, with a way back up (`exploration.gd`);
-  - a bottomless hole is always a mistake (`player_controller.gd`);
-  - a safe area holds no hazard, no unrailed ledge and no spawn point
-    (`safe_areas.violations()` — only a check calls it).
-
-  Each carries a `TODO(dungeon checker)` and is caught, at best, at runtime.
-- The dev selection screen lists test scenarios only. It now has a second tab for real
-  dungeons (see below); it is empty because there is nothing to put in it.
+  instantiated with `ScenarioCatalog.place(dm, Script, tile, props)`, by the scenarios and by the
+  loader alike.
+- The **rules** of a dungeon (spawns, species, rarity) are a `DungeonConfig` `.tres`, checked by
+  `data_integrity_check` and `geometry_check`; a dungeon's `rules.cfg` carries what the map files
+  add.
+- The **level-design rules** from the design doc were checked almost nowhere (stairs lead to
+  floor and nothing sits above them, a narrow bridge spans a drop and leaves a way back, no
+  bottomless hole, safe areas hold no hazard): the validator checks them on every dungeon file.
 
 ## How dungeons are authored, and the format
 
@@ -131,7 +125,31 @@ Not built: scenery (columns, stone trees, a submarine are not drawn), the spawn 
 `rules.cfg` beyond the rivals at entry, and the event area. A dungeon with no `DungeonConfig` has
 no rival groups: the lake needs one, with its species, and then takes its spawn points from the map.
 
-## Proposed work, in order
+## Adding a dungeon, step by step
+
+1. **Get the designers' export** of the map from their viewer: `map.json`, `terrain.json`,
+   `features.json`, `level.md` and one PNG per floor, under
+   `https://top-down-mapper.vercel.app/maps/<map>/` (the list is `maps/index.json`). A cloud session
+   has to be allowed to reach that host in its environment's network settings.
+2. **Import it**: `python3 tools/import_mapper.py <url or folder> data/dungeons/<id>` (Python 3, Pillow,
+   NumPy). The console lists everything it guessed or could not read.
+3. **Edit by hand what the export cannot say**: the zones named by annotation boxes (an extent
+   is needed from the designers), `rules.cfg` (`[spawn_at_entry]`, `[conditions]`, `[water] emerge`),
+   tags such as `unreachable_ok`, and anything the console flagged. An import is a bootstrap: it
+   overwrites the files, so edit after it, once.
+4. **Name it** in both `.po` files, `DUNGEON_<ID>_NAME` (the data integrity check demands it).
+5. **Check it**: `./tools/validate_dungeons.sh <id>`, then look at it with
+   `./tools/dungeon_preview.sh dump|png|stats|walk <id>`. An error is a map to fix, or, for a known
+   fault, a line under `[waive]` in `rules.cfg` with its reason.
+6. **Adjust it** in the editor (Dungeons tab, *Edit*), or by hand in the `.map` files.
+7. **Walk it**: Dungeons tab, *Play*; or a screenshot without the menus:
+   `godot --path . res://scenes/dev/screenshot.tscn -- dungeon:<id> out.png "x,y,z@yaw"`.
+8. **Give it a `DungeonConfig`** (`data/dungeons/<id>.tres`) once its species and spawn limits are
+   known: the loader takes the rival spawn points from the map.
+
+## How the work was ordered
+
+All of this is built (see *Status*); kept for the reasoning behind the order.
 
 Each step ends with a green `run_checks.sh`, and a check that has been seen to fail.
 

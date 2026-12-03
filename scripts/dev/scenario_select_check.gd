@@ -42,12 +42,13 @@ func _check_real_dungeons() -> void:
 		ScenarioCatalog.real_dungeon_ids().has(&"norgzevod_frozen_lake"),
 		"a folder of maps is a real dungeon, with no DungeonConfig"
 	)
-	var owned := 0
+	# Several scenarios can run under one dungeon (the rival room serves two): count it once.
+	var owned := {}
 	for scenario in ScenarioCatalog.list():
 		if scenario.dungeon != null:
-			owned += 1
+			owned[scenario.dungeon.id] = true
 	_check(
-		ids.size() + owned == GameData.all_dungeons().size(),
+		ids.size() + owned.size() == GameData.all_dungeons().size(),
 		"every dungeon is either a scenario's or a real one"
 	)
 

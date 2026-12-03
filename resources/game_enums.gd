@@ -70,7 +70,7 @@ enum IfpAction {
 ## [ObjectData]. Every object is consumable and stackable.
 ## Source: design doc, Game Design / Objects + Inventory.
 ## Every effect has a consumer: `exploration_objects.gd` in exploration, and
-## [method EncounterManager._resolve_object] for the Smoke bomb and the Rune stone.
+## `encounter_objects.gd` for the Smoke bomb and the Rune stone.
 enum ObjectEffect {
 	NONE,  ## no mechanical effect; exists to be given away (Notice)
 	HEAL_DEN,  ## Rune stone

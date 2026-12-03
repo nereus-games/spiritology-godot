@@ -97,8 +97,28 @@ msgstr "Group %d of %d: %s"
 msgid "UI_SCOUT_MEMBER"
 msgstr "%d x %s"
 
+# %d = how many individuals, %s = their species. They are the Forlorn variant.
+msgid "UI_SCOUT_MEMBER_FORLORN"
+msgstr "%d x %s (Forlorn)"
+
 msgid "UI_SCOUT_NONE_LEFT"
 msgstr "It seems no other group is wandering here."
+
+# "In the Dark": a rival heard but not seen. %s = one of the compass words below.
+msgid "UI_DARK_HEARD"
+msgstr "You hear something moving to the %s."
+
+msgid "UI_DARK_DIR_NORTH"
+msgstr "north"
+
+msgid "UI_DARK_DIR_EAST"
+msgstr "east"
+
+msgid "UI_DARK_DIR_SOUTH"
+msgstr "south"
+
+msgid "UI_DARK_DIR_WEST"
+msgstr "west"
 
 # "…" action: pass the turn when nothing else is available. Nothing to translate.
 msgid "UI_ENCOUNTER_ACTION_PASS"
@@ -120,6 +140,10 @@ msgid "UI_ENERGY_VARIABLE"
 msgstr "(variable)"
 
 # Top-left corner of the encounter screen.
+# The map's menu entry and the encounter's corner button.
+msgid "UI_ACTION_ENCYCLOPAEDIA"
+msgstr "Encyclopaedia (I)"
+
 msgid "UI_ENCOUNTER_LOG"
 msgstr "LOG"
 
@@ -196,6 +220,22 @@ msgid "UI_CHEST_LOOT"
 msgstr "Found in the chest: %s"
 
 # Posted when the reveal phase brings traps to light. %d = how many.
+# Turn order badge: an ability made this individual likelier to Talk. %d = percentage points.
+msgid "UI_TIMELINE_TALK_MORE"
+msgstr "Talk +%d %%"
+
+# Same, for Meditate.
+msgid "UI_TIMELINE_MEDITATE_MORE"
+msgstr "Meditate +%d %%"
+
+# Exploration HUD, a party slot with no variety set. %d = 1 or 2.
+msgid "UI_HUD_CHARACTER_N"
+msgstr "Character %d"
+
+# Encounter debug view: its keys, after the round number.
+msgid "UI_ENCOUNTER_DEV_KEYS"
+msgstr "F1 debug view · F2 pacify · F4 ×2 scenarios"
+
 msgid "UI_TRAPS_REVEALED"
 msgstr "%d trap(s) revealed"
 
@@ -216,6 +256,42 @@ msgstr "Stay put"
 # The Meditate action, always on offer in exploration (also counts towards a meditation gateway).
 msgid "UI_ACTION_MEDITATE"
 msgstr "Meditate"
+
+# Opens the stack of known exploration abilities (HUD element 4), and its USE / CANCEL submenu.
+msgid "UI_ACTION_ABILITIES"
+msgstr "Abilities"
+
+msgid "UI_ABILITY_USE"
+msgstr "USE"
+
+msgid "UI_ABILITY_CANCEL"
+msgstr "CANCEL"
+
+# Why an ability in the stack cannot be used: already used this visit, or a watch is running.
+msgid "UI_ABILITY_SPENT"
+msgstr "Already used during this visit."
+
+msgid "UI_ABILITY_BUSY"
+msgstr "Finish what you are doing first."
+
+# --- Encyclopaedia notices on the exploration HUD --------------------------------------
+# %s = the species, %d = fragments formed, %d = the page's percentage.
+msgid "NOTICE_ENC_FRAGMENTS"
+msgstr "%s: %d new fragment(s) (page at %d %%)"
+
+msgid "NOTICE_ENC_FRAGMENTS_FORLORN"
+msgstr "%s, Forlorn page: %d new fragment(s) (page at %d %%)"
+
+# %s = the ability, %s = the species.
+msgid "NOTICE_ENC_ABILITY"
+msgstr "New ability revealed: %s (%s)"
+
+# The main page being complete is also when its Forlorn page opens.
+msgid "NOTICE_ENC_PAGE_COMPLETE"
+msgstr "The page of %s is complete. Its Forlorn page opens."
+
+msgid "NOTICE_ENC_FORLORN_COMPLETE"
+msgstr "The Forlorn page of %s is complete."
 
 # --- Exploration: the effect log and the status banner --------------------------------
 # What an exploration ability or an object did, recorded by ExplorationContext, and the
@@ -251,6 +327,28 @@ msgstr "☠ Poison: %d turn(s) (-%d DEN)"
 # PSY above 40 while poisoned: shown when Meditate or an object is tried, in exploration and in encounters.
 msgid "UI_PSY_POISON_FORBIDS"
 msgstr "Poison clouds your mind: you cannot Meditate or use objects."
+
+# PSY above 40 while poisoned: shown in place of the map, encyclopaedia and team views.
+msgid "UI_PSY_POISON_FORBIDS_VIEW"
+msgstr "Poison clouds your mind: you cannot make sense of this right now."
+# The Coal Vetch, in a dungeon.
+msgid "UI_ACTION_BRIBE_AGENT"
+msgstr "Corrupt the agent"
+
+msgid "UI_VETCH_ARRIVES"
+msgstr "An agent of the Coal Vetch has arrived."
+
+# %d = DEN taken from each of the duo.
+msgid "UI_VETCH_CAUGHT"
+msgstr "An agent of the Coal Vetch caught up with you and took %d DEN."
+
+# %d = the price in objects.
+msgid "UI_VETCH_BRIBE_POOR"
+msgstr "The agent wants %d object(s)."
+
+# %d = objects paid, %d = turns the other agents are delayed by.
+msgid "UI_VETCH_BRIBE_PAID"
+msgstr "You paid %d object(s): the other agents are delayed by %d turns."
 
 # %d = the moves still affected.
 msgid "UI_STATUS_DISARRAY"
@@ -842,6 +940,26 @@ msgstr "an exit that cannot be reached from the entrance"
 msgid "UI_DEV_ISSUE_UNREACHABLE"
 msgstr "%d floor tile(s) cannot be reached from the entrance (from %s)"
 
+msgid "UI_DEV_RIVAL_SPECIES"
+msgstr "Rivals:"
+
+msgid "UI_DEV_RIVAL_SPECIES_ANY"
+msgstr "any variety"
+
+msgid "UI_DEV_RIVAL_VISION_ON"
+msgstr "DEV: the map shows what rivals see (yellow), red when they chase you. F3 to hide."
+
+msgid "UI_DEV_RIVAL_VISION_OFF"
+msgstr "DEV: rival vision hidden"
+
+# %d = the PSY score the scenario starts with.
+msgid "UI_DEV_PSY"
+msgstr "PSY: %d"
+
+# %d = the rung number, 1 to 4.
+msgid "UI_DEV_PSY_RUNG_TOOLTIP"
+msgstr "Just above rung %d, where its consequences start"
+
 # --- The exploration test scenarios ---------------------------------------------------
 # One title and one instruction sheet per `data/scenarios/*.tres`. The .tres carries only
 # the id and the rank in the list; this is where the text lives.
@@ -855,13 +973,13 @@ msgid "SCENARIO_TRAPS_TITLE"
 msgstr "Traps (poison · teleport · disarray)"
 
 msgid "SCENARIO_TRAPS_DESC"
-msgstr "Step on the plates. Purple = poison (DEN drops every turn). Blue = teleport (you change tile). Orange = disarray (your next steps sometimes set off sideways)."
+msgstr "Step on the plates. Purple = poison (DEN drops every turn). Blue = teleport (you change tile). Orange = disarray (your next steps sometimes set off sideways). A fourth trap is HIDDEN at the far end: invisible, unless razél is in the duo (Reveal Traps shows it from the start)."
 
 msgid "SCENARIO_GATES_TITLE"
 msgstr "Gates (automatic · locked · meditation)"
 
 msgid "SCENARIO_GATES_DESC"
-msgstr "Gates sit BETWEEN two tiles (they are thin): you can stand on either side. Grey = opens and closes on its own as the turns pass. Golden = face it and take the “open” action (costs 2 spades). Green = face it and Meditate ×3, CONSECUTIVELY (move or turn away and the count drops back to 0). Behind the green one is a green litter: its actions only appear once the gate is open — one does not act on what one cannot see."
+msgstr "Gates sit BETWEEN two tiles (they are thin): you can stand on either side. Grey = opens and closes on its own as the turns pass. Golden = face it and take the “open” action (costs 2 spades). Green = face it and Meditate ×3, CONSECUTIVELY (move or turn away and the count drops back to 0). Behind the green one is a green litter: its actions only appear once the gate is open — one does not act on what one cannot see. Behind the grey one waits a rival: it cannot see you while the gate is closed, and comes once it opens (F3 shows what rivals see)."
 
 msgid "SCENARIO_GROUNDS_TITLE"
 msgstr "Special grounds (Dig · Recycle · Examine)"
@@ -909,13 +1027,13 @@ msgid "SCENARIO_ABILITIES_TITLE"
 msgstr "Exploration abilities & objects"
 
 msgid "SCENARIO_ABILITIES_DESC"
-msgstr "In the action menu (Tab/Space): use “fog mantel” (the rival stops following you) or “tea drop” (cures the trap's poison)."
+msgstr "In the action menu (Tab/Space): use “fog mantel” (the rival stops following you) or “tea drop” (cures the trap's poison). The rival starts at the far end of a wide room: let it see you and chase you, then use fog mantel and watch it stop (F3 shows what it sees, red while it chases)."
 
 msgid "SCENARIO_RIVALS_TITLE"
 msgstr "Rival groups: spawns, flight, the way back"
 
 msgid "SCENARIO_RIVALS_DESC"
-msgstr "A lone rival waits near the entrance, two groups appear on spawn points as you arrive, and another one every 12 turns. A group is drawn at random 70 % of the time (1 to 3 of ravbak, kalilk, skorpis, fliritus), otherwise it is a pack of three ravbak or a lone skorpis. In an encounter, use a smoke bomb to run away: you land 3 to 5 steps off, with the group still where it was. If only one character runs, the other carries on. In the debug view, F2 pacifies the rivals. Whatever the outcome, a group still on the map keeps the damage it took, and rests a few turns."
+msgstr "A lone rival waits near the entrance, two groups appear on spawn points as you arrive, and another one every 12 turns. A group is drawn at random 70 % of the time (1 to 3 of any variety — or only the one picked under “Rivals” on the selection screen, which lists its abilities), otherwise it is a pack of three ravbak or a lone skorpis. In an encounter, use a smoke bomb to run away: you land 3 to 5 steps off, with the group still where it was. If only one character runs, the other carries on. In the debug view, F2 pacifies the rivals. Whatever the outcome, a group still on the map keeps the damage it took, and rests a few turns. Two things are hidden at the far end, a chest and a trap: with érzélak in the duo, an encounter ended on an effective Talk reveals the closest one on the map."
 
 msgid "SCENARIO_WATER_TITLE"
 msgstr "Water: pond, plank, ledge & disarray"
@@ -928,6 +1046,51 @@ msgstr "Rival test room"
 
 msgid "DUNGEON_NORGZEVOD_FROZEN_LAKE_NAME"
 msgstr "Norgzévod frozen lake"
+
+msgid "SCENARIO_DARK_TITLE"
+msgstr "In the Dark: sight of one tile"
+
+msgid "SCENARIO_DARK_DESC"
+msgstr "A dark dungeon at PSY 0: you only see your own tile and the four around it. Two rivals are hidden in the room; one is announced by a message when it comes within earshot, in compass terms. Meditate shows every rival for 2 moves. Check that hidden rivals still move, still catch you, and that a smoke bomb still works."
+
+msgid "SCENARIO_PSY_MID_TITLE"
+msgstr "PSY 35: the ladder up to 30"
+
+msgid "SCENARIO_PSY_MID_DESC"
+msgstr "The rival room with PSY forced to 35. Flight lands you off with the group facing you, and its Talk chance is lowered; a rival's density is hidden in the turn order. After an encounter an oddity may begin (swapped icons in the encyclopaedia, from the menu); on the assembly desk damaged fragments break more often and each batch brings an extra wrong fragment. The dungeon is not dark: that is above 40."
+
+msgid "SCENARIO_PSY_HIGH_TITLE"
+msgstr "PSY 45: everything above 40"
+
+msgid "SCENARIO_PSY_HIGH_DESC"
+msgstr "PSY forced to 45, so the dungeon is dark. Step on the poison trap, then try to Meditate or use an object until the poison wears off (a tea drop is an object, so it is refused too). Rivals have no cooldown turn on the map. In the first encounter your teammate refuses your first action, then one action in five. The encyclopaedia refuses to open while you are poisoned."
+
+msgid "SCENARIO_AFFLICTIONS_TITLE"
+msgstr "Afflictions carried into the encounter"
+
+msgid "SCENARIO_AFFLICTIONS_DESC"
+msgstr "A disarray trap, then a poison trap, then a rival close behind. Step forward twice into the rival: poison ticks once a round in the encounter and can end it, and disarray turns some of your actions into another kind, announced in the log. A tea drop cures the poison, on the map or in the encounter. What the encounter spends is spent on the map too."
+
+msgid "SCENARIO_FORLORN_OBJECTS_TITLE"
+msgstr "Forlorn rivals and objects carried"
+
+msgid "SCENARIO_FORLORN_OBJECTS_DESC"
+msgstr "The rival room, with the odds forced to 100 %: every group is Forlorn and carries objects. Examine reveals the objects (the log names them), Steal (a granop teammate) takes one, Altruism destroys one. Static Camouflage shows the groups on the map, Forlorn members marked. Check the Forlorn tab of the encyclopaedia afterwards."
+
+msgid "SCENARIO_COAL_VETCH_TITLE"
+msgstr "The Coal Vetch in a dungeon"
+
+msgid "SCENARIO_COAL_VETCH_DESC"
+msgstr "A corridor 20 tiles long. An agent arrives at the far end on turn 8, another on turn 20, and each walks the shortest path to you and takes 20 DEN from each of the duo. The corruptible agent stands by the corridor: face it to pay objects and delay the agents still to come; the price rises by one each time. In an encounter, Examine one rival repeatedly: an agent may appear, halving your Examine yield, and Steal can fail."
+
+msgid "DUNGEON_DEV_DARK_NAME"
+msgstr "Dark test room"
+
+msgid "DUNGEON_DEV_FORLORN_NAME"
+msgstr "Forlorn test room"
+
+msgid "DUNGEON_DEV_COAL_VETCH_NAME"
+msgstr "Coal Vetch test corridor"
 
 # --- The encounter log ---------------------------------------------------------------
 # One line per thing an action or an ability effect does, as the LOG panel shows it. The
@@ -1115,9 +1278,9 @@ msgstr "%s will Meditate more often."
 msgid "LOG_WEIGHT_OBJECT"
 msgstr "%s will use objects more often."
 
-# %d = the bonus, %s = who is examined.
-msgid "LOG_EXAMINE_BONUS"
-msgstr "Examine bonus +%d on %s [to come]."
+# %s = who is examined, by an ability that adds no info bonus to the Examine.
+msgid "LOG_EXAMINE_MADE"
+msgstr "Examines %s."
 
 # %d = info bonus points, %s = whose Examine (or who is examined).
 msgid "LOG_EXAMINE_BOOST"
@@ -1191,6 +1354,12 @@ msgstr "%s has no action it can take."
 msgid "LOG_TEAMMATE_REFUSES"
 msgstr "refuses to act."
 
+msgid "LOG_DISARRAY_DEFLECTED"
+msgstr "%s stumbles and does something else."
+
+msgid "LOG_POISON_DAMAGE"
+msgstr "%s loses %d DEN to poison."
+
 msgid "LOG_PASS"
 msgstr "passes its turn."
 
@@ -1228,8 +1397,19 @@ msgstr "gives %s to %s."
 msgid "LOG_STEAL_NO_TARGET"
 msgstr "has nobody to steal from."
 
-msgid "LOG_STEAL"
-msgstr "tries to steal from %s [stolen object / Coal Vetch to come]."
+# %s = who is robbed, then the object taken.
+msgid "LOG_STEAL_TAKEN"
+msgstr "steals from %s and takes: %s."
+
+# %s = who is robbed.
+msgid "LOG_STEAL_NOTHING"
+msgstr "finds nothing to steal from %s."
+msgid "LOG_VETCH_APPEARS"
+msgstr "A member of the Coal Vetch appears."
+
+# %s = who is stolen from.
+msgid "LOG_STEAL_FAILS_VETCH"
+msgstr "tries to steal from %s, but the Coal Vetch gets in the way."
 
 # Run Away: the character leaves, its teammate stays. In LOG_FLEE_NO_ETH, %d = the ETH a
 # talent charges for it.
@@ -1243,6 +1423,10 @@ msgstr "cannot run away: it takes %d ETH."
 # does not exist yet. %s = the rival.
 msgid "LOG_DEV_PACIFIED"
 msgstr "[debug] %s is appeased and leaves the encounter."
+
+# The encounter's debug view: F4 asks for a second press before dropping the encounter.
+msgid "LOG_DEV_LEAVE_CONFIRM"
+msgstr "[debug] F4 again to go back to the scenarios (the encounter is dropped)."
 
 # Meditate. %d = ETH before, %d = ETH after, %d = the damage bonus in per cent.
 msgid "LOG_MEDITATE"
@@ -1267,6 +1451,20 @@ msgstr "has nobody to examine."
 # %s = who is examined, %s = LOG_EXAMINE_INFO_FACTOR or nothing at all.
 msgid "LOG_EXAMINE"
 msgstr "examines %s%s."
+
+# Added to LOG_EXAMINE once an Examine reveals what a rival carries. %s = who, then the objects.
+msgid "LOG_EXAMINE_OBJECTS"
+msgstr "%s carries: %s."
+
+msgid "LOG_EXAMINE_NO_OBJECTS"
+msgstr "%s carries nothing."
+
+# Altruism: the user destroys an object to pay for the healing. %s = the object.
+msgid "LOG_ALTRUISM_DESTROYS"
+msgstr "destroys %s."
+
+msgid "LOG_ALTRUISM_NO_OBJECT"
+msgstr "has no object to destroy."
 
 # Appended to LOG_EXAMINE when a talent changes the yield. %.2f = the factor.
 msgid "LOG_EXAMINE_INFO_FACTOR"
@@ -1840,6 +2038,9 @@ msgstr "Completion: %d %%"
 msgid "UI_ENCYCLOPAEDIA_HINT_GRID"
 msgstr "Arrows: move the selector · Accept: open the page · Cancel: back"
 
+msgid "UI_ENCYCLOPAEDIA_HINT_REFUSED"
+msgstr "Cancel: back"
+
 msgid "UI_ENCYCLOPAEDIA_HINT_PAGE"
 msgstr "Left / Right: switch tab · Cancel: back to the grid"
 
@@ -1849,8 +2050,8 @@ msgstr "Page"
 msgid "UI_ENCYCLOPAEDIA_TAB_FORLORN"
 msgstr "Forlorn"
 
-msgid "UI_ENCYCLOPAEDIA_FORLORN_PENDING"
-msgstr "The Forlorn variant's page is not available yet."
+msgid "UI_ENCYCLOPAEDIA_FORLORN_LOCKED"
+msgstr "A Forlorn rival yields its extra information only once the ordinary page is complete."
 
 # %s = a spiricosm (TERM_SPIRICOSM_*).
 msgid "UI_ENCYCLOPAEDIA_SPIRICOSM"
@@ -1928,3 +2129,16 @@ msgstr "Encyclopaedia"
 
 msgid "UI_DEV_ENCYCLOPAEDIA_SAMPLE"
 msgstr "Encyclopaedia (sample progress)"
+
+# Run Away's quick-time event. %s = the character who runs.
+msgid "UI_QTE_PROMPT"
+msgstr "%s is trying to get away: press Accept when the marker is in the green zone!"
+
+msgid "UI_QTE_PASSED"
+msgstr "Perfect timing!"
+
+msgid "UI_QTE_FAILED"
+msgstr "Too slow, or too early..."
+
+msgid "LOG_FLEE_QTE_FAILED"
+msgstr "tries to run away but fumbles it, and stays in the encounter."

@@ -22,6 +22,9 @@ extends RefCounted
 
 var species: SpeciesData
 var is_player: bool
+## Whether it is its species' Forlorn variant: the stronger one, which yields more IFP once the
+## ordinary page is complete and alone has the species' Forlorn ability.
+var is_forlorn := false
 var max_den: int
 var max_eth: int
 var den: int
@@ -40,6 +43,21 @@ var next_damage_factor := 1.0
 ## at or under it; see
 ## [method EncounterManager._resolve_talk].
 var talk_chance_malus := 0.0
+## The lingering afflictions (poison, disarray) carried in from the map, or null. Duck-typed: the
+## encounter only calls `has_poison`, `tick_poison`, `has_disarray` and `consume_move`, and knows
+## nothing of where it comes from. It is the SAME object as the one on the map — every member
+## of a side afflicted together holds one — so what the encounter spends of it is spent for the
+## map too, and the manager ticks it once for all its holders, see
+## `encounter_afflictions.gd`.
+var affliction = null
+
+## The objects it carries (slugs, one entry per object). Only a rival is given any, when it is
+## spawned; a player character's belongings are the session's inventory, which the encounter
+## engine does not know. Examine reveals them ([member objects_known]), Steal takes one, a rival
+## uses them when Misty Secret makes it likelier, and Altruism's user pays with one.
+var carried_objects: Array[StringName] = []
+## Whether an Examine has revealed [member carried_objects] to the players.
+var objects_known := false
 ## When set, the next damage taken goes to this individual instead (Victimism).
 var redirect_to: EncounterIndividual = null
 
@@ -109,12 +127,16 @@ var _timers: Dictionary = {}
 var _weight_serial := 0  ## Names the timer of each action weight
 
 
-func _init(p_species: SpeciesData, p_is_player: bool) -> void:
+func _init(p_species: SpeciesData, p_is_player: bool, p_forlorn: bool = false) -> void:
 	species = p_species
 	is_player = p_is_player
+	is_forlorn = p_forlorn and not p_is_player
 	var balance := BalanceData.current()
 	max_den = balance.base_den
 	max_eth = balance.base_eth
+	if is_forlorn:
+		max_den = roundi(max_den * balance.forlorn_den_factor)
+		max_eth = roundi(max_eth * balance.forlorn_eth_factor)
 	den = max_den
 	eth = max_eth
 	if species:
@@ -125,19 +147,30 @@ func _init(p_species: SpeciesData, p_is_player: bool) -> void:
 ## Filtering to ENCOUNTER type happens later, when the manager offers a choice.
 ##
 ## A player character only has the abilities the player has revealed in the encyclopaedia (see
-## [method GameSession.usable_abilities]); a rival has all of its species'.
+## [method GameSession.usable_abilities]); a rival has all of its species', except that the
+## Forlorn ability is the Forlorn variant's alone.
 func _populate_abilities() -> void:
 	if is_player:
 		ability_ids.append_array(GameSession.usable_abilities(species.id))
 		return
 	var seen := {}
 	for list in [
-		species.origin_abilities, species.also_used_abilities, species.encyclopaedia_abilities
+		species.origin_abilities,
+		species.also_used_abilities,
+		species.encyclopaedia_abilities,
+		[species.forlorn_ability],
 	]:
 		for aid in list:
+			if aid == &"" or (aid == species.forlorn_ability and not is_forlorn):
+				continue
 			if not seen.has(aid):
 				seen[aid] = true
 				ability_ids.append(aid)
+
+
+## The number that tells it from others of its variety in this encounter, or "". Set by the
+## manager, see [method EncounterManager.setup].
+var name_tag := ""
 
 
 func species_id() -> StringName:
@@ -145,7 +178,8 @@ func species_id() -> StringName:
 
 
 func display_name() -> String:
-	return String(TranslationServer.translate(species.name_key())) if species else "?"
+	var text := String(TranslationServer.translate(species.name_key())) if species else "?"
+	return text if name_tag == "" else "%s %s" % [text, name_tag]
 
 
 func is_dissolved() -> bool:
@@ -615,6 +649,34 @@ func mark_used(ability: AbilityData) -> void:
 ## Reuse talent (jézal).
 func clear_used(ability: AbilityData) -> void:
 	_used_single.erase(ability.id)
+
+
+## Tells apart individuals of one variety among `everyone`: each gets a number after its name, in
+## the order given. A variety present once keeps its bare name.
+static func tag_namesakes(everyone: Array) -> void:
+	var by_species := {}
+	for f in everyone:
+		if not by_species.has(f.species_id()):
+			by_species[f.species_id()] = []
+		by_species[f.species_id()].append(f)
+	for group in by_species.values():
+		for n in group.size():
+			group[n].name_tag = str(n + 1) if group.size() > 1 else ""
+
+
+## The `targets` whose exposed weakness is `energy`, at their place in `timeline`. Best-effort:
+## an energy override applied inside an effect is not seen. Enough for Examine Weakness.
+static func weakness_struck(energy: GameEnums.Energy, targets: Array, timeline) -> Array:
+	var out: Array = []
+	if energy == GameEnums.Energy.NONE:
+		return out
+	for target in targets:
+		if (
+			not target.is_dissolved()
+			and energy == target.active_weakness(timeline.position_of(target))
+		):
+			out.append(target)
+	return out
 
 
 ## Breaks the references to OTHER individuals ([member last_damager], [member redirect_to]).

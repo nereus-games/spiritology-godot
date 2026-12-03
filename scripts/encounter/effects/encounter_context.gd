@@ -46,6 +46,14 @@ var energy_override := GameEnums.Energy.NONE
 ## turn is over; the context only collects them, since it cannot reach the manager.
 var departures: Array = []
 
+## What the players own (slug -> count), if the encounter was given a way to tell; see
+## [member EncounterManager.inventory_view]. Empty Callable otherwise.
+var inventory_view: Callable = Callable()
+
+## Objects of the players' inventory this effect destroyed. Like [member departures], only
+## collected: the manager announces them once the effect is over, and the UI removes them.
+var destroyed_objects: Array[StringName] = []
+
 ## What this effect did, in readable lines. Reaches the player through the encounter log.
 var log_lines: PackedStringArray = PackedStringArray()
 
@@ -219,6 +227,43 @@ func drain_eth(target, amount: int) -> void:
 	note(_tr("LOG_ETH_DRAINED") % [_name(target), amount])
 
 
+## The object the user would pay with, or &"" when it has none: a rival's own, first in its list,
+## else a player character's, from the stack the players hold most of (the cheapest to lose; the
+## doc says the user picks, and there is no menu for it yet), ties to the first slug.
+func _object_to_destroy() -> StringName:
+	if not (user is EncounterIndividual):
+		return &""
+	if not user.is_player:
+		return user.carried_objects[0] if not user.carried_objects.is_empty() else &""
+	if not inventory_view.is_valid():
+		return &""
+	var owned: Dictionary = inventory_view.call()
+	var best := &""
+	var best_count := 0
+	var slugs := owned.keys()
+	slugs.sort()
+	for id in slugs:
+		var spent := destroyed_objects.count(id)
+		if int(owned[id]) - spent > best_count:
+			best = id
+			best_count = int(owned[id]) - spent
+	return best
+
+
+## Destroys the object the user would pay with: off a rival, now; out of the players' inventory
+## once the effect is over. Returns its slug, &"" when there was none. With `only_name`, names it
+## and destroys nothing.
+func destroy_object(only_name := false) -> StringName:
+	var id := _object_to_destroy()
+	if id == &"" or only_name:
+		return id
+	if user.is_player:
+		destroyed_objects.append(id)
+	else:
+		user.carried_objects.erase(id)  # erases the first one only
+	return id
+
+
 func recover_den(target, amount: int) -> void:
 	if target is EncounterIndividual:
 		var before: int = target.den
@@ -271,13 +316,6 @@ func recover_actions(target, amount: int) -> void:
 
 func force_talk(target) -> void:
 	note(_tr("LOG_FORCED_TO_TALK") % _name(target))
-
-
-## A STUB, for the abilities that merely mention an Examine bonus (Absorption Guard, Steep In,
-## Bystander Effect, Shadow Work, the generic effect): it logs. The ones that act on it are
-## written with `examine_yield.gd` instead.
-func grant_examine_bonus(target, amount: int) -> void:
-	note(_tr("LOG_EXAMINE_BONUS") % [amount, _name(target)])
 
 
 func change_turn_order(_payload: Dictionary = {}) -> void:

@@ -122,7 +122,9 @@ func _check_modifiers(balance: BalanceData) -> void:
 	var sp: SpeciesData = GameData.species(SPECIES)
 	var same := _species_of(sp.spiricosm, SPECIES)
 	var other := _species_of(sp.spiricosm, &"", true)
-	_check(same != &"" and other != &"", "fixtures: a species of the same Spiricosm, one of another")
+	_check(
+		same != &"" and other != &"", "fixtures: a species of the same Spiricosm, one of another"
+	)
 	var base := balance.forlorn_chance
 	_check(is_equal_approx(spawner.forlorn_chance_for(SPECIES), base), "no modifier: the base")
 	_check(

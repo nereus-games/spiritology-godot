@@ -5,7 +5,7 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/exploration_hud_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const AbilityStack := preload("res://scripts/exploration/exploration_ability_stack.gd")
 const Catalog := preload("res://scripts/exploration/abilities/exploration_ability_catalog.gd")
@@ -13,8 +13,6 @@ const ExtraActions := preload("res://scripts/exploration/exploration_extra_actio
 const ExplorationContext := preload("res://scripts/exploration/abilities/exploration_context.gd")
 const Notices := preload("res://scripts/ui/encyclopaedia_notices.gd")
 const HUD := preload("res://ui/hud_exploration.tscn")
-
-var _fails: Array[String] = []
 
 
 class FakeScouting:
@@ -35,14 +33,6 @@ class FakePlayer:
 	extends Node
 
 
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
-
-
 func _ready() -> void:
 	_run_all()
 
@@ -54,13 +44,8 @@ func _run_all() -> void:
 	_check_entry()
 	_check_notices()
 	await _check_hud()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
 	Catalog.dev_granted = []
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 func _fresh() -> Dictionary:

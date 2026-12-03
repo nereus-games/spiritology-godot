@@ -6,22 +6,12 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/title_pause_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const TITLE := preload("res://scenes/ui/title_screen.tscn")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const PauseMenu := preload("res://scripts/ui/pause_menu.gd")
 const CHECK_SAVE := "user://title_pause_check_save.json"
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -39,12 +29,7 @@ func _run_all() -> void:
 	SaveSystem.delete_save()
 	SaveSystem.save_path = SaveSystem.SAVE_PATH
 	GameSession.reset()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 ## Puts `scene` under the root as the current scene.

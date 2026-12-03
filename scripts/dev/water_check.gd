@@ -8,7 +8,7 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/water_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
@@ -25,16 +25,6 @@ const OVER_POND := Vector3i(4, 2, 6)  # the platform's north edge, above the pon
 const OVER_FLOOR := Vector3i(7, 2, 6)  # ...and its east end, above plain floor
 const PLANK := Vector3i(4, 0, 14)
 const PENINSULA := Vector3i(1, 0, 8)  # made a floor tile with water on three sides, below
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -53,12 +43,7 @@ func _run_all() -> void:
 	await _check_emerge_occupied()
 	await _check_emerge_mechanism()
 	await _check_rivals()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 # --------------------------------------------------------------------------

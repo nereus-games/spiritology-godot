@@ -3,7 +3,7 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/encyclopaedia_model_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const Model := preload("res://scripts/encyclopaedia/encyclopaedia_model.gd")
 
@@ -12,16 +12,6 @@ const Catalog := preload("res://scripts/exploration/abilities/exploration_abilit
 
 const A := &"ravbak"
 const B := &"zuk"
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -39,13 +29,8 @@ func _run_all() -> void:
 	_check_save_round_trip()
 	_check_session()
 	_check_catalogues()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
 	GameSession.reset()
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 ## A model with a page at `ifp` and `arranged` fragments arranged.

@@ -4,14 +4,12 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/rival_objects_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const Objects := preload("res://scripts/encounter/encounter_objects.gd")
 const RivalSpawner := preload("res://scripts/exploration/rival_spawner.gd")
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 const ABILITY_DIR := "res://data/abilities/"
-
-var _fails: Array[String] = []
 
 
 ## Plays queued actions, then passes.
@@ -23,14 +21,6 @@ class Player:
 		if not queued.is_empty():
 			return queued.pop_front()
 		return EncounterAction.of_kind(EncounterAction.Kind.PASS, [individual])
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -45,12 +35,7 @@ func _run_all() -> void:
 	await _check_steal()
 	await _check_altruism()
 	await _check_object_use()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 # --------------------------------------------------------------------------

@@ -8,7 +8,7 @@
 ## The manager deliberately ignores [GameSession] — see its `ifp_earned` and `object_consumed`
 ## signals, which the UI relays — so this harness plays the part the UI plays in game, and needs
 ## no autoload at all.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const TalentCatalog := preload("res://scripts/encounter/talents/talent_catalog.gd")
 
@@ -28,7 +28,6 @@ const RIVAL_SPECIES: Array[StringName] = [&"ravbak", &"skorpis"]
 ## Any ability at all, handed to the talent hooks that expect one.
 const SAMPLE_ABILITY := &"anomaly"
 
-var _fails: Array[String] = []
 var _rng := RandomNumberGenerator.new()
 
 
@@ -58,14 +57,6 @@ class SpyAgent:
 		return EncounterAction.of_kind(EncounterAction.Kind.PASS, [individual])
 
 
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
-
-
 func _ready() -> void:
 	_run_all()
 
@@ -81,12 +72,7 @@ func _run_all() -> void:
 	await _check_departures()
 	await _check_effect_durations()
 	_check_talents()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 # --------------------------------------------------------------------------

@@ -13,7 +13,7 @@
 ## en/fr divergence, an out-of-range enum. What is only a COUNT: known content gaps, such as
 ## descriptions not yet written or sprites not yet drawn. A check that fails on content still to
 ## be produced stops signalling regressions.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const Parser := preload("res://scripts/dungeon/dungeon_map_parser.gd")
 
@@ -39,22 +39,12 @@ const EXTRA_SLUG_CONSTANTS := {
 	"res://scripts/exploration/mechanisms/examinable_decor.gd": ["POOLS"],
 }
 
-var _fails: Array[String] = []
-
 var _species: Dictionary = {}  ## id -> SpeciesData
 var _abilities: Dictionary = {}  ## id -> AbilityData
 var _talents: Dictionary = {}  ## id -> TalentData
 var _objects: Dictionary = {}  ## id -> ObjectData
 var _dungeons: Dictionary = {}  ## id -> DungeonConfig
 var _scenarios: Dictionary = {}  ## id -> ScenarioData (the exploration test scenarios)
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 ## A failure listing the offenders, truncated: thirty slugs in a heap drown the useful part.
@@ -81,12 +71,7 @@ func _run_all() -> void:
 	_check_code_species_refs()
 	_check_translations()
 	_check_sprites()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 # --------------------------------------------------------------------------

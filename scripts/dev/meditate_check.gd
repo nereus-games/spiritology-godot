@@ -3,7 +3,7 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/meditate_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
@@ -16,16 +16,6 @@ const GATE_TILE := Vector3i(1, 0, 9)
 ## Open floor of the same scenario, far from every gateway.
 const PLAIN_TILE := Vector3i(1, 0, 1)
 const SOUTH := Vector3i(0, 0, 1)
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -103,14 +93,9 @@ func _run_all() -> void:
 		"the menu's Meditate counts towards the gateway after walking up to it"
 	)
 
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
 	scene.queue_free()
 	await get_tree().process_frame
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 ## The menu as the HUD builds it.

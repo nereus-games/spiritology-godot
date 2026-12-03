@@ -4,7 +4,7 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/rival_group_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
@@ -18,16 +18,6 @@ const NEXT_TO_START := Vector3i(3, 0, 1)
 
 ## Runs of a flight: the landing tile is drawn at random, so one run proves little.
 const FLIGHTS := 20
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -49,12 +39,7 @@ func _run_all() -> void:
 	# the fade and the change run their course before quitting.
 	await _check_leaving_the_dungeon(ctx)
 	await get_tree().create_timer(1.0).timeout
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 # --------------------------------------------------------------------------

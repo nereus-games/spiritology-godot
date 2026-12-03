@@ -5,7 +5,7 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/dungeon_loop_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
@@ -24,16 +24,6 @@ const MAIN_EXIT := Vector3i(2, 0, 10)
 const SIDE_EXIT := Vector3i(4, 0, 5)
 const DECOR_TILE := Vector3i(0, 0, 6)
 
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
-
 
 func _ready() -> void:
 	_run_all()
@@ -47,12 +37,7 @@ func _run_all() -> void:
 	await _check_kept_mechanisms()
 	await _check_test_scenario_keeps_nothing()
 	GameSession.reset()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 # --------------------------------------------------------------------------

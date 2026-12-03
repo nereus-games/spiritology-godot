@@ -5,21 +5,11 @@
 ## Run with: Godot --headless --path . res://scenes/dev/geometry_check.tscn
 ## As a start scene rather than --script: under --script the autoloads do not exist yet, and the
 ## exploration scripts that reference them fail to compile.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -33,12 +23,7 @@ func _run_all() -> void:
 	# silently falling back to another one.
 	for scenario in ScenarioCatalog.list():
 		await _run_scenario(scenario.id)
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 func _run_scenario(id: StringName) -> void:

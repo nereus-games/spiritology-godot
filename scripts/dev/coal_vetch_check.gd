@@ -13,13 +13,12 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/coal_vetch_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const CoalVetch := preload("res://scripts/exploration/coal_vetch.gd")
 
-var _fails: Array[String] = []
 var _balance: BalanceData
 var _saved := {}
 
@@ -47,14 +46,6 @@ class Player:
 		return EncounterAction.of_kind(EncounterAction.Kind.PASS, [individual])
 
 
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
-
-
 func _ready() -> void:
 	_run_all()
 
@@ -70,12 +61,7 @@ func _run_all() -> void:
 	await _check_dungeon()
 	for f in BALANCE_FIELDS:
 		_balance.set(f, _saved[f])
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 # --------------------------------------------------------------------------

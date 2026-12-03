@@ -5,19 +5,9 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/dungeon_api_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const Fixture := preload("res://scripts/dev/dungeon_api_fixture.gd")
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -35,12 +25,7 @@ func _run_all() -> void:
 	_check_random_floor_tile()
 	_check_teleporting()
 	_check_pushing_aside()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 ## A bare dungeon with a `width` x `depth` floor at level 0, no player, nothing else.

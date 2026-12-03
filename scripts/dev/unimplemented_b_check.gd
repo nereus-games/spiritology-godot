@@ -5,7 +5,7 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/unimplemented_b_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
@@ -13,16 +13,6 @@ const ExplorationContext := preload("res://scripts/exploration/abilities/explora
 const ExplorationAbilityCatalog := preload(
 	"res://scripts/exploration/abilities/exploration_ability_catalog.gd"
 )
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -33,12 +23,7 @@ func _run_all() -> void:
 	await get_tree().process_frame
 	await _check_fog_mantel()
 	_check_markers()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 func _check_fog_mantel() -> void:

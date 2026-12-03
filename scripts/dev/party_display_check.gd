@@ -5,21 +5,11 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/party_display_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const ENCOUNTER_SCENE := "res://scenes/encounter/encounter.tscn"
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -31,12 +21,7 @@ func _run_all() -> void:
 	await _check_hud_names()
 	await _check_descriptions()
 	await _check_leave_encounter()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 func _species_name(id: StringName) -> String:

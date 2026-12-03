@@ -5,22 +5,12 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/psy_fragments_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const Desk := preload("res://scripts/encyclopaedia/puzzle_desk.gd")
 const GridLogic := preload("res://scripts/ui/encyclopaedia_grid_logic.gd")
 const Screen := preload("res://scripts/ui/encyclopaedia_screen.gd")
 const SPECIES := &"kalilk"
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -35,12 +25,7 @@ func _run_all() -> void:
 	_check_swap_cells()
 	await _check_view_refusal()
 	GameSession.reset()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 func _check_parasites() -> void:

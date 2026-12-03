@@ -4,7 +4,7 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/dev_tools_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
@@ -15,16 +15,6 @@ const TITLE_SCREEN := preload("res://scenes/ui/title_screen.tscn")
 
 ## The variety the rival-variety check forces: not one of the scenario's preset groups.
 const FORCED_SPECIES := &"jezal"
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -39,12 +29,7 @@ func _run_all() -> void:
 	await _check_rival_vision()
 	await _check_encounter_frees_mouse()
 	await _check_release_gate()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 ## Builds a scenario and returns {scene, dm, player}.

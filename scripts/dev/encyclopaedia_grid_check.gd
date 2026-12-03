@@ -3,21 +3,11 @@
 ## Pure logic over `encyclopaedia_grid_logic.gd`, with the screen's data feed checked at the end.
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/encyclopaedia_grid_check.tscn
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const Logic := preload("res://scripts/ui/encyclopaedia_grid_logic.gd")
 const Source := preload("res://scripts/ui/encyclopaedia_page_source.gd")
 const Sample := preload("res://scripts/dev/encyclopaedia_sample.gd")
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -34,12 +24,7 @@ func _run_all() -> void:
 	_check_never_rests_on_undiscovered()
 	_check_start()
 	_check_feed()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 ## A 3 x 3 grid from a picture: "x" discovered, "." not.

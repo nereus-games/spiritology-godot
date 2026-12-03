@@ -4,7 +4,7 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/encounter_menus_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ENCOUNTER_SCENE := "res://scenes/encounter/encounter.tscn"
 const ABILITY_DIR := "res://data/abilities/"
@@ -13,16 +13,6 @@ const LIST_WIDTH_MAX := 620.0
 const BANNING_ABILITIES: Array[StringName] = [
 	&"troublesome_secret", &"numbing_secret", &"litmus_test"
 ]
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -39,12 +29,7 @@ func _run_all() -> void:
 	await _check_altruism_menu()
 	_check_altruism_choice()
 	_check_log_lines()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 func _tr(key: String) -> String:

@@ -4,7 +4,7 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/psy_rungs_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ENCOUNTER := preload("res://scenes/encounter/encounter.tscn")
 const RivalBehaviorScript := preload("res://scripts/exploration/rival_behavior.gd")
@@ -12,8 +12,6 @@ const ExtraActions := preload("res://scripts/exploration/exploration_extra_actio
 const ExplorationContext := preload("res://scripts/exploration/abilities/exploration_context.gd")
 const AfflictionState := preload("res://scripts/exploration/mechanisms/affliction_state.gd")
 const SEED := 20260909
-
-var _fails: Array[String] = []
 
 
 ## Stands in for the player and the dungeon in exploration.
@@ -30,14 +28,6 @@ class FakeDungeon:
 		messages.append(text)
 
 
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
-
-
 func _ready() -> void:
 	_run_all()
 
@@ -50,12 +40,7 @@ func _run_all() -> void:
 	_check_exploration()
 	await _check_encounter()
 	GameSession.psy_score = 0
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 func _check_ladder() -> void:

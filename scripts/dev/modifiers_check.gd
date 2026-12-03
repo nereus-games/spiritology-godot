@@ -7,11 +7,9 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/modifiers_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ABILITY_DIR := "res://data/abilities/"
-
-var _fails: Array[String] = []
 
 
 ## Plays queued actions, then passes. `spy`, when set, is told each time the individual is asked,
@@ -29,14 +27,6 @@ class Player:
 		return EncounterAction.of_kind(EncounterAction.Kind.PASS, [individual])
 
 
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
-
-
 func _ready() -> void:
 	_run_all()
 
@@ -49,12 +39,7 @@ func _run_all() -> void:
 	_check_tier_step()
 	await _check_hardening()
 	await _check_catatonia_meditate()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 # --------------------------------------------------------------------------

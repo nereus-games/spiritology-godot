@@ -7,7 +7,7 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/reveal_phase_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
@@ -17,18 +17,8 @@ const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
 const NO_TALENT_TEAMMATE := &"erzelak"
 const REVEAL_TRAPS_TEAMMATE := &"razel"
 
-var _fails: Array[String] = []
-
 ## How many traps were already revealed each time the stand-in rival played.
 var _seen_by_rival: Array = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -40,12 +30,7 @@ func _run_all() -> void:
 	await _check_entry_without_talent()
 	await _check_entry_with_talent()
 	await _check_reveal_phase()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 ## Builds the "traps" scenario with the given teammate and returns {scene, dm, player}.

@@ -4,7 +4,7 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/dieverting_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
@@ -15,17 +15,8 @@ const DungeonMechanism := preload("res://scripts/exploration/mechanisms/dungeon_
 ## Tile of the first die in the "chests" scenario.
 const DIE_TILE := Vector3i(1, 0, 5)
 
-var _fails: Array[String] = []
 ## The latest messages the dungeon posted, which the HUD shows in its feedback banner.
 var _messages: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -40,12 +31,7 @@ func _run_all() -> void:
 	for outcome in Dieverting.Outcome.values():
 		await _check_outcome(outcome)
 	await _check_spawn_limit()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 ## The die's rival groups count against the dungeon's limit, like any other spawn.

@@ -4,7 +4,7 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/forlorn_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 const RivalSpawner := preload("res://scripts/exploration/rival_spawner.gd")
@@ -14,8 +14,6 @@ const PageView := preload("res://scripts/ui/encyclopaedia_page_view.gd")
 
 const SPECIES := &"matzal"
 const SEED := 20261029
-
-var _fails: Array[String] = []
 
 
 ## A stand-in for a rival group on the map: all the watch reads of one is its members.
@@ -31,14 +29,6 @@ class FakeDungeon:
 		pass
 
 
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
-
-
 func _ready() -> void:
 	_run_all()
 
@@ -52,13 +42,8 @@ func _run_all() -> void:
 	_check_ifp()
 	_check_camouflage(balance)
 	_check_tab()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
 	GameSession.reset()
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 func _check_member(balance: BalanceData) -> void:

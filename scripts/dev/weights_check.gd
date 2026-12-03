@@ -5,13 +5,11 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/weights_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ABILITY_DIR := "res://data/abilities/"
 const TALK := EncounterAction.Kind.TALK
 const MEDITATE := EncounterAction.Kind.MEDITATE
-
-var _fails: Array[String] = []
 
 
 ## Plays queued actions, then passes.
@@ -26,14 +24,6 @@ class Player:
 		if not queued.is_empty():
 			return queued.pop_front()
 		return EncounterAction.of_kind(EncounterAction.Kind.PASS, [individual])
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -61,12 +51,7 @@ func _run_all() -> void:
 	balance.rival_talk_chance_base = own[0]
 	balance.rival_talker_weight = own[1]
 	balance.rival_meditate_base = own[2]
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 # --------------------------------------------------------------------------

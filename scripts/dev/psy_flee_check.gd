@@ -4,7 +4,7 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/psy_flee_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
@@ -19,8 +19,6 @@ const NEXT_TO_START := Vector3i(3, 0, 1)
 ## Runs of a flight: the landing tile is drawn at random, so one run proves little.
 const FLIGHTS := 20
 
-var _fails: Array[String] = []
-
 
 ## Plays queued actions, then passes.
 class Player:
@@ -33,14 +31,6 @@ class Player:
 		return EncounterAction.of_kind(EncounterAction.Kind.PASS, [individual])
 
 
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
-
-
 func _ready() -> void:
 	_run_all()
 
@@ -49,12 +39,7 @@ func _run_all() -> void:
 	await get_tree().process_frame
 	await _check_flight()
 	await _check_talk_malus()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 func _spawn_group(dm, tile: Vector3i) -> Node:

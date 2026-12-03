@@ -3,33 +3,18 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/scenario_select_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const MapParser := preload("res://scripts/dungeon/dungeon_map_parser.gd")
 const SCREEN := preload("res://scenes/dev/scenario_select.tscn")
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
 	await get_tree().process_frame
 	_check_real_dungeons()
 	await _check_tabs()
-	if _fails.is_empty():
-		print("All checks pass.")
-		get_tree().quit(0)
-	else:
-		print("%d check(s) failed." % _fails.size())
-		get_tree().quit(1)
+	_finish()
 
 
 func _check_real_dungeons() -> void:

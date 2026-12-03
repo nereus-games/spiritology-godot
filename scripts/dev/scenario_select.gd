@@ -312,12 +312,12 @@ func _build_rival_den_row() -> Control:
 	row.add_child(value_label)
 	row.add_child(slider)
 	for preset in [
-		{"tag": "E", "value": GameSession.RIVAL_DEN_EARLY},
-		{"tag": "M", "value": GameSession.RIVAL_DEN_MID},
-		{"tag": "L", "value": GameSession.RIVAL_DEN_LATE},
+		{"key": "UI_DEV_RIVAL_DEN_PRESET_EARLY", "value": GameSession.RIVAL_DEN_EARLY},
+		{"key": "UI_DEV_RIVAL_DEN_PRESET_MID", "value": GameSession.RIVAL_DEN_MID},
+		{"key": "UI_DEV_RIVAL_DEN_PRESET_LATE", "value": GameSession.RIVAL_DEN_LATE},
 	]:
 		var b := Button.new()
-		b.text = "%s · %d" % [preset.tag, preset.value]
+		b.text = tr(preset.key) % preset.value
 		b.tooltip_text = tr("UI_DEV_RIVAL_DEN_TOOLTIP")
 		b.add_theme_font_size_override("font_size", 12)
 		b.pressed.connect(func() -> void: slider.value = preset.value)

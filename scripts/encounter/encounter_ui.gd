@@ -426,7 +426,7 @@ func _on_choice_requested(individual: EncounterIndividual, manager: EncounterMan
 func _target_label(target: EncounterIndividual) -> String:
 	var label := target.display_name()
 	if _knows(target) and not _hides_den(target):
-		label += " — DEN %d/%d" % [target.den, target.max_den]
+		label += " — %s %d/%d" % [tr("TERM_DEN"), target.den, target.max_den]
 	return label
 
 

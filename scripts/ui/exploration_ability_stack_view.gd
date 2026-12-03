@@ -72,5 +72,4 @@ func _row_color(selected: bool, enabled: bool) -> Color:
 
 
 func _tr(key: String) -> String:
-	var t := String(TranslationServer.translate(key))
-	return t if t != key else key.capitalize()
+	return String(TranslationServer.translate(key))

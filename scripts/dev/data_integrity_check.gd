@@ -523,6 +523,15 @@ func _check_translations() -> void:
 			orphans.append(k)
 	_check_empty(orphans, "no orphaned data key in the .po files")
 
+	# Every key the code writes out whole must exist: until this was checked, a fallback showing
+	# the action's id prettified hid nine missing ones, and French players read "Dig".
+	var code_missing: Array = []
+	for key in _keys_in_code():
+		for po in [["en", en], ["fr", fr]]:
+			if not po[1]["keys"].has(key):
+				code_missing.append("%s (%s)" % [key, po[0]])
+	_check_empty(code_missing, "every key the code names is translated in en and fr")
+
 	# Counts, not failures: content still to write, not inconsistency.
 	print(
 		(
@@ -530,6 +539,31 @@ func _check_translations() -> void:
 			% [en["keys"].size(), fr["keys"].size(), en["empty"], fr["empty"]]
 		)
 	)
+
+
+## The translation keys written out whole in the game's code, as string literals. A literal that
+## ends in "_" is the prefix of keys built at run time, and is not one.
+func _keys_in_code() -> Dictionary:
+	var keys := {}
+	var literal := RegEx.create_from_string('"((?:UI|LOG|TERM)_[A-Z0-9_]*[A-Z0-9])"')
+	for root in ["res://scripts", "res://autoloads", "res://resources"]:
+		for path in _scripts_under(root):
+			if path.begins_with("res://scripts/dev/"):
+				continue  # checks name keys to test them, missing ones included
+			var text := FileAccess.get_file_as_string(path)
+			for m in literal.search_all(text):
+				keys[m.get_string(1)] = true
+	return keys
+
+
+func _scripts_under(dir_path: String) -> Array[String]:
+	var out: Array[String] = []
+	for f in DirAccess.get_files_at(dir_path):
+		if f.ends_with(".gd"):
+			out.append(dir_path.path_join(f))
+	for d in DirAccess.get_directories_at(dir_path):
+		out.append_array(_scripts_under(dir_path.path_join(d)))
+	return out
 
 
 func _is_data_key(key: String) -> bool:

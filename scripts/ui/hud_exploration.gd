@@ -116,8 +116,8 @@ func _build_slot(slot: GameSession.PartySlot) -> Control:
 	_name_label[slot] = name_label
 	box.add_child(name_label)
 
-	box.add_child(_build_bar(slot, "DEN", DEN_COLOR, _den_bar, _den_text))
-	box.add_child(_build_bar(slot, "ETH", ETH_COLOR, _eth_bar, _eth_text))
+	box.add_child(_build_bar(slot, tr("TERM_DEN"), DEN_COLOR, _den_bar, _den_text))
+	box.add_child(_build_bar(slot, tr("TERM_ETH"), ETH_COLOR, _eth_bar, _eth_text))
 	return panel
 
 

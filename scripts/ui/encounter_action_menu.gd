@@ -271,7 +271,9 @@ func ability_label(ability: AbilityData) -> String:
 		name += " " + tr("UI_ENERGY_RANDOM")
 	elif ability.energy == GameEnums.Energy.VARIABLE:
 		name += " " + tr("UI_ENERGY_VARIABLE")
-	return name if ability.eth_cost() == 0 else "%s — ETH %d" % [name, ability.eth_cost()]
+	if ability.eth_cost() == 0:
+		return name
+	return "%s — %s %d" % [name, tr("TERM_ETH"), ability.eth_cost()]
 
 
 func _on_ability_chosen(

@@ -303,6 +303,35 @@ msgstr "Stay put"
 msgid "UI_ACTION_MEDITATE"
 msgstr "Meditate"
 
+# Contextual exploration actions, on the tile or the one faced.
+msgid "UI_ACTION_EXAMINE"
+msgstr "Examine"
+
+msgid "UI_ACTION_DIG"
+msgstr "Dig"
+
+msgid "UI_ACTION_RECYCLE"
+msgstr "Recycle"
+
+msgid "UI_ACTION_OPEN_GATE"
+msgstr "Open the gate"
+
+msgid "UI_ACTION_REFRESH_CRYSTAL"
+msgstr "Touch the crystal"
+
+msgid "UI_ACTION_DESTROY_DIEVERTING"
+msgstr "Destroy the dieverting"
+
+msgid "UI_ACTION_SUBMIT_DIEVERTING"
+msgstr "Let the dieverting roll"
+
+msgid "UI_ACTION_CRANNY_CROSSING"
+msgstr "Slip through (Cranny Crossing)"
+
+# The HUD's MENU entry; for now it leads to the scenario picker.
+msgid "UI_ACTION_MENU"
+msgstr "Menu"
+
 # Opens the stack of known exploration abilities (HUD element 4), and its USE / CANCEL submenu.
 msgid "UI_ACTION_ABILITIES"
 msgstr "Abilities"
@@ -1179,6 +1208,23 @@ msgstr "Coal Vetch test corridor"
 #
 # %s is a spirimonster's name unless the comment says otherwise, and ORDER IS LOAD-BEARING:
 # GDScript's % takes its arguments positionally.
+
+# The two stats, as the HUD and the encounter screen abbreviate them: density and ether.
+msgid "TERM_DEN"
+msgstr "DEN"
+
+msgid "TERM_ETH"
+msgstr "ETH"
+
+# Dev scenario picker: the rival DEN presets. %d = the figure.
+msgid "UI_DEV_RIVAL_DEN_PRESET_EARLY"
+msgstr "E · %d"
+
+msgid "UI_DEV_RIVAL_DEN_PRESET_MID"
+msgstr "M · %d"
+
+msgid "UI_DEV_RIVAL_DEN_PRESET_LATE"
+msgstr "L · %d"
 
 # The line that opens the log. TERM_ENCOUNTER is bold on its own, so the punctuation that
 # follows it lives here — French puts a space before a colon, English does not.

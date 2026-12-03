@@ -82,7 +82,22 @@ func _check_gains_order() -> void:
 	entry._fill(m.all_rivals[0], true, false, GameEnums.Energy.HEAT, 2, false)
 	_check(not entry._initial.visible, "with artwork it does not")
 	entry.free()
+	_check_target_labels(ui, m)
 	ui.queue_free()
+
+
+## The target lists keep the same veil as the turn order.
+func _check_target_labels(ui, m: EncounterManager) -> void:
+	var rival: EncounterIndividual = m.all_rivals[0]
+	ui._debug_view = false
+	GameSession.reset()  # the gain logged above made the rival known
+	_check(not ui._target_label(rival).contains("DEN"), "an unknown rival's DEN is not listed")
+	GameSession.add_ifp(&"kalilk", 10)
+	_check(ui._target_label(rival).contains("DEN"), "a known one's is")
+	GameSession.psy_score = 31
+	_check(not ui._target_label(rival).contains("DEN"), "...not above PSY 30")
+	_check(ui._target_label(m.all_players[0]).contains("DEN"), "a player's always is")
+	GameSession.psy_score = 0
 
 
 func _check_minimap() -> void:

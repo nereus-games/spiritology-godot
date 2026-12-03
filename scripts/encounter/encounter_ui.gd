@@ -671,12 +671,15 @@ func _show_targets(title: String, targets: Array, make_action: Callable, on_back
 	_menu.focus_first_option()
 
 
-## A target as the lists show it: its name and DEN. In the debug view, prefixed with its
+## A target as the lists show it: its name, and its DEN where the turn order shows it too (a rival
+## in the encyclopaedia, PSY not above rung 3). In the debug view, prefixed with its
 ## turn-order NUMBER — with no sprites yet the portraits are blank, and this is the only way to
 ## tell two targets of the same variety apart ("draka, draka"). Dropped outside debug: the
 ## artwork will do the job.
 func _target_label(target: EncounterIndividual) -> String:
-	var label := "%s — DEN %d/%d" % [target.display_name(), target.den, target.max_den]
+	var label := target.display_name()
+	if _knows(target) and not _hides_den(target):
+		label += " — DEN %d/%d" % [target.den, target.max_den]
 	if _debug_view:
 		label = "%d · %s" % [_turn_number(target), label]
 	return label

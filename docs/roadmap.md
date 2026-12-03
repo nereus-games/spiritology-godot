@@ -117,7 +117,7 @@ unblock.
     are edited by hand; a stranger's first dungeon is `New dungeon` in the Dungeons tab, untried.
   - **The CI step that uploads the dungeon previews** (`dungeon-previews`) has never run on GitHub.
 - **Rivals carrying objects** is built (see *Decisions taken in code*). What is left: a rival's
-  objects are not dropped when it is dissolved, and Altruism's user does not pick the object.
+  objects are not dropped when it is dissolved, and the design doc export says nothing of it.
   (`encounter_manager.gd`)
 - **Encyclopaedia detail.** The *model* is built (see architecture.md): pages and Forlorn pages
   with their own percentage, fragments (3 IFP: one true, one parasitic), the 99 % cap, the
@@ -326,8 +326,11 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   object goes to the inventory through `EncounterManager.object_obtained`, as a spent one leaves
   it through `object_consumed`. The engine reaches the inventory through one more handle,
   `EncounterManager.inventory_view` (a copy of slug -> count), which Altruism alone reads: it
-  needs an object to be usable, destroys one (the players' most plentiful stack, ties by slug,
-  since there is no menu to pick from; a rival's first), then heals. A rival's objects are used
+  needs an object to be usable, destroys one, then heals. A player picks it from the inventory
+  list, after choosing the ability (the doc's "user-picked"); the pick travels as
+  `EncounterAction.object_id`, and one the players no longer own destroys nothing. With no pick
+  (headless play, a disarray that swaps an action for Altruism) it is the players' most plentiful
+  stack, ties by slug; a rival always pays with its first. A rival's objects are used
   by `AutoAgent` only when a weight (Misty Secret) wins the draw: it uses its first object on
   itself, and spends it from its own belongings, never the players' inventory. Dissolving a
   rival drops nothing, and giving a rival an object does not make it carry it.
@@ -355,6 +358,16 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
 - **Reading an encounter.** Individuals of one variety are told apart by a number (ravbak 1,
   ravbak 2, player characters first), no turn-order number is written beside names, and the target lists show a rival's DEN only where the turn order does (known to the
   encyclopaedia, PSY not above 30).
+- **The encounter screen around its log** (`encounter_layout.gd`). Docked (the debug view), the
+  log keeps a strip down the right edge and the turn order, the rivals and the bottom panel are
+  centred in what is left. Opened by the player, it stops above the bottom panel, and gets shorter
+  as a list gets longer. The lists of sub-choices are a centred column (460 px at least) and the
+  description under the prompt a centred 720 px.
+- **Announcing what has no effect yet** (`LOG_*` in `translations/`). Losing or regaining
+  actions, being forced to Talk, and the restrictions and bans on actions are only announced:
+  nothing enforces them. Their lines say what "should" happen and that it has no effect yet,
+  rather than claim it did. A ban ("can no longer use Examine") has its own line,
+  `LOG_FORBIDDEN`, beside the restriction's "only able to use".
 - **Opening the encyclopaedia.** From anywhere: the I key, an entry in the map's menu and a
   button in the encounter's corner (`TransitionManager.open_encyclopaedia`). It opens over what
   is on screen, which pauses beneath. Its look and place in the real menus are still to do.
@@ -522,13 +535,6 @@ its legend or its export so nobody has to infer them (gathered while converting 
 
 Seen testing in a window (2026-12-03); none blocks a mechanic.
 
-- **The encounter's lists stretch across the whole width** (abilities, objects, targets) and run
-  under the log. (`encounter_menu_panel.gd`)
-- **The open log covers the right edge of the action bar**, most with the sixth action a talent
-  adds. (`encounter.tscn`)
-- **Some log lines still read as drafts**: effects announced "[to come]", and Misty Secret's
-  restriction ("anything but Examine, anything but Objects"). (`translations/*.po`,
-  `encounter_context.gd`)
 - **The ability stack's layout** is a reading of its own, to be compared with Notion; the final
   look is art. (`exploration_ability_stack_view.gd`)
 - **The encyclopaedia's way in** (the I key, the map menu's entry, the encounter's corner button)

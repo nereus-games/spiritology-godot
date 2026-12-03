@@ -185,13 +185,10 @@ func begin(
 	encyclopaedia.text = tr("UI_ACTION_ENCYCLOPAEDIA").to_upper()
 	encyclopaedia.pressed.connect(func(): TransitionManager.open_encyclopaedia())
 	_log_button.get_parent().add_child(encyclopaedia)
-	# MENU will open the encounter pause — Monstropaedia, Settings, Leave The Gloom. None of
-	# those screens exists, and the button is HIDDEN until they do. It used to jump straight to
-	# the scenario picker, but an encounter is only ever left for exploration; the picker is
-	# reached from there.
-	## TODO: wire the encounter pause screen, and show the button again.
+	# MENU opens the encounter's pause menu, as Escape does.
 	_menu_button.text = tr("UI_ENCOUNTER_MENU")
-	_menu_button.visible = false
+	_menu_button.focus_mode = Control.FOCUS_NONE
+	_menu_button.pressed.connect(func() -> void: TransitionManager.open_pause())
 
 	_apply_debug_view()
 	_build_rival_art(rf)

@@ -157,6 +157,42 @@ msgstr "LOG"
 msgid "UI_ENCOUNTER_MENU"
 msgstr "MENU"
 
+msgid "UI_PAUSE_TITLE"
+msgstr "Pause"
+
+msgid "UI_PAUSE_RESUME"
+msgstr "Resume"
+
+msgid "UI_PAUSE_OBJECTS"
+msgstr "Objects"
+
+msgid "UI_PAUSE_SETTINGS"
+msgstr "Settings"
+
+msgid "UI_PAUSE_LEAVE"
+msgstr "Leave The Gloom"
+
+msgid "UI_PAUSE_LEAVE_WARNING"
+msgstr "Back to the title screen. The game was saved when you last came out of a dungeon: what happened since is lost."
+
+msgid "UI_PAUSE_LEAVE_YES"
+msgstr "Leave"
+
+msgid "UI_PAUSE_LEAVE_NO"
+msgstr "Stay"
+
+msgid "UI_TITLE_GAME"
+msgstr "Spiritology"
+
+msgid "UI_TITLE_SCENARIOS"
+msgstr "Test scenarios"
+
+msgid "UI_TITLE_OVERWRITE"
+msgstr "A saved game exists. Press New game again to replace it."
+
+msgid "UI_TITLE_LOAD_FAILED"
+msgstr "The saved game could not be read."
+
 # Round number, pinned at the top of the log (stays put while scrolling). %d = number.
 msgid "UI_ENCOUNTER_TURN"
 msgstr "Turn %d"
@@ -2164,6 +2200,9 @@ msgstr "Encyclopaedia (sample progress)"
 msgid "UI_DEV_WORLD_MAP"
 msgstr "World map"
 
+msgid "UI_DEV_BACK_TO_TITLE"
+msgstr "Title screen"
+
 msgid "UI_WORLD_MAP_TITLE"
 msgstr "World map"
 
@@ -2174,7 +2213,7 @@ msgid "UI_WORLD_MAP_PATH"
 msgstr "path to %s"
 
 msgid "UI_WORLD_MAP_BACK"
-msgstr "Back to the test scenarios"
+msgstr "Title screen"
 
 # Run Away's quick-time event. %s = the character who runs.
 msgid "UI_QTE_PROMPT"

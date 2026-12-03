@@ -284,6 +284,11 @@ the opened paths out of it. It is reached from the scenario picker until a title
 dungeon is built by the test scenario whose `ScenarioData.dungeon` it is, with the session kept
 (`ScenarioCatalog.build(id, dm, true)`); `GameSession.current_dungeon` says which.
 
+**Title screen and pause.** Boot leads to `scenes/ui/title_screen.tscn`: Continue loads the one
+save, New game starts one with the picker's duo, and a dev entry reaches the scenario picker. The
+`pause` key (Escape) or a MENU button opens `pause_menu.gd` through `TransitionManager.open_pause`,
+over the map or the encounter, which stop beneath it as they do under the encyclopaedia.
+
 **Dungeon state between visits** (`dungeon_state.gd`), into `GameSession.dungeon_states`, as JSON.
 `capture` on leaving, `restore` over the freshly built dungeon on the next visit, before anything
 is drawn. Kept: rival groups where they stood, members and all (one left on the entrance moves

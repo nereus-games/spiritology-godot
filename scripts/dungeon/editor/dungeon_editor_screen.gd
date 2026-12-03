@@ -138,6 +138,10 @@ func set_floor(y: int) -> void:
 	flush_edits()
 	floor_y = y
 	view.floor_y = y
+	# The mouse has not moved, so the hover line has to be told the storey under it changed.
+	if hover_label.text != "":
+		view.hover_tile.y = y
+		hover_label.text = describe(view.hover_tile)
 	# A pick under way may go to another storey: the selection it is for stays.
 	if _has_sel and _sel_tile.y != y and _pick.is_empty():
 		deselect()

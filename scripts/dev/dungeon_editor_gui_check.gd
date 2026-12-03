@@ -719,6 +719,13 @@ func _check_typed_fields() -> void:
 
 	# The hover line and the mark of a fixed issue follow the model.
 	screen.set_floor(0)
+	_move(screen, a)
+	screen.set_floor(1)
+	_check(
+		screen.hover_label.text == screen.describe(Vector3i(a.x, 1, a.z)),
+		"the hover line follows a change of storey"
+	)
+	screen.set_floor(0)
 	var d := _free_floor(m, 0, 30)
 	_move(screen, d)
 	screen.select_tool("kind:chest")

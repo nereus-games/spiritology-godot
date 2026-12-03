@@ -290,9 +290,9 @@ func _check_bridge() -> void:
 	var player = ctx.player
 	var scene = ctx.scene
 	player.teleport_to(PLANK)
-	scene._bridge_from = PLANK
+	scene.bridge.from_tile = PLANK
 	var turns: int = dm.turn_count
-	await scene._fall_off_bridge(player)
+	await scene.bridge.fall_off(player)
 	_check(
 		player.tile == EMERGE,
 		"off the plank into the channel: back up on the emerge tile (%s)" % player.tile
@@ -316,8 +316,8 @@ func _check_bridge() -> void:
 	)
 	dm.layout.remove_floor(PLANK)  # nothing but the water below
 	player.teleport_to(high)
-	scene._bridge_from = high
-	await scene._fall_off_bridge(player)
+	scene.bridge.from_tile = high
+	await scene.bridge.fall_off(player)
 	_check(player.tile == EMERGE, "off a plank over the water from two storeys up: the emerge tile")
 	_check(_den() == _after_fall(2), "...with the 10 DEN of a 2-storey fall (%s)" % [_den()])
 	await _teardown(ctx)
@@ -332,9 +332,9 @@ func _cross(ctx: Dictionary, dir: Vector3i) -> void:
 			bridge = m
 	ctx.player.teleport_to(PLANK)
 	bridge.engage(dir, false)
-	scene._begin_bridge_tile(bridge, ctx.player)
+	scene.bridge._begin_tile(bridge, ctx.player)
 	bridge._engaged = false  # as `advance` leaves it, or the live scene drives it again
-	await scene._advance_bridge_tile(ctx.player)
+	await scene.bridge.advance_tile(ctx.player)
 	for i in 120:
 		if ctx.player.is_at_rest():
 			break

@@ -554,12 +554,12 @@ func _check_bridge_disarray(scene, dm, player) -> void:
 		_check(false, "bridge mechanism at %s" % first)
 		return
 	bridge.engage(Vector3i(0, 0, 1), false)
-	scene._active_bridge = bridge
-	scene._bridge_from = first
-	scene._bridge_dir = Vector3i(0, 0, 1)
+	scene.bridge.active = bridge
+	scene.bridge.from_tile = first
+	scene.bridge.direction = Vector3i(0, 0, 1)
 	player.affliction.add_disarray(5)
 	var before: int = player.affliction.remaining_disarray()
-	scene._advance_bridge_tile(player)
+	scene.bridge.advance_tile(player)
 	var after: int = player.affliction.remaining_disarray()
 	_check(after == before - 1, "a bridge tile counts disarray down (%d -> %d)" % [before, after])
 

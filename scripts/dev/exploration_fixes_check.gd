@@ -76,10 +76,10 @@ func _check_bridge_never_strands() -> void:
 	var bridge = _bridge_at(ctx.dm, from)
 	bridge.engage(Vector3i(1, 0, 0), false)
 	bridge._engaged = false  # as when its test completes, which is when the driver advances
-	scene._active_bridge = bridge
-	scene._bridge_from = from
-	scene._bridge_dir = Vector3i(1, 0, 0)
-	await scene._advance_bridge_tile(player)
+	scene.bridge.active = bridge
+	scene.bridge.from_tile = from
+	scene.bridge.direction = Vector3i(1, 0, 0)
+	await scene.bridge.advance_tile(player)
 	_check(
 		ctx.dm.is_floor(player.tile),
 		"the player stands on floor (%s), not in the air above the ravine" % player.tile
@@ -99,10 +99,10 @@ func _check_bridge_tile_is_a_move() -> void:
 	player.unpursued_moves = 3
 	var bridge = _bridge_at(ctx.dm, from)
 	bridge.engage(Vector3i(0, 0, 1), false)
-	scene._active_bridge = bridge
-	scene._bridge_from = from
-	scene._bridge_dir = Vector3i(0, 0, 1)
-	await scene._advance_bridge_tile(player)
+	scene.bridge.active = bridge
+	scene.bridge.from_tile = from
+	scene.bridge.direction = Vector3i(0, 0, 1)
+	await scene.bridge.advance_tile(player)
 	_check(
 		player.invisible_moves == 2 and player.unpursued_moves == 2,
 		(
@@ -110,7 +110,7 @@ func _check_bridge_tile_is_a_move() -> void:
 			% [player.invisible_moves, player.unpursued_moves]
 		)
 	)
-	scene._finish_bridge(player)
+	scene.bridge.finish(player)
 	await _teardown(ctx)
 
 

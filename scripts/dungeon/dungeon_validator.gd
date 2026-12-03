@@ -174,7 +174,7 @@ static func format_issue(issue: Dictionary) -> String:
 	var where := ""
 	if issue["tile"] != null:
 		var t: Vector3i = issue["tile"]
-		where = "  " + _cell(t)
+		where = "  " + _tile_label(t)
 	var text := "%-7s %s%s  %s" % [issue["severity"], issue["source"], where, message(issue)]
 	if issue.has("waived"):
 		text += "  [waived: %s]" % issue["waived"]
@@ -182,7 +182,7 @@ static func format_issue(issue: Dictionary) -> String:
 
 
 ## A tile as the maps, the waivers and the editor name it: `AB24@0`.
-static func _cell(tile: Vector3i) -> String:
+static func _tile_label(tile: Vector3i) -> String:
 	return "%s@%d" % [Writer.cell_name(tile.x, tile.z), tile.y]
 
 
@@ -280,7 +280,7 @@ func _check_stairs() -> void:
 		if not _plan.is_floor(tile - props["face"]):
 			_add("error", "STAIRS_APPROACH", tile, [], p["source"])
 		if not _plan.is_floor(destination):
-			_add("error", "STAIRS_DESTINATION", tile, [_cell(destination)], p["source"])
+			_add("error", "STAIRS_DESTINATION", tile, [_tile_label(destination)], p["source"])
 		# The block of steps rises a full tile: a floor laid over it would cut straight through.
 		if _plan.is_floor(tile + Vector3i(0, 1, 0)):
 			_add("error", "STAIRS_ABOVE", tile, [], p["source"])
@@ -323,7 +323,7 @@ func _check_water() -> void:
 	if emerge == null:
 		_add("error", "WATER_NO_EMERGE", null)
 	elif not _plan.is_floor(emerge):
-		_add("error", "WATER_EMERGE_NOT_FLOOR", emerge, [_cell(emerge)])
+		_add("error", "WATER_EMERGE_NOT_FLOOR", emerge, [_tile_label(emerge)])
 
 
 ## `[water] emerge = "F25@0"`: where the player comes back up. Null when absent or unreadable.
@@ -355,7 +355,7 @@ func _check_lifts() -> void:
 		if path.is_empty():
 			_add("error", "LIFT_NO_PATH", p["tile"], [], p["source"])
 		elif not _plan.is_floor(path[-1]):
-			_add("error", "LIFT_END_NOT_FLOOR", p["tile"], [_cell(path[-1])], p["source"])
+			_add("error", "LIFT_END_NOT_FLOOR", p["tile"], [_tile_label(path[-1])], p["source"])
 
 
 func _check_gates() -> void:
@@ -368,9 +368,11 @@ func _check_gates() -> void:
 			continue
 		var arrival: Vector3i = p["props"]["arrival"]
 		if not _plan.is_floor(arrival):
-			_add("error", "GATE_ARRIVAL_NOT_FLOOR", p["tile"], [_cell(arrival)], p["source"])
+			_add("error", "GATE_ARRIVAL_NOT_FLOOR", p["tile"], [_tile_label(arrival)], p["source"])
 		if restricted.has(arrival) or _plan.has_tag(arrival, "no_teleport"):
-			_add("error", "TELEPORT_INTO_RESTRICTED", p["tile"], [_cell(arrival)], p["source"])
+			_add(
+				"error", "TELEPORT_INTO_RESTRICTED", p["tile"], [_tile_label(arrival)], p["source"]
+			)
 
 
 ## Everything walkable must be reachable, exits included.
@@ -394,7 +396,7 @@ func _check_reachability() -> void:
 			if not _plan.has_tag(t, "unreachable_ok") and not _is_obstacle(t):
 				count += 1
 		if count > 0:
-			_add("error", "UNREACHABLE", start, [count, _cell(start)])
+			_add("error", "UNREACHABLE", start, [count, _tile_label(start)])
 
 
 ## The entrance and the exits are left across a border, and the border opens onto outside.
@@ -410,7 +412,7 @@ func _check_exits() -> void:
 			_add("warning", "EXIT_NO_EDGE", tile)
 		elif _plan.is_floor(tile + props["exit_edge"]):
 			var n: Vector3i = tile + props["exit_edge"]
-			_add("warning", "EXIT_EDGE_INSIDE", tile, [_cell(n)])
+			_add("warning", "EXIT_EDGE_INSIDE", tile, [_tile_label(n)])
 
 
 ## A safe area holds no hazard and no unrailed ledge (`safe_areas.gd`).
@@ -430,7 +432,7 @@ func _check_safe_areas() -> void:
 			if _plan.wall_tiles.has(n):
 				continue
 			if _plan.hole_tiles.has(n) or _plan.fall_landing(n) != n:
-				_add("error", "SAFE_LEDGE", tile, [_cell(n)])
+				_add("error", "SAFE_LEDGE", tile, [_tile_label(n)])
 
 
 func _check_config() -> void:
@@ -453,9 +455,9 @@ func _check_config() -> void:
 			tiles.append(group.tile)
 	for point in tiles:
 		if not _plan.is_floor(point):
-			_add("error", "SPAWN_NOT_FLOOR", point, [_cell(point)])
+			_add("error", "SPAWN_NOT_FLOOR", point, [_tile_label(point)])
 		elif safe.has(point):
-			_add("error", "SPAWN_IN_SAFE_AREA", point, [_cell(point)])
+			_add("error", "SPAWN_IN_SAFE_AREA", point, [_tile_label(point)])
 
 
 # --------------------------------------------------------------------------

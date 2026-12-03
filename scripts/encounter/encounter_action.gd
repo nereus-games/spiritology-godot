@@ -25,7 +25,7 @@ const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
 enum Kind { ABILITY, TALK, EXAMINE, MEDITATE, USE_OBJECT, FLEE, STEAL, PASS }
 
 var kind: Kind = Kind.ABILITY
-var ability: AbilityData = null  ## Kind.ABILITY uniquement
+var ability: AbilityData = null  ## Kind.ABILITY only
 var targets: Array = []  ## The EncounterIndividuals it is aimed at
 ## The object used or given (USE_OBJECT), or picked to be destroyed (an ability that asks for one,
 ## see [method AbilityScript.picks_object]).

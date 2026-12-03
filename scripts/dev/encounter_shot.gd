@@ -12,8 +12,8 @@
 ##   log: docked (default, the debug view) or open (the player's view, the LOG panel open).
 ## No --headless: a rendering context is needed, so a window opens briefly.
 ##
-## This is the ONLY visual check on `encounter_ui.gd`, which no headless check covers: the
-## encounter loop is tested without its screen.
+## Headless checks drive the screen (`encounter_menus_check`, `encounter_ui_feedback_check`) but
+## cannot judge how it looks: that is what this one is for.
 extends Node
 
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")

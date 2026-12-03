@@ -192,15 +192,15 @@ func _mapped(tile: Vector3i) -> bool:
 ## DEV: every rival on this storey, and the tiles it sees — red when it is chasing the player.
 ## Rivals are never on the map otherwise: this view is a test tool, not the game's minimap.
 func _draw_rival_vision(level: int, origin: Vector2, minx: int, minz: int) -> void:
-	var cell := Vector2(TILE_PX - 1.0, TILE_PX - 1.0)
+	var square := Vector2(TILE_PX - 1.0, TILE_PX - 1.0)
 	for rival in _dungeon.rivals():
 		if not is_instance_valid(rival) or rival.tile.y != level:
 			continue
 		var chasing: bool = rival.is_chasing()
 		var seen_color := SEEN_CHASING_COLOR if chasing else SEEN_COLOR
 		for t in rival.seen_tiles():
-			draw_rect(Rect2(_tile_px(t, origin, minx, minz), cell), seen_color)
-		var p := _tile_px(rival.tile, origin, minx, minz) + cell * 0.5
+			draw_rect(Rect2(_tile_px(t, origin, minx, minz), square), seen_color)
+		var p := _tile_px(rival.tile, origin, minx, minz) + square * 0.5
 		draw_circle(p, TILE_PX * 0.45, RIVAL_CHASING_COLOR if chasing else RIVAL_COLOR)
 
 

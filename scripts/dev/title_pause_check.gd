@@ -28,6 +28,7 @@ func _run_all() -> void:
 	await _check_continue()
 	await _check_dev_run_never_saves()
 	await _check_nothing_opens_in_a_fade()
+	_check_malformed_save()
 	SaveSystem.delete_save()
 	SaveSystem.save_path = SaveSystem.SAVE_PATH
 	GameSession.reset()
@@ -180,3 +181,35 @@ func _check_continue() -> void:
 	_check(GameSession.unlocked_dungeons.has("dev_world_next"), "Continue brings the unlocks back")
 	_check(GameSession.dungeon_states.has("dev_world_first"), "and the dungeon's state")
 	_check(_current_path() == "res://scenes/ui/world_map.tscn", "and opens the world map")
+
+
+## A save edited by hand, its sections of the wrong type: it loads what it can, and nothing stops
+## half-way (a script error would fail this check on the runner's side).
+func _check_malformed_save() -> void:
+	print("— a malformed save —")
+	var file := FileAccess.open(SaveSystem.save_path, FileAccess.WRITE)
+	(
+		file
+		. store_string(
+			(
+				JSON
+				. stringify(
+					{
+						"main_character": "ravbak",
+						"teammate": "jezal",
+						"dungeon_states": [],
+						"unlocked_dungeons": "everything",
+						"inventory": 3,
+						"party_den": "full",
+						"encyclopaedia": [],
+					}
+				)
+			)
+		)
+	)
+	file.close()
+	GameSession.reset()
+	_check(SaveSystem.load_game(), "it loads")
+	_check(GameSession.dungeon_states.is_empty(), "the wrong sections are left empty")
+	SaveSystem.delete_save()
+	GameSession.reset()

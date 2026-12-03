@@ -17,7 +17,7 @@ Requires **Godot 4.7**, and the binary is not on the PATH on the author's machin
 
 ```bash
 godot --path .                 # runs the game — the title screen; test scenarios from there
-./tools/run_checks.sh          # 57 headless regression checks, one per core (~15 s)
+./tools/run_checks.sh          # 56 headless regression checks, one per core (~15 s)
 ./tools/parse_check.sh         # parses every GDScript file, one per core (~15 s)
 ./tools/validate_dungeons.sh   # level-design rules on data/dungeons/<slug>/ (CI runs it)
 ./tools/dungeon_preview.sh dump|png|stats|walk <slug>   # look at a dungeon without playing it

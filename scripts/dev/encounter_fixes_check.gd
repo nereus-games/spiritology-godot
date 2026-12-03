@@ -187,6 +187,8 @@ func _check_departure_forgotten() -> void:
 	var p0_den := p0.den
 	m._make_context(m.rivals[0], _hit(), [p0]).deal_damage(p0, 10)
 	_check(r0.den == den and p0.den < p0_den, "a hit redirected to it lands on the user")
+	# The departed rival as the user's last attacker, which the hit above has just overwritten.
+	p0.last_damager = r0
 	var ctx := m._make_context(p0, load(ABILITY_DIR + "cold_wave.tres"), [])
 	load("res://scripts/encounter/effects/abilities/cold_wave.gd").new().execute(ctx)
 	_check(r0.eth == eth and r0.den == den, "Cold Wave leaves a departed attacker alone")

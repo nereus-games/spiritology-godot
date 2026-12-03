@@ -252,13 +252,7 @@ func _effective_energy() -> GameEnums.Energy:
 
 
 func _random_energy_other_than(current: GameEnums.Energy) -> GameEnums.Energy:
-	var pool := [
-		GameEnums.Energy.HEAT,
-		GameEnums.Energy.FLUID,
-		GameEnums.Energy.CRYSTAL,
-		GameEnums.Energy.ARCANE,
-		GameEnums.Energy.TOXIC
-	]
+	var pool := GameEnums.ELEMENTS.duplicate()
 	pool.erase(current)
 	return pool[rng.randi_range(0, pool.size() - 1)] if rng else pool[0]
 

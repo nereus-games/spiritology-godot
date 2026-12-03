@@ -42,6 +42,9 @@ func fade_in() -> Signal:
 
 
 const ENCOUNTER_SCENE := "res://scenes/encounter/encounter.tscn"
+## DEV: the test-scenario picker, reached from the title screen in a debug build, and where a test
+## scenario, which is on no world map, leads back. Every way to it starts from here.
+const SCENARIO_PICKER := "res://scenes/dev/scenario_select.tscn"
 
 ## `rivals` is [method EncounterManager.rival_report], parallel to the `rival_ids` given to
 ## [method open_encounter].

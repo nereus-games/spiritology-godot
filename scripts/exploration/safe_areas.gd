@@ -13,9 +13,9 @@
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
 
-const NEIGHBOURS: Array[Vector3i] = [
-	Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)
-]
+const DungeonLayout := preload("res://scripts/exploration/dungeon_layout.gd")
+## The four tiles beside one on the same floor; see [constant DungeonLayout.NEIGHBOURS].
+const NEIGHBOURS := DungeonLayout.NEIGHBOURS
 
 var _dungeon
 # tile:Vector3i -> true.

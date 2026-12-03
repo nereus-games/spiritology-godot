@@ -31,7 +31,7 @@ const ActionMenu := preload("res://scripts/ui/encounter_action_menu.gd")
 const DEBUG_LOG_WIDTH := 380.0
 ## DEV: where F4 leaves an encounter for, in the debug view, and how long the second press
 ## confirming it may wait, in seconds.
-const SCENARIO_SELECT := "res://scenes/dev/scenario_select.tscn"
+const SCENARIO_SELECT := TransitionManager.SCENARIO_PICKER
 const LEAVE_CONFIRM_TIME := 2.0
 
 ## Debug view: shows rivals' density and weakness even when the encyclopaedia would hide

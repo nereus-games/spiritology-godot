@@ -27,6 +27,11 @@ enum Energy {
 	NONE,  ## no energy at all: talents, exploration, some encounter abilities
 }
 
+## The five real energies, the ones a weakness or a random draw can be.
+const ELEMENTS: Array[Energy] = [
+	Energy.HEAT, Energy.FLUID, Energy.CRYSTAL, Energy.ARCANE, Energy.TOXIC
+]
+
 ## Ability kind (see [AbilityData]).
 enum AbilityType {
 	TALENT,  ## passive, one per species, neither learnable nor unlockable

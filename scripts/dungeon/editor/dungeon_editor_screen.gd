@@ -28,7 +28,7 @@ const Texts := preload("res://scripts/dungeon/editor/dungeon_editor_texts.gd")
 const Layout := preload("res://scripts/dungeon/editor/dungeon_editor_layout.gd")
 const ZonePanel := preload("res://scripts/dungeon/editor/dungeon_zone_panel.gd")
 
-const SCENARIO_SELECT := "res://scenes/dev/scenario_select.tscn"
+const SCENARIO_SELECT := TransitionManager.SCENARIO_PICKER
 const DIRS: Array[String] = ["N", "E", "S", "W"]
 ## How long after an edit the validator runs again.
 const VALIDATE_DELAY := 0.6

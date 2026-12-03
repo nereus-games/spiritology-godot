@@ -32,7 +32,7 @@ const FragmentView := preload("res://scripts/ui/encyclopaedia_assembly_fragment.
 const Results := preload("res://scripts/encyclopaedia/puzzle_results.gd")
 const Fragment := preload("res://scripts/encyclopaedia/puzzle_fragment.gd")
 
-const RETURN_SCENE := "res://scenes/dev/scenario_select.tscn"
+const RETURN_SCENE := TransitionManager.SCENARIO_PICKER
 
 ## Seconds a one-tile glide takes; the repeat interval is longer, so a held key never queues up.
 const GLIDE_SECONDS := 0.09

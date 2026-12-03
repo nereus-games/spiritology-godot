@@ -861,11 +861,4 @@ func _check_end() -> StringName:
 
 
 func _random_energy() -> GameEnums.Energy:
-	var pool := [
-		GameEnums.Energy.HEAT,
-		GameEnums.Energy.FLUID,
-		GameEnums.Energy.CRYSTAL,
-		GameEnums.Energy.ARCANE,
-		GameEnums.Energy.TOXIC
-	]
-	return pool[rng.randi_range(0, pool.size() - 1)]
+	return GameEnums.ELEMENTS[rng.randi_range(0, GameEnums.ELEMENTS.size() - 1)]

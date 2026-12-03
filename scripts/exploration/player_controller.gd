@@ -278,10 +278,7 @@ func fall_to(landing: Vector3i, levels: int, into_water := false, come_up_on = n
 	tween.tween_property(self, "global_position", _dungeon.tile_to_world(landing), 0.35)
 	await tween.finished
 	_busy = false
-	var dmg := DungeonManager.fall_damage(levels)
-	GameSession.apply_den_damage(GameSession.PartySlot.MAIN, dmg)
-	GameSession.apply_den_damage(GameSession.PartySlot.TEAMMATE, dmg)
-	GameSession.resolve_party_wipe()
+	GameSession.hurt_duo(DungeonManager.fall_damage(levels))
 	if dest != landing:
 		teleport_to(dest)  # back up out of the water
 	tick_hidden_on_move()
@@ -395,6 +392,4 @@ func tick_hidden_on_move() -> void:
 func on_turn_elapsed() -> void:
 	var dmg := affliction.tick_poison()
 	if dmg > 0:
-		GameSession.apply_den_damage(GameSession.PartySlot.MAIN, dmg)
-		GameSession.apply_den_damage(GameSession.PartySlot.TEAMMATE, dmg)
-		GameSession.resolve_party_wipe()
+		GameSession.hurt_duo(dmg)

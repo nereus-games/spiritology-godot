@@ -239,7 +239,7 @@ func _apply(outcome: int, who: Node) -> void:
 		Outcome.TELEPORT_EXIT_LOSE_OBJECTS_DEN:
 			_teleport_to_exit(who)
 			_drop_chest(_lose_objects(objects_lost))
-			_damage_party_den(den_lost_each)
+			GameSession.hurt_duo(den_lost_each)
 		Outcome.DESTROY_OBJECTS:
 			_lose_objects(randi_range(1, max_objects_delta))  # "up to 3"
 		Outcome.ADD_OBJECTS:
@@ -325,12 +325,6 @@ func _spawn_rival_groups(who: Node) -> void:
 func _drain_party_eth(amount: int) -> void:
 	GameSession.spend_eth(GameSession.PartySlot.MAIN, amount)
 	GameSession.spend_eth(GameSession.PartySlot.TEAMMATE, amount)
-
-
-func _damage_party_den(amount: int) -> void:
-	GameSession.apply_den_damage(GameSession.PartySlot.MAIN, amount)
-	GameSession.apply_den_damage(GameSession.PartySlot.TEAMMATE, amount)
-	GameSession.resolve_party_wipe()
 
 
 func _deactivate() -> void:

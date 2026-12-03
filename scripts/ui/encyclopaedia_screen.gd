@@ -18,7 +18,7 @@ const Recent := preload("res://scripts/ui/encyclopaedia_recent.gd")
 const Source := preload("res://scripts/ui/encyclopaedia_page_source.gd")
 const ASSEMBLY_SCENE := preload("res://scenes/ui/encyclopaedia_assembly.tscn")
 
-const RETURN_SCENE := "res://scenes/dev/scenario_select.tscn"
+const RETURN_SCENE := TransitionManager.SCENARIO_PICKER
 
 signal closed
 

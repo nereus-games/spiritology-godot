@@ -18,9 +18,9 @@ extends RefCounted
 const Kinds := preload("res://scripts/dungeon/dungeon_kinds.gd")
 const Writer := preload("res://scripts/dungeon/dungeon_map_writer.gd")
 
-const NEIGHBOURS: Array[Vector3i] = [
-	Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)
-]
+const DungeonLayout := preload("res://scripts/exploration/dungeon_layout.gd")
+## The four tiles beside one on the same floor; see [constant DungeonLayout.NEIGHBOURS].
+const NEIGHBOURS := DungeonLayout.NEIGHBOURS
 
 const MESSAGES := {
 	"NO_DIRECTORY": "no directory for this dungeon: %s",

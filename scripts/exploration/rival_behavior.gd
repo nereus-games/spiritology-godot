@@ -429,7 +429,7 @@ func _pursue_level() -> bool:
 func _open_drop_edge(toward: Vector3i) -> Vector3i:
 	var best := tile
 	var best_score := 1 << 30
-	for d in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]:
+	for d in _dungeon.layout.NEIGHBOURS:
 		var n: Vector3i = tile + d
 		if _dungeon.is_edge_blocked(tile, n) or _dungeon.is_floor(n):
 			continue

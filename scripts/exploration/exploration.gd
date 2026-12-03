@@ -19,7 +19,7 @@ const REVEAL_TRAPS_COUNT := 3
 
 const WORLD_MAP := "res://scenes/ui/world_map.tscn"
 ## DEV: where leaving a test scenario goes, since it is on no map.
-const SCENARIO_SELECT := "res://scenes/dev/scenario_select.tscn"
+const SCENARIO_SELECT := TransitionManager.SCENARIO_PICKER
 
 @onready var _dungeon: DungeonManager = $DungeonManager
 
@@ -259,7 +259,7 @@ func _has_trap(tile: Vector3i) -> bool:
 
 
 func _next_to_rival(tile: Vector3i) -> bool:
-	for d in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]:
+	for d in _dungeon.layout.NEIGHBOURS:
 		if _dungeon.occupant_at(tile + d) != null:
 			return true
 	return false

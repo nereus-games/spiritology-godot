@@ -5,12 +5,24 @@
 ## [method open_encounter].
 extends CanvasLayer
 
+const DevKeys := preload("res://scripts/ui/dev_keys.gd")
+
 const FADE_TIME := 0.35
+
+## DEV: `godot --path . -- --no-mouse-capture` keeps the cursor free wherever the game would
+## capture it, so that a window can be driven by automation tools, whose clicks and cursor moves
+## would otherwise swing the camera. Mouse look acts only on a captured cursor, so it is off:
+## turn with the keys. A debug build only, like F1 to F4.
+const NO_CAPTURE_ARG := "--no-mouse-capture"
+
+## Whether [constant NO_CAPTURE_ARG] was given (and the dev tools are enabled). A check may set it.
+var mouse_capture_disabled := false
 
 var _fade: ColorRect
 
 
 func _ready() -> void:
+	mouse_capture_disabled = (DevKeys.enabled() and NO_CAPTURE_ARG in OS.get_cmdline_user_args())
 	# Built in code when the scene does not provide one.
 	_fade = get_node_or_null("Fade")
 	if _fade == null:
@@ -97,7 +109,7 @@ func open_encounter(
 		_hide_scene_hud(exploration)
 
 	# The map captures the mouse for free look; the encounter is a menu with a scrollable log.
-	_mouse_mode_before_encounter = Input.mouse_mode
+	_mouse_mode_before_encounter = requested_mouse_mode
 	request_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	_encounter = load(ENCOUNTER_SCENE).instantiate()
 	get_tree().root.add_child(_encounter)
@@ -122,7 +134,16 @@ func _on_encounter_finished(result: StringName, rivals: Array, exploration: Node
 ## rather than writing [member Input.mouse_mode] itself.
 func request_mouse_mode(mode: Input.MouseMode) -> void:
 	requested_mouse_mode = mode
-	Input.mouse_mode = mode
+	Input.mouse_mode = effective_mouse_mode(mode, mouse_capture_disabled)
+
+
+## The mode actually applied for a requested one: a capture stays a free cursor when capture is
+## disabled ([constant NO_CAPTURE_ARG]). [member requested_mouse_mode] keeps what was asked, so
+## the screens that give a mode back give back the right one.
+static func effective_mouse_mode(mode: Input.MouseMode, capture_disabled: bool) -> Input.MouseMode:
+	if capture_disabled and mode == Input.MOUSE_MODE_CAPTURED:
+		return Input.MOUSE_MODE_VISIBLE
+	return mode
 
 
 ## DEV: drops the open encounter without finishing it and goes to `scene_path`, taking the

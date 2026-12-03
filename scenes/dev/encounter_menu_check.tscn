@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://b0spencmenuchk"]
+
+[ext_resource type="Script" path="res://scripts/dev/encounter_menu_check.gd" id="1"]
+
+[node name="EncounterMenuCheck" type="Node"]
+script = ExtResource("1")

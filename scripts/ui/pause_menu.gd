@@ -59,7 +59,10 @@ func _ready() -> void:
 	_confirm.visible = false
 	column.add_child(_confirm)
 	var warning := Label.new()
-	warning.text = tr("UI_PAUSE_LEAVE_WARNING")
+	# A test scenario is never saved: only a game from the world map has something to lose.
+	warning.text = tr(
+		"UI_PAUSE_LEAVE_WARNING" if GameSession.world_run else "UI_PAUSE_LEAVE_WARNING_TEST"
+	)
 	warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	warning.custom_minimum_size = Vector2(420, 0)
 	warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

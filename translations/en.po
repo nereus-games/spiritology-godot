@@ -175,6 +175,9 @@ msgstr "Leave The Gloom"
 msgid "UI_PAUSE_LEAVE_WARNING"
 msgstr "Back to the title screen. The game was saved when you last came out of a dungeon: what happened since is lost."
 
+msgid "UI_PAUSE_LEAVE_WARNING_TEST"
+msgstr "Back to the title screen. A test scenario keeps nothing."
+
 msgid "UI_PAUSE_LEAVE_YES"
 msgstr "Leave"
 
@@ -1010,7 +1013,7 @@ msgid "SCENARIO_MOVEMENT_TITLE"
 msgstr "Movement & look"
 
 msgid "SCENARIO_MOVEMENT_DESC"
-msgstr "An empty room with pillars. Watch how the look (mouse), the turns (Q/E) and the step-by-step movement (WASD) feel. Esc releases the cursor."
+msgstr "An empty room with pillars. Watch how the look (mouse), the turns (Q/E) and the step-by-step movement (WASD) feel. Esc opens the pause menu, which releases the cursor."
 
 msgid "SCENARIO_TRAPS_TITLE"
 msgstr "Traps (poison · teleport · disarray)"

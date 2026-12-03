@@ -69,6 +69,16 @@ func walking_distances(from: Vector3i, max_steps: int) -> Dictionary:
 	return steps
 
 
+## Tiles a random teleport never picks, whoever teleports: level design's "do not teleport to
+## this area". Tile -> true. See [method forbid_teleport_to].
+var no_teleport: Dictionary = {}
+
+
+func forbid_teleport_to(tiles: Array) -> void:
+	for c in tiles:
+		no_teleport[c] = true
+
+
 ## The shortest way on foot from `from` to `to`, as the tiles to cross, both ends included. Empty
 ## when there is none. Two things set it apart from [method walking_distances]: occupants do not
 ## stand in the way (the caller decides what to do about a tile that is taken when it gets there),
@@ -123,12 +133,14 @@ func _stair_links() -> Dictionary:
 
 
 ## A random walkable floor tile other than `exclude`, outside every safe area when
-## `avoid_safe` — where a random teleport may drop a rival. Returns `exclude` when there is none.
+## `avoid_safe` — where a random teleport may drop a rival — and never in a no-teleport area.
+## Returns `exclude` when there is none.
 func random_floor_tile(exclude: Vector3i, avoid_safe := false) -> Vector3i:
 	var candidates: Array = []
 	for c in _dungeon.layout.floor_tiles():
 		if (
 			c != exclude
+			and not no_teleport.has(c)
 			and _dungeon.is_walkable(c)
 			and not (avoid_safe and _dungeon.safe_areas.has(c))
 		):
@@ -166,8 +178,14 @@ func push_group_aside(group: Node, pushing: Dictionary = {}) -> bool:
 			return true
 	# A ledge: no floor there, but some further down. The group falls, and takes the damage.
 	for n in around:
+		# Never into water: no group is pushed into it.
 		var landing: Vector3i = _dungeon.layout.fall_landing(n)
-		if not _dungeon.is_floor(n) and landing != n and not safe.has(landing):
+		if (
+			not _dungeon.is_floor(n)
+			and landing != n
+			and not safe.has(landing)
+			and not _dungeon.layout.drops_into_water(n)
+		):
 			if group.has_method("fall_down"):
 				group.fall_down(n)
 				return true

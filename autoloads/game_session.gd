@@ -215,8 +215,8 @@ func psy_above(rung: int) -> bool:
 ## Does the PSY ladder forbid Meditate and objects right now? Rung 4 (PSY above 40) with the
 ## player poisoned. `poisoned` is passed in because poison lives on the exploration actor, not
 ## here. The map, encyclopaedia and team views are forbidden too by the doc: every one of them
-## asks this same function when it opens. Built so far: the encyclopaedia screen. TODO: the
-## map and team views, once they exist.
+## asks this same function when it opens (`encyclopaedia_screen.gd`, and the screens built on
+## `menu_screen.gd` with `poison_gated`: `team_screen.gd`, `dungeon_map_screen.gd`).
 func psy_forbids_while_poisoned(poisoned: bool) -> bool:
 	return poisoned and psy_above(4)
 

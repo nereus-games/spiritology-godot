@@ -1,8 +1,9 @@
 ## The exploration mini-map (element 1 of the HUD, per the design doc's "User Interface").
 ##
 ## Draws the dungeon's LOGICAL grid from above: floor slabs, mechanisms, and the player's
-## position. A test placeholder made of simple shapes, redrawn every frame. Asks the dungeon (the
-## "dungeon" group) and the player (the "player" group).
+## position. The full-screen dungeon map (`dungeon_map_screen.gd`) is this same drawing, with
+## [member fit_to_frame] set. A test placeholder made of simple shapes, redrawn every frame. Asks
+## the dungeon (the "dungeon" group) and the player (the "player" group).
 ##
 ## No `class_name` (the CLI class-cache trap): referenced by `preload`.
 extends Control
@@ -37,6 +38,13 @@ const RIVAL_CHASING_COLOR := Color(0.95, 0.30, 0.25)
 
 ## DEV: draws what each rival sees, toggled by F3 in exploration (see hud_exploration.gd).
 var show_rival_vision := false
+
+## How big one tile is drawn: [constant TILE_PX] on the HUD. With [member fit_to_frame], as the
+## full-screen dungeon map sets it, the tile grows so the whole storey fits the frame, between
+## [constant TILE_PX] and [member max_tile_px].
+var tile_px := TILE_PX
+var fit_to_frame := false
+var max_tile_px := 32.0
 
 var _dungeon
 var _player
@@ -97,10 +105,16 @@ func _draw() -> void:
 		minz = mini(minz, tile.z)
 		maxx = maxi(maxx, tile.x)
 		maxz = maxi(maxz, tile.z)
-	var grid := Vector2((maxx - minx + 1) * TILE_PX, (maxz - minz + 1) * TILE_PX)
+	if fit_to_frame:
+		var fit := minf(size.x / float(maxx - minx + 1), size.y / float(maxz - minz + 1))
+		tile_px = clampf(floorf(fit), TILE_PX, max_tile_px)
+	var grid := Vector2((maxx - minx + 1) * tile_px, (maxz - minz + 1) * tile_px)
 	var focus := grid * 0.5
 	if is_instance_valid(_player):
-		focus = _tile_px(_player.tile, Vector2.ZERO, minx, minz) + Vector2(TILE_PX, TILE_PX) * 0.5
+		focus = (
+			_tile_px(_player.tile, Vector2.ZERO, minx, minz, tile_px)
+			+ Vector2(tile_px, tile_px) * 0.5
+		)
 	var origin := map_origin(grid, size, focus)
 
 	# The player's current storey: what is below is dimmed, what is above is not mapped at all —
@@ -108,9 +122,12 @@ func _draw() -> void:
 	var level: int = _player.tile.y if is_instance_valid(_player) else 0
 	# Floor slabs: the lower storeys first, the current one over them.
 	for tile in floors:
-		if tile.y < level and _mapped(tile):
+		if tile.y < level and mapped(tile):
 			draw_rect(
-				Rect2(_tile_px(tile, origin, minx, minz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
+				Rect2(
+					_tile_px(tile, origin, minx, minz, tile_px),
+					Vector2(tile_px - 1.0, tile_px - 1.0)
+				),
 				FLOOR_BELOW_COLOR
 			)
 	# Water over the lower storeys' floors and under the current one's, so a plank laid over it
@@ -120,34 +137,33 @@ func _draw() -> void:
 			if tile.y <= level and (tile.y == level) == want_current:
 				draw_rect(
 					Rect2(
-						_tile_px(tile, origin, minx, minz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)
+						_tile_px(tile, origin, minx, minz, tile_px),
+						Vector2(tile_px - 1.0, tile_px - 1.0)
 					),
 					WATER_COLOR if want_current else WATER_BELOW_COLOR
 				)
 	for tile in floors:
-		if tile.y == level and _mapped(tile):
+		if tile.y == level and mapped(tile):
 			draw_rect(
-				Rect2(_tile_px(tile, origin, minx, minz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
+				Rect2(
+					_tile_px(tile, origin, minx, minz, tile_px),
+					Vector2(tile_px - 1.0, tile_px - 1.0)
+				),
 				FLOOR_COLOR
 			)
 	# Walls on the current storey, over the floors: a wall may carry the storey above's floor, and
 	# on this storey what you should see is a wall.
 	for w in _dungeon.layout.wall_tiles():
-		if w.y == level and _mapped(w):
+		if w.y == level and mapped(w):
 			draw_rect(
-				Rect2(_tile_px(w, origin, minx, minz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
+				Rect2(
+					_tile_px(w, origin, minx, minz, tile_px), Vector2(tile_px - 1.0, tile_px - 1.0)
+				),
 				WALL_COLOR
 			)
 	# Mechanisms on the current storey: on a tile (a solid block) or on the edge between two tiles
 	# (a thin bar, for the gateways, which occupy no tile).
-	for m in get_tree().get_nodes_in_group("dungeon_mechanism"):
-		if (
-			not is_instance_valid(m)
-			or m.tile.y != level
-			or not m.shows_on_map()
-			or not _mapped(m.tile)
-		):
-			continue  # an unknown trap does not give itself away on the map
+	for m in mapped_mechanisms(level):
 		# A mechanism may impose its own hue — a guardrail uses the grey of decor, since you never
 		# act on it. Otherwise the orange of interactive mechanisms, dulled once spent.
 		var color: Color = MECH_SPENT_COLOR if m.is_spent() else MECH_COLOR
@@ -158,18 +174,23 @@ func _draw() -> void:
 			_draw_edge_mech(m.tile, edge, origin, minx, minz, color)
 		else:
 			draw_rect(
-				Rect2(_tile_px(m.tile, origin, minx, minz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
+				Rect2(
+					_tile_px(m.tile, origin, minx, minz, tile_px),
+					Vector2(tile_px - 1.0, tile_px - 1.0)
+				),
 				color
 			)
 	for e in _dungeon.layout.exit_tiles():
-		if e.y == level and _mapped(e):
-			var corner := _tile_px(e, origin, minx, minz)
-			draw_rect(Rect2(corner, Vector2(TILE_PX - 1.0, TILE_PX - 1.0)), EXIT_COLOR, false, 1.0)
+		if e.y == level and mapped(e):
+			var corner := _tile_px(e, origin, minx, minz, tile_px)
+			draw_rect(Rect2(corner, Vector2(tile_px - 1.0, tile_px - 1.0)), EXIT_COLOR, false, 1.0)
 	if show_rival_vision:
 		_draw_rival_vision(level, origin, minx, minz)
 	# The player, as an arrow pointing the way they face.
 	if is_instance_valid(_player):
-		var p := _tile_px(_player.tile, origin, minx, minz) + Vector2(TILE_PX, TILE_PX) * 0.5
+		var p := (
+			_tile_px(_player.tile, origin, minx, minz, tile_px) + Vector2(tile_px, tile_px) * 0.5
+		)
 		_draw_player_arrow(p)
 
 
@@ -183,31 +204,43 @@ static func map_origin(grid: Vector2, frame: Vector2, focus: Vector2) -> Vector2
 	return origin
 
 
+## The mechanisms the map shows on storey `level`: those that show themselves (an unknown trap
+## does not give itself away) on a tile the map shows.
+func mapped_mechanisms(level: int) -> Array:
+	var out: Array = []
+	for m in get_tree().get_nodes_in_group("dungeon_mechanism"):
+		if is_instance_valid(m) and m.tile.y == level and m.shows_on_map() and mapped(m.tile):
+			out.append(m)
+	return out
+
+
 ## Does the map show `tile`? In a dark dungeon only what the player sees or what is lit: the
 ## map would otherwise give away what the darkness hides.
-func _mapped(tile: Vector3i) -> bool:
+func mapped(tile: Vector3i) -> bool:
 	return _dungeon.sight.tile_visible(tile)
 
 
 ## DEV: every rival on this storey, and the tiles it sees — red when it is chasing the player.
 ## Rivals are never on the map otherwise: this view is a test tool, not the game's minimap.
 func _draw_rival_vision(level: int, origin: Vector2, minx: int, minz: int) -> void:
-	var square := Vector2(TILE_PX - 1.0, TILE_PX - 1.0)
+	var square := Vector2(tile_px - 1.0, tile_px - 1.0)
 	for rival in _dungeon.rivals():
 		if not is_instance_valid(rival) or rival.tile.y != level:
 			continue
 		var chasing: bool = rival.is_chasing()
 		var seen_color := SEEN_CHASING_COLOR if chasing else SEEN_COLOR
 		for t in rival.seen_tiles():
-			draw_rect(Rect2(_tile_px(t, origin, minx, minz), square), seen_color)
-		var p := _tile_px(rival.tile, origin, minx, minz) + square * 0.5
-		draw_circle(p, TILE_PX * 0.45, RIVAL_CHASING_COLOR if chasing else RIVAL_COLOR)
+			draw_rect(Rect2(_tile_px(t, origin, minx, minz, tile_px), square), seen_color)
+		var p := _tile_px(rival.tile, origin, minx, minz, tile_px) + square * 0.5
+		draw_circle(p, tile_px * 0.45, RIVAL_CHASING_COLOR if chasing else RIVAL_COLOR)
 
 
 ## Tile to pixel. North is up the map, as on the designers' viewer and in the dungeon editor: +x
 ## goes right and +z down. The map does not turn with the player; the arrow does.
-static func _tile_px(tile: Vector3i, origin: Vector2, minx: int, minz: int) -> Vector2:
-	return origin + Vector2((tile.x - minx) * TILE_PX, (tile.z - minz) * TILE_PX)
+static func _tile_px(
+	tile: Vector3i, origin: Vector2, minx: int, minz: int, px: float = TILE_PX
+) -> Vector2:
+	return origin + Vector2((tile.x - minx) * px, (tile.z - minz) * px)
 
 
 ## An edge mechanism (a gateway): a thin bar on the boundary between `tile` and
@@ -215,17 +248,17 @@ static func _tile_px(tile: Vector3i, origin: Vector2, minx: int, minz: int) -> V
 func _draw_edge_mech(
 	tile: Vector3i, edge_dir: Vector3i, origin: Vector2, minx: int, minz: int, color: Color
 ) -> void:
-	draw_rect(edge_bar(_tile_px(tile, origin, minx, minz), edge_dir), color)
+	draw_rect(edge_bar(_tile_px(tile, origin, minx, minz, tile_px), edge_dir, tile_px), color)
 
 
 ## The bar along the side of the tile drawn at `p` that faces `edge_dir`.
-static func edge_bar(p: Vector2, edge_dir: Vector3i) -> Rect2:
-	const THICK := 2.0
+static func edge_bar(p: Vector2, edge_dir: Vector3i, px: float = TILE_PX) -> Rect2:
+	var thick := maxf(2.0, px * 0.18)
 	if edge_dir.x != 0:
-		var x := p.x + (TILE_PX - THICK if edge_dir.x > 0 else 0.0)
-		return Rect2(Vector2(x, p.y), Vector2(THICK, TILE_PX - 1.0))
-	var y := p.y + (TILE_PX - THICK if edge_dir.z > 0 else 0.0)
-	return Rect2(Vector2(p.x, y), Vector2(TILE_PX - 1.0, THICK))
+		var x := p.x + (px - thick if edge_dir.x > 0 else 0.0)
+		return Rect2(Vector2(x, p.y), Vector2(thick, px - 1.0))
+	var y := p.y + (px - thick if edge_dir.z > 0 else 0.0)
+	return Rect2(Vector2(p.x, y), Vector2(px - 1.0, thick))
 
 
 ## A small triangle pointing along the player's MOVEMENT direction — cardinal, a multiple of 90
@@ -238,7 +271,7 @@ func _draw_player_arrow(center: Vector2) -> void:
 		if d.length() > 0.01:
 			dir = d.normalized()
 	var perp := Vector2(-dir.y, dir.x)
-	var r := TILE_PX * 0.6
+	var r := tile_px * 0.6
 	var pts := PackedVector2Array(
 		[
 			center + dir * r,

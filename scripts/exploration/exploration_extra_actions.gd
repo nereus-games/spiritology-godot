@@ -100,6 +100,4 @@ func _refused() -> bool:
 
 
 func _run_object(object_id: StringName) -> void:
-	if _refused():
-		return
-	Objects.use_object(object_id, _ctx)
+	Objects.try_use(object_id, _ctx)

@@ -2318,3 +2318,113 @@ msgstr "Too slow, or too early..."
 
 msgid "LOG_FLEE_QTE_FAILED"
 msgstr "tries to run away but fumbles it, and stays in the encounter."
+
+# The screens opened over the game: pause entries, objects, settings, team, dungeon map.
+msgid "UI_PAUSE_TEAM"
+msgstr "Team"
+
+msgid "UI_PAUSE_MAP"
+msgstr "Dungeon map"
+
+msgid "UI_MENU_HINT_BACK"
+msgstr "Cancel: back"
+
+msgid "UI_OBJECTS_TITLE"
+msgstr "Objects"
+
+msgid "UI_OBJECTS_EMPTY"
+msgstr "You carry no object."
+
+# %s = the object's name, %d = how many.
+msgid "UI_OBJECTS_COUNT"
+msgstr "%s ×%d"
+
+msgid "UI_OBJECTS_NOT_HERE"
+msgstr "Cannot be used while exploring."
+
+msgid "UI_OBJECTS_USE"
+msgstr "Use"
+
+# %s = the object's name, then what it did.
+msgid "UI_OBJECTS_USED"
+msgstr "%s used: %s."
+
+msgid "UI_OBJECTS_FAILED"
+msgstr "Nothing happens."
+
+msgid "UI_SETTINGS_TITLE"
+msgstr "Settings"
+
+msgid "UI_SETTINGS_LANGUAGE"
+msgstr "Language"
+
+msgid "UI_SETTINGS_LANGUAGE_SYSTEM"
+msgstr "System language"
+
+# Each language's name in itself, in both files.
+msgid "LANGUAGE_NAME_EN"
+msgstr "English"
+
+msgid "LANGUAGE_NAME_FR"
+msgstr "Français"
+
+msgid "UI_SETTINGS_VOLUME"
+msgstr "Master volume"
+
+msgid "UI_SETTINGS_LOOK"
+msgstr "Mouse look sensitivity"
+
+msgid "UI_SETTINGS_FULLSCREEN"
+msgstr "Fullscreen"
+
+msgid "UI_SETTINGS_ON"
+msgstr "On"
+
+msgid "UI_SETTINGS_OFF"
+msgstr "Off"
+
+msgid "UI_SETTINGS_BACK"
+msgstr "Back"
+
+msgid "UI_SETTINGS_PERCENT"
+msgstr "%d %%"
+
+msgid "UI_TEAM_TITLE"
+msgstr "Team"
+
+msgid "UI_TEAM_TAB_ENCOUNTER"
+msgstr "Encounter Abilities"
+
+msgid "UI_TEAM_TAB_EXPLORATION"
+msgstr "Exploration Abilities"
+
+msgid "UI_TEAM_HINT"
+msgstr "Left / Right: switch tab · Cancel: back"
+
+msgid "UI_TEAM_NOBODY"
+msgstr "nobody"
+
+# %s = the variety (species) name.
+msgid "UI_TEAM_VARIETY"
+msgstr "variety: %s"
+
+# DEN current/max, then ETH current/max.
+msgid "UI_TEAM_GAUGES"
+msgstr "%s %d/%d   %s %d/%d"
+
+msgid "UI_TEAM_TALENT"
+msgstr "Talent: %s"
+
+msgid "UI_TEAM_NO_ABILITY"
+msgstr "None known yet."
+
+# %s = the ability's name.
+msgid "UI_TEAM_SPENT"
+msgstr "%s (used this visit)"
+
+msgid "UI_MAP_TITLE"
+msgstr "Dungeon map"
+
+# %d = the storey the duo is on.
+msgid "UI_MAP_FLOOR"
+msgstr "Floor %d"

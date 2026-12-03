@@ -2321,3 +2321,113 @@ msgstr "Trop lent, ou trop tôt..."
 
 msgid "LOG_FLEE_QTE_FAILED"
 msgstr "tente de fuir mais rate son coup, et reste dans la rencontre."
+
+# The screens opened over the game: pause entries, objects, settings, team, dungeon map.
+msgid "UI_PAUSE_TEAM"
+msgstr "Équipe"
+
+msgid "UI_PAUSE_MAP"
+msgstr "Carte du donjon"
+
+msgid "UI_MENU_HINT_BACK"
+msgstr "Annuler : retour"
+
+msgid "UI_OBJECTS_TITLE"
+msgstr "Objets"
+
+msgid "UI_OBJECTS_EMPTY"
+msgstr "Tu ne portes aucun objet."
+
+# %s = the object's name, %d = how many.
+msgid "UI_OBJECTS_COUNT"
+msgstr "%s ×%d"
+
+msgid "UI_OBJECTS_NOT_HERE"
+msgstr "Inutilisable en exploration."
+
+msgid "UI_OBJECTS_USE"
+msgstr "Utiliser"
+
+# %s = the object's name, then what it did.
+msgid "UI_OBJECTS_USED"
+msgstr "Objet utilisé (%s) : %s."
+
+msgid "UI_OBJECTS_FAILED"
+msgstr "Il ne se passe rien."
+
+msgid "UI_SETTINGS_TITLE"
+msgstr "Paramètres"
+
+msgid "UI_SETTINGS_LANGUAGE"
+msgstr "Langue"
+
+msgid "UI_SETTINGS_LANGUAGE_SYSTEM"
+msgstr "Langue du système"
+
+# Each language's name in itself, in both files.
+msgid "LANGUAGE_NAME_EN"
+msgstr "English"
+
+msgid "LANGUAGE_NAME_FR"
+msgstr "Français"
+
+msgid "UI_SETTINGS_VOLUME"
+msgstr "Volume général"
+
+msgid "UI_SETTINGS_LOOK"
+msgstr "Sensibilité de la souris"
+
+msgid "UI_SETTINGS_FULLSCREEN"
+msgstr "Plein écran"
+
+msgid "UI_SETTINGS_ON"
+msgstr "Activé"
+
+msgid "UI_SETTINGS_OFF"
+msgstr "Désactivé"
+
+msgid "UI_SETTINGS_BACK"
+msgstr "Retour"
+
+msgid "UI_SETTINGS_PERCENT"
+msgstr "%d %%"
+
+msgid "UI_TEAM_TITLE"
+msgstr "Équipe"
+
+msgid "UI_TEAM_TAB_ENCOUNTER"
+msgstr "Capacités de rencontre"
+
+msgid "UI_TEAM_TAB_EXPLORATION"
+msgstr "Capacités d'exploration"
+
+msgid "UI_TEAM_HINT"
+msgstr "Gauche / Droite : changer d'onglet · Annuler : retour"
+
+msgid "UI_TEAM_NOBODY"
+msgstr "personne"
+
+# %s = the variety (species) name.
+msgid "UI_TEAM_VARIETY"
+msgstr "variété : %s"
+
+# DEN current/max, then ETH current/max.
+msgid "UI_TEAM_GAUGES"
+msgstr "%s %d/%d   %s %d/%d"
+
+msgid "UI_TEAM_TALENT"
+msgstr "Talent : %s"
+
+msgid "UI_TEAM_NO_ABILITY"
+msgstr "Aucune connue pour l'instant."
+
+# %s = the ability's name.
+msgid "UI_TEAM_SPENT"
+msgstr "%s (utilisée pendant cette visite)"
+
+msgid "UI_MAP_TITLE"
+msgstr "Carte du donjon"
+
+# %d = the storey the duo is on.
+msgid "UI_MAP_FLOOR"
+msgstr "Étage %d"

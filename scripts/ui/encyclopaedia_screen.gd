@@ -17,6 +17,7 @@ const PageView := preload("res://scripts/ui/encyclopaedia_page_view.gd")
 const Recent := preload("res://scripts/ui/encyclopaedia_recent.gd")
 const Source := preload("res://scripts/ui/encyclopaedia_page_source.gd")
 const ASSEMBLY_SCENE := preload("res://scenes/ui/encyclopaedia_assembly.tscn")
+const MenuScreen := preload("res://scripts/ui/menu_screen.gd")
 
 const RETURN_SCENE := TransitionManager.SCENARIO_PICKER
 
@@ -84,9 +85,7 @@ func is_forbidden() -> bool:
 
 
 func _read_player_poison() -> bool:
-	var pl := get_tree().get_first_node_in_group("player")
-	var aff = pl.get("affliction") if pl != null else null
-	return aff != null and aff.has_poison()
+	return MenuScreen.player_poisoned(get_tree())
 
 
 func _show_refusal() -> void:

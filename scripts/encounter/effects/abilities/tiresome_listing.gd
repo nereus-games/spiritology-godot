@@ -2,7 +2,9 @@
 ## MECHANIC: the target takes damage once per band of abilities recorded in the encyclopaedia;
 ## the user has a 1-in-3 chance of taking half of it. How many abilities are known is
 ## approximated by the number of completed species.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

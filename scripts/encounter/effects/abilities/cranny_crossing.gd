@@ -17,7 +17,9 @@
 ## The encounter menu only offers abilities of type ENCOUNTER, so this script is never run in
 ## an encounter and, if it ever were, it must do nothing — hence the explicit empty override
 ## rather than the generic effects derived from the tags.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(_ctx: EncounterContext) -> void:

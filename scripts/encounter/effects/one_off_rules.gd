@@ -8,6 +8,9 @@
 ## [method EncounterContext.deal_damage], the recurring drain in [EncounterManager].
 extends RefCounted
 
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+
 
 ## Shuffle: throws the turn order into disarray, and every living individual ends up with the ETH
 ## of whoever stood where it will stand. The trade is made at once, with the ETH everyone has

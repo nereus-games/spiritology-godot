@@ -1,7 +1,10 @@
 ## Dodge Blur — podargolo · Toxic · medium · mini/small · [damage, damage reduction]
 ## MECHANIC: the user takes small damage; any rival that uses Talk before the end of the turn
 ## takes damage; all other damage dealt before the end of the turn is halved.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

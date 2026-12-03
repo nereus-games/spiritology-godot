@@ -1,7 +1,9 @@
 ## Call of the Void — vérnal · Arcane · a lot · big (15) · [change weakness, damage]
 ## MECHANIC: every rival WITHOUT a weakness takes damage; the user's and its allies' weakness
 ## becomes Arcane.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

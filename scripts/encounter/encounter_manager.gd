@@ -8,13 +8,20 @@
 ## default every individual has an [AutoAgent], so [method run] resolves the whole encounter
 ## in one go without ever suspending — that is what makes it testable headless. Putting a
 ## [UiAgent] on an individual makes its turns playable; the loop itself does not change.
-class_name EncounterManager
 extends Node
 
-## `lines` is the log its effects produced.
+const AutoAgent := preload("res://scripts/encounter/agents/auto_agent.gd")
+const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterAgent := preload("res://scripts/encounter/agents/encounter_agent.gd")
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterTimeline := preload("res://scripts/encounter/encounter_timeline.gd")
+
 ## An individual's chosen action is about to be resolved; [signal turn_taken] will announce it.
 ## What is announced in between (IFP earned) belongs under that turn.
 signal turn_started(individual: EncounterIndividual)
+## The action was resolved. `lines` is the log its effects produced.
 signal turn_taken(
 	individual: EncounterIndividual, action: EncounterAction, lines: PackedStringArray
 )
@@ -73,19 +80,19 @@ var object_provider: Callable = Callable()
 ## the players own nothing.
 var inventory_view: Callable = Callable()
 
-## [bridges] Reveals one hidden thing on the exploration map the encounter was entered from, and
+## Reveals one hidden thing on the exploration map the encounter was entered from, and
 ## returns whether it found anything. Injected like [member object_provider], for the same
 ## reason: the manager must not reach the dungeon. Invalid in a harness without a map.
 var map_reveal: Callable = Callable()
 
-## [bridges] Plays the quick-time event behind a Run Away that has one (Slick Merchant) for the
+## Plays the quick-time event behind a Run Away that has one (Slick Merchant) for the
 ## individual it is given, and returns whether it was passed; a coroutine may be supplied. Injected
 ## like [member object_provider]: the manager draws nothing. Invalid, as in every check and every
 ## harness without a screen, the QTE is skipped and counts as passed, which is also what makes a
 ## run reproducible. A rival never plays it, whatever is set here. See `qte.gd`.
 var qte_runner: Callable = Callable()
 
-## [bridges] Whether the LAST Talk of the encounter was effective. False until one is resolved.
+## Whether the LAST Talk of the encounter was effective. False until one is resolved.
 var last_talk_effective := false
 
 const ABILITY_DIR := "res://data/abilities/"
@@ -110,6 +117,7 @@ const ExamineYield := preload("res://scripts/encounter/effects/examine_yield.gd"
 const Afflictions := preload("res://scripts/encounter/encounter_afflictions.gd")
 const Objects := preload("res://scripts/encounter/encounter_objects.gd")
 const CoalVetch := preload("res://scripts/encounter/encounter_coal_vetch.gd")
+const BaseActions := preload("res://scripts/encounter/encounter_base_actions.gd")
 
 ## The individuals still IN the encounter, dissolved ones included. One who leaves is taken out
 ## of these lists and out of the turn order, so that no targeting rule, no talent and no
@@ -124,6 +132,9 @@ var timeline: EncounterTimeline
 var rng := RandomNumberGenerator.new()
 ## Species whose encyclopaedia page is complete — one of the damage conditions.
 var completed_species: Dictionary = {}
+## The PSY score the encounter is played at, handed in by whoever opens it: the manager reads
+## no autoload. See [method psy_above].
+var psy_score := 0
 
 ## How the encounter ended, &"" while it is still running.
 ##
@@ -212,16 +223,14 @@ func enable_refusal(teammate: EncounterIndividual, first_action: bool) -> void:
 
 func _collect_talents() -> void:
 	_talents.clear()
-	for f in players + rivals:
-		if f.species == null or f.species.talent == &"":
+	for bearer in players + rivals:
+		if bearer.species == null or bearer.species.talent == &"":
 			continue
-		var td := _load_talent(f.species.talent)
-		if td == null:
+		var talent_data := _load_talent(bearer.species.talent)
+		if talent_data == null:
 			continue
-		var stacks := 1
-		if td.stacks_in_duo:
-			stacks = allies_of(f).filter(func(a): return a.species_id() == f.species_id()).size()
-		_talents.append(TalentCatalog.script_for(td, f, stacks))
+		# One script per bearer: a talent two of a side carry acts twice, which is how it stacks.
+		_talents.append(TalentCatalog.script_for(talent_data, bearer))
 
 
 ## Loads a [TalentData] by slug. Talents share `data/abilities/` with the abilities but are
@@ -234,6 +243,11 @@ func _load_talent(slug: StringName) -> TalentData:
 	return load(path) as TalentData if ResourceLoader.exists(path) else null
 
 
+## Is the encounter's PSY strictly above rung `rung` of the doc's ladder?
+func psy_above(rung: int) -> bool:
+	return BalanceData.current().psy_above(psy_score, rung)
+
+
 ## Every line this class logs goes through here, so that none of them is ever written out
 ## in one language. See the LOG_* block in `translations/en.po`.
 ##
@@ -244,7 +258,7 @@ func _tr(key: String) -> String:
 	return tr(key)
 
 
-## [bridges] Asks the map to reveal one hidden thing ([member map_reveal]). False when there is
+## Asks the map to reveal one hidden thing ([member map_reveal]). False when there is
 ## no map or nothing was left to reveal.
 func reveal_on_map() -> bool:
 	return map_reveal.is_valid() and bool(map_reveal.call())
@@ -446,8 +460,8 @@ func _notification(what: int) -> void:
 ## Breaks the reference cycles between individuals (see
 ## [method EncounterIndividual.release_cross_references]). Safe to call more than once.
 func _release_individuals() -> void:
-	for f in all_players + all_rivals:
-		f.release_cross_references()
+	for participant in all_players + all_rivals:
+		participant.release_cross_references()
 
 
 func _begin_round() -> void:
@@ -462,8 +476,8 @@ func _begin_round() -> void:
 ## `individual`'s turn begins: whatever effects it anchored count down one turn — see
 ## [EncounterIndividual] on how long an effect lasts.
 func _start_turn_of(individual: EncounterIndividual) -> void:
-	for f in all_players + all_rivals:
-		f.on_turn_start(individual)
+	for participant in all_players + all_rivals:
+		participant.on_turn_start(individual)
 	_run_recurring(individual)
 
 
@@ -519,11 +533,11 @@ func _resolve_action(individual: EncounterIndividual, action: EncounterAction) -
 		EncounterAction.Kind.ABILITY:
 			_resolve_ability(individual, action)
 		EncounterAction.Kind.MEDITATE:
-			_resolve_meditate(individual, action)
+			BaseActions.meditate(self, individual, action)
 		EncounterAction.Kind.TALK:
-			_resolve_talk(individual, action)
+			BaseActions.talk(self, individual, action)
 		EncounterAction.Kind.EXAMINE:
-			_resolve_examine(individual, action)
+			BaseActions.examine(self, individual, action)
 		EncounterAction.Kind.USE_OBJECT:
 			Objects.resolve_use(self, individual, action)
 		EncounterAction.Kind.STEAL:
@@ -608,8 +622,8 @@ func withdraw(individual: EncounterIndividual, reason: StringName) -> void:
 	rivals.erase(individual)
 	timeline.remove(individual)
 	# It will have no next turn, so what was waiting for one ends now.
-	for f in all_players + all_rivals:
-		f.expire_anchored_to(individual)
+	for participant in all_players + all_rivals:
+		participant.expire_anchored_to(individual)
 	departed.emit(individual, reason)
 
 
@@ -629,113 +643,25 @@ func pacify(individual: EncounterIndividual) -> void:
 ## still in the encounter when it ended — after a defeat, a flight or a timeout.
 func rival_report() -> Array:
 	var out: Array = []
-	for f in all_rivals:
+	for rival in all_rivals:
 		var outcome := &"stayed"
-		if f.is_dissolved():
+		if rival.is_dissolved():
 			outcome = &"dissolved"
-		elif f.has_left():
-			outcome = f.departure
+		elif rival.has_left():
+			outcome = rival.departure
 		var entry := {
-			"species_id": f.species_id(),
-			"forlorn": f.is_forlorn,
-			"den": f.den,
-			"max_den": f.max_den,
-			"eth": f.eth,
-			"max_eth": f.max_eth,
+			"species_id": rival.species_id(),
+			"forlorn": rival.is_forlorn,
+			"den": rival.den,
+			"max_den": rival.max_den,
+			"eth": rival.eth,
+			"max_eth": rival.max_eth,
 			"outcome": outcome,
-			"objects": f.carried_objects.duplicate(),
-			"objects_known": f.objects_known,
+			"objects": rival.carried_objects.duplicate(),
+			"objects_known": rival.objects_known,
 		}
 		out.append(entry)
 	return out
-
-
-## Meditate: "character recovers X ETH; damage +Y % until next turn".
-##
-## The bonus applies to damage DEALT — a design decision, the doc does not say — and lands
-## on the meditating individual's NEXT turn, the only moment it could strike anyway.
-func _resolve_meditate(individual: EncounterIndividual, action: EncounterAction) -> void:
-	var before := individual.eth
-	var balance := BalanceData.current()
-	# Catatonia: each step it left adds the per-condition step to both the ETH and the bonus.
-	var boost := 1.0 + individual.consume_meditate_boost() * balance.modifier_per_condition
-	var damage_bonus: float = balance.meditate_damage_bonus * boost
-	individual.recover_eth(ceili(balance.meditate_eth * boost))
-	individual.grant_next_turn_damage_bonus(damage_bonus)
-	var lines: Array = [
-		_tr("LOG_MEDITATE") % [before, individual.eth, roundi(damage_bonus * 100.0)]
-	]
-	lines.append_array(_shake_off_recurring(individual))
-	_emit_turn(individual, action, lines)
-
-
-## Talk: "initiate dialogue with rival". Earns IFP only if the dialogue is
-## effective.
-func _resolve_talk(individual: EncounterIndividual, action: EncounterAction) -> void:
-	var target := _first_target(action)
-	if target == null:
-		_emit_turn(individual, action, [_tr("LOG_TALK_NO_TARGET")])
-		return
-	# Whether a dialogue "works" is an admitted PLACEHOLDER. The doc conditions Talk's
-	# reward on an effective dialogue without ever giving the rule, and its dialogue drafts
-	# make it depend on objects given to the rival — which does not exist. So we fall back
-	# on the species' talker_chance, which actually describes how likely the RIVAL is to
-	# open a conversation. A proxy, not the rule. See docs/roadmap.md.
-	var chance: float = target.species.talker_chance if target.species else 0.0
-	# Talents on the speaker's side may adjust it — Slick Merchant adds 15 % over the first
-	# three turns, applied to that same proxy.
-	var speaker_team := allies_of(individual)
-	for t in _talents:
-		if speaker_team.has(t.owner):
-			chance = t.modify_talk_chance(self, individual, target, chance)
-	# The target was fled from above the first PSY rung: its chance is a share lower, whatever
-	# the talents did, for as long as PSY stays above that rung. Relative, and applied last.
-	if GameSession.psy_above(1):
-		chance *= 1.0 - clampf(target.talk_chance_malus, 0.0, 1.0)
-	var effective := rng.randf() < chance
-	# Only a dialogue with the other side is one: talking to one's teammate (Serene Waves)
-	# reveals nothing on the map and earns no IFP on a species already in the duo.
-	var with_opponent := target.is_player != individual.is_player
-	last_talk_effective = effective and with_opponent  # [bridges]
-	var talk_yield := _talk_yield(individual, effective)
-	# Only a player's Talk earns IFP; a rival talking to a player character earns none.
-	if individual.is_player and with_opponent:
-		ifp_earned.emit(
-			target.species_id(), talk_yield[0], _is_forlorn(target), effective, talk_yield[1]
-		)
-	var verdict := _tr("LOG_DIALOGUE_EFFECTIVE" if effective else "LOG_DIALOGUE_INEFFECTIVE")
-	var lines: Array = [_tr("LOG_TALK") % [target.display_name(), verdict]]
-	lines.append_array(talk_yield[2])
-	_emit_turn(individual, action, lines)
-	# Talents that react to a resolved Talk: Serene Waves heals the teammate, Slick Merchant
-	# gives the rival the speaker's own weakness.
-	for t in _talents:
-		if speaker_team.has(t.owner):
-			t.on_talk_resolved(self, individual, target, effective)
-
-
-## Examine: "gets info on rival; reveals objects they carry; rival may react with Talk or
-## Challenge". The IFP are awarded — Examine "works all the time" — and the rival's objects are
-## revealed; its reaction needs a system that does not exist.
-func _resolve_examine(individual: EncounterIndividual, action: EncounterAction) -> void:
-	var target := _first_target(action)
-	if target == null:
-		_emit_turn(individual, action, [_tr("LOG_EXAMINE_NO_TARGET")])
-		return
-	# The yield is the table's amount times the info factor: the bonuses on the examiner
-	# (Priming, Catatonia) and its talents (Recon Glide's 10 %). GameSession rounds it.
-	var info := examine_factor(individual, target)
-	ifp_earned.emit(
-		target.species_id(), GameEnums.IfpAction.EXAMINE_RIVAL, _is_forlorn(target), true, info
-	)
-	# TODO: the examined rival's Talk/Challenge reaction is unwritten.
-	var suffix := _tr("LOG_EXAMINE_INFO_FACTOR") % info if not is_equal_approx(info, 1.0) else ""
-	var lines: Array = [_tr("LOG_EXAMINE") % [target.display_name(), suffix]]
-	# Repeated Examines of one rival draw the Coal Vetch's eye.
-	if CoalVetch.count_examine(self, individual, target) and CoalVetch.may_appear(self, target):
-		lines.append(CoalVetch.appears(self, VETCH_EXAMINES))
-	lines.append_array(Objects.reveal(self, individual, target))
-	_emit_turn(individual, action, lines)
 
 
 ## The factor on the IFP of an Examine of `target` by `individual`: its info bonus points, plus
@@ -767,46 +693,6 @@ func gather_weakness_info(gatherer: EncounterIndividual, other: EncounterIndivid
 		other.species_id(), GameEnums.IfpAction.WEAKNESS_INFO, _is_forlorn(other), true, 1.0
 	)
 	return true
-
-
-## The Examines an ability made of other individuals (Halo Effect). Only a player character's
-## Examine of a rival earns IFP.
-func _carry_out_examines(individual: EncounterIndividual, ctx: EncounterContext) -> void:
-	if not individual.is_player:
-		return
-	for entry in ctx.examines:
-		var target: EncounterIndividual = entry[0]
-		if not rivals.has(target) or target.is_dissolved():
-			continue
-		ifp_earned.emit(
-			target.species_id(),
-			GameEnums.IfpAction.EXAMINE_RIVAL,
-			_is_forlorn(target),
-			true,
-			examine_factor(individual, target, entry[1])
-		)
-		if CoalVetch.count_examine(self, individual, target) and CoalVetch.may_appear(self, target):
-			_note(CoalVetch.appears(self, VETCH_EXAMINES))
-
-
-# --- Next-turn modifiers ---
-
-
-## What the modifiers on a speaker make of a Talk's IFP: [the action the yield is looked up
-## under, the factor on it, the log lines saying so]. Active Listening is spent by the Talk it
-## changes whether or not the dialogue worked; the yield is still earned only by an effective
-## one, so an ineffective Talk stays [constant GameEnums.IfpAction.TALK_RIVAL] and gets nothing.
-func _talk_yield(individual: EncounterIndividual, effective: bool) -> Array:
-	var ifp_action := GameEnums.IfpAction.TALK_RIVAL
-	var lines: Array = []
-	if individual.consume_talk_as_examine():
-		lines.append(_tr("LOG_TALK_YIELDS_EXAMINE"))
-		if effective:
-			ifp_action = GameEnums.IfpAction.EXAMINE_RIVAL
-	var factor := individual.talk_info_factor
-	if not is_equal_approx(factor, 1.0):
-		lines.append(_tr("LOG_TALK_INFO_PENALIZED") % factor)
-	return [ifp_action, factor, lines]
 
 
 ## Whether this individual is its species' Forlorn variant.
@@ -859,7 +745,7 @@ func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) 
 		ctx.note(_tr("LOG_ABILITY_FREE"))
 	EffectCatalog.script_for(ability).execute(ctx)
 	_action_damage = ctx.damage_dealt
-	_carry_out_examines(individual, ctx)
+	BaseActions.carry_out_examines(self, individual, ctx)
 	for object_id in ctx.destroyed_objects:
 		object_consumed.emit(object_id)
 	individual.mark_used(ability)
@@ -883,8 +769,8 @@ func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) 
 	_announce_reactions(ctx.reactions_noted)
 	# Departures happen at the END of the turn — Opening up Closing's "the user flees at the end
 	# of the turn" — so that the rest of the effect still sees everyone.
-	for f in ctx.departures:
-		withdraw(f, FLED)
+	for leaver in ctx.departures:
+		withdraw(leaver, FLED)
 
 
 ## The context an effect runs in, for `individual` using `ability` on `targets`.
@@ -982,11 +868,4 @@ func _check_end() -> StringName:
 
 
 func _random_energy() -> GameEnums.Energy:
-	var pool := [
-		GameEnums.Energy.HEAT,
-		GameEnums.Energy.FLUID,
-		GameEnums.Energy.CRYSTAL,
-		GameEnums.Energy.ARCANE,
-		GameEnums.Energy.TOXIC
-	]
-	return pool[rng.randi_range(0, pool.size() - 1)]
+	return GameEnums.ELEMENTS[rng.randi_range(0, GameEnums.ELEMENTS.size() - 1)]

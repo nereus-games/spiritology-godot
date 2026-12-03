@@ -107,13 +107,10 @@ func _rebuild() -> void:
 	_update_highlight()
 
 
-## The label shown: `label_key` translated when available, otherwise a prettified id — a fallback
-## while the UI_ACTION_* keys are missing from the .po files.
+## The label shown: `label_key` translated. A missing key shows as itself, so that it is seen;
+## data_integrity_check fails on it first.
 func _label_for(action) -> String:
-	var t := String(TranslationServer.translate(action.label_key))
-	if t == action.label_key:
-		t = String(action.id).capitalize()
-	return t
+	return String(TranslationServer.translate(action.label_key))
 
 
 func _update_highlight() -> void:

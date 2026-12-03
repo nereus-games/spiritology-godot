@@ -4,8 +4,9 @@
 ##
 ## The doc gives no rate, so each point of DEN avoided is one point of ETH gained, after every
 ## damage modifier. Damage the user takes in another energy is taken as usual.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
 
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 const OneOffs := preload("res://scripts/encounter/effects/one_off_rules.gd")
 
 

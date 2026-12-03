@@ -5,7 +5,9 @@
 ## The abilities used are counted in the encounter history, this one included. The pool is one
 ## "small" tier of ETH per ability used — a placeholder, the doc gives no figure — and each living
 ## individual, the user among them, gets an equal share of it, rounded down.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

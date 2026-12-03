@@ -7,8 +7,9 @@
 ## living individuals take part. The trade comes first and the Heat refill after it, so that
 ## whoever exposes Heat ends up full whatever it was handed. A later reordering in the same turn
 ## replaces the shuffle but not the trade.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
 
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 const OneOffs := preload("res://scripts/encounter/effects/one_off_rules.gd")
 
 

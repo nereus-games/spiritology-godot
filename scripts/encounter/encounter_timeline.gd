@@ -9,7 +9,6 @@
 ##
 ## The doc's rule when several reordering effects land in one turn: only the LAST counts.
 ## Requests are therefore held and applied at the end of the turn ([method apply_pending]).
-class_name EncounterTimeline
 extends RefCounted
 
 var order: Array = []  ## The EncounterIndividuals, in turn order
@@ -41,11 +40,6 @@ func position_of(individual) -> GameEnums.TurnPosition:
 	if i >= order.size() - 1:
 		return GameEnums.TurnPosition.LAST
 	return GameEnums.TurnPosition.MIDDLE
-
-
-## Requests a whole new order. Applied at end of turn, and the last request wins.
-func request_reorder(new_order: Array) -> void:
-	_pending = new_order.duplicate()
 
 
 ## Requests that `individual` go last next turn.

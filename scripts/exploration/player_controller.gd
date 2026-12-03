@@ -4,8 +4,9 @@
 ## turns. Asks the [DungeonManager] (the "dungeon" group) about walkability and occupancy, and
 ## starts an encounter on entering a rival's tile. A successful step advances the turn, through
 ## [method DungeonManager.advance_turn].
-class_name PlayerController
 extends Node3D
+
+const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
 
 const AfflictionState := preload("res://scripts/exploration/mechanisms/affliction_state.gd")
 const Gateway := preload("res://scripts/exploration/mechanisms/gateway.gd")
@@ -187,7 +188,7 @@ func _step(delta: Vector3i, deflected: bool) -> bool:
 
 	# Stairs ahead, as in the prototype: you are carried two tiles further plus a floor change.
 	# They can ONLY be taken along their own axis (`face_dir`); side-on they block like a wall.
-	var stairs := _stairs_at(target)
+	var stairs := _dungeon.stairs_at(target)
 	if stairs != null:
 		var dest: Vector3i = stairs.stairs_destination(tile, delta)
 		if delta != stairs.face_dir or not _dungeon.is_floor(dest):
@@ -278,10 +279,7 @@ func fall_to(landing: Vector3i, levels: int, into_water := false, come_up_on = n
 	tween.tween_property(self, "global_position", _dungeon.tile_to_world(landing), 0.35)
 	await tween.finished
 	_busy = false
-	var dmg := DungeonManager.fall_damage(levels)
-	GameSession.apply_den_damage(GameSession.PartySlot.MAIN, dmg)
-	GameSession.apply_den_damage(GameSession.PartySlot.TEAMMATE, dmg)
-	GameSession.resolve_party_wipe()
+	GameSession.hurt_duo(DungeonManager.fall_damage(levels))
 	if dest != landing:
 		teleport_to(dest)  # back up out of the water
 	tick_hidden_on_move()
@@ -293,7 +291,7 @@ func fall_to(landing: Vector3i, levels: int, into_water := false, come_up_on = n
 ## dungeon and is devitalised — a floor you never reach is a floor too far down to survive. The
 ## step is not silently blocked: the dungeon is at fault, and that should be visible in play.
 ##
-## ## TODO(dungeon checker): a bottomless hole is always an authoring mistake. It should be
+## TODO(dungeon checker): a bottomless hole is always an authoring mistake. It should be
 ## caught when the dungeon loads rather than by falling into it, once a dungeon validator
 ## exists.
 func fall_forever(into: Vector3i) -> void:
@@ -327,14 +325,6 @@ func _random_translation_except(dir: Vector3) -> Vector3:
 func teleport_to(to_tile: Vector3i) -> void:
 	tile = to_tile
 	global_position = _dungeon.tile_to_world(to_tile)
-
-
-## The staircase on tile `c`, recognised by exposing `stairs_destination`, or null.
-func _stairs_at(c: Vector3i) -> Node:
-	for m in _dungeon.mechanisms_at(c):
-		if m.has_method("stairs_destination"):
-			return m
-	return null
 
 
 ## Takes a staircase: a SMOOTH climb or descent to `dest`, another floor two tiles away, then
@@ -403,6 +393,4 @@ func tick_hidden_on_move() -> void:
 func on_turn_elapsed() -> void:
 	var dmg := affliction.tick_poison()
 	if dmg > 0:
-		GameSession.apply_den_damage(GameSession.PartySlot.MAIN, dmg)
-		GameSession.apply_den_damage(GameSession.PartySlot.TEAMMATE, dmg)
-		GameSession.resolve_party_wipe()
+		GameSession.hurt_duo(dmg)

@@ -6,22 +6,12 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/title_pause_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const TITLE := preload("res://scenes/ui/title_screen.tscn")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const PauseMenu := preload("res://scripts/ui/pause_menu.gd")
 const CHECK_SAVE := "user://title_pause_check_save.json"
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -36,15 +26,13 @@ func _run_all() -> void:
 	await _check_pause()
 	await _check_leave_saves()
 	await _check_continue()
+	await _check_dev_run_never_saves()
+	await _check_nothing_opens_in_a_fade()
+	_check_malformed_save()
 	SaveSystem.delete_save()
 	SaveSystem.save_path = SaveSystem.SAVE_PATH
 	GameSession.reset()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 ## Puts `scene` under the root as the current scene.
@@ -154,6 +142,35 @@ func _check_leave_saves() -> void:
 	_check(SaveSystem.has_save(), "coming out of a dungeon saves the game")
 
 
+## A world run the dev scenario picker started is not the player's game: leaving a dungeon in it
+## must not write over their save.
+func _check_dev_run_never_saves() -> void:
+	print("— a dev world run never saves —")
+	SaveSystem.delete_save()
+	GameSession.reset()
+	GameSession.main_character = &"ravbak"
+	GameSession.teammate = &"jezal"
+	GameSession.world_run = true
+	GameSession.saves_on_exit = false
+	GameSession.current_dungeon = &"dev_world_first"
+	var scene = EXPLORATION.instantiate()
+	await _make_current(scene)
+	scene.leave_by_exit(Vector3i(2, 0, 10))
+	await _settle()
+	_check(not SaveSystem.has_save(), "coming out of a dungeon writes no save")
+	GameSession.reset()
+
+
+## During a scene change the scene being left is still the current one: nothing may open over it,
+## or it would outlive it, over whatever comes next.
+func _check_nothing_opens_in_a_fade() -> void:
+	print("— nothing opens during a fade —")
+	TransitionManager.changing_scene = true
+	_check(TransitionManager.open_encyclopaedia() == null, "no encyclopaedia")
+	_check(TransitionManager.open_pause() == null, "no pause menu")
+	TransitionManager.changing_scene = false
+
+
 func _check_continue() -> void:
 	print("— continue —")
 	GameSession.reset()
@@ -164,3 +181,35 @@ func _check_continue() -> void:
 	_check(GameSession.unlocked_dungeons.has("dev_world_next"), "Continue brings the unlocks back")
 	_check(GameSession.dungeon_states.has("dev_world_first"), "and the dungeon's state")
 	_check(_current_path() == "res://scenes/ui/world_map.tscn", "and opens the world map")
+
+
+## A save edited by hand, its sections of the wrong type: it loads what it can, and nothing stops
+## half-way (a script error would fail this check on the runner's side).
+func _check_malformed_save() -> void:
+	print("— a malformed save —")
+	var file := FileAccess.open(SaveSystem.save_path, FileAccess.WRITE)
+	(
+		file
+		. store_string(
+			(
+				JSON
+				. stringify(
+					{
+						"main_character": "ravbak",
+						"teammate": "jezal",
+						"dungeon_states": [],
+						"unlocked_dungeons": "everything",
+						"inventory": 3,
+						"party_den": "full",
+						"encyclopaedia": [],
+					}
+				)
+			)
+		)
+	)
+	file.close()
+	GameSession.reset()
+	_check(SaveSystem.load_game(), "it loads")
+	_check(GameSession.dungeon_states.is_empty(), "the wrong sections are left empty")
+	SaveSystem.delete_save()
+	GameSession.reset()

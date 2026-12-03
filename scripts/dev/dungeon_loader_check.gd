@@ -3,7 +3,9 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/dungeon_loader_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
+
+const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
 
 const Parser := preload("res://scripts/dungeon/dungeon_map_parser.gd")
 const Loader := preload("res://scripts/dungeon/dungeon_loader.gd")
@@ -17,16 +19,6 @@ const Elevator := preload("res://scripts/exploration/mechanisms/elevator.gd")
 const ExaminableDecor := preload("res://scripts/exploration/mechanisms/examinable_decor.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
-
 
 func _ready() -> void:
 	await get_tree().process_frame
@@ -34,12 +26,7 @@ func _ready() -> void:
 	_check_walls_and_teleports()
 	_check_water()
 	await _check_the_frozen_lake()
-	if _fails.is_empty():
-		print("All checks pass.")
-		get_tree().quit(0)
-	else:
-		print("%d check(s) failed." % _fails.size())
-		get_tree().quit(1)
+	_finish()
 
 
 func _plan_of(text: String) -> Plan:

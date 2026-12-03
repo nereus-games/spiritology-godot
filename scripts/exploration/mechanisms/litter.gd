@@ -15,7 +15,7 @@ const ExplorationAction := preload("res://scripts/exploration/exploration_action
 
 ## The spirimonsters an Examine on litter can hand out an info about ("Walls + Decors").
 ##
-## ## TODO: the design doc also lists "néarog", which has no species page, and therefore no
+## TODO: the design doc also lists "néarog", which has no species page, and therefore no
 ## `data/species/néarog.tres`. Leaving it in produced nothing at all: the species was simply
 ## not found when drawn, with no error. Put it back the day the species exists (see
 ## data_integrity_check, which now verifies these lists).

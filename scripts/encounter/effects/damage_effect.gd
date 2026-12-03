@@ -1,8 +1,9 @@
 ## Deals the ability's base damage.
 ## The per-condition modifiers — weakness struck, shared Spiricosm, completed page, same
 ## species — are applied by [method EncounterContext.deal_damage], not here.
-class_name DamageEffect
-extends AbilityEffect
+extends "res://scripts/encounter/effects/ability_effect.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func tag() -> StringName:

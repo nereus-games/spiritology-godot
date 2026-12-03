@@ -5,7 +5,7 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/chest_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
@@ -21,16 +21,7 @@ const NO_TALENT_TEAMMATE := &"erzelak"
 ## A teammate species WITH the reveal_traps talent.
 const REVEAL_TRAPS_TEAMMATE := &"razel"
 
-var _fails: Array[String] = []
 var _messages: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -44,12 +35,7 @@ func _run_all() -> void:
 	await _check_trap_chest()
 	await _check_reveal_traps_declined()
 	await _check_reveal_traps_accepted()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 # --------------------------------------------------------------------------

@@ -14,6 +14,8 @@
 ## TODO, from the design doc's "User Interface": the final look (round icons, art).
 extends CanvasLayer
 
+const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
+
 const ExplorationActionMenu := preload("res://scripts/ui/exploration_action_menu.gd")
 const ExplorationContext := preload("res://scripts/exploration/abilities/exploration_context.gd")
 const ExplorationExtraActions := preload("res://scripts/exploration/exploration_extra_actions.gd")
@@ -116,8 +118,8 @@ func _build_slot(slot: GameSession.PartySlot) -> Control:
 	_name_label[slot] = name_label
 	box.add_child(name_label)
 
-	box.add_child(_build_bar(slot, "DEN", DEN_COLOR, _den_bar, _den_text))
-	box.add_child(_build_bar(slot, "ETH", ETH_COLOR, _eth_bar, _eth_text))
+	box.add_child(_build_bar(slot, tr("TERM_DEN"), DEN_COLOR, _den_bar, _den_text))
+	box.add_child(_build_bar(slot, tr("TERM_ETH"), ETH_COLOR, _eth_bar, _eth_text))
 	return panel
 
 

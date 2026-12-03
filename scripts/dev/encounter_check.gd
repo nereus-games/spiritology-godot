@@ -8,7 +8,14 @@
 ## The manager deliberately ignores [GameSession] — see its `ifp_earned` and `object_consumed`
 ## signals, which the UI relays — so this harness plays the part the UI plays in game, and needs
 ## no autoload at all.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
+
+const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+const EncounterTimeline := preload("res://scripts/encounter/encounter_timeline.gd")
 
 const TalentCatalog := preload("res://scripts/encounter/talents/talent_catalog.gd")
 
@@ -28,7 +35,6 @@ const RIVAL_SPECIES: Array[StringName] = [&"ravbak", &"skorpis"]
 ## Any ability at all, handed to the talent hooks that expect one.
 const SAMPLE_ABILITY := &"anomaly"
 
-var _fails: Array[String] = []
 var _rng := RandomNumberGenerator.new()
 
 
@@ -36,8 +42,7 @@ var _rng := RandomNumberGenerator.new()
 ## plays abilities and Meditate, so Talk, Examine, Use Object, Steal and Flee would be exercised
 ## by nothing.
 class ScriptedAgent:
-	extends EncounterAgent
-
+	extends "res://scripts/encounter/agents/encounter_agent.gd"
 	var queued: Array = []
 
 	func decide(_individual: EncounterIndividual, _manager: EncounterManager) -> EncounterAction:
@@ -47,7 +52,7 @@ class ScriptedAgent:
 ## Plays scripted actions, then passes — and, every time it is asked, reports the moment through
 ## `spy`, which is how a check looks at the state as each turn begins.
 class SpyAgent:
-	extends EncounterAgent
+	extends "res://scripts/encounter/agents/encounter_agent.gd"
 	var queued: Array = []
 	var spy: Callable
 
@@ -56,14 +61,6 @@ class SpyAgent:
 		if not queued.is_empty():
 			return queued.pop_front()
 		return EncounterAction.of_kind(EncounterAction.Kind.PASS, [individual])
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -81,12 +78,7 @@ func _run_all() -> void:
 	await _check_departures()
 	await _check_effect_durations()
 	_check_talents()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 # --------------------------------------------------------------------------
@@ -641,7 +633,7 @@ func _check_talents() -> void:
 		if not ResourceLoader.exists(impl):
 			problems.append("%s has no dedicated script" % td.id)
 			continue
-		var script = TalentCatalog.script_for(td, owner, 1)
+		var script = TalentCatalog.script_for(td, owner)
 		if script.get_script().resource_path != impl:
 			problems.append("%s does not resolve to its script" % td.id)
 			continue

@@ -20,7 +20,9 @@
 ## run. The mechanic lives in `scripts/exploration/abilities/impl/static_camouflage.gd` and
 ## `scripts/exploration/scouting.gd`: it shows 2 to 4 groups of the map one at a time and offers
 ## to take each on. The unknown-species and Forlorn chances wait on the Forlorn individual.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(_ctx: EncounterContext) -> void:

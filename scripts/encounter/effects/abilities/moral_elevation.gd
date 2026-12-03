@@ -10,7 +10,9 @@
 ##
 ## Not being usable, it is greyed out in the menu and left alone by the automatic agent; used
 ## regardless, it does nothing.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func is_usable(ctx: EncounterContext) -> bool:

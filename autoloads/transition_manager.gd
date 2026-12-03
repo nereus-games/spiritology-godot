@@ -22,11 +22,20 @@ func _ready() -> void:
 	_fade.modulate.a = 0.0
 
 
+## Whether a scene change is under way. Nothing opens over the scene being left: a pause menu or
+## an encyclopaedia added then would outlive it, over whatever comes next.
+var changing_scene := false
+
+
 ## Fade to black, swap the main scene, fade back in.
 func change_scene(scene_path: String) -> void:
+	changing_scene = true
 	await fade_out()
+	close_pause()
+	close_encyclopaedia()
 	get_tree().change_scene_to_file(scene_path)
 	await fade_in()
+	changing_scene = false
 
 
 func fade_out() -> Signal:
@@ -42,6 +51,9 @@ func fade_in() -> Signal:
 
 
 const ENCOUNTER_SCENE := "res://scenes/encounter/encounter.tscn"
+## DEV: the test-scenario picker, reached from the title screen in a debug build, and where a test
+## scenario, which is on no world map, leads back. Every way to it starts from here.
+const SCENARIO_PICKER := "res://scenes/dev/scenario_select.tscn"
 
 ## `rivals` is [method EncounterManager.rival_report], parallel to the `rival_ids` given to
 ## [method open_encounter].
@@ -152,6 +164,8 @@ func open_encyclopaedia() -> Control:
 	var scene := get_tree().current_scene
 	if _encyclopaedia != null or (scene != null and scene.scene_file_path == ENCYCLOPAEDIA_SCENE):
 		return null
+	if changing_scene:
+		return null
 	# Over the pause menu, its own Encyclopaedia entry is the way: it closes the pause first.
 	if _pause != null:
 		return null
@@ -238,7 +252,7 @@ func is_paused() -> bool:
 ## until it closes. Null where there is nothing to pause, or the encyclopaedia is open.
 func open_pause() -> Control:
 	var scene := get_tree().current_scene
-	if _pause != null or _encyclopaedia != null or scene == null:
+	if _pause != null or _encyclopaedia != null or scene == null or changing_scene:
 		return null
 	if _encounter == null and not scene.has_node("DungeonManager"):
 		return null
@@ -289,6 +303,8 @@ func leave_the_gloom() -> void:
 		_pause.queue_free()
 		_pause = null
 	GameSession.current_dungeon = &""
+	# The playthrough in memory is the abandoned one: nothing may resume it, only the save.
+	GameSession.world_run = false
 	if _encounter != null:
 		abandon_encounter(TITLE_SCENE)
 	else:

@@ -1,7 +1,9 @@
 ## Fake News — matzal · Toxic · a lot · [damage reduction/immunity]
 ## MECHANIC: the user is immune to Fluid damage until the next turn; Toxic damage dealt to the
 ## other individuals is amplified, from normal to big.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

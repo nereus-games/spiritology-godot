@@ -2,8 +2,11 @@
 ## MECHANIC: next turn, rivals sharing the user's origin Talk to it more often (until the user's
 ## next turn, each is likelier to Talk by the balance step, and its Talk is aimed at the user);
 ## the user gains X DEN each time a rival Talks to it.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
 
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 const ActionWeights := preload("res://scripts/encounter/effects/action_weights.gd")
 
 

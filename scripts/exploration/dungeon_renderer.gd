@@ -31,36 +31,36 @@ static func render_grid(dm, wall_tiles: Dictionary) -> void:
 	render_exits(dm)
 	var floor_mat := _material(FLOOR_COLOR)
 	var safe_mat := _material(SAFE_FLOOR_COLOR)
-	for c in dm.layout.floor_tiles():
-		if dm.layout.pit_tiles().has(c):
+	for tile in dm.layout.floor_tiles():
+		if dm.layout.pit_tiles().has(tile):
 			continue  # the lowered slab is rendered further down; the bridge plank goes over it
-		if wall_tiles.has(c + Vector3i.DOWN):
+		if wall_tiles.has(tile + Vector3i.DOWN):
 			continue  # a wall block serves as the floor, so no slab on top of it
-		var mat := safe_mat if dm.safe_areas.has(c) else floor_mat
-		var slab := _make_slab(dm, dm.tile_to_world(c), mat)
-		slab.set_meta(DungeonDarkness.TILE_META, c)
+		var mat := safe_mat if dm.safe_areas.has(tile) else floor_mat
+		var slab := _make_slab(dm, dm.tile_to_world(tile), mat)
+		slab.set_meta(DungeonDarkness.TILE_META, tile)
 		dm.add_child(slab)
 
 	# Water: a thin slab like a floor, its top just under the tile's floor level. A plank laid over
 	# it is a floor tile as well, drawn by whoever placed it, above the water.
 	var water_mat := _water_material()
-	for c in dm.layout.water_tiles():
-		var pos: Vector3 = dm.tile_to_world(c) + Vector3(0.0, -dm.WATER_SURFACE_DROP, 0.0)
+	for tile in dm.layout.water_tiles():
+		var pos: Vector3 = dm.tile_to_world(tile) + Vector3(0.0, -dm.WATER_SURFACE_DROP, 0.0)
 		var surface := _make_slab(dm, pos, water_mat)
-		surface.set_meta(DungeonDarkness.TILE_META, c)
+		surface.set_meta(DungeonDarkness.TILE_META, tile)
 		dm.add_child(surface)
 
 	# Pits get a dark bottom slab below them ONLY when there is no real floor further down —
 	# otherwise we would hide the very ravine you are meant to be able to fall into.
 	var pit_mat := _material(PIT_COLOR)
-	for c in dm.layout.pit_tiles():
-		if dm.layout.fall_landing(c) != c:
+	for tile in dm.layout.pit_tiles():
+		if dm.layout.fall_landing(tile) != tile:
 			continue  # a lower storey (or the water below) already serves as the bottom
-		if dm.layout.is_water(c):
+		if dm.layout.is_water(tile):
 			continue  # the water of its own tile is the bottom
-		var pos: Vector3 = dm.tile_to_world(c) + Vector3(0.0, -dm.PIT_DEPTH, 0.0)
+		var pos: Vector3 = dm.tile_to_world(tile) + Vector3(0.0, -dm.PIT_DEPTH, 0.0)
 		var bottom := _make_slab(dm, pos, pit_mat)
-		bottom.set_meta(DungeonDarkness.TILE_META, c)
+		bottom.set_meta(DungeonDarkness.TILE_META, tile)
 		dm.add_child(bottom)
 
 	var wall_mat := _material(WALL_COLOR)
@@ -94,32 +94,6 @@ static func render_exits(dm) -> void:
 		mi.material_override = mat
 		mi.position = dm.tile_to_world(tile) + Vector3(0.0, 0.01, 0.0)
 		dm.add_child(mi)
-
-
-## Minimal rendering of a demo room: one flat floor in a single piece, plus wall boxes around
-## the outside and on the blocked tiles. Scaffolding, like the room itself.
-static func build_demo_visuals(dm, width: int, depth: int, blocked: Dictionary) -> void:
-	var floor_mi := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(width * dm.TILE_SIZE, depth * dm.TILE_SIZE)
-	floor_mi.mesh = plane
-	floor_mi.position = Vector3(
-		(width - 1) * dm.TILE_SIZE * 0.5, 0.0, (depth - 1) * dm.TILE_SIZE * 0.5
-	)
-	dm.add_child(floor_mi)
-
-	var wall_tiles := {}
-	for x in range(-1, width + 1):
-		wall_tiles[Vector3i(x, 0, -1)] = true
-		wall_tiles[Vector3i(x, 0, depth)] = true
-	for z in range(-1, depth + 1):
-		wall_tiles[Vector3i(-1, 0, z)] = true
-		wall_tiles[Vector3i(width, 0, z)] = true
-	for w in blocked:
-		wall_tiles[w] = true
-	var wall_mat := _material(WALL_COLOR)
-	for tile in wall_tiles:
-		dm.add_child(_make_wall_block(dm, dm.tile_to_world(tile), wall_mat))
 
 
 static func _material(color: Color) -> StandardMaterial3D:

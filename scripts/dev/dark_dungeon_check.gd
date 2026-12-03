@@ -4,7 +4,7 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/dark_dungeon_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
@@ -18,16 +18,6 @@ const START := Vector3i(3, 0, 0)
 const NEAR := Vector3i(3, 0, 1)  # one tile from the player: seen
 const HEARD := Vector3i(3, 0, 3)  # three tiles: heard, not seen, to the south
 const FAR := Vector3i(0, 0, 8)  # eleven tiles: neither
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -158,14 +148,9 @@ func _run_all() -> void:
 	_check(near.visible and heard.visible and far.visible, "a lit dungeon shows everyone")
 
 	GameSession.psy_score = 0
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
 	scene.queue_free()
 	await get_tree().process_frame
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 ## A rival that stays where it is put.

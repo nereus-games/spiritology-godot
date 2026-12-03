@@ -12,7 +12,7 @@ extends Control
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const WORLD_MAP := "res://scenes/ui/world_map.tscn"
 const DevKeys := preload("res://scripts/ui/dev_keys.gd")
-const SCENARIO_SELECT := "res://scenes/dev/scenario_select.tscn"
+const SCENARIO_SELECT := TransitionManager.SCENARIO_PICKER
 
 ## The entries, by id, so a check can press them.
 var buttons: Dictionary = {}

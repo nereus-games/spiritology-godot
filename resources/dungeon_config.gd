@@ -24,9 +24,6 @@ extends Resource
 @export var common_species: Array[StringName] = []
 @export var rare_species: Array[StringName] = []
 
-## Scripted rivals and special factions present here, such as The Coal Vetch.
-@export var special_rivals: Array[StringName] = []
-
 ## Is this dungeon dark? Sight is then limited and rivals are heard rather than seen; see
 ## [DungeonSight]. A PSY above the fourth rung makes any dungeon dark, whatever this says.
 @export var dark := false

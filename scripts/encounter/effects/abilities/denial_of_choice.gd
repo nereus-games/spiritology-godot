@@ -1,7 +1,9 @@
 ## Denial of Choice — kurkab · Toxic · a lot · [change weakness, recover DEN]
 ## MECHANIC: the user gains X DEN and loses its weakness; one rival that has a weakness,
 ## drawn at random, loses it too.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

@@ -17,7 +17,7 @@ Requires **Godot 4.7**, and the binary is not on the PATH on the author's machin
 
 ```bash
 godot --path .                 # runs the game — the title screen; test scenarios from there
-./tools/run_checks.sh          # 50 headless regression checks, one per core (~15 s)
+./tools/run_checks.sh          # 56 headless regression checks, one per core (~15 s)
 ./tools/parse_check.sh         # parses every GDScript file, one per core (~15 s)
 ./tools/validate_dungeons.sh   # level-design rules on data/dungeons/<slug>/ (CI runs it)
 ./tools/dungeon_preview.sh dump|png|stats|walk <slug>   # look at a dungeon without playing it
@@ -91,13 +91,16 @@ for the proprietary binaries Nereus distributes, and nothing would warn you. See
 absent from it and fails with "Identifier not declared", even though the script parses
 fine. The rule in force:
 
-- **Data resources** (`resources/*.gd`) declare a `class_name`, like the five that already do.
+- **Data resources** (`resources/*.gd`) declare a `class_name`, and they are the only ones.
 - **Everything else** does not. Reference another script with `const X := preload("res://…")`,
-  and inherit from one with `extends "res://…"`. The 26 subclass files all do this.
+  and inherit from one with `extends "res://…"`.
+- **Constants are inherited**, and a script may not declare one its parent has. A script that
+  others extend (`ability_script.gd`, `encounter_agent.gd`, `dungeon_mechanism.gd`…) therefore
+  names its preloads `_X`; a child, or an inner class of a check, declares its own `X` freely.
 
 `tools/run_checks.sh` rebuilds the cache with `--import` when `.godot/` is missing, so a
-fresh clone works; an existing clone that pulls a new `class_name` will not until it
-reimports.
+fresh clone works; an existing clone whose cache predates a change of `class_name`s will not
+until it reimports (`godot --headless --path . --import`).
 
 **`--check-only` reports autoloads as undefined.** They are not registered in that mode.
 `parse_check.sh` filters exactly those, reading the names from `project.godot` rather than
@@ -122,8 +125,9 @@ collect.
 ## Adding things
 
 **A check** goes in `scripts/dev/<name>_check.gd` with a scene beside it; `run_checks.sh`
-picks up anything matching `scenes/dev/*_check.tscn`. Copy the conventions from
-`dieverting_check.gd`: `_check(cond, label)`, failures accumulated, `quit(0/1)` at the end.
+picks up anything matching `scenes/dev/*_check.tscn`. It extends
+`"res://scripts/dev/check_harness.gd"`, records with `_check(cond, label)` and ends with
+`_finish()`, which prints the verdict and quits with the code the runner reads.
 
 **Before refactoring anything, check it has a net.** That is the order the whole
 preparation followed, and it caught a formatter breaking a file within seconds. If the code

@@ -13,7 +13,7 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/bridge_balance_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const NarrowBridgeBalance := preload("res://scripts/exploration/narrow_bridge_balance.gd")
 
@@ -21,8 +21,6 @@ const NarrowBridgeBalance := preload("res://scripts/exploration/narrow_bridge_ba
 const DT := 1.0 / 60.0
 const TILES := 5
 const RUNS := 1500
-
-var _fails: Array[String] = []
 
 ## "Player" profiles: reaction latency (s), how far ahead velocity is anticipated (s), and a
 ## dead zone below which the player does not correct at all. `passive` touches nothing.
@@ -32,14 +30,6 @@ const PROFILES := {
 	"normal": {"reaction": 0.25, "lookahead": 0.12, "deadzone": 0.08, "passive": false},
 	"attentif": {"reaction": 0.18, "lookahead": 0.25, "deadzone": 0.05, "passive": false},
 }
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -96,12 +86,7 @@ func _run_all() -> void:
 			"PSY %d: disarray makes the test harder (%.1f -> %.1f %%)" % [psy, clean, dis]
 		)
 
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 ## Fall rate, as a percentage, over [constant RUNS] complete crossings.

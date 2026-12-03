@@ -1,6 +1,7 @@
 ## Forces the target to Talk, opening the peaceful route.
-class_name ForceTalkEffect
-extends AbilityEffect
+extends "res://scripts/encounter/effects/ability_effect.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func tag() -> StringName:

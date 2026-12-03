@@ -1,7 +1,9 @@
 ## Broad Assault — basipik · Variable · medium · small (7) · [damage]
 ## MECHANIC: the ability's energy is the user's current weakness; two random rivals take
 ## damage.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

@@ -5,11 +5,11 @@
 extends Node
 
 const SAVE_PATH := "user://spiritology_save.json"
+const SAVE_VERSION := 1
 
 ## Where the game is saved. A check points it elsewhere, so that it never touches the player's
 ## save.
 var save_path := SAVE_PATH
-const SAVE_VERSION := 1
 
 
 ## Writes the current session to disk. Returns OK or an error code.
@@ -70,31 +70,39 @@ func load_game() -> bool:
 	# After the two characters above, whose setters grant the starting fragments: a saved page
 	# replaces that grant rather than adding to it.
 	if data.has("encyclopaedia"):
-		GameSession.encyclopaedia.from_dict(data["encyclopaedia"])
+		GameSession.encyclopaedia.from_dict(_dict(data, "encyclopaedia"))
 	else:
 		# A save from before pages existed: species -> IFP only.
-		GameSession.encyclopaedia.from_legacy_ifp(data.get("encyclopaedia_ifp", {}))
+		GameSession.encyclopaedia.from_legacy_ifp(_dict(data, "encyclopaedia_ifp"))
 		GameSession.encyclopaedia.grant_starting_duo(
 			GameSession.main_character, GameSession.teammate
 		)
 	# Tolerant of a missing key, so that older saves still load.
-	GameSession.exploration_examine_ifp = _intify_values(data.get("exploration_examine_ifp", {}))
-	GameSession.dungeon_states = data.get("dungeon_states", {})
-	GameSession.unlocked_dungeons = data.get("unlocked_dungeons", {})
+	GameSession.exploration_examine_ifp = _intify_values(_dict(data, "exploration_examine_ifp"))
+	GameSession.dungeon_states = _dict(data, "dungeon_states")
+	GameSession.unlocked_dungeons = _dict(data, "unlocked_dungeons")
 	# Keys back to StringName, quantities back to int.
-	GameSession.inventory = _intify_values(data.get("inventory", {}))
+	GameSession.inventory = _intify_values(_dict(data, "inventory"))
 	# Falls back to full DEN/ETH when the key is missing.
-	var den: Dictionary = data.get("party_den", {})
+	var den := _dict(data, "party_den")
 	GameSession.set_den(GameSession.PartySlot.MAIN, int(den.get("main", GameSession.MAX_DEN)))
 	GameSession.set_den(
 		GameSession.PartySlot.TEAMMATE, int(den.get("teammate", GameSession.MAX_DEN))
 	)
-	var eth: Dictionary = data.get("party_eth", {})
+	var eth := _dict(data, "party_eth")
 	GameSession.set_eth(GameSession.PartySlot.MAIN, int(eth.get("main", GameSession.MAX_ETH)))
 	GameSession.set_eth(
 		GameSession.PartySlot.TEAMMATE, int(eth.get("teammate", GameSession.MAX_ETH))
 	)
 	return true
+
+
+## `data[key]` when it is a dictionary, else an empty one: a save edited by hand, or written by a
+## version that stored something else there, loses that part rather than stopping the load
+## half-way through, the session half restored.
+static func _dict(data: Dictionary, key: String) -> Dictionary:
+	var value: Variant = data.get(key, {})
+	return value if typeof(value) == TYPE_DICTIONARY else {}
 
 
 func has_save() -> bool:

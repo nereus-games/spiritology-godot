@@ -4,8 +4,10 @@
 ## Meditate and to use an object by the balance step. A rival that carries an object plays
 ## one on itself when the weight wins the draw (see [AutoAgent]); one that carries none has
 ## nothing to use, and the weight stays recorded.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
 
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 const ActionWeights := preload("res://scripts/encounter/effects/action_weights.gd")
 
 

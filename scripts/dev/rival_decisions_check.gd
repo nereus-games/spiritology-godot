@@ -6,30 +6,24 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/rival_decisions_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
+
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
 
 const RivalTactics := preload("res://scripts/encounter/agents/rival_tactics.gd")
 
 ## Decisions drawn per measurement.
 const DRAWS := 400
 
-var _fails: Array[String] = []
-
 
 ## A player that only passes: the rivals are what is under test.
 class Passer:
-	extends EncounterAgent
+	extends "res://scripts/encounter/agents/encounter_agent.gd"
 
 	func decide(individual: EncounterIndividual, _manager: EncounterManager) -> EncounterAction:
 		return EncounterAction.of_kind(EncounterAction.Kind.PASS, [individual])
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -44,12 +38,7 @@ func _run_all() -> void:
 	_check_weakness()
 	_check_native_and_repeat()
 	_check_same_seed()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 ## Two passive players against the given rivals, order [players..., rivals...].

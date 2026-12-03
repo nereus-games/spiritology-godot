@@ -7,8 +7,9 @@
 ## (`examine_yield.gd`): a single-use ability that costs "a lot" earns more than a plain Examine.
 ## Dissolved individuals are not examined, and only a player character's Examine of a rival earns
 ## IFP, so the user's own and its teammate's species earn none.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
 
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 const ExamineYield := preload("res://scripts/encounter/effects/examine_yield.gd")
 
 ## Placeholder: the doc gives no figure.

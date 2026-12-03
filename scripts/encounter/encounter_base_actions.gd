@@ -1,0 +1,170 @@
+## The base actions every individual has, whatever its abilities: Meditate, Talk and Examine,
+## and the Examines an ability makes on the side. Static functions on the [EncounterManager]
+## handed in, kept out of its file for size, as `encounter_objects.gd` is.
+##
+## No `class_name` (the CLI class-cache trap): preloaded.
+extends RefCounted
+
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+
+const CoalVetch := preload("res://scripts/encounter/encounter_coal_vetch.gd")
+const Objects := preload("res://scripts/encounter/encounter_objects.gd")
+
+
+## What the modifiers on a speaker make of a Talk's IFP. See [method _talk_yield].
+class TalkYield:
+	## The row of the IFP table the yield is looked up under.
+	var ifp_action := GameEnums.IfpAction.TALK_RIVAL
+	## The factor on that row's amount.
+	var factor := 1.0
+	## The log lines that say so.
+	var lines: Array = []
+
+
+## Meditate: "character recovers X ETH; damage +Y % until next turn".
+##
+## The bonus applies to damage DEALT — a design decision, the doc does not say — and lands
+## on the meditating individual's NEXT turn, the only moment it could strike anyway.
+static func meditate(
+	m: EncounterManager, individual: EncounterIndividual, action: EncounterAction
+) -> void:
+	var before := individual.eth
+	var balance := BalanceData.current()
+	# Catatonia: each step it left adds the per-condition step to both the ETH and the bonus.
+	var boost := 1.0 + individual.consume_meditate_boost() * balance.modifier_per_condition
+	var damage_bonus: float = balance.meditate_damage_bonus * boost
+	individual.recover_eth(ceili(balance.meditate_eth * boost))
+	individual.grant_next_turn_damage_bonus(damage_bonus)
+	var lines: Array = [
+		m._tr("LOG_MEDITATE") % [before, individual.eth, roundi(damage_bonus * 100.0)]
+	]
+	lines.append_array(m._shake_off_recurring(individual))
+	m._emit_turn(individual, action, lines)
+
+
+## Talk: "initiate dialogue with rival". Earns IFP only if the dialogue is effective.
+static func talk(
+	m: EncounterManager, individual: EncounterIndividual, action: EncounterAction
+) -> void:
+	var target := m._first_target(action)
+	if target == null:
+		m._emit_turn(individual, action, [m._tr("LOG_TALK_NO_TARGET")])
+		return
+	var effective := m.rng.randf() < talk_chance(m, individual, target)
+	# Only a dialogue with the other side is one: talking to one's teammate (Serene Waves)
+	# reveals nothing on the map and earns no IFP on a species already in the duo.
+	var with_opponent := target.is_player != individual.is_player
+	m.last_talk_effective = effective and with_opponent
+	var talk_yield := _talk_yield(m, individual, effective)
+	# Only a player's Talk earns IFP; a rival talking to a player character earns none.
+	if individual.is_player and with_opponent:
+		m.ifp_earned.emit(
+			target.species_id(),
+			talk_yield.ifp_action,
+			target.is_forlorn,
+			effective,
+			talk_yield.factor
+		)
+	var verdict := m._tr("LOG_DIALOGUE_EFFECTIVE" if effective else "LOG_DIALOGUE_INEFFECTIVE")
+	var lines: Array = [m._tr("LOG_TALK") % [target.display_name(), verdict]]
+	lines.append_array(talk_yield.lines)
+	m._emit_turn(individual, action, lines)
+	# Talents that react to a resolved Talk: Serene Waves heals the teammate, Slick Merchant
+	# gives the rival the speaker's own weakness.
+	var speaker_team := m.allies_of(individual)
+	for t in m._talents:
+		if speaker_team.has(t.owner):
+			t.on_talk_resolved(m, individual, target, effective)
+
+
+## The chance that a Talk from `individual` to `target` is effective.
+##
+## Whether a dialogue "works" is an admitted PLACEHOLDER. The doc conditions Talk's reward on an
+## effective dialogue without ever giving the rule, and its dialogue drafts make it depend on
+## objects given to the rival — which does not exist. So it falls back on the species'
+## talker_chance, which actually describes how likely the RIVAL is to open a conversation. A
+## proxy, not the rule. See docs/roadmap.md.
+static func talk_chance(
+	m: EncounterManager, individual: EncounterIndividual, target: EncounterIndividual
+) -> float:
+	var chance: float = target.species.talker_chance if target.species else 0.0
+	# Talents on the speaker's side may adjust it — Slick Merchant adds 15 % over the first
+	# three turns, applied to that same proxy.
+	var speaker_team := m.allies_of(individual)
+	for t in m._talents:
+		if speaker_team.has(t.owner):
+			chance = t.modify_talk_chance(m, individual, target, chance)
+	# The target was fled from above the first PSY rung: its chance is a share lower, whatever
+	# the talents did, for as long as PSY stays above that rung. Relative, and applied last.
+	if m.psy_above(1):
+		chance *= 1.0 - clampf(target.talk_chance_malus, 0.0, 1.0)
+	return chance
+
+
+## Examine: "gets info on rival; reveals objects they carry; rival may react with Talk or
+## Challenge". The IFP are awarded — Examine "works all the time" — and the rival's objects are
+## revealed; its reaction needs a system that does not exist.
+static func examine(
+	m: EncounterManager, individual: EncounterIndividual, action: EncounterAction
+) -> void:
+	var target := m._first_target(action)
+	if target == null:
+		m._emit_turn(individual, action, [m._tr("LOG_EXAMINE_NO_TARGET")])
+		return
+	# The yield is the table's amount times the info factor: the bonuses on the examiner
+	# (Priming, Catatonia) and its talents (Recon Glide's 10 %). GameSession rounds it.
+	var info := m.examine_factor(individual, target)
+	m.ifp_earned.emit(
+		target.species_id(), GameEnums.IfpAction.EXAMINE_RIVAL, target.is_forlorn, true, info
+	)
+	# TODO: the examined rival's Talk/Challenge reaction is unwritten.
+	var suffix := m._tr("LOG_EXAMINE_INFO_FACTOR") % info if not is_equal_approx(info, 1.0) else ""
+	var lines: Array = [m._tr("LOG_EXAMINE") % [target.display_name(), suffix]]
+	# Repeated Examines of one rival draw the Coal Vetch's eye.
+	if CoalVetch.count_examine(m, individual, target) and CoalVetch.may_appear(m, target):
+		lines.append(CoalVetch.appears(m, m.VETCH_EXAMINES))
+	lines.append_array(Objects.reveal(m, individual, target))
+	m._emit_turn(individual, action, lines)
+
+
+## The Examines an ability made of other individuals (Halo Effect). Only a player character's
+## Examine of a rival earns IFP.
+static func carry_out_examines(
+	m: EncounterManager, individual: EncounterIndividual, ctx: EncounterContext
+) -> void:
+	if not individual.is_player:
+		return
+	for entry in ctx.examines:
+		var target: EncounterIndividual = entry[0]
+		if not m.rivals.has(target) or target.is_dissolved():
+			continue
+		m.ifp_earned.emit(
+			target.species_id(),
+			GameEnums.IfpAction.EXAMINE_RIVAL,
+			target.is_forlorn,
+			true,
+			m.examine_factor(individual, target, entry[1])
+		)
+		if CoalVetch.count_examine(m, individual, target) and CoalVetch.may_appear(m, target):
+			m._note(CoalVetch.appears(m, m.VETCH_EXAMINES))
+
+
+## What the next-turn modifiers on a speaker make of a Talk's IFP. Active Listening is spent by
+## the Talk it changes whether or not the dialogue worked; the yield is still earned only by an
+## effective one, so an ineffective Talk stays [constant GameEnums.IfpAction.TALK_RIVAL] and
+## gets nothing.
+static func _talk_yield(
+	m: EncounterManager, individual: EncounterIndividual, effective: bool
+) -> TalkYield:
+	var out := TalkYield.new()
+	if individual.consume_talk_as_examine():
+		out.lines.append(m._tr("LOG_TALK_YIELDS_EXAMINE"))
+		if effective:
+			out.ifp_action = GameEnums.IfpAction.EXAMINE_RIVAL
+	out.factor = individual.talk_info_factor
+	if not is_equal_approx(out.factor, 1.0):
+		out.lines.append(m._tr("LOG_TALK_INFO_PENALIZED") % out.factor)
+	return out

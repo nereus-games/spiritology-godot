@@ -1,7 +1,9 @@
 ## Spirit Searching — sopiark · single use · [limit actions]
 ## MECHANIC: the targeted rival can only use Talk, Examine and Meditate for the rest of the
 ## encounter — among the actions otherwise available to it.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

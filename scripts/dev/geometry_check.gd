@@ -5,21 +5,13 @@
 ## Run with: Godot --headless --path . res://scenes/dev/geometry_check.tscn
 ## As a start scene rather than --script: under --script the autoloads do not exist yet, and the
 ## exploration scripts that reference them fail to compile.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
+
+const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -33,12 +25,7 @@ func _run_all() -> void:
 	# silently falling back to another one.
 	for scenario in ScenarioCatalog.list():
 		await _run_scenario(scenario.id)
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 func _run_scenario(id: StringName) -> void:
@@ -569,12 +556,12 @@ func _check_bridge_disarray(scene, dm, player) -> void:
 		_check(false, "bridge mechanism at %s" % first)
 		return
 	bridge.engage(Vector3i(0, 0, 1), false)
-	scene._active_bridge = bridge
-	scene._bridge_from = first
-	scene._bridge_dir = Vector3i(0, 0, 1)
+	scene.bridge.active = bridge
+	scene.bridge.from_tile = first
+	scene.bridge.direction = Vector3i(0, 0, 1)
 	player.affliction.add_disarray(5)
 	var before: int = player.affliction.remaining_disarray()
-	scene._advance_bridge_tile(player)
+	scene.bridge.advance_tile(player)
 	var after: int = player.affliction.remaining_disarray()
 	_check(after == before - 1, "a bridge tile counts disarray down (%d -> %d)" % [before, after])
 

@@ -8,6 +8,8 @@
 ## usage error.
 extends Node
 
+const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
+
 const Parser := preload("res://scripts/dungeon/dungeon_map_parser.gd")
 const Validator := preload("res://scripts/dungeon/dungeon_validator.gd")
 const View := preload("res://scripts/dungeon/dungeon_view.gd")

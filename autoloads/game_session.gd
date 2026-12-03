@@ -19,7 +19,7 @@ const FDE_THRESHOLD := 3
 const EXAMINE_DECOR_CAP := 15
 
 ## IFP per (action, PSY tier). Source: design doc, Encyclopaedia / "Obtaining
-## Info Points". Each entry is `[tier 0, tier 1, tier 2]`, indexed by [method psy_tier].
+## Info Points". Each entry is `[tier 0, tier 1, tier 2]`, indexed by [method _psy_tier].
 ##
 ## Forlorn variants are separate rows; falling back from Forlorn to ordinary when the main
 ## page is incomplete happens in [method ifp_amount], not here.
@@ -66,7 +66,7 @@ const RIVAL_DEN_MID := 100
 const RIVAL_DEN_LATE := 125
 
 ## A player character's maximum ETH (Ether).
-## ## TODO: per-species maximum once the doc gives figures. Kept in step with
+## TODO: per-species maximum once the doc gives figures. Kept in step with
 ## [member BalanceData.base_eth].
 const MAX_ETH := 50
 
@@ -177,6 +177,9 @@ var current_dungeon: StringName = &""
 ## Is a game started from the world map under way? A test scenario overwrites the session, and ends
 ## it.
 var world_run := false
+## Whether leaving a dungeon saves the game. False for a world run the dev scenario picker started:
+## that one is not the player's game, and must never be written over it.
+var saves_on_exit := true
 
 ## Exploration abilities already spent this dungeon visit. Each is usable ONCE per visit;
 ## the litter's Recycle action refreshes one at random, a refresh crystal refreshes all.
@@ -195,7 +198,7 @@ var inventory: Dictionary = {}
 
 
 ## Which row of [constant IFP_TABLE] the current PSY score selects.
-func psy_tier() -> int:
+func _psy_tier() -> int:
 	if psy_score <= PSY_LOW:
 		return 0
 	if psy_score <= PSY_HIGH:
@@ -203,15 +206,10 @@ func psy_tier() -> int:
 	return 2
 
 
-## Is the PSY score strictly above rung `rung` (1 to 4) of the doc's ladder? The rungs are
-## [member BalanceData.psy_rung_1] to `_4` (10, 20, 30, 40). Every PSY consequence asks this
-## rather than comparing the score itself.
+## Is the PSY score strictly above rung `rung` (1 to 4) of the doc's ladder? See
+## [method BalanceData.psy_above].
 func psy_above(rung: int) -> bool:
-	var balance := BalanceData.current()
-	var thresholds := [
-		balance.psy_rung_1, balance.psy_rung_2, balance.psy_rung_3, balance.psy_rung_4
-	]
-	return psy_score > thresholds[clampi(rung, 1, 4) - 1]
+	return BalanceData.current().psy_above(psy_score, rung)
 
 
 ## Does the PSY ladder forbid Meditate and objects right now? Rung 4 (PSY above 40) with the
@@ -241,7 +239,7 @@ func oddity_active(oddity_id: StringName) -> bool:
 ## Called at the end of every encounter: ticks the oddity in force down, and above PSY 20 may
 ## begin a new one. The hook other oddities plug into: add an id to `psy_oddity_ids` and let
 ## the view that shows it ask [method oddity_active].
-func tick_oddities() -> void:
+func _tick_oddities() -> void:
 	if active_oddity != &"":
 		_oddity_left -= 1
 		if _oddity_left <= 0:
@@ -405,7 +403,7 @@ func ifp_amount(
 	var variants: Dictionary = IFP_TABLE[action]
 	# EXAMINE_DECOR has no Forlorn row to fall back from.
 	var by_tier: Array = variants.get(use_forlorn, variants[false])
-	return by_tier[psy_tier()]
+	return by_tier[_psy_tier()]
 
 
 ## Scales a whole number of IFP by a factor, and says how it is rounded: AWAY from the original
@@ -425,7 +423,7 @@ func scale_amount(amount: int, factor: float) -> int:
 
 ## Awards the IFP for an action, and returns what was actually added.
 ##
-## The single entry point, because it is where the doc's three restrictions live:
+## The single entry point, because it is where the doc's restrictions live:
 ##   - an ineffective Talk earns nothing;
 ##   - Forlorn falls back to the ordinary row while the main page is incomplete;
 ##   - `yield_factor` scales the table's amount, rounded as [method scale_amount] says (see
@@ -477,12 +475,12 @@ func award_ifp(
 ## Needed OUTSIDE encounters, where no [EncounterIndividual] exists to carry a [TalentScript] —
 ## which is exactly the case for the exploration talents: chests, traps, the map.
 func party_has_talent(talent_id: StringName) -> bool:
-	return party_talent_stacks(talent_id) > 0
+	return _party_talent_stacks(talent_id) > 0
 
 
 ## How many copies of the talent the duo carries — 0, 1, or 2 when both members share the
 ## species.
-func party_talent_stacks(talent_id: StringName) -> int:
+func _party_talent_stacks(talent_id: StringName) -> int:
 	var stacks := 0
 	for member in [main_character, teammate]:
 		if member == &"":
@@ -549,18 +547,26 @@ func restore_party_eth() -> void:
 
 
 ## Devitalised: DEN has reached 0.
-func is_devitalised(slot: PartySlot) -> bool:
+func _is_devitalised(slot: PartySlot) -> bool:
 	return get_den(slot) <= 0
 
 
-func is_party_wiped() -> bool:
-	return is_devitalised(PartySlot.MAIN) and is_devitalised(PartySlot.TEAMMATE)
+func _is_party_wiped() -> bool:
+	return _is_devitalised(PartySlot.MAIN) and _is_devitalised(PartySlot.TEAMMATE)
+
+
+## `amount` DEN off both characters — the player on the map is the whole duo — then the wipe
+## rule if that devitalised them both: a fall, poison, the dieverting.
+func hurt_duo(amount: int) -> void:
+	apply_den_damage(PartySlot.MAIN, amount)
+	apply_den_damage(PartySlot.TEAMMATE, amount)
+	resolve_party_wipe()
 
 
 ## Applies the wipe rule: each member back to 1 DEN, then [signal party_wiped] so that
 ## exploration takes the duo out of the dungeon. Does nothing unless both are down.
 func resolve_party_wipe() -> bool:
-	if not is_party_wiped():
+	if not _is_party_wiped():
 		return false
 	set_den(PartySlot.MAIN, 1)
 	set_den(PartySlot.TEAMMATE, 1)
@@ -571,7 +577,7 @@ func resolve_party_wipe() -> bool:
 ## Updates the FDE counter at the end of an encounter. `all_rivals_devitalised` is true
 ## only on a victory where every rival was dissolved.
 func register_encounter_end(all_rivals_devitalised: bool) -> void:
-	tick_oddities()
+	_tick_oddities()
 	if not all_rivals_devitalised:
 		fde_count = 0
 		return
@@ -696,6 +702,7 @@ func reset() -> void:
 	unlocked_dungeons.clear()
 	current_dungeon = &""
 	world_run = false
+	saves_on_exit = true
 	used_exploration_abilities.clear()
 	first_encounter_pending = true
 	inventory.clear()

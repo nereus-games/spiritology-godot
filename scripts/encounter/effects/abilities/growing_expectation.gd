@@ -1,7 +1,9 @@
 ## Growing Expectation — sénskor · Crystal · a lot · [change weakness, recover DEN]
 ## MECHANIC: the user gains X DEN and its weakness becomes Heat; the targeted rival's weakness
 ## becomes Crystal.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

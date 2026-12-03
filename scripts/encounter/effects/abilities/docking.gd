@@ -2,7 +2,9 @@
 ## MECHANIC: targets a rival immediately before or after the user in the turn order, and does
 ## nothing otherwise. Normal damage if they share a weakness, small otherwise; the target's
 ## weakness becomes the user's; then small damage again, so twice in all.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

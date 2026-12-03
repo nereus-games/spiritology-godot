@@ -2,7 +2,9 @@
 ## MECHANIC: a target other than the user gains a lot of ETH, but every Arcane or Crystal hit it
 ## takes until its next turn has a 50% chance of being doubled. Approximated by an average factor
 ## of x1.25.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

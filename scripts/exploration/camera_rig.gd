@@ -11,8 +11,9 @@
 ## Expected hierarchy: Player (walking yaw) > CameraRig (this script) > Camera3D. The rig sits at
 ## the duo's eye height ([constant DungeonManager.EYE_HEIGHT] = 0.6 m in `player.tscn`), and so
 ## BELOW the top of the walls (1 m): you never see over them.
-class_name CameraRig
 extends Node3D
+
+const PlayerController := preload("res://scripts/exploration/player_controller.gd")
 
 @export var pitch_min_deg := -60.0
 @export var pitch_max_deg := 60.0
@@ -57,12 +58,6 @@ func _ready() -> void:
 func set_pitch(deg: float) -> void:
 	_pitch_deg = clampf(deg, pitch_min_deg, pitch_max_deg)
 	rotation.x = deg_to_rad(_pitch_deg)
-
-
-## Roll, the sideways tilt of the view, in degrees — this is losing your footing on a narrow
-## bridge. 0 keeps the horizon level.
-func set_roll(deg: float) -> void:
-	rotation.z = deg_to_rad(deg)
 
 
 func _process(delta: float) -> void:

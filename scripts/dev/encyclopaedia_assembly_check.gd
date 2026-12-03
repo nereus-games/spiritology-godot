@@ -3,7 +3,7 @@
 ## the layout saved in a page's `puzzle_state`, and the mapping between tiles and pixels.
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/encyclopaedia_assembly_check.tscn
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const Logic := preload("res://scripts/ui/encyclopaedia_assembly_logic.gd")
 const Fragment := preload("res://scripts/encyclopaedia/puzzle_fragment.gd")
@@ -11,8 +11,6 @@ const Results := preload("res://scripts/encyclopaedia/puzzle_results.gd")
 const Model := preload("res://scripts/encyclopaedia/encyclopaedia_model.gd")
 
 const SPECIES := &"kalilk"
-
-var _fails: Array[String] = []
 
 
 ## A stand-in for the session that records what it is told.
@@ -36,14 +34,6 @@ class FakeSession:
 		return true
 
 
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
-
-
 func _ready() -> void:
 	_run_all()
 
@@ -62,12 +52,7 @@ func _run_all() -> void:
 	_check_reconciling()
 	_check_geometry()
 	GameSession.encyclopaedia.clear()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 func _open(true_count: int, parasites: int, arranged: int = 0, state: Dictionary = {}) -> Variant:

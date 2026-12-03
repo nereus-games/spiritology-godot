@@ -1,7 +1,7 @@
 ## Takes actions away from the targets on their coming turns.
-class_name LimitActionsEffect
-extends AbilityEffect
+extends "res://scripts/encounter/effects/ability_effect.gd"
 
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 const DEFAULT_AMOUNT := 1
 
 

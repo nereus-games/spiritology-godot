@@ -2,8 +2,10 @@
 ## MECHANIC: every rival takes damage; then a 50% chance that EVERYONE takes damage; on later
 ## turns the rivals start Talk more often: every rival is likelier to Talk by the balance step
 ## until the user's next turn, whether or not the 50% roll hit everyone.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
 
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 const ActionWeights := preload("res://scripts/encounter/effects/action_weights.gd")
 
 

@@ -4,8 +4,9 @@
 ##
 ## The free ability is a next-turn modifier ([method EncounterIndividual.grant_free_next_ability]):
 ## spent by the first ability used on the next turn, gone if none is.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
 
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 const NextTurnModifiers := preload("res://scripts/encounter/effects/next_turn_modifiers.gd")
 
 

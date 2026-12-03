@@ -13,8 +13,9 @@
 ## Talked twice running, or used Shuffle twice, cannot Deflect; one Deflection in between, or any
 ## other action, lifts the ban. Like Moral Elevation, it is greyed out in the menu and left alone by
 ## the automatic agent while the condition fails, and does nothing if used regardless.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
 
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 const OneOffs := preload("res://scripts/encounter/effects/one_off_rules.gd")
 
 ## "Doubled", from the doc.

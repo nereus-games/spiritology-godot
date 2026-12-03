@@ -72,7 +72,8 @@ func dungeons() -> Array:
 func _add_paths(box: VBoxContainer, config: DungeonConfig) -> void:
 	var targets: Array[StringName] = config.unlocks.duplicate()
 	for side in config.side_exits:
-		targets.append_array(side.unlocks)
+		if side != null:
+			targets.append_array(side.unlocks)
 	for id in targets:
 		var target: DungeonConfig = GameData.dungeon(id)
 		if target == null or not GameSession.is_dungeon_unlocked(target):

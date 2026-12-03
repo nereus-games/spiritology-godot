@@ -7,7 +7,7 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/darkness_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
@@ -28,17 +28,8 @@ const UPPER := Vector3i(-1, 1, 4)
 ## A pond, far from the start.
 const POND := Vector3i(5, 0, 8)
 
-var _fails: Array[String] = []
 var _dm
 var _darkness
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -175,14 +166,9 @@ func _run_all() -> void:
 	_check(not _any_painted(_dm) and rival.visible, "at 40 it is lit again")
 
 	GameSession.psy_score = 0
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
 	scene.queue_free()
 	await get_tree().process_frame
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 func _frame() -> void:

@@ -176,7 +176,7 @@ unblock.
   `psy_teammate_refusal_chance`).
   Above 20: damaged fragments are likelier to be destroyed on the assembly desk
   (`psy_destroy_bonus`), and temporary oddities may begin after an encounter, swapped icons in the
-  encyclopaedia grid being the one so far (`psy_oddity_*`, `GameSession.tick_oddities`). Above 30:
+  encyclopaedia grid being the one so far (`psy_oddity_*`, `GameSession._tick_oddities`). Above 30:
   one more wrong fragment each time fragments are produced (`psy_extra_parasites`; the wider spawn
   waves are built, at a placeholder threshold of 20; see section 5). Above 40: poison also forbids
   the encyclopaedia (`GameSession.psy_forbids_while_poisoned`, asked by the screen on opening).

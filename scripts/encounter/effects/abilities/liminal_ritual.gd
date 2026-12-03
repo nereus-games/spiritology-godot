@@ -2,7 +2,10 @@
 ## MECHANIC: usable only while some individual has no weakness. Every individual without one
 ## regains X DEN and takes this ability's energy as its weakness, until the end of the encounter
 ## unless another ability changes it.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

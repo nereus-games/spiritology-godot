@@ -25,7 +25,7 @@ extends Resource
 
 ## How much, read according to [member effect]: DEN granted for HEAL_DEN, increased
 ## encounter probability for DISGUISE.
-## ## TODO: the doc writes these as "X %" and "Y DEN" — placeholders, not figures. 0 means
+## TODO: the doc writes these as "X %" and "Y DEN" — placeholders, not figures. 0 means
 ## "not stated", and consumers fall back to `data/balance.tres`.
 @export var magnitude: int = 0
 

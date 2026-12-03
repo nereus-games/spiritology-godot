@@ -13,6 +13,9 @@
 ## Static functions, used as `const ExamineYield := preload(...)` — no `class_name`, see CLAUDE.md.
 extends RefCounted
 
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+
 
 ## The factor `points` of info bonus put on an Examine's IFP.
 static func factor_for(points: int) -> float:

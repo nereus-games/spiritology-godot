@@ -15,8 +15,9 @@
 ##   - an ability RUNS it directly, bypassing the menu — [method EncounterContext.flee],
 ##     called by `ghosting` and `opening_up_closing`.
 ## Either way, only one individual leaves: its side carries on without it.
-class_name EncounterAction
 extends RefCounted
+
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
 
 ## [constant Kind.STEAL], like FLEE, is added to the menu by a talent — `steal` (granop)
 ## offers it in place of Talk. It takes an object from the target, at the risk of summoning
@@ -24,7 +25,7 @@ extends RefCounted
 enum Kind { ABILITY, TALK, EXAMINE, MEDITATE, USE_OBJECT, FLEE, STEAL, PASS }
 
 var kind: Kind = Kind.ABILITY
-var ability: AbilityData = null  ## Kind.ABILITY uniquement
+var ability: AbilityData = null  ## Kind.ABILITY only
 var targets: Array = []  ## The EncounterIndividuals it is aimed at
 ## The object used or given (USE_OBJECT), or picked to be destroyed (an ability that asks for one,
 ## see [method AbilityScript.picks_object]).

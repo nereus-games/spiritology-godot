@@ -7,8 +7,9 @@
 ## [method EncounterContext.allies]) and applied to the base damage of whatever they deal.
 ## "They get more info" raises the IFP of the teammates' Examines until the user's next turn, by
 ## `EXAMINE_BONUS_POINTS` points of info bonus (`examine_yield.gd`); the doc gives no figure.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
 
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 const NextTurnModifiers := preload("res://scripts/encounter/effects/next_turn_modifiers.gd")
 const ExamineYield := preload("res://scripts/encounter/effects/examine_yield.gd")
 

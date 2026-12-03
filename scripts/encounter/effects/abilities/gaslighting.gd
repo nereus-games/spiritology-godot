@@ -2,7 +2,9 @@
 ## MECHANIC: the user picks one teammate and one rival, whose weakness is hidden from the rivals
 ## and changed at random. Then a targeted rival takes damage once per individual whose weakness
 ## is hidden, or missing from the encyclopaedia.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

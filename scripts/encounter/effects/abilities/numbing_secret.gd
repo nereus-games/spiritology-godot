@@ -1,7 +1,9 @@
 ## Numbing Secret — mastél · mini (5) · [damage, limit actions]
 ## MECHANIC: the targeted rival takes damage and can no longer use Talk or any Heat ability for
 ## the rest of the encounter, or until it Meditates.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

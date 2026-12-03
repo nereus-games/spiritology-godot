@@ -6,31 +6,26 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/examine_yield_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
+
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+const ExamineBonusEffect := preload("res://scripts/encounter/effects/examine_bonus_effect.gd")
 
 const Model := preload("res://scripts/encyclopaedia/encyclopaedia_model.gd")
 const ABILITY_DIR := "res://data/abilities/"
 
-var _fails: Array[String] = []
-
 
 ## Plays queued actions, then passes.
 class Player:
-	extends EncounterAgent
+	extends "res://scripts/encounter/agents/encounter_agent.gd"
 	var queued: Array = []
 
 	func decide(individual: EncounterIndividual, _manager: EncounterManager) -> EncounterAction:
 		if not queued.is_empty():
 			return queued.pop_front()
 		return EncounterAction.of_kind(EncounterAction.Kind.PASS, [individual])
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -50,12 +45,7 @@ func _run_all() -> void:
 	await _check_recon_glide()
 	await _check_examine_weakness()
 	await _check_examine_abilities()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 func _step() -> float:

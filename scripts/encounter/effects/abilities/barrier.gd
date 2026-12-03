@@ -1,7 +1,9 @@
 ## Barrier — razél · Crystal · medium · [damage reduction/immunity, recover ETH]
 ## MECHANIC: an allied target — the user or its teammate — recovers X ETH; the next Fluid, Toxic
 ## or Crystal damage that hits it is halved.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

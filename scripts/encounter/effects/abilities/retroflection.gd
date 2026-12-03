@@ -4,7 +4,9 @@
 ##
 ## The first use is the user's first of this ability in the encounter, from the history: another
 ## individual using its own Retroflection does not spend it.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

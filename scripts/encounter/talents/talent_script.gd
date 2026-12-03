@@ -14,14 +14,12 @@
 ## PATH.
 extends RefCounted
 
+const _EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+
 ## The talent's data. Set by [TalentCatalog].
 var talent: TalentData
 ## Who carries it. Hooks that only concern the bearer compare against this.
-var owner: EncounterIndividual
-## How many copies the bearer's side carries — above 1 only when the duo shares a species
-## and the talent is meant to stack. Team-wide talents use it; per-character ones ignore
-## it.
-var stacks := 1
+var owner: _EncounterIndividual
 
 # --- Logging ---
 

@@ -2,7 +2,10 @@
 ## MECHANIC: until the user's next turn, any individual that targets it loses X ETH, and damage
 ## aimed at it is redirected to a random other individual. "Targets it" is an action that names
 ## the user among its targets; an ability that simply hits everyone does not.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EthLossEffect := preload("res://scripts/encounter/effects/eth_loss_effect.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

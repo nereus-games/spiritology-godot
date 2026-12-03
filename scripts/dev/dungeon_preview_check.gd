@@ -5,7 +5,9 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/dungeon_preview_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
+
+const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
 
 const Parser := preload("res://scripts/dungeon/dungeon_map_parser.gd")
 const Plan := preload("res://scripts/dungeon/dungeon_plan.gd")
@@ -118,17 +120,12 @@ const C_AMBER := Color8(255, 150, 0)
 ## quietly, and the checks after the error would never be counted as failures.
 const CHECKS := 61
 
-var _fails: Array[String] = []
 var _ran := 0
 
 
 func _check(cond: bool, label: String) -> void:
 	_ran += 1
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
+	super(cond, label)
 
 
 func _ready() -> void:
@@ -143,12 +140,7 @@ func _ready() -> void:
 	if _ran != CHECKS:
 		_fails.append("%d checks ran, %d expected: a section stopped early" % [_ran, CHECKS])
 		print("  FAIL %s" % _fails[-1])
-	if _fails.is_empty():
-		print("All checks pass.")
-		get_tree().quit(0)
-	else:
-		print("%d check(s) failed." % _fails.size())
-		get_tree().quit(1)
+	_finish()
 
 
 func _plan_of(texts: Array, slug: StringName = &"sample") -> Plan:

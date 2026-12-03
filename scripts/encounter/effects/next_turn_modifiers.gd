@@ -1,15 +1,18 @@
 ## What an ability does to the NEXT action of an individual — the ability that costs nothing, the
 ## Talk that yields as much as an Examine, damage a tier higher, a Talk that yields less.
 ##
-## Kept out of [EncounterContext] on purpose: that class is already the largest in the project,
-## and these four are one family. The state itself lives on [EncounterIndividual] (see its
-## "Next-turn modifiers" block); the encounter reads it in [method EncounterManager._resolve_talk]
-## and [method EncounterManager._resolve_ability], and [method EncounterContext.deal_damage] reads
+## Kept out of [EncounterContext]: these are one family. The state itself lives on
+## [EncounterIndividual] (see its "Next-turn modifiers" block); the encounter reads it when it
+## resolves a Talk (`encounter_base_actions.gd`) and an ability
+## ([method EncounterManager._resolve_ability]), and [method EncounterContext.deal_damage] reads
 ## the tier steps. An ability calls these with its own context.
 ##
 ## Static functions, used as `const NextTurnModifiers := preload(...)` — no `class_name`, see
 ## CLAUDE.md.
 extends RefCounted
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 
 
 ## The target's next ability costs no ETH, if it uses one on its next turn.

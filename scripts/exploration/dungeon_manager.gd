@@ -15,7 +15,6 @@
 ## tile (x, y, z) spans from its FLOOR, at y * TILE_SIZE, up to one TILE_SIZE above it.
 ## [method tile_to_world] returns that floor: the point an actor stands on, and the origin
 ## mechanisms place their visuals against.
-class_name DungeonManager
 extends Node3D
 
 const DungeonRenderer := preload("res://scripts/exploration/dungeon_renderer.gd")
@@ -79,14 +78,6 @@ signal bridge_collision(rival: Node, tile: Vector3i)
 ## mechanism has no business knowing about the UI.
 signal message_posted(text: String)
 
-## Scaffolding: builds a rectangular room at boot so the exploration loop can be tested
-## without authored dungeons. Set demo_build=false for a real dungeon, whose grid comes from
-## somewhere else.
-@export var demo_build := false
-@export var demo_width := 9
-@export var demo_depth := 9
-@export var demo_interior_walls: Array[Vector3i] = []
-
 var turn_count := 0
 
 ## What level design lays down and the game does not change — floor, holes, pits, the walls
@@ -138,8 +129,6 @@ var _reveal_requests: Array[Dictionary] = []
 
 func _ready() -> void:
 	add_to_group("dungeon")
-	if demo_build:
-		_build_demo_room(demo_width, demo_depth, demo_interior_walls)
 
 
 # --------------------------------------------------------------------------
@@ -176,6 +165,14 @@ func is_walkable(tile: Vector3i) -> bool:
 ## walkable AND the edge between them is not blocked by a closed gateway.
 func can_step(from_tile: Vector3i, to_tile: Vector3i) -> bool:
 	return is_walkable(to_tile) and not is_edge_blocked(from_tile, to_tile)
+
+
+## The staircase on `tile`, recognised by exposing `stairs_destination`, or null.
+func stairs_at(tile: Vector3i) -> Node:
+	for m in mechanisms_at(tile):
+		if m.has_method("stairs_destination"):
+			return m
+	return null
 
 
 ## Whether a mechanism on the tile forbids passage. Independent of occupancy.
@@ -346,9 +343,9 @@ func _reveal_nearest_traps(count: int, from_tile: Vector3i) -> Array:
 				candidates.append({"m": m, "tile": tile, "dist": d.x * d.x + d.y * d.y + d.z * d.z})
 	candidates.sort_custom(_closer)
 	var out: Array = []
-	for c in candidates.slice(0, maxi(count, 0)):
-		c.m.reveal()
-		out.append(c.m)
+	for candidate in candidates.slice(0, maxi(count, 0)):
+		candidate.m.reveal()
+		out.append(candidate.m)
 	return out
 
 
@@ -630,19 +627,3 @@ func teleport_actor_to(who: Node, dest: Vector3i) -> Vector3i:
 func render_grid() -> void:
 	# The layout remembers the walls for the mini-map, which redraws them every frame.
 	DungeonRenderer.render_grid(self, layout.remember_walls())
-
-
-## Builds a demo room: a rectangular floor at level 0 with a few interior walls, and renders
-## it. Scaffolding — real dungeons will be authored 3D scenes.
-func _build_demo_room(width: int, depth: int, interior_walls: Array = []) -> void:
-	var blocked := {}
-	for w in interior_walls:
-		blocked[w] = true
-	var tiles: Array = []
-	for x in range(width):
-		for z in range(depth):
-			var c := Vector3i(x, 0, z)
-			if not blocked.has(c):
-				tiles.append(c)
-	layout.set_floor_tiles(tiles)
-	DungeonRenderer.build_demo_visuals(self, width, depth, blocked)

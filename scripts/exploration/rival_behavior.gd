@@ -8,8 +8,9 @@
 ## in sight, remembers its last known position for a few turns, and otherwise wanders. Moving
 ## onto the player's tile (or the other way round) starts an encounter. Turns arrive through
 ## [method take_turn], called by the [DungeonManager].
-class_name RivalBehavior
 extends Node3D
+
+const _DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
 
 const AfflictionState := preload("res://scripts/exploration/mechanisms/affliction_state.gd")
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
@@ -66,7 +67,7 @@ var members: Array = []
 @export var level_pursuit_turns := 8
 
 var tile: Vector3i
-var _dungeon: DungeonManager
+var _dungeon: _DungeonManager
 var _busy := false
 
 ## The DEN of the group's WEAKEST member, never displayed — the figure every decision about
@@ -111,7 +112,7 @@ func _ready() -> void:
 	# footedness, rolled once and for all inside the design doc's range.
 	if bridge_fall_chance <= 0.0:
 		bridge_fall_chance = randf_range(0.01, 0.02)
-	_dungeon = get_tree().get_first_node_in_group("dungeon") as DungeonManager
+	_dungeon = get_tree().get_first_node_in_group("dungeon") as _DungeonManager
 	if _dungeon == null:
 		push_error("[RivalBehavior] no DungeonManager in the 'dungeon' group.")
 		return
@@ -201,7 +202,7 @@ func take_turn(player_tile: Vector3i) -> void:
 	# Stairs ahead, approached along their axis: the rival takes them like the player does
 	# (carried two tiles further, plus a floor change). From the wrong side they block like a
 	# wall.
-	var stairs := _stairs_at(next)
+	var stairs := _dungeon.stairs_at(next)
 	if stairs != null:
 		if delta == stairs.face_dir:
 			await _use_level_link(stairs)
@@ -429,7 +430,7 @@ func _pursue_level() -> bool:
 func _open_drop_edge(toward: Vector3i) -> Vector3i:
 	var best := tile
 	var best_score := 1 << 30
-	for d in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]:
+	for d in _dungeon.layout.NEIGHBOURS:
 		var n: Vector3i = tile + d
 		if _dungeon.is_edge_blocked(tile, n) or _dungeon.is_floor(n):
 			continue
@@ -459,7 +460,7 @@ func _open_drop_edge(toward: Vector3i) -> Vector3i:
 ## A group jumps together and every member takes the whole fall, so all of this is weighed on
 ## its WEAKEST member ([member den]): a group does not leave one of its own behind.
 func fall_pursuit_chance(levels: int) -> float:
-	var damage := DungeonManager.fall_damage(levels)
+	var damage := _DungeonManager.fall_damage(levels)
 	if damage <= 0:
 		return pursue_fall_chance
 	if damage >= den:
@@ -491,13 +492,6 @@ func _nearest_level_link(direction: int) -> Node:
 			best_dist = dist
 			best = m
 	return best
-
-
-func _stairs_at(c: Vector3i) -> Node:
-	for m in _dungeon.mechanisms_at(c):
-		if m.has_method("stairs_destination"):
-			return m
-	return null
 
 
 ## Takes the `link` from the current tile — a staircase to climb, and so on. Returns false when
@@ -555,7 +549,7 @@ func drop_to(target: Vector3i, levels: int, into_water := false) -> bool:
 	if dest != target:
 		tween.tween_callback(func() -> void: global_position = _dungeon.tile_to_world(dest))
 	tween.finished.connect(func() -> void: _busy = false)
-	if not apply_map_damage(DungeonManager.fall_damage(levels)):
+	if not apply_map_damage(_DungeonManager.fall_damage(levels)):
 		return false
 	_dungeon.notify_entered(dest, self)
 	return true

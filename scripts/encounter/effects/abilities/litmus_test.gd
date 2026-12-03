@@ -1,7 +1,9 @@
 ## Litmus Test — granop · [limit actions, recover ETH]
 ## MECHANIC: the last 2 abilities the target used become unusable to it for the rest of the
 ## encounter; the user and the target each gain X ETH if their origins differ.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

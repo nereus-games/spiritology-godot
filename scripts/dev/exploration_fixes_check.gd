@@ -3,21 +3,13 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/exploration_fixes_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
+
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const ExplorationAction := preload("res://scripts/exploration/exploration_action.gd")
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -34,12 +26,7 @@ func _run_all() -> void:
 	await _check_input_locks()
 	await _check_mouse_after_the_encyclopaedia()
 	await _check_blocked_step_keeps_disarray()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 # --------------------------------------------------------------------------
@@ -91,10 +78,10 @@ func _check_bridge_never_strands() -> void:
 	var bridge = _bridge_at(ctx.dm, from)
 	bridge.engage(Vector3i(1, 0, 0), false)
 	bridge._engaged = false  # as when its test completes, which is when the driver advances
-	scene._active_bridge = bridge
-	scene._bridge_from = from
-	scene._bridge_dir = Vector3i(1, 0, 0)
-	await scene._advance_bridge_tile(player)
+	scene.bridge.active = bridge
+	scene.bridge.from_tile = from
+	scene.bridge.direction = Vector3i(1, 0, 0)
+	await scene.bridge.advance_tile(player)
 	_check(
 		ctx.dm.is_floor(player.tile),
 		"the player stands on floor (%s), not in the air above the ravine" % player.tile
@@ -114,10 +101,10 @@ func _check_bridge_tile_is_a_move() -> void:
 	player.unpursued_moves = 3
 	var bridge = _bridge_at(ctx.dm, from)
 	bridge.engage(Vector3i(0, 0, 1), false)
-	scene._active_bridge = bridge
-	scene._bridge_from = from
-	scene._bridge_dir = Vector3i(0, 0, 1)
-	await scene._advance_bridge_tile(player)
+	scene.bridge.active = bridge
+	scene.bridge.from_tile = from
+	scene.bridge.direction = Vector3i(0, 0, 1)
+	await scene.bridge.advance_tile(player)
 	_check(
 		player.invisible_moves == 2 and player.unpursued_moves == 2,
 		(
@@ -125,7 +112,7 @@ func _check_bridge_tile_is_a_move() -> void:
 			% [player.invisible_moves, player.unpursued_moves]
 		)
 	)
-	scene._finish_bridge(player)
+	scene.bridge.finish(player)
 	await _teardown(ctx)
 
 

@@ -17,7 +17,6 @@ script = ExtResource("1")
 
 [node name="DungeonManager" type="Node3D" parent="."]
 script = ExtResource("2")
-demo_build = false
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_1")

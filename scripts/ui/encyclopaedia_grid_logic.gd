@@ -28,9 +28,8 @@ const COMPLETE := 100
 ## The icon for a page at `ifp` points. 99 IFP stays grayscale: colour needs the assembly, which
 ## reads 100.
 ##
-## SEAM: today [method GameSession.add_ifp] caps at 100 with no assembly behind it, so 100 here
-## only means "the number says so". Once the fragment model lands, the page being assembled is
-## the condition, and this is the one function to change.
+## IFP alone stop at 99: a page reaches 100 only once its fragments are correctly assembled (see
+## `encyclopaedia_model.gd`), so colour means exactly that.
 static func icon_state(ifp: int) -> IconState:
 	if ifp >= COMPLETE:
 		return IconState.COLOUR

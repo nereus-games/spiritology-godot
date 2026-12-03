@@ -12,9 +12,12 @@
 ##   log: docked (default, the debug view) or open (the player's view, the LOG panel open).
 ## No --headless: a rendering context is needed, so a window opens briefly.
 ##
-## This is the ONLY visual check on `encounter_ui.gd`, which no headless check covers: the
-## encounter loop is tested without its screen.
+## Headless checks drive the screen (`encounter_menus_check`, `encounter_ui_feedback_check`) but
+## cannot judge how it looks: that is what this one is for.
 extends Node
+
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
 
 const ENCOUNTER := preload("res://scenes/encounter/encounter.tscn")
 
@@ -68,14 +71,14 @@ func _show_view(ui: Node, view: String) -> void:
 	var who: EncounterIndividual = manager.players[0]
 	for id in OBJECTS:
 		GameSession.add_object(id)
-	ui._show_actions(who, manager)
+	ui._actions.show_actions(who, manager)
 	match view:
 		"abilities":
-			ui._show_abilities(who, manager)
+			ui._actions.show_abilities(who, manager)
 		"objects":
-			ui._show_objects(who, manager)
+			ui._actions.show_objects(who, manager)
 		"targets":
-			ui._show_targets(
+			ui._actions.show_targets(
 				tr("UI_ENCOUNTER_ACTION_EXAMINE"),
 				manager.living_opponents(who),
 				func(_t): return null,

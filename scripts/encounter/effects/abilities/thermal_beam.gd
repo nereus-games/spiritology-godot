@@ -1,7 +1,9 @@
 ## Thermal Beam — razél · Heat · normal · normal (10) · [damage]
 ## MECHANIC: 3 rival targets take damage, repeats allowed, reduced when the user is low: small
 ## between 50 and 75% DEN, mini below 50%.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

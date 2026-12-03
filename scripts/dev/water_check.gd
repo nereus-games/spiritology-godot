@@ -8,7 +8,9 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/water_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
+
+const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
@@ -25,16 +27,6 @@ const OVER_POND := Vector3i(4, 2, 6)  # the platform's north edge, above the pon
 const OVER_FLOOR := Vector3i(7, 2, 6)  # ...and its east end, above plain floor
 const PLANK := Vector3i(4, 0, 14)
 const PENINSULA := Vector3i(1, 0, 8)  # made a floor tile with water on three sides, below
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -53,12 +45,7 @@ func _run_all() -> void:
 	await _check_emerge_occupied()
 	await _check_emerge_mechanism()
 	await _check_rivals()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 # --------------------------------------------------------------------------
@@ -305,9 +292,9 @@ func _check_bridge() -> void:
 	var player = ctx.player
 	var scene = ctx.scene
 	player.teleport_to(PLANK)
-	scene._bridge_from = PLANK
+	scene.bridge.from_tile = PLANK
 	var turns: int = dm.turn_count
-	await scene._fall_off_bridge(player)
+	await scene.bridge.fall_off(player)
 	_check(
 		player.tile == EMERGE,
 		"off the plank into the channel: back up on the emerge tile (%s)" % player.tile
@@ -331,8 +318,8 @@ func _check_bridge() -> void:
 	)
 	dm.layout.remove_floor(PLANK)  # nothing but the water below
 	player.teleport_to(high)
-	scene._bridge_from = high
-	await scene._fall_off_bridge(player)
+	scene.bridge.from_tile = high
+	await scene.bridge.fall_off(player)
 	_check(player.tile == EMERGE, "off a plank over the water from two storeys up: the emerge tile")
 	_check(_den() == _after_fall(2), "...with the 10 DEN of a 2-storey fall (%s)" % [_den()])
 	await _teardown(ctx)
@@ -347,9 +334,9 @@ func _cross(ctx: Dictionary, dir: Vector3i) -> void:
 			bridge = m
 	ctx.player.teleport_to(PLANK)
 	bridge.engage(dir, false)
-	scene._begin_bridge_tile(bridge, ctx.player)
+	scene.bridge._begin_tile(bridge, ctx.player)
 	bridge._engaged = false  # as `advance` leaves it, or the live scene drives it again
-	await scene._advance_bridge_tile(ctx.player)
+	await scene.bridge.advance_tile(ctx.player)
 	for i in 120:
 		if ctx.player.is_at_rest():
 			break

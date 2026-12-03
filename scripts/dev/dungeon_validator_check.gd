@@ -4,21 +4,11 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/dungeon_validator_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const Parser := preload("res://scripts/dungeon/dungeon_map_parser.gd")
 const Validator := preload("res://scripts/dungeon/dungeon_validator.gd")
 const Plan := preload("res://scripts/dungeon/dungeon_plan.gd")
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -36,12 +26,7 @@ func _ready() -> void:
 	_check_exits()
 	_check_waivers_and_rules()
 	_check_committed_dungeons()
-	if _fails.is_empty():
-		print("All checks pass.")
-		get_tree().quit(0)
-	else:
-		print("%d check(s) failed." % _fails.size())
-		get_tree().quit(1)
+	_finish()
 
 
 # --------------------------------------------------------------------------

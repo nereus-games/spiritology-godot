@@ -2,7 +2,9 @@
 ## MECHANIC: the user picks its own and the target's position next turn, one first and the other
 ## last. The automatic policy is user first, target last; the target can only use Meditate next
 ## turn.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

@@ -9,8 +9,10 @@
 ## Until it is written, the default below stands in: run the generic effects derived from
 ## the ability's tags. That is a scaffold, not the mechanic, and a script still carrying
 ## `# @unimplemented` on its first line is one of those.
-class_name AbilityScript
 extends RefCounted
+
+const _EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
+const _EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 ## Whether the ability takes its own user out of the encounter — Ghosting, Opening up Closing.
@@ -37,34 +39,34 @@ func picks_object() -> bool:
 ## returns.
 ##
 ## A reaction cannot set off further reactions through the damage it deals.
-func react(_ctx: EncounterContext, _event) -> void:
+func react(_ctx: _EncounterContext, _event) -> void:
 	pass
 
 
 ## Override for an ability the doc makes usable only under a condition ("usable only if…").
 ## `ctx` is the one the ability would run in, so the condition may ask the encounter history. The
 ## menu greys the ability out, and [AutoAgent] leaves it alone, while this is false.
-func is_usable(_ctx: EncounterContext) -> bool:
+func is_usable(_ctx: _EncounterContext) -> bool:
 	return true
 
 
 ## Override for an ability that RECURS: one whose [method execute] calls
-## [method EncounterContext.recur_each_turn] on its target. This runs at the start of each of the
-## bearer's turns, for as long as the effect lasts. `ctx` is the ability's own context, its user
-## being whoever applied it and its only target the bearer. Like a reaction, it cannot set off
-## reactions through the damage it deals.
-func recur(_ctx: EncounterContext) -> void:
+## `OneOffs.recur_each_turn` (`one_off_rules.gd`) on its target. This runs at the start of each
+## of the bearer's turns, for as long as the effect lasts. `ctx` is the ability's own context, its
+## user being whoever applied it and its only target the bearer. Like a reaction, it cannot set
+## off reactions through the damage it deals.
+func recur(_ctx: _EncounterContext) -> void:
 	pass
 
 
 ## Override for a recurring ability that the bearer can shake off by Meditating: undo whatever
 ## else the ability left on it (through `ctx`, as in [method recur]) and return true. Returning
 ## false, as the default does, leaves the effect running.
-func on_meditated(_ctx: EncounterContext) -> bool:
+func on_meditated(_ctx: _EncounterContext) -> bool:
 	return false
 
 
 ## Override with the ability's real mechanic.
-func execute(ctx: EncounterContext) -> void:
-	for effect in EffectCatalog.tag_effects(ctx.ability.tags):
+func execute(ctx: _EncounterContext) -> void:
+	for effect in _EffectCatalog.tag_effects(ctx.ability.tags):
 		effect.execute(ctx)

@@ -16,8 +16,9 @@
 ## The Examine clause is built on the info bonus (`examine_yield.gd`): the user's next Examine
 ## yields that many points of bonus more, `EXAMINE_BONUS_PER_STEP` per step. Two turns of its own,
 ## like the Meditate boost: gone the turn after if it never Examined.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
 
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 const NextTurnModifiers := preload("res://scripts/encounter/effects/next_turn_modifiers.gd")
 const ExamineYield := preload("res://scripts/encounter/effects/examine_yield.gd")
 

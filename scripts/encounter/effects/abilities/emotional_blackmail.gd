@@ -3,7 +3,9 @@
 ## refuses, it takes damage and no rival can see the user's or its teammates' weakness any more,
 ## which is also changed at random. Of the accept/refuse branch, only the refusal is
 ## implemented.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

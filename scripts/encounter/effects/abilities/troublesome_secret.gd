@@ -1,7 +1,9 @@
 ## Troublesome Secret — basipik · mini (5) · [ETH loss, limit actions]
 ## MECHANIC: the targeted rival loses X ETH and can no longer use Examine or any Object for the
 ## rest of the encounter, or until it Meditates.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

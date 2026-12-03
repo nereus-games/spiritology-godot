@@ -1,7 +1,9 @@
 ## Role Model — fopin · Fluid · [force Talk]
 ## MECHANIC: rivals whose weakness is Fluid are forced to Talk, in turn order; if none has that
 ## weakness, one rival is picked at random.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

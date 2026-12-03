@@ -4,9 +4,11 @@
 ## fires and the UI opens its menu; the loop stays suspended until the UI calls
 ## [method submit] with a choice. What may be offered is read from the manager —
 ## [method EncounterManager.usable_abilities], [method EncounterManager.candidate_targets].
-class_name UiAgent
-extends EncounterAgent
+extends "res://scripts/encounter/agents/encounter_agent.gd"
 
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
 ## The loop is waiting on a choice for `individual`.
 signal choice_requested(individual: EncounterIndividual, manager: EncounterManager)
 

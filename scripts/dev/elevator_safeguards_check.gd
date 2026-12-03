@@ -5,7 +5,9 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/elevator_safeguards_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
+
+const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
@@ -23,17 +25,8 @@ const HALL_GATE_WEST := Vector3i(3, 0, 3)
 const HALL_GATE_EAST := Vector3i(4, 0, 3)
 const HALL_ARRIVAL := Vector3i(14, 0, 0)
 
-var _fails: Array[String] = []
 ## Encounters the dungeon asked for, as [rival, initiated_by_rival].
 var _encounters: Array = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -59,12 +52,7 @@ func _run_all() -> void:
 	await _check_push_onto_trap()
 	await _check_push_over_ledge()
 	await _check_push_chain()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 # --------------------------------------------------------------------------

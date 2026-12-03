@@ -83,7 +83,11 @@ carrying `# @unimplemented` on their first line are in that state.
 
 Effects never touch combat state directly. Everything goes through **`EncounterContext`**,
 which is where the damage modifiers, the mitigation and immunity rules, the redirection and
-the logging live — written once there rather than 111 times over.
+the logging live — written once there rather than 111 times over. It is one class in three
+files, each extending the one before: `encounter_context_base.gd` (what an effect is given,
+and the questions it may ask — sides, damage tiers, weaknesses), `encounter_context_status.gd`
+(weaknesses, immunities and locks it may set), then `encounter_context.gd` (damage, reactions,
+everything else).
 
 Talents are the other half, and they work differently: an ability runs at one point, a
 talent REACTS to events scattered through the loop. Hence `TalentScript`'s set of hooks —
@@ -136,9 +140,11 @@ More pieces let the other abilities say what the doc says:
   the same whether an agent could come or not. While it is there, a player character's Examine
   yields less and Steal can fail.
 
-`EncounterContext` sits at `gdlintrc`'s ceiling on public methods, so these are static helpers
-in `effects/` (`action_weights.gd`, `next_turn_modifiers.gd`, `one_off_rules.gd`) rather than
-methods of the context; the next addition of that kind should follow them.
+Some rules are static helpers in `effects/` (`action_weights.gd`, `next_turn_modifiers.gd`,
+`one_off_rules.gd`) rather than methods of the context, from when the context had no room left
+for them. Meditate, Talk and Examine are resolved in `encounter_base_actions.gd`, beside
+`encounter_objects.gd` and `encounter_afflictions.gd`: static functions on the manager handed
+in, which keep the manager itself to the loop.
 
 ## Exploration: a logical grid, and mechanisms that register themselves
 

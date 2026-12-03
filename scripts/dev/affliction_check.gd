@@ -5,7 +5,11 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/affliction_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
+
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
 
 const ENCOUNTER := preload("res://scenes/encounter/encounter.tscn")
 const AfflictionState := preload("res://scripts/exploration/mechanisms/affliction_state.gd")
@@ -13,12 +17,10 @@ const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
 const SEED := 20261029
 
-var _fails: Array[String] = []
-
 
 ## Plays queued actions, then passes.
 class Scripted:
-	extends EncounterAgent
+	extends "res://scripts/encounter/agents/encounter_agent.gd"
 	var queued: Array = []
 
 	func decide(individual: EncounterIndividual, _manager: EncounterManager) -> EncounterAction:
@@ -32,14 +34,6 @@ class FakePlayer:
 	var affliction
 
 
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
-
-
 func _ready() -> void:
 	_run_all()
 
@@ -49,12 +43,7 @@ func _run_all() -> void:
 	await _check_poison()
 	await _check_disarray()
 	await _check_hand_over()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 ## Two players against one rival, everyone passing, so that only the afflictions act.

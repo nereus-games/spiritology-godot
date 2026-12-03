@@ -2,8 +2,10 @@
 ## MECHANIC: every turn, the other individuals have a high chance of taking this ability's
 ## energy as their weakness, and the rivals' ETH/DEN readouts go invisible (a UI effect). Both
 ## last until the end of the encounter, or until the user Meditates.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
 
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 const WEAKNESS_CHANCE := 0.7
 
 

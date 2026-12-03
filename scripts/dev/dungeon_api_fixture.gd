@@ -2,6 +2,8 @@
 ## the dungeon asks of one.
 extends RefCounted
 
+const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
+
 
 ## An actor standing on `tile`, as far as the dungeon can tell: a [code]tile[/code] and a
 ## [code]teleport_to[/code]. Parented to `host` so that it is freed with the check.

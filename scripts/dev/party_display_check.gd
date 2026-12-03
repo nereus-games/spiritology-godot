@@ -5,21 +5,11 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/party_display_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const ENCOUNTER_SCENE := "res://scenes/encounter/encounter.tscn"
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -31,12 +21,7 @@ func _run_all() -> void:
 	await _check_hud_names()
 	await _check_descriptions()
 	await _check_leave_encounter()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 func _species_name(id: StringName) -> String:
@@ -81,15 +66,21 @@ func _check_descriptions() -> void:
 	if with_text == null:
 		with_text = GameData.ability(&"one_s_ethos")
 	_check(
-		ui._ability_description(without) == "",
-		"no text in the .po: no description, not the key (%s)" % ui._ability_description(without)
+		ui._actions.ability_description(without) == "",
+		(
+			"no text in the .po: no description, not the key (%s)"
+			% ui._actions.ability_description(without)
+		)
 	)
 	_check(
-		with_text != null and ui._ability_description(with_text) == tr(with_text.desc_key()),
+		(
+			with_text != null
+			and ui._actions.ability_description(with_text) == tr(with_text.desc_key())
+		),
 		"a description that exists is shown"
 	)
 	_check(
-		with_text != null and ui._ability_description(with_text) != with_text.desc_key(),
+		with_text != null and ui._actions.ability_description(with_text) != with_text.desc_key(),
 		"and it is a sentence, not its key"
 	)
 	ui.queue_free()

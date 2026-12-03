@@ -5,6 +5,11 @@
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
 
+const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+
 
 ## Disarray: every action counts as a move of the afflicted ("each player action count as a
 ## movement and has 35% or 100% chance of being a different one than chosen" - the design doc),
@@ -52,7 +57,7 @@ static func disarrayed(
 						EncounterAction.Kind.EXAMINE, [foes[m.rng.randi() % foes.size()]]
 					)
 				)
-	if action.kind != EncounterAction.Kind.MEDITATE and not meditate_forbidden(individual):
+	if action.kind != EncounterAction.Kind.MEDITATE and not meditate_forbidden(m, individual):
 		options.append(EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual]))
 	if options.is_empty():
 		return action
@@ -64,14 +69,9 @@ static func disarrayed(
 
 ## Whether PSY forbids `individual` to Meditate right now: a player character, poisoned, above
 ## the fourth rung. The menu refuses it; disarray must not hand it one either.
-static func meditate_forbidden(individual: EncounterIndividual) -> bool:
+static func meditate_forbidden(m: EncounterManager, individual: EncounterIndividual) -> bool:
 	var aff = individual.affliction
-	return (
-		individual.is_player
-		and aff != null
-		and aff.has_poison()
-		and GameSession.psy_forbids_while_poisoned(true)
-	)
+	return individual.is_player and aff != null and aff.has_poison() and m.psy_above(4)
 
 
 ## Elapses poison once a round (every [member BalanceData.affliction_poison_round_interval]th),
@@ -85,8 +85,8 @@ static func tick(m) -> bool:
 	var everyone: Array = m.all_players + m.all_rivals
 	var seen: Array = []
 	var hurt := false
-	for f in everyone:
-		var aff = f.affliction
+	for participant in everyone:
+		var aff = participant.affliction
 		if aff == null or seen.has(aff):
 			continue
 		seen.append(aff)

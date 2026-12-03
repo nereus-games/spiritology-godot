@@ -4,21 +4,15 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/window_fixes_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
+
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
 
 const ENCOUNTER_SCENE := "res://scenes/encounter/encounter.tscn"
 const TimelineEntry := preload("res://scripts/ui/encounter_timeline_entry.gd")
 const Minimap := preload("res://scripts/ui/exploration_minimap.gd")
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -31,12 +25,7 @@ func _run_all() -> void:
 	await _check_gains_order()
 	_check_minimap()
 	await _check_encyclopaedia_anywhere()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 func _check_namesakes() -> void:

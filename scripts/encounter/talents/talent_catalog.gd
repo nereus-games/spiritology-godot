@@ -7,13 +7,15 @@
 ## `made is TalentScript` can be checked at all.
 extends RefCounted
 
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+
 const TalentScript := preload("res://scripts/encounter/talents/talent_script.gd")
 const IMPL_DIR := "res://scripts/encounter/talents/impl/"
 
 
 ## Builds a talent's script with its fields set. A null `talent` — an individual carrying
 ## none — yields a harmless no-op.
-static func script_for(talent: TalentData, owner: EncounterIndividual, stacks: int) -> RefCounted:
+static func script_for(talent: TalentData, owner: EncounterIndividual) -> RefCounted:
 	var inst: RefCounted = TalentScript.new()
 	if talent != null:
 		var path := IMPL_DIR + String(talent.id) + ".gd"
@@ -26,5 +28,4 @@ static func script_for(talent: TalentData, owner: EncounterIndividual, stacks: i
 				push_warning("[TalentCatalog] %s does not extend TalentScript." % path)
 	inst.talent = talent
 	inst.owner = owner
-	inst.stacks = maxi(stacks, 1)
 	return inst

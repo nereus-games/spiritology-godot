@@ -7,31 +7,26 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/encounter_fixes_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
+
+const AutoAgent := preload("res://scripts/encounter/agents/auto_agent.gd")
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
 
 const ABILITY_DIR := "res://data/abilities/"
 const AfflictionState := preload("res://scripts/exploration/mechanisms/affliction_state.gd")
 
-var _fails: Array[String] = []
-
 
 ## Plays queued actions, then passes.
 class Player:
-	extends EncounterAgent
+	extends "res://scripts/encounter/agents/encounter_agent.gd"
 	var queued: Array = []
 
 	func decide(individual: EncounterIndividual, _manager: EncounterManager) -> EncounterAction:
 		if not queued.is_empty():
 			return queued.pop_front()
 		return EncounterAction.of_kind(EncounterAction.Kind.PASS, [individual])
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -48,12 +43,7 @@ func _run_all() -> void:
 	await _check_ai_respects_the_menu()
 	await _check_disarray_respects_psy()
 	await _check_locked_den()
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 # --------------------------------------------------------------------------
@@ -288,9 +278,8 @@ func _check_ai_respects_the_menu() -> void:
 func _check_disarray_respects_psy() -> void:
 	print("[disarray forces no Meditate that PSY forbids]")
 	const ROUNDS := 20
-	var saved_psy := GameSession.psy_score
-	GameSession.psy_score = 60
 	var m := _encounter()
+	m.psy_score = 60
 	var p0: EncounterIndividual = m.players[0]
 	var aff := AfflictionState.new(1)
 	aff.add_poison(ROUNDS, 1)
@@ -310,7 +299,6 @@ func _check_disarray_respects_psy() -> void:
 		not kinds.has(EncounterAction.Kind.MEDITATE),
 		"none of them was turned into Meditate (%s)" % [kinds]
 	)
-	GameSession.psy_score = saved_psy
 	m.free()
 
 

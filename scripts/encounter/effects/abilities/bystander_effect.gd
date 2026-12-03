@@ -6,8 +6,9 @@
 ## "Far more" is `EXAMINE_BONUS_POINTS` of info bonus on their Examines (`examine_yield.gd`) and
 ## the same factor on the IFP their Talks yield, both until the user's next turn. The "others" are
 ## everyone but the user, rivals included; a rival earns no IFP, so only the user's teammate gains.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
 
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 const ExamineYield := preload("res://scripts/encounter/effects/examine_yield.gd")
 const NextTurnModifiers := preload("res://scripts/encounter/effects/next_turn_modifiers.gd")
 

@@ -14,9 +14,12 @@
 ## Targeting goes through the manager's shared rule
 ## ([method EncounterManager.candidate_targets]), the same one the player's menu uses, so the two
 ## cannot drift apart.
-class_name AutoAgent
-extends EncounterAgent
+extends "res://scripts/encounter/agents/encounter_agent.gd"
 
+const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
 const RivalTactics := preload("res://scripts/encounter/agents/rival_tactics.gd")
 
 
@@ -28,10 +31,8 @@ func decide(individual: EncounterIndividual, manager: EncounterManager) -> Encou
 		return _rival_decision(individual, manager)
 	var ability := _choose_ability(individual, manager)
 	if ability == null:
-		# Nothing playable left — all spent, or all too expensive. Meditate costs nothing,
-		# needs no target, and the doc grants it to rivals too: better to rebuild ETH than
-		# to waste the turn. Talk and Use/Give Object are open to them as well, but the AI
-		# plays them only when an ability made them likelier (see [method _weighted_action]).
+		# Nothing playable left — all spent, or all too expensive. Meditate costs nothing and
+		# needs no target: better to rebuild ETH than to waste the turn.
 		return EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual])
 	var targets := manager.candidate_targets(individual, ability)
 	return EncounterAction.use_ability(ability, [targets[0]] if not targets.is_empty() else [])

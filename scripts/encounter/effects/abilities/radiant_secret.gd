@@ -2,8 +2,10 @@
 ## MECHANIC: the user's and its allies' weakness becomes Heat until their next turn; on later
 ## turns the targeted rival talks more readily: until the user's next turn, each targeted rival
 ## is likelier to Talk by the balance step (the doc gives no figure).
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
 
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 const ActionWeights := preload("res://scripts/encounter/effects/action_weights.gd")
 
 

@@ -6,7 +6,7 @@
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/rival_spawn_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
-extends Node
+extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
@@ -20,16 +20,6 @@ const SEED := 20260917
 ## of them: a real regression fails, chance does not.
 const ROLLS := 1000
 const SPLIT_TOLERANCE := 0.06
-
-var _fails: Array[String] = []
-
-
-func _check(cond: bool, label: String) -> void:
-	if cond:
-		print("  OK   %s" % label)
-	else:
-		print("  FAIL %s" % label)
-		_fails.append(label)
 
 
 func _ready() -> void:
@@ -56,12 +46,7 @@ func _run_all() -> void:
 	await _check_dieverting(ctx)
 	scene.queue_free()
 	await get_tree().process_frame
-	print("")
-	if _fails.is_empty():
-		print("ALL OK")
-	else:
-		print("FAILURES: %s" % [_fails])
-	get_tree().quit(0 if _fails.is_empty() else 1)
+	_finish()
 
 
 ## A group's members as comparable text: "ravbak 40/30, ravbak 40/30".

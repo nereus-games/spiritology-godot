@@ -1,7 +1,9 @@
 ## Reappraisal — hibulus · Arcane · [change weakness, recover ETH]
 ## MECHANIC: unusable on turn 1. The user's weakness is hidden from the rivals until its next
 ## turn; it picks a new weakness out of 2, hidden and stable; and it gains X ETH.
-extends AbilityScript
+extends "res://scripts/encounter/effects/ability_script.gd"
+
+const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
 func execute(ctx: EncounterContext) -> void:

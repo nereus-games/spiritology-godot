@@ -33,6 +33,8 @@
 ## through [method DungeonManager.actions_for].
 extends "res://scripts/exploration/mechanisms/dungeon_mechanism.gd"
 
+const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
+
 const ExplorationAction := preload("res://scripts/exploration/exploration_action.gd")
 
 enum Kind { AUTOMATED, LOCKED, MEDITATION, TELEPORT }

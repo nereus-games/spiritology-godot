@@ -7,6 +7,8 @@
 ## the encounter, and the teammate carries on; see [method EncounterManager._resolve_flee].
 extends "res://scripts/encounter/talents/talent_script.gd"
 
+const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
+
 
 func modify_menu(_manager, kinds: Array) -> void:
 	kinds.erase(EncounterAction.Kind.TALK)

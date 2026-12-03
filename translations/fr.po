@@ -105,7 +105,7 @@ msgstr "Il semble qu'aucun autre groupe ne rôde par ici."
 
 # "In the Dark": a rival heard but not seen. %s = one of the compass words below.
 msgid "UI_DARK_HEARD"
-msgstr "Vous entendez quelque chose bouger au %s."
+msgstr "Tu entends quelque chose bouger au %s."
 
 msgid "UI_DARK_DIR_NORTH"
 msgstr "nord"
@@ -274,7 +274,7 @@ msgid "UI_ABILITY_SPENT"
 msgstr "Déjà utilisée pendant cette visite."
 
 msgid "UI_ABILITY_BUSY"
-msgstr "Terminez d'abord ce que vous faites."
+msgstr "Termine d'abord ce que tu fais."
 
 # --- Encyclopaedia notices on the exploration HUD --------------------------------------
 # %s = the species, %d = fragments formed, %d = the page's percentage.
@@ -333,7 +333,7 @@ msgstr "Le poison te trouble l'esprit : impossible de méditer ou d'utiliser des
 
 # PSY above 40 while poisoned: shown in place of the map, encyclopaedia and team views.
 msgid "UI_PSY_POISON_FORBIDS_VIEW"
-msgstr "Le poison trouble votre esprit : impossible d'y voir clair pour le moment."
+msgstr "Le poison te trouble l'esprit : impossible d'y voir clair pour le moment."
 # The Coal Vetch, in a dungeon.
 msgid "UI_ACTION_BRIBE_AGENT"
 msgstr "Corrompre l'agent"
@@ -351,7 +351,7 @@ msgstr "L'agent veut %d objet(s)."
 
 # %d = objects paid, %d = turns the other agents are delayed by.
 msgid "UI_VETCH_BRIBE_PAID"
-msgstr "Vous avez payé %d objet(s) : les autres agents sont retardés de %d tours."
+msgstr "Tu as payé %d objet(s) : les autres agents sont retardés de %d tours."
 
 # %d = the moves still affected.
 msgid "UI_STATUS_DISARRAY"
@@ -1569,7 +1569,7 @@ msgstr "Encyclopédie (progression d'exemple)"
 
 # Run Away's quick-time event. %s = the character who runs.
 msgid "UI_QTE_PROMPT"
-msgstr "%s tente de s'échapper : appuyez sur Accepter quand le repère est dans la zone verte !"
+msgstr "%s tente de s'échapper : appuie sur Valider quand le repère est dans la zone verte !"
 
 msgid "UI_QTE_PASSED"
 msgstr "Bien joué !"

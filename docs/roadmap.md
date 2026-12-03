@@ -100,11 +100,11 @@ unblock.
   assembly screen, which have their own feedback. (`encounter_manager.gd`, `encyclopaedia_model.gd`)
 - **The encyclopaedia's screens.** The grid and the read-only page view are built and read the
   fragment model (see [architecture.md](architecture.md), *The encyclopaedia screens*), reachable
-  only from the dev scenario picker. The assembly screen is built too (*The assembly screen*), reached from a page's
+  from anywhere (see *Decisions taken in code*). The assembly screen is built too (*The assembly screen*), reached from a page's
   Accept. What is left: sounds for it (a hook only), art for the fragments, its controls page
   in the doc (TBD there); real icons and the pages'
   remaining sections (personality, environment, routine, the illustration carousel); the order
-  of the pages, which is by identifier meanwhile; and a way in from the real menus, which do
+  of the pages, which is by identifier meanwhile; and its place in the real menus, which do
   not exist. The selector's starting species is remembered by `encyclopaedia_recent.gd`, not
   saved with the session.
 - **Forlorn rivals at spawn** are built: each member of a composed group (drawn, or from a
@@ -317,9 +317,12 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   by 20 turns, not the agents already walking. It is offered next to the corruptible agent while an
   arrival is pending. Where the doc is silent on the currency, the effect of arriving or the delay,
   these are placeholders to change.
-- **Reading an encounter.** Individuals of one variety are told apart by a letter (ravbak A,
-  ravbak B), and the target lists show a rival's DEN only where the turn order does (known to the
+- **Reading an encounter.** Individuals of one variety are told apart by a number (ravbak 1,
+  ravbak 2, player characters first), no turn-order number is written beside names, and the target lists show a rival's DEN only where the turn order does (known to the
   encyclopaedia, PSY not above 30).
+- **Opening the encyclopaedia.** From anywhere: the I key, an entry in the map's menu and a
+  button in the encounter's corner (`TransitionManager.open_encyclopaedia`). It opens over what
+  is on screen, which pauses beneath. Its look and place in the real menus are still to do.
 - **A linked elevator moves empty**, leaving whoever stands on it behind. The doc now describes
   linked elevators, but not who rides them (`elevator.gd`, `linked`).
 

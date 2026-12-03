@@ -24,6 +24,17 @@ static func terrain_name(terrain: StringName) -> String:
 	return t("UI_DEV_EDITOR_TERRAIN_" + String(terrain).to_upper())
 
 
+## The files a save wrote, as the status line lists them: the model marks a removed one with `-`.
+static func written_names(written: Array) -> String:
+	var names: Array[String] = []
+	for name in written:
+		if name.begins_with("-"):
+			names.append(t("UI_DEV_EDITOR_SAVED_REMOVED") % name.substr(1))
+		else:
+			names.append(name)
+	return ", ".join(names)
+
+
 ## Why the last operation of `model` was refused, from its error code.
 static func refusal(code: String) -> String:
 	if code.begins_with("BAD_PROP:"):

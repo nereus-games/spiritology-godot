@@ -167,7 +167,7 @@ func try_move(local_dir: Vector3) -> void:
 		if delta == stairs.face_dir:
 			var dest: Vector3i = stairs.stairs_destination(tile, delta)
 			if _dungeon.is_floor(dest):
-				await _climb_step(dest)
+				await climb_to(dest)
 		return  # wrong direction: blocked
 
 	if _dungeon.is_blocked_by_mechanism(target):
@@ -311,7 +311,7 @@ func _stairs_at(c: Vector3i) -> Node:
 
 ## Takes a staircase: a SMOOTH climb or descent to `dest`, another floor two tiles away, then
 ## the usual resolution — the tile's mechanisms, then the turn.
-func _climb_step(dest: Vector3i) -> void:
+func climb_to(dest: Vector3i) -> void:
 	if dest.y != tile.y:
 		_dungeon.notify_level_change(self, tile, dest)  # watching rivals can follow
 	tile = dest

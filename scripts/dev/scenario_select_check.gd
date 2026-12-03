@@ -42,6 +42,27 @@ func _check_real_dungeons() -> void:
 		ScenarioCatalog.real_dungeon_ids().has(&"norgzevod_frozen_lake"),
 		"a folder of maps is a real dungeon, with no DungeonConfig"
 	)
+	# Made in the wrong order on purpose: StringNames do not sort by their text.
+	var shown: Array = []
+	for id in ScenarioCatalog.real_dungeon_ids():
+		shown.append(String(id))
+	var sorted := shown.duplicate()
+	sorted.sort()
+	_check(shown == sorted, "dungeons are listed in alphabetical order")
+	var root := "user://slug_order_check/"
+	for slug in ["zz_order", "mm_order", "aa_order"]:
+		StringName(slug)
+	for slug in ["zz_order", "mm_order", "aa_order"]:
+		DirAccess.make_dir_recursive_absolute(root + slug)
+	var found: Array = []
+	for id in MapParser.slugs(root):
+		found.append(String(id))
+	_check(
+		found == ["aa_order", "mm_order", "zz_order"], "...and so are folders of maps %s" % [found]
+	)
+	for slug in found:
+		DirAccess.remove_absolute(root + slug)
+	DirAccess.remove_absolute(root)
 	# Several scenarios can run under one dungeon (the rival room serves two): count it once.
 	var owned := {}
 	for scenario in ScenarioCatalog.list():
@@ -131,6 +152,12 @@ func _check_tabs() -> void:
 			field.text = "a_fresh_one"
 			field.text_changed.emit(field.text)
 			_check(not dialog.get_ok_button().disabled, "...and accepts a good one")
+			var confirmed := [0]
+			for c in dialog.confirmed.get_connections():
+				dialog.confirmed.disconnect(c["callable"])
+			dialog.confirmed.connect(func() -> void: confirmed[0] += 1)
+			field.text_submitted.emit(field.text)
+			_check(confirmed[0] == 1, "...which Return confirms")
 			dialog.queue_free()
 	var verdicts := 0
 	for label in tabs.get_child(1).find_children("*", "Label", true, false):
@@ -139,7 +166,15 @@ func _check_tabs() -> void:
 	_check(
 		verdicts == MapParser.slugs().size(), "each dungeon with maps shows the validator's verdict"
 	)
+	tabs.current_tab = 1
 	screen.queue_free()
+	await get_tree().process_frame
+	var again := SCREEN.instantiate()
+	add_child(again)
+	await get_tree().process_frame
+	_check(_find_tabs(again).current_tab == 1, "coming back shows the tab last shown")
+	again.queue_free()
+	ScenarioCatalog.picker_tab = 0
 
 
 func _find_tabs(node: Node) -> TabContainer:

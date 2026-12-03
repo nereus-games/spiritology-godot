@@ -90,7 +90,8 @@ static func slugs(root: String = "res://data/dungeons/") -> Array[StringName]:
 		return out
 	for d in dir.get_directories():
 		out.append(StringName(d))
-	out.sort()
+	# By their text: StringNames compare by address, which changes from one launch to the next.
+	out.sort_custom(func(a, b): return String(a) < String(b))
 	return out
 
 

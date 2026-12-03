@@ -75,7 +75,7 @@ func _draw() -> void:
 	var grid := Vector2((maxx - minx + 1) * TILE_PX, (maxz - minz + 1) * TILE_PX)
 	var focus := grid * 0.5
 	if is_instance_valid(_player):
-		focus = _tile_px(_player.tile, Vector2.ZERO, maxx, maxz) + Vector2(TILE_PX, TILE_PX) * 0.5
+		focus = _tile_px(_player.tile, Vector2.ZERO, minx, minz) + Vector2(TILE_PX, TILE_PX) * 0.5
 	var origin := map_origin(grid, size, focus)
 
 	# The player's current storey: what is below is dimmed, what is above is not mapped at all —
@@ -85,7 +85,7 @@ func _draw() -> void:
 	for c in floors:
 		if c.y < level and _mapped(c):
 			draw_rect(
-				Rect2(_tile_px(c, origin, maxx, maxz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
+				Rect2(_tile_px(c, origin, minx, minz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
 				FLOOR_BELOW_COLOR
 			)
 	# Water over the lower storeys' floors and under the current one's, so a plank laid over it
@@ -94,13 +94,13 @@ func _draw() -> void:
 		for c in _dungeon.layout.water_tiles():
 			if c.y <= level and (c.y == level) == want_current:
 				draw_rect(
-					Rect2(_tile_px(c, origin, maxx, maxz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
+					Rect2(_tile_px(c, origin, minx, minz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
 					WATER_COLOR if want_current else WATER_BELOW_COLOR
 				)
 	for c in floors:
 		if c.y == level and _mapped(c):
 			draw_rect(
-				Rect2(_tile_px(c, origin, maxx, maxz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
+				Rect2(_tile_px(c, origin, minx, minz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
 				FLOOR_COLOR
 			)
 	# Walls on the current storey, over the floors: a wall may carry the storey above's floor, and
@@ -108,7 +108,7 @@ func _draw() -> void:
 	for w in _dungeon.layout.wall_tiles():
 		if w.y == level and _mapped(w):
 			draw_rect(
-				Rect2(_tile_px(w, origin, maxx, maxz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
+				Rect2(_tile_px(w, origin, minx, minz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
 				WALL_COLOR
 			)
 	# Mechanisms on the current storey: on a tile (a solid block) or on the edge between two tiles
@@ -128,21 +128,21 @@ func _draw() -> void:
 			color = m.map_color()
 		var edge = m.get("edge_dir")
 		if edge != null:
-			_draw_edge_mech(m.tile, edge, origin, maxx, maxz, color)
+			_draw_edge_mech(m.tile, edge, origin, minx, minz, color)
 		else:
 			draw_rect(
-				Rect2(_tile_px(m.tile, origin, maxx, maxz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
+				Rect2(_tile_px(m.tile, origin, minx, minz), Vector2(TILE_PX - 1.0, TILE_PX - 1.0)),
 				color
 			)
 	for e in _dungeon.layout.exit_tiles():
 		if e.y == level and _mapped(e):
-			var corner := _tile_px(e, origin, maxx, maxz)
+			var corner := _tile_px(e, origin, minx, minz)
 			draw_rect(Rect2(corner, Vector2(TILE_PX - 1.0, TILE_PX - 1.0)), EXIT_COLOR, false, 1.0)
 	if show_rival_vision:
-		_draw_rival_vision(level, origin, maxx, maxz)
+		_draw_rival_vision(level, origin, minx, minz)
 	# The player, as an arrow pointing the way they face.
 	if is_instance_valid(_player):
-		var p := _tile_px(_player.tile, origin, maxx, maxz) + Vector2(TILE_PX, TILE_PX) * 0.5
+		var p := _tile_px(_player.tile, origin, minx, minz) + Vector2(TILE_PX, TILE_PX) * 0.5
 		_draw_player_arrow(p)
 
 
@@ -164,7 +164,7 @@ func _mapped(tile: Vector3i) -> bool:
 
 ## DEV: every rival on this storey, and the tiles it sees — red when it is chasing the player.
 ## Rivals are never on the map otherwise: this view is a test tool, not the game's minimap.
-func _draw_rival_vision(level: int, origin: Vector2, maxx: int, maxz: int) -> void:
+func _draw_rival_vision(level: int, origin: Vector2, minx: int, minz: int) -> void:
 	var cell := Vector2(TILE_PX - 1.0, TILE_PX - 1.0)
 	for rival in _dungeon.rivals():
 		if not is_instance_valid(rival) or rival.tile.y != level:
@@ -172,32 +172,33 @@ func _draw_rival_vision(level: int, origin: Vector2, maxx: int, maxz: int) -> vo
 		var chasing: bool = rival.is_chasing()
 		var seen_color := SEEN_CHASING_COLOR if chasing else SEEN_COLOR
 		for t in rival.seen_tiles():
-			draw_rect(Rect2(_tile_px(t, origin, maxx, maxz), cell), seen_color)
-		var p := _tile_px(rival.tile, origin, maxx, maxz) + cell * 0.5
+			draw_rect(Rect2(_tile_px(t, origin, minx, minz), cell), seen_color)
+		var p := _tile_px(rival.tile, origin, minx, minz) + cell * 0.5
 		draw_circle(p, TILE_PX * 0.45, RIVAL_CHASING_COLOR if chasing else RIVAL_COLOR)
 
 
-## Tile to pixel. The map is turned 180 degrees — both axes inverted — so the starting position is
-## at the BOTTOM and the front of the dungeon (+z) points UP, with left and right matching how you
-## move.
-func _tile_px(c: Vector3i, origin: Vector2, maxx: int, maxz: int) -> Vector2:
-	return origin + Vector2((maxx - c.x) * TILE_PX, (maxz - c.z) * TILE_PX)
+## Tile to pixel. North is up the map, as on the designers' viewer and in the dungeon editor: +x
+## goes right and +z down. The map does not turn with the player; the arrow does.
+static func _tile_px(c: Vector3i, origin: Vector2, minx: int, minz: int) -> Vector2:
+	return origin + Vector2((c.x - minx) * TILE_PX, (c.z - minz) * TILE_PX)
 
 
 ## An edge mechanism (a gateway): a thin bar on the boundary between `tile` and
-## `tile + edge_dir`, laid on the side matching the map's inverted axes.
+## `tile + edge_dir`.
 func _draw_edge_mech(
-	tile: Vector3i, edge_dir: Vector3i, origin: Vector2, maxx: int, maxz: int, color: Color
+	tile: Vector3i, edge_dir: Vector3i, origin: Vector2, minx: int, minz: int, color: Color
 ) -> void:
+	draw_rect(edge_bar(_tile_px(tile, origin, minx, minz), edge_dir), color)
+
+
+## The bar along the side of the tile drawn at `p` that faces `edge_dir`.
+static func edge_bar(p: Vector2, edge_dir: Vector3i) -> Rect2:
 	const THICK := 2.0
-	var p := _tile_px(tile, origin, maxx, maxz)
-	# The map inverts both axes, so the +x/+z neighbour is at -px on it.
 	if edge_dir.x != 0:
-		var x := p.x + (0.0 if edge_dir.x > 0 else TILE_PX - THICK)
-		draw_rect(Rect2(Vector2(x, p.y), Vector2(THICK, TILE_PX - 1.0)), color)
-	else:
-		var y := p.y + (0.0 if edge_dir.z > 0 else TILE_PX - THICK)
-		draw_rect(Rect2(Vector2(p.x, y), Vector2(TILE_PX - 1.0, THICK)), color)
+		var x := p.x + (TILE_PX - THICK if edge_dir.x > 0 else 0.0)
+		return Rect2(Vector2(x, p.y), Vector2(THICK, TILE_PX - 1.0))
+	var y := p.y + (TILE_PX - THICK if edge_dir.z > 0 else 0.0)
+	return Rect2(Vector2(p.x, y), Vector2(TILE_PX - 1.0, THICK))
 
 
 ## A small triangle pointing along the player's MOVEMENT direction — cardinal, a multiple of 90
@@ -206,7 +207,7 @@ func _draw_player_arrow(center: Vector2) -> void:
 	var dir := Vector2(0.0, -1.0)  # default: upwards
 	if _player.has_method("facing_delta"):
 		var fd: Vector3i = _player.facing_delta()  # a cardinal tile delta
-		var d := Vector2(-fd.x, -fd.z)  # the same axis inversion as the map
+		var d := Vector2(fd.x, fd.z)
 		if d.length() > 0.01:
 			dir = d.normalized()
 	var perp := Vector2(-dir.y, dir.x)

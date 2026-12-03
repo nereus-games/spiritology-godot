@@ -60,6 +60,8 @@ func _ready() -> void:
 	var dungeon_list := _scrolling_grid(tabs, 1)
 	tabs.set_tab_title(1, tr("UI_DEV_TAB_DUNGEONS"))
 	_fill_dungeons(dungeon_list)
+	tabs.current_tab = ScenarioCatalog.picker_tab
+	tabs.tab_changed.connect(func(tab: int) -> void: ScenarioCatalog.picker_tab = tab)
 
 	for scenario in ScenarioCatalog.list():
 		var entry := VBoxContainer.new()
@@ -194,6 +196,8 @@ func _on_new_dungeon_pressed() -> void:
 		)
 		dialog.get_ok_button().disabled = bad or taken
 	field.text_changed.connect(check)
+	# Return in the field confirms, when the name is usable.
+	dialog.register_text_enter(field)
 	dialog.confirmed.connect(
 		func() -> void:
 			EditorLaunch.new_dungeon(StringName(field.text))

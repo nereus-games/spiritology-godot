@@ -16,6 +16,7 @@
 extends RefCounted
 
 const Kinds := preload("res://scripts/dungeon/dungeon_kinds.gd")
+const Writer := preload("res://scripts/dungeon/dungeon_map_writer.gd")
 
 const NEIGHBOURS: Array[Vector3i] = [
 	Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)
@@ -88,7 +89,8 @@ func validate(plan, config = null) -> Array:
 	_issues = plan.issues.duplicate()
 	_links.clear()
 	_blocked_edges.clear()
-	if not plan.has_entrance and not plan.floor_tiles.is_empty():
+	# Said once: a missing folder or an empty one is the parser's to report.
+	if not plan.has_entrance and not _issues.any(_says_nothing_to_enter):
 		_add("error", "NO_ENTRANCE", null)
 	_check_props_and_assets()
 	_check_holes()
@@ -154,6 +156,10 @@ func _apply_waivers() -> void:
 			_add("warning", "WAIVER_UNUSED", null, [String(k)], "rules.cfg")
 
 
+static func _says_nothing_to_enter(issue: Dictionary) -> bool:
+	return issue["code"] in ["NO_ENTRANCE", "NO_DIRECTORY", "NO_MAP_FILES"]
+
+
 ## The English line for an issue.
 static func message(issue: Dictionary) -> String:
 	var text: String = MESSAGES.get(issue["code"], issue["code"])
@@ -163,16 +169,21 @@ static func message(issue: Dictionary) -> String:
 	return text
 
 
-## "error  floor_00.map:12  (3, 0, 4)  message", one line per issue.
+## "error  floor_00.map:12  D5@0  message", one line per issue.
 static func format_issue(issue: Dictionary) -> String:
 	var where := ""
 	if issue["tile"] != null:
 		var t: Vector3i = issue["tile"]
-		where = "  (%d, %d, %d)" % [t.x, t.y, t.z]
+		where = "  " + _cell(t)
 	var text := "%-7s %s%s  %s" % [issue["severity"], issue["source"], where, message(issue)]
 	if issue.has("waived"):
 		text += "  [waived: %s]" % issue["waived"]
 	return text
+
+
+## A tile as the maps, the waivers and the editor name it: `AB24@0`.
+static func _cell(tile: Vector3i) -> String:
+	return "%s@%d" % [Writer.cell_name(tile.x, tile.z), tile.y]
 
 
 static func error_count(issues: Array) -> int:
@@ -269,7 +280,7 @@ func _check_stairs() -> void:
 		if not _plan.is_floor(tile - props["face"]):
 			_add("error", "STAIRS_APPROACH", tile, [], p["source"])
 		if not _plan.is_floor(destination):
-			_add("error", "STAIRS_DESTINATION", tile, [destination], p["source"])
+			_add("error", "STAIRS_DESTINATION", tile, [_cell(destination)], p["source"])
 		# The block of steps rises a full tile: a floor laid over it would cut straight through.
 		if _plan.is_floor(tile + Vector3i(0, 1, 0)):
 			_add("error", "STAIRS_ABOVE", tile, [], p["source"])
@@ -312,9 +323,7 @@ func _check_water() -> void:
 	if emerge == null:
 		_add("error", "WATER_NO_EMERGE", null)
 	elif not _plan.is_floor(emerge):
-		_add(
-			"error", "WATER_EMERGE_NOT_FLOOR", emerge, ["%d,%d,%d" % [emerge.x, emerge.y, emerge.z]]
-		)
+		_add("error", "WATER_EMERGE_NOT_FLOOR", emerge, [_cell(emerge)])
 
 
 ## `[water] emerge = "F25@0"`: where the player comes back up. Null when absent or unreadable.
@@ -346,7 +355,7 @@ func _check_lifts() -> void:
 		if path.is_empty():
 			_add("error", "LIFT_NO_PATH", p["tile"], [], p["source"])
 		elif not _plan.is_floor(path[-1]):
-			_add("error", "LIFT_END_NOT_FLOOR", p["tile"], [path[-1]], p["source"])
+			_add("error", "LIFT_END_NOT_FLOOR", p["tile"], [_cell(path[-1])], p["source"])
 
 
 func _check_gates() -> void:
@@ -359,9 +368,9 @@ func _check_gates() -> void:
 			continue
 		var arrival: Vector3i = p["props"]["arrival"]
 		if not _plan.is_floor(arrival):
-			_add("error", "GATE_ARRIVAL_NOT_FLOOR", p["tile"], [arrival], p["source"])
+			_add("error", "GATE_ARRIVAL_NOT_FLOOR", p["tile"], [_cell(arrival)], p["source"])
 		if restricted.has(arrival) or _plan.has_tag(arrival, "no_teleport"):
-			_add("error", "TELEPORT_INTO_RESTRICTED", p["tile"], [arrival], p["source"])
+			_add("error", "TELEPORT_INTO_RESTRICTED", p["tile"], [_cell(arrival)], p["source"])
 
 
 ## Everything walkable must be reachable, exits included.
@@ -385,7 +394,7 @@ func _check_reachability() -> void:
 			if not _plan.has_tag(t, "unreachable_ok") and not _is_obstacle(t):
 				count += 1
 		if count > 0:
-			_add("error", "UNREACHABLE", start, [count, "%d,%d,%d" % [start.x, start.y, start.z]])
+			_add("error", "UNREACHABLE", start, [count, _cell(start)])
 
 
 ## The entrance and the exits are left across a border, and the border opens onto outside.
@@ -401,7 +410,7 @@ func _check_exits() -> void:
 			_add("warning", "EXIT_NO_EDGE", tile)
 		elif _plan.is_floor(tile + props["exit_edge"]):
 			var n: Vector3i = tile + props["exit_edge"]
-			_add("warning", "EXIT_EDGE_INSIDE", tile, ["%d,%d,%d" % [n.x, n.y, n.z]])
+			_add("warning", "EXIT_EDGE_INSIDE", tile, [_cell(n)])
 
 
 ## A safe area holds no hazard and no unrailed ledge (`safe_areas.gd`).
@@ -421,7 +430,7 @@ func _check_safe_areas() -> void:
 			if _plan.wall_tiles.has(n):
 				continue
 			if _plan.hole_tiles.has(n) or _plan.fall_landing(n) != n:
-				_add("error", "SAFE_LEDGE", tile, ["%d,%d,%d" % [n.x, n.y, n.z]])
+				_add("error", "SAFE_LEDGE", tile, [_cell(n)])
 
 
 func _check_config() -> void:
@@ -444,9 +453,9 @@ func _check_config() -> void:
 			tiles.append(group.tile)
 	for point in tiles:
 		if not _plan.is_floor(point):
-			_add("error", "SPAWN_NOT_FLOOR", point, ["%d,%d,%d" % [point.x, point.y, point.z]])
+			_add("error", "SPAWN_NOT_FLOOR", point, [_cell(point)])
 		elif safe.has(point):
-			_add("error", "SPAWN_IN_SAFE_AREA", point, ["%d,%d,%d" % [point.x, point.y, point.z]])
+			_add("error", "SPAWN_IN_SAFE_AREA", point, [_cell(point)])
 
 
 # --------------------------------------------------------------------------

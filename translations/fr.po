@@ -517,6 +517,10 @@ msgstr "Enregistrer et quitter"
 msgid "UI_DEV_EDITOR_SAVED"
 msgstr "Enregistré : %s"
 
+# %s = a map file the save removed.
+msgid "UI_DEV_EDITOR_SAVED_REMOVED"
+msgstr "%s (supprimé)"
+
 msgid "UI_DEV_EDITOR_NOTHING_TO_SAVE"
 msgstr "Rien à enregistrer : les fichiers sont à jour."
 

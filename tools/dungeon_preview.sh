@@ -26,7 +26,9 @@ ensure_class_cache
 args=()
 while [[ $# -gt 0 ]]; do
 	if [[ "$1" == "--out" && $# -ge 2 ]]; then
-		args+=("--out" "$(realpath -m "$2")")
+		# By hand: `realpath -m` is GNU's, and macOS has no such option.
+		[[ "$2" == /* ]] && out="$2" || out="$PWD/$2"
+		args+=("--out" "$out")
 		shift 2
 	else
 		args+=("$1")

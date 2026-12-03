@@ -22,7 +22,7 @@ const Kinds := preload("res://scripts/dungeon/dungeon_kinds.gd")
 const Writer := preload("res://scripts/dungeon/dungeon_map_writer.gd")
 
 const DIRS: Array[String] = ["N", "E", "S", "W"]
-const NAME_WIDTH := 92
+const NAME_WIDTH := 112
 
 
 ## The names a form for `kind` shows, in table order: its own properties, then the common ones,
@@ -65,6 +65,21 @@ static func build(
 	parent.add_child(_custom_row(get_props, on_edit))
 
 
+## Shows which rows of `parent` are now set, after an edit that did not rebuild the form.
+static func refresh(parent: Node, props: Dictionary) -> void:
+	if parent == null:
+		return
+	for row in parent.get_children():
+		if String(row.name).begins_with("Row_"):
+			_show_set(row, props.has(String(row.name).trim_prefix("Row_")))
+
+
+## A set property reads at full strength and can be cleared.
+static func _show_set(row: Control, is_set: bool) -> void:
+	(row.get_child(0) as Button).disabled = not is_set
+	row.modulate.a = 1.0 if is_set else 0.6
+
+
 static func _row(
 	name: String,
 	type: String,
@@ -83,7 +98,6 @@ static func _row(
 	clear.text = "x"
 	clear.flat = true
 	clear.focus_mode = Control.FOCUS_NONE
-	clear.disabled = not is_set
 	clear.tooltip_text = _t("UI_DEV_EDITOR_PROP_CLEAR")
 	clear.pressed.connect(_commit.bind(get_props, name, null, on_edit, true))
 	row.add_child(clear)
@@ -97,7 +111,7 @@ static func _row(
 	var widget := _widget(name, type, get_props, y, on_edit, on_pick, picking)
 	widget.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(widget)
-	row.modulate.a = 1.0 if is_set else 0.6
+	_show_set(row, is_set)
 	return row
 
 

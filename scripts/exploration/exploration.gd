@@ -388,6 +388,9 @@ func _advance_bridge_tile(player) -> void:
 	var aff = player.get("affliction")
 	if aff != null:
 		aff.consume_move()
+	if not _dungeon.is_floor(dest):
+		await _leave_plank(player, dest)
+		return
 	# Someone already occupies the destination. The mirror image of a rival coming towards us
 	# ([method RivalBehavior.take_turn]): on a plank both fall, on solid floor it is ordinary
 	# contact.
@@ -416,6 +419,36 @@ func _advance_bridge_tile(player) -> void:
 	if not still:
 		_finish_bridge(player)  # landed on solid floor
 	_dungeon.advance_turn()
+
+
+## The tile ahead of the plank is no ground: a plank boarded from its side, or one level design
+## ends against something. Open water or open air is stepped into, stairs are taken if met their
+## way, and anything solid stops the character on the plank, free to step back.
+func _leave_plank(player, dest: Vector3i) -> void:
+	var plank := _bridge_from
+	var dir := _bridge_dir
+	_finish_bridge(player)
+	player.teleport_to(plank)
+	if _dungeon.is_edge_blocked(plank, dest) or _dungeon.is_blocked_by_mechanism(dest):
+		_dungeon.advance_turn()
+		return
+	for m in _dungeon.mechanisms_at(dest):
+		if m.has_method("stairs_destination"):
+			var top: Vector3i = m.stairs_destination(plank, dir)
+			if dir == m.face_dir and _dungeon.is_floor(top):
+				await player.climb_to(top)
+			else:
+				_dungeon.advance_turn()
+			return
+	var layout = _dungeon.layout
+	if layout.is_open_water(dest):
+		await player.fall_to(dest, 0, true)
+		return
+	var landing: Vector3i = layout.fall_landing(dest)
+	if landing == dest:
+		_dungeon.advance_turn()
+		return
+	await player.fall_to(landing, dest.y - landing.y, layout.drops_into_water(dest))
 
 
 ## Falling off the bridge: the character drops to the FLOOR below, as deep as level design made

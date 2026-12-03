@@ -30,6 +30,7 @@ static func build(box: Control, zones: Dictionary, zone: String, handlers: Dicti
 	new_name.name = "ZoneName"
 	new_name.placeholder_text = Texts.t("UI_DEV_EDITOR_ZONE_NAME")
 	new_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	new_name.text_submitted.connect(func(text: String): handlers["create"].call(text.strip_edges()))
 	make.add_child(new_name)
 	var create := Button.new()
 	create.name = "ZoneCreate"

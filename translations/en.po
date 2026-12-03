@@ -514,6 +514,10 @@ msgstr "Save and leave"
 msgid "UI_DEV_EDITOR_SAVED"
 msgstr "Saved: %s"
 
+# %s = a map file the save removed.
+msgid "UI_DEV_EDITOR_SAVED_REMOVED"
+msgstr "%s (removed)"
+
 msgid "UI_DEV_EDITOR_NOTHING_TO_SAVE"
 msgstr "Nothing to save: the files are up to date."
 

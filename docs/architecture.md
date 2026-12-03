@@ -236,7 +236,11 @@ on the map, through `RivalSpawner`, as an ordinary group.
 What the player can see lives in `DungeonManager.sight` (`dungeon_sight.gd`), a model with no
 drawing of its own: darkness (the config flag, or PSY above 40), lit areas, which rivals are
 seen or heard, and Meditate's two-move reveal. `advance_turn` ends by asking it to hide or show
-the rivals (`refresh_sight`) and post the cue for a newly audible one.
+the rivals (`refresh_sight`) and post the cue for a newly audible one. The drawing is
+`dungeon_darkness.gd`, a node the renderer attaches: while the dungeon is dark it asks
+`tile_visible` for every mesh under the dungeon each frame and paints the unseen ones black, with
+a material overlay that leaves the mechanisms' own materials alone. A new visual needs nothing
+as long as it is a child of the dungeon or of a mechanism.
 
 An encounter no longer ends only when a side is dissolved. An individual can **leave**:
 `EncounterManager.withdraw` takes it out of its side and of the turn order, so no targeting

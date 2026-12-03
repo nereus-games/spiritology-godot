@@ -80,8 +80,8 @@ static func tick(m) -> bool:
 	var everyone: Array = m.all_players + m.all_rivals
 	var seen: Array = []
 	var hurt := false
-	for f in everyone:
-		var aff = f.affliction
+	for participant in everyone:
+		var aff = participant.affliction
 		if aff == null or seen.has(aff):
 			continue
 		seen.append(aff)

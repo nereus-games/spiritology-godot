@@ -93,9 +93,9 @@ func scale_all_damage(target, factor: float) -> void:
 ## The last of the user's own side in the turn order.
 func last_of_team_in_order():
 	var found = null
-	for f in _living_order():
-		if f.is_player == _user_is_player():
-			found = f
+	for participant in _living_order():
+		if participant.is_player == _user_is_player():
+			found = participant
 	return found
 
 

@@ -153,17 +153,17 @@ func random_opponents(n: int, allow_repeat := true) -> Array:
 
 ## The opponent standing first, or last, in the turn order.
 func first_opponent_in_order():
-	for f in _living_order():
-		if f.is_player != _user_is_player():
-			return f
+	for participant in _living_order():
+		if participant.is_player != _user_is_player():
+			return participant
 	return null
 
 
 func last_opponent_in_order():
 	var found = null
-	for f in _living_order():
-		if f.is_player != _user_is_player():
-			found = f
+	for participant in _living_order():
+		if participant.is_player != _user_is_player():
+			found = participant
 	return found
 
 
@@ -206,11 +206,11 @@ func count_natives(spiricosm: GameEnums.Spiricosm) -> int:
 func largest_same_weakness_group() -> int:
 	var counts := {}
 	var best := 0
-	for f in all_individuals:
-		if f.is_dissolved():
+	for participant in all_individuals:
+		if participant.is_dissolved():
 			continue
-		var w = f.active_weakness(
-			timeline.position_of(f) if timeline else GameEnums.TurnPosition.MIDDLE
+		var w = participant.active_weakness(
+			timeline.position_of(participant) if timeline else GameEnums.TurnPosition.MIDDLE
 		)
 		if w == GameEnums.Energy.NONE:
 			continue

@@ -117,45 +117,45 @@ func begin(
 ) -> void:
 	player_poisoned = _read_player_poison()
 	player_affliction = _read_player_affliction()
-	var pf: Array = []
+	var player_side: Array = []
 	for i in player_ids.size():
-		var f := EncounterManager.make_individual(StringName(player_ids[i]), true)
-		if f:
-			pf.append(f)
+		var individual := EncounterManager.make_individual(StringName(player_ids[i]), true)
+		if individual:
+			player_side.append(individual)
 			# 0 is the main character, 1 the teammate. Anything beyond a duo falls back to
 			# MAIN, which should not happen.
 			var slot := GameSession.PartySlot.TEAMMATE if i == 1 else GameSession.PartySlot.MAIN
-			f.load_persistent_state(GameSession.get_den(slot), GameSession.get_eth(slot))
-			f.affliction = player_affliction
-			_player_slots.append({"individual": f, "slot": slot})
-	var rf: Array = []
+			individual.load_persistent_state(GameSession.get_den(slot), GameSession.get_eth(slot))
+			individual.affliction = player_affliction
+			_player_slots.append({"individual": individual, "slot": slot})
+	var rival_side: Array = []
 	for i in rival_ids.size():
 		var state: Dictionary = rival_states[i] if i < rival_states.size() else {}
-		var f := EncounterManager.make_individual(
+		var individual := EncounterManager.make_individual(
 			StringName(rival_ids[i]), false, bool(state.get("forlorn", false))
 		)
-		if f == null:
+		if individual == null:
 			continue
 		# Map state: the MAXIMUM is a level design setting (the doc's magnitudes are in
 		# GameSession.RIVAL_DEN_*), while the current value carries over damage already
 		# taken while exploring. Set the max FIRST — the carry-over clamps to it.
 		var map_max: int = int(state.get("max_den", 0))
 		if map_max > 0:
-			f.max_den = map_max
-			f.den = map_max
+			individual.max_den = map_max
+			individual.den = map_max
 		var map_max_eth: int = int(state.get("max_eth", 0))
 		if map_max_eth > 0:
-			f.max_eth = map_max_eth
-			f.eth = map_max_eth
-		f.talk_chance_malus = float(state.get("talk_malus", 0.0))
-		f.affliction = state.get("affliction", null)
+			individual.max_eth = map_max_eth
+			individual.eth = map_max_eth
+		individual.talk_chance_malus = float(state.get("talk_malus", 0.0))
+		individual.affliction = state.get("affliction", null)
 		for object_id in state.get("objects", []):
-			f.carried_objects.append(StringName(object_id))
-		f.objects_known = bool(state.get("objects_known", false))
+			individual.carried_objects.append(StringName(object_id))
+		individual.objects_known = bool(state.get("objects_known", false))
 		var map_den: int = int(state.get("den", 0))
 		if map_den > 0:
-			f.load_persistent_state(map_den, int(state.get("eth", f.eth)))
-		rf.append(f)
+			individual.load_persistent_state(map_den, int(state.get("eth", individual.eth)))
+		rival_side.append(individual)
 
 	_manager.turn_started.connect(_on_turn_started)
 	_manager.turn_taken.connect(_on_turn_taken)
@@ -177,16 +177,18 @@ func begin(
 	# A negative `seed` means an ordinary encounter, with the turn order drawn at random.
 	# Fixing it makes the whole encounter reproducible, which is what the screenshot scene
 	# needs for one version to be comparable with the next.
-	_manager.setup(pf, rf, randi() if seed < 0 else seed, GameSession.completed_species())
+	_manager.setup(
+		player_side, rival_side, randi() if seed < 0 else seed, GameSession.completed_species()
+	)
 	_manager.psy_score = GameSession.psy_score
 	# Spent whether or not PSY makes use of it: the first encounter of a visit happens once.
 	var first_encounter := GameSession.take_first_encounter()
-	if GameSession.psy_above(4) and pf.size() > 1:
-		_manager.enable_refusal(pf[1], first_encounter)
+	if GameSession.psy_above(4) and player_side.size() > 1:
+		_manager.enable_refusal(player_side[1], first_encounter)
 	# AFTER setup(), which resets the agents. Only the duo becomes playable.
 	_agent.choice_requested.connect(_on_choice_requested)
-	for f in pf:
-		_manager.set_agent(f, _agent)
+	for individual in player_side:
+		_manager.set_agent(individual, _agent)
 
 	_log_button.pressed.connect(_toggle_log)
 	_log_button.text = tr("UI_ENCOUNTER_LOG")
@@ -203,9 +205,9 @@ func begin(
 	_menu_button.pressed.connect(func() -> void: TransitionManager.open_pause())
 
 	_apply_debug_view()
-	_build_rival_art(rf)
+	_build_rival_art(rival_side)
 	_refresh_timeline()
-	var opening := tr("LOG_ENCOUNTER_OPENING") % [_names(pf), _names(rf)]
+	var opening := tr("LOG_ENCOUNTER_OPENING") % [_names(player_side), _names(rival_side)]
 	_append("[b]%s[/b]%s\n" % [tr("TERM_ENCOUNTER"), opening])
 	_manager.start()
 
@@ -296,8 +298,8 @@ func _refresh_timeline() -> void:
 	for c in _rivals_row.get_children():
 		var art := c as TextureRect
 		if art and art.has_meta("individual"):
-			var f: EncounterIndividual = art.get_meta("individual")
-			art.modulate.a = 0.0 if f.has_left() else (0.25 if f.is_dissolved() else 1.0)
+			var rival: EncounterIndividual = art.get_meta("individual")
+			art.modulate.a = 0.0 if rival.has_left() else (0.25 if rival.is_dissolved() else 1.0)
 
 
 ## Whether the species is in the encyclopaedia at all, which is what the doc makes the
@@ -436,18 +438,18 @@ func _highlight_target(target: EncounterIndividual) -> void:
 		var art := c as TextureRect
 		if art == null or not art.has_meta("individual"):
 			continue
-		var f: EncounterIndividual = art.get_meta("individual")
-		if f.is_dissolved() or f.has_left():
+		var rival: EncounterIndividual = art.get_meta("individual")
+		if rival.is_dissolved() or rival.has_left():
 			continue
-		art.modulate = Color(1, 1, 1) if f == target else Color(0.55, 0.55, 0.6)
+		art.modulate = Color(1, 1, 1) if rival == target else Color(0.55, 0.55, 0.6)
 
 
 func _clear_highlight() -> void:
 	for c in _rivals_row.get_children():
 		var art := c as TextureRect
 		if art and art.has_meta("individual"):
-			var f: EncounterIndividual = art.get_meta("individual")
-			if not f.has_left():
+			var rival: EncounterIndividual = art.get_meta("individual")
+			if not rival.has_left():
 				art.modulate = Color(1, 1, 1)
 
 
@@ -584,7 +586,9 @@ func _on_ended(result: StringName) -> void:
 	_close_menu()
 	# The FDE counter — the hidden "murderous spree". Dissolving EVERY rival increments it; any
 	# other outcome resets it, a rival that fled or was pacified included.
-	GameSession.register_encounter_end(_manager.all_rivals.all(func(f): return f.is_dissolved()))
+	GameSession.register_encounter_end(
+		_manager.all_rivals.all(func(rival): return rival.is_dissolved())
+	)
 	_sync_back_to_session()
 	_append("\n[b]→ %s[/b]" % tr("UI_ENCOUNTER_RESULT_%s" % result.to_upper()))
 	_refresh_timeline()
@@ -599,10 +603,10 @@ func _on_ended(result: StringName) -> void:
 ## damage persist between encounters. Rivals are left alone.
 func _sync_back_to_session() -> void:
 	for entry in _player_slots:
-		var f: EncounterIndividual = entry["individual"]
+		var character: EncounterIndividual = entry["individual"]
 		var slot: GameSession.PartySlot = entry["slot"]
-		GameSession.set_den(slot, f.den)
-		GameSession.set_eth(slot, f.eth)
+		GameSession.set_den(slot, character.den)
+		GameSession.set_eth(slot, character.eth)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -678,4 +682,4 @@ func _append(line: String) -> void:
 
 
 func _names(individuals: Array) -> String:
-	return ", ".join(individuals.map(func(f): return f.display_name()))
+	return ", ".join(individuals.map(func(individual): return individual.display_name()))

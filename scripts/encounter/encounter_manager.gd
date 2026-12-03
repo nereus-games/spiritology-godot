@@ -216,14 +216,14 @@ func enable_refusal(teammate: EncounterIndividual, first_action: bool) -> void:
 
 func _collect_talents() -> void:
 	_talents.clear()
-	for f in players + rivals:
-		if f.species == null or f.species.talent == &"":
+	for bearer in players + rivals:
+		if bearer.species == null or bearer.species.talent == &"":
 			continue
-		var td := _load_talent(f.species.talent)
-		if td == null:
+		var talent_data := _load_talent(bearer.species.talent)
+		if talent_data == null:
 			continue
 		# One script per bearer: a talent two of a side carry acts twice, which is how it stacks.
-		_talents.append(TalentCatalog.script_for(td, f))
+		_talents.append(TalentCatalog.script_for(talent_data, bearer))
 
 
 ## Loads a [TalentData] by slug. Talents share `data/abilities/` with the abilities but are
@@ -453,8 +453,8 @@ func _notification(what: int) -> void:
 ## Breaks the reference cycles between individuals (see
 ## [method EncounterIndividual.release_cross_references]). Safe to call more than once.
 func _release_individuals() -> void:
-	for f in all_players + all_rivals:
-		f.release_cross_references()
+	for participant in all_players + all_rivals:
+		participant.release_cross_references()
 
 
 func _begin_round() -> void:
@@ -469,8 +469,8 @@ func _begin_round() -> void:
 ## `individual`'s turn begins: whatever effects it anchored count down one turn — see
 ## [EncounterIndividual] on how long an effect lasts.
 func _start_turn_of(individual: EncounterIndividual) -> void:
-	for f in all_players + all_rivals:
-		f.on_turn_start(individual)
+	for participant in all_players + all_rivals:
+		participant.on_turn_start(individual)
 	_run_recurring(individual)
 
 
@@ -615,8 +615,8 @@ func withdraw(individual: EncounterIndividual, reason: StringName) -> void:
 	rivals.erase(individual)
 	timeline.remove(individual)
 	# It will have no next turn, so what was waiting for one ends now.
-	for f in all_players + all_rivals:
-		f.expire_anchored_to(individual)
+	for participant in all_players + all_rivals:
+		participant.expire_anchored_to(individual)
 	departed.emit(individual, reason)
 
 
@@ -636,22 +636,22 @@ func pacify(individual: EncounterIndividual) -> void:
 ## still in the encounter when it ended — after a defeat, a flight or a timeout.
 func rival_report() -> Array:
 	var out: Array = []
-	for f in all_rivals:
+	for rival in all_rivals:
 		var outcome := &"stayed"
-		if f.is_dissolved():
+		if rival.is_dissolved():
 			outcome = &"dissolved"
-		elif f.has_left():
-			outcome = f.departure
+		elif rival.has_left():
+			outcome = rival.departure
 		var entry := {
-			"species_id": f.species_id(),
-			"forlorn": f.is_forlorn,
-			"den": f.den,
-			"max_den": f.max_den,
-			"eth": f.eth,
-			"max_eth": f.max_eth,
+			"species_id": rival.species_id(),
+			"forlorn": rival.is_forlorn,
+			"den": rival.den,
+			"max_den": rival.max_den,
+			"eth": rival.eth,
+			"max_eth": rival.max_eth,
 			"outcome": outcome,
-			"objects": f.carried_objects.duplicate(),
-			"objects_known": f.objects_known,
+			"objects": rival.carried_objects.duplicate(),
+			"objects_known": rival.objects_known,
 		}
 		out.append(entry)
 	return out
@@ -762,8 +762,8 @@ func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) 
 	_announce_reactions(ctx.reactions_noted)
 	# Departures happen at the END of the turn — Opening up Closing's "the user flees at the end
 	# of the turn" — so that the rest of the effect still sees everyone.
-	for f in ctx.departures:
-		withdraw(f, FLED)
+	for leaver in ctx.departures:
+		withdraw(leaver, FLED)
 
 
 ## The context an effect runs in, for `individual` using `ability` on `targets`.

@@ -184,10 +184,19 @@ func roll_composition() -> Array:
 	return members
 
 
-## Makes each of `members` Forlorn with the chance [member BalanceData.forlorn_chance]. Returns
-## how many became so.
-func roll_forlorn(members: Array) -> int:
-	var chance := BalanceData.current().forlorn_chance
+## A drawn group whose first member is of `lead`, each member Forlorn with `forlorn_chance`. For
+## the groups Static Camouflage shows that are not on the map.
+func compose_around(lead: StringName, forlorn_chance: float) -> Array:
+	var members := _draw_members(lead)
+	roll_forlorn(members, forlorn_chance)
+	return members
+
+
+## Makes each of `members` Forlorn with `chance`, by default (a negative one)
+## [member BalanceData.forlorn_chance]. Returns how many became so.
+func roll_forlorn(members: Array, chance := -1.0) -> int:
+	if chance < 0.0:
+		chance = BalanceData.current().forlorn_chance
 	var made := 0
 	for m in members:
 		if rng.randf() < chance:
@@ -207,23 +216,28 @@ func species_weight(species: StringName) -> int:
 	return maxi(1, balance.spawn_weight_normal)
 
 
-func _draw_species() -> StringName:
+## One of `pool`, weighted by rarity ([method species_weight]). `pool` must not be empty.
+func draw_among(pool: Array[StringName]) -> StringName:
 	var total := 0
-	for species in config.possible_species:
+	for species in pool:
 		total += species_weight(species)
 	var roll := rng.randi_range(1, total)
-	for species in config.possible_species:
+	for species in pool:
 		roll -= species_weight(species)
 		if roll <= 0:
 			return species
-	return config.possible_species[0]
+	return pool[0]
 
 
-func _draw_members() -> Array:
+## A group drawn within the configuration's bounds. A `lead` species, when given, is that of its
+## first member.
+func _draw_members(lead := &"") -> Array:
 	var members: Array = []
 	var size := rng.randi_range(config.group_size_min, config.group_size_max)
 	for i in size:
-		var species := _draw_species()
+		var species: StringName = lead
+		if i > 0 or lead == &"":
+			species = draw_among(config.possible_species)
 		var max_den := rng.randi_range(config.member_max_den_min, config.member_max_den_max)
 		var max_eth := rng.randi_range(config.member_max_eth_min, config.member_max_eth_max)
 		var member := RivalMember.new(species, max_den, max_eth)

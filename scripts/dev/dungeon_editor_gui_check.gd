@@ -724,6 +724,25 @@ func _check_typed_fields() -> void:
 		"the next placement gets what its form says"
 	)
 	screen.select_tool("zone_paint")
+	screen.create_zone("hutch")
+	var t := _free_floor(m, 0, 40)
+	m.place(&"trap", t, {"type": "poison"})
+	_click(screen, t)
+	_type(screen._tool_box.find_child("ZoneTags", true, false), "safe")
+	screen.find_child("ValidateButton", true, false).pressed.emit()
+	_check(
+		screen.issues.any(func(i): return i["code"] == "SAFE_HAZARD" and i["tile"] == t),
+		"the Validate button takes what is still being typed"
+	)
+	screen.live_validation.button_pressed = false
+	m.undo()
+	m.undo()
+	m.undo()
+	screen.live_validation.button_pressed = true
+	_check(
+		not screen.issues.any(func(i): return i["code"] == "SAFE_HAZARD" and i["tile"] == t),
+		"turning continuous validation back on validates at once"
+	)
 	var zone_name: LineEdit = screen._tool_box.find_child("ZoneName", true, false)
 	zone_name.text_submitted.emit("from_return")
 	_check(m.plan.zones.has("from_return"), "Return in the new zone's name creates it")

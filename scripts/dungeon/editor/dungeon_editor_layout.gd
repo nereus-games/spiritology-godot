@@ -149,9 +149,11 @@ static func _right(screen: Control) -> Control:
 	screen._issues_header = Label.new()
 	screen._issues_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(screen._issues_header)
-	screen.live_validation = checkbox("UI_DEV_EDITOR_LIVE", true, func(_on): pass)
+	screen.live_validation = checkbox("UI_DEV_EDITOR_LIVE", true, screen.set_live)
 	head.add_child(screen.live_validation)
-	head.add_child(button("UI_DEV_EDITOR_VALIDATE", screen.validate))
+	var now := button("UI_DEV_EDITOR_VALIDATE", screen.validate_now)
+	now.name = "ValidateButton"
+	head.add_child(now)
 	box.add_child(head)
 	var scroll_issues := ScrollContainer.new()
 	scroll_issues.custom_minimum_size = Vector2(0, 170)

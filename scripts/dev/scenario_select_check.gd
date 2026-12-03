@@ -42,6 +42,27 @@ func _check_real_dungeons() -> void:
 		ScenarioCatalog.real_dungeon_ids().has(&"norgzevod_frozen_lake"),
 		"a folder of maps is a real dungeon, with no DungeonConfig"
 	)
+	# Made in the wrong order on purpose: StringNames do not sort by their text.
+	var shown: Array = []
+	for id in ScenarioCatalog.real_dungeon_ids():
+		shown.append(String(id))
+	var sorted := shown.duplicate()
+	sorted.sort()
+	_check(shown == sorted, "dungeons are listed in alphabetical order")
+	var root := "user://slug_order_check/"
+	for slug in ["zz_order", "mm_order", "aa_order"]:
+		StringName(slug)
+	for slug in ["zz_order", "mm_order", "aa_order"]:
+		DirAccess.make_dir_recursive_absolute(root + slug)
+	var found: Array = []
+	for id in MapParser.slugs(root):
+		found.append(String(id))
+	_check(
+		found == ["aa_order", "mm_order", "zz_order"], "...and so are folders of maps %s" % [found]
+	)
+	for slug in found:
+		DirAccess.remove_absolute(root + slug)
+	DirAccess.remove_absolute(root)
 	# Several scenarios can run under one dungeon (the rival room serves two): count it once.
 	var owned := {}
 	for scenario in ScenarioCatalog.list():

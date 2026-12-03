@@ -204,6 +204,19 @@ func _leave() -> void:
 		TransitionManager.change_scene(SCENARIO_SELECT)
 
 
+## Turning continuous validation back on catches up at once.
+func set_live(on: bool) -> void:
+	if on:
+		validate_now()
+
+
+## The Validate button: what is still being typed counts. [method validate] alone also runs on a
+## timer while the user types, and must leave the focus where it is.
+func validate_now() -> void:
+	flush_edits()
+	validate()
+
+
 func validate() -> Array:
 	issues = model.validate()
 	view.set_issues(issues)

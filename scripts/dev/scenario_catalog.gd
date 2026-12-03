@@ -152,7 +152,7 @@ static func real_dungeon_ids() -> Array:
 	for slug in MapParser.slugs():
 		ids[slug] = true
 	var out: Array = ids.keys()
-	out.sort()
+	out.sort_custom(func(a, b): return String(a) < String(b))
 	return out
 
 

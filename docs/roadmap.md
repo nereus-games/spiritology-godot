@@ -158,11 +158,12 @@ unblock.
   a dungeon is dark when `DungeonConfig.dark` is set or PSY is above 40; sight is then one tile;
   rivals out of sight are hidden and, within earshot, announced by a message (`UI_DARK_HEARD`);
   Meditate shows every rival for 2 moves; and `sight.light_tiles`, `light_radius` and `light_box`
-  light an area, which is what an NPC quest would call. Left: the NPC quests themselves, which
-  need NPCs; drawing the dark (the renderer should ask `sight.tile_visible`; the rivals are
-  hidden and the mini-map keeps to what is seen or lit, but the 3D view is not darkened); lit areas
-  are not kept between visits, awaiting `GameSession.dungeon_states`; and the hearing cue is a
-  message only, with no sound. (`dungeon_sight.gd`)
+  light an area, which is what an NPC quest would call. The dark is drawn (`dungeon_darkness.gd`):
+  floors, walls, mechanisms and props out of sight and unlit are black in 3D. Left: the NPC quests
+  themselves, which need NPCs; the look of it, which is the bare rule with no gradient, light
+  source or art, and where a wall in sight is only barely lighter than the black around it; lit
+  areas are not kept between visits, awaiting `GameSession.dungeon_states`; and the hearing cue is
+  a message only, with no sound. (`dungeon_sight.gd`, `dungeon_darkness.gd`)
 - **The QTE's finish.** Slick Merchant's Run Away is behind a working quick-time event
   (`qte.gd`, `encounter_qte_overlay.gd`), but a minimal one: no art, no sound, no controls page in
   the doc, and the form itself (a marker over a zone) is ours. See section 5.
@@ -342,6 +343,17 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
 - **A hidden rival still plays**, chases and starts encounters; walking into one unseen is an
   encounter like any other.
 - **A lit area** stays lit for the rest of the visit, in a dark dungeon of either kind.
+- **The dark in 3D** is the same rule as the mini-map's, tile by tile (`tile_visible`). A wall
+  is a tile like another: beside the player it is drawn, but the side walls of the tile ahead,
+  two tiles off, are not. The floor laid on a wall block belongs to the storey above, the block
+  to the one below; a ceiling is the storey above, and so black. A gateway or guardrail is seen
+  from either side of its edge. Seen things look as they do in a lit dungeon.
+- **What is unseen is black, not absent**: it still hides what is behind it, so a lit area shows
+  from afar only along an open line, and an unlit wall, pillar or closed gateway masks it. The
+  same goes for a rival Meditate reveals: it is drawn where it stands, behind walls if any are
+  in the way.
+- **The dark falling mid-visit** (PSY passing 40, an encounter's doing) applies as soon as the
+  dungeon is back on screen, rivals included, without waiting for a turn; likewise when it lifts.
 - **Afflictions in encounters** (`EncounterManager._disarrayed` and `_tick_afflictions`,
   `affliction_poison_round_interval`). The doc says an active disarray carries into the encounter,
   "each player action counting as a movement" with a 35 % or 100 % chance of being "a different

@@ -11,6 +11,7 @@ const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const Chest := preload("res://scripts/exploration/mechanisms/chest.gd")
 const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
 const DevKeys := preload("res://scripts/ui/dev_keys.gd")
+const TITLE_SCREEN := preload("res://scenes/ui/title_screen.tscn")
 
 ## The variety the rival-variety check forces: not one of the scenario's preset groups.
 const FORCED_SPECIES := &"jezal"
@@ -211,12 +212,12 @@ func _check_release_gate() -> void:
 	TransitionManager._encounter.finished.emit(&"fled", [])
 	await get_tree().process_frame
 	await _teardown(ctx)
-	var title = load("res://scenes/ui/title_screen.tscn").instantiate()
+	var title = TITLE_SCREEN.instantiate()
 	add_child(title)
 	_check(not title.buttons.has(&"scenarios"), "the title screen offers no scenario picker")
 	title.queue_free()
 	DevKeys.forced = true
-	title = load("res://scenes/ui/title_screen.tscn").instantiate()
+	title = TITLE_SCREEN.instantiate()
 	add_child(title)
 	_check(title.buttons.has(&"scenarios"), "...which a debug build does offer")
 	title.queue_free()

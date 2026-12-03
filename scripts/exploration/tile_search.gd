@@ -33,17 +33,23 @@ func free_tile_near(tile: Vector3i) -> Vector3i:
 	return tile
 
 
-## Free floor tiles AROUND `tile`, on the same floor, within `radius` tiles (Manhattan
-## distance), shuffled. `tile` itself is excluded. Lets actors be spawned "nearby" without
-## caring about the shape of the room.
-func free_tiles_near(tile: Vector3i, radius: int) -> Array[Vector3i]:
+## Free floor tiles AROUND `tile` where a rival may appear: on the same floor, within `radius`
+## tiles (Manhattan distance), shuffled. `tile` itself, the player's tile and safe areas are
+## excluded. Lets rivals be spawned "nearby" without caring about the shape of the room.
+func free_tiles_for_rivals_near(tile: Vector3i, radius: int) -> Array[Vector3i]:
+	var player: Vector3i = _dungeon.player_tile()
 	var found: Array[Vector3i] = []
 	for dx in range(-radius, radius + 1):
 		for dz in range(-radius, radius + 1):
 			if absi(dx) + absi(dz) > radius or (dx == 0 and dz == 0):
 				continue
 			var c := tile + Vector3i(dx, 0, dz)
-			if _dungeon.is_walkable(c) and _dungeon.occupant_at(c) == null:
+			if (
+				_dungeon.is_walkable(c)
+				and _dungeon.occupant_at(c) == null
+				and c != player
+				and not _dungeon.safe_areas.has(c)
+			):
 				found.append(c)
 	found.shuffle()
 	return found

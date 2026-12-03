@@ -1282,6 +1282,10 @@ msgstr "%s's weakness changes."
 msgid "LOG_WEAKNESS_SET"
 msgstr "weakness of %s: %s."
 
+# %s = whose DEN is locked or frozen (Growth Mindset, Isotropy).
+msgid "LOG_DAMAGE_BLOCKED"
+msgstr "the DEN of %s cannot drop: no damage."
+
 msgid "LOG_WEAKNESS_LOCKED"
 msgstr "the weakness of %s cannot change."
 

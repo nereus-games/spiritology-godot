@@ -99,9 +99,8 @@ func deal_damage(target, base_amount: int) -> void:
 		return
 	base_amount = _stepped_up(base_amount)
 	var victim = target
-	if victim is EncounterIndividual and victim.redirect_to != null:
-		victim = victim.redirect_to
-		victim.redirect_to = null
+	if victim is EncounterIndividual:
+		victim = victim.take_redirection()
 	if victim is EncounterIndividual and victim.is_immune_to(_effective_energy()):
 		note(_tr("LOG_IMMUNE") % _name(victim))
 		return
@@ -117,6 +116,11 @@ func deal_damage(target, base_amount: int) -> void:
 		)
 		victim.next_damage_factor = 1.0
 		if _converted_to_eth(victim, amount):
+			return
+		# A locked or frozen DEN takes nothing, and then there is nothing to count, reflect or
+		# react to.
+		if amount > 0 and (victim.den_locked or victim.den_frozen):
+			note(_tr("LOG_DAMAGE_BLOCKED") % _name(victim))
 			return
 		_hurt(victim, user, amount)
 		damage_dealt += amount
@@ -310,7 +314,7 @@ func modify_damage(target, factor: float) -> void:
 
 func redirect_next_damage(from_target, to_target) -> void:
 	if from_target is EncounterIndividual and to_target is EncounterIndividual:
-		from_target.redirect_to = to_target
+		from_target.redirect_damage(to_target, _anchor(null))
 	note(_tr("LOG_DAMAGE_REDIRECTED") % [_name(from_target), _name(to_target)])
 
 

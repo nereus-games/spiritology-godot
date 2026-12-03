@@ -22,7 +22,7 @@ const EncyclopaediaSample := preload("res://scripts/dev/encyclopaedia_sample.gd"
 
 func _ready() -> void:
 	# Exploration captures the cursor; make it visible again so the buttons can be clicked.
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	TransitionManager.request_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	# A FIXED header (title plus settings) with a SCROLLING list below it: there are now more
 	# scenarios than fit on a screen.

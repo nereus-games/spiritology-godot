@@ -125,6 +125,13 @@ func ids() -> Array:
 	return _fragments.keys()
 
 
+## Whether `id` is bonded to any other fragment, which is to say in a group of more than one.
+## Constant time, where [method group_of] walks the whole group: the screen asks it of every
+## fragment on every frame a fragment is moved.
+func is_bonded(id: Variant) -> bool:
+	return not _bonds.get(id, {}).is_empty()
+
+
 ## The fragments that move together with `id`, itself included, in the order they were added.
 func group_of(id: Variant) -> Array:
 	if not _fragments.has(id):
@@ -157,7 +164,7 @@ func arranged_count() -> int:
 	for id in _fragments:
 		if _fragments[id].is_parasitic():
 			continue
-		if group_of(id).size() > 1 or _known_correct.size() == 1:
+		if is_bonded(id) or _known_correct.size() == 1:
 			count += 1
 	return count
 

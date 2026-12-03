@@ -8,6 +8,7 @@ extends Node
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
+const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
 const Dieverting := preload("res://scripts/exploration/mechanisms/dieverting.gd")
 const DungeonMechanism := preload("res://scripts/exploration/mechanisms/dungeon_mechanism.gd")
 
@@ -38,12 +39,38 @@ func _run_all() -> void:
 	await _check_roll_animation()
 	for outcome in Dieverting.Outcome.values():
 		await _check_outcome(outcome)
+	await _check_spawn_limit()
 	print("")
 	if _fails.is_empty():
 		print("ALL OK")
 	else:
 		print("FAILURES: %s" % [_fails])
 	get_tree().quit(0 if _fails.is_empty() else 1)
+
+
+## The die's rival groups count against the dungeon's limit, like any other spawn.
+func _check_spawn_limit() -> void:
+	print("[the die spawns no rival past the dungeon's limit]")
+	var ctx := await _setup()
+	var dm = ctx.dm
+	var saved_config = dm.config
+	# One rival already there, and a limit of one: the dungeon is full.
+	var rival = RIVAL_SCENE.instantiate()
+	rival.position = dm.tile_to_world(dm.tile_search.free_tiles_for_rivals_near(DIE_TILE, 3)[0])
+	dm.add_child(rival)
+	await get_tree().process_frame
+	var config: DungeonConfig = (
+		DungeonConfig.new() if saved_config == null else saved_config.duplicate()
+	)
+	config.rival_limit = 1
+	dm.config = config
+	var before: int = dm.rivals().size()
+	await ctx.die.submit(ctx.player, Dieverting.Outcome.SPAWN_RIVALS)
+	await get_tree().process_frame
+	_check(dm.rivals().size() == before, "none appears (%d -> %d)" % [before, dm.rivals().size()])
+	dm.config = saved_config
+	ctx.scene.queue_free()
+	await get_tree().process_frame
 
 
 # --------------------------------------------------------------------------

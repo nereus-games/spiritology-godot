@@ -86,7 +86,7 @@ func open_encounter(
 
 	# The map captures the mouse for free look; the encounter is a menu with a scrollable log.
 	_mouse_mode_before_encounter = Input.mouse_mode
-	_request_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	request_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	_encounter = load(ENCOUNTER_SCENE).instantiate()
 	get_tree().root.add_child(_encounter)
 	_encounter.finished.connect(_on_encounter_finished.bind(exploration))
@@ -98,14 +98,17 @@ func _on_encounter_finished(result: StringName, rivals: Array, exploration: Node
 	if is_instance_valid(_encounter):
 		_encounter.queue_free()
 	_encounter = null
-	_request_mouse_mode(_mouse_mode_before_encounter)
+	request_mouse_mode(_mouse_mode_before_encounter)
 	if is_instance_valid(exploration):
 		exploration.process_mode = Node.PROCESS_MODE_INHERIT
 		_restore_scene_hud()
 	encounter_finished.emit(result, rivals)
 
 
-func _request_mouse_mode(mode: Input.MouseMode) -> void:
+## The one way anything sets the mouse mode. Whatever opens over a screen saves
+## [member requested_mouse_mode] to give it back, which works only if every screen asks here
+## rather than writing [member Input.mouse_mode] itself.
+func request_mouse_mode(mode: Input.MouseMode) -> void:
 	requested_mouse_mode = mode
 	Input.mouse_mode = mode
 
@@ -164,7 +167,7 @@ func open_encyclopaedia() -> Control:
 	get_tree().root.add_child(_encyclopaedia)
 	screen.closed.connect(close_encyclopaedia)
 	_encyclopaedia.add_child(screen)
-	_request_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	request_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	return screen
 
 
@@ -177,7 +180,7 @@ func close_encyclopaedia() -> void:
 		if is_instance_valid(node):
 			node.process_mode = _paused_beneath[node]
 	_paused_beneath.clear()
-	_request_mouse_mode(_mouse_mode_before_encyclopaedia)
+	request_mouse_mode(_mouse_mode_before_encyclopaedia)
 
 
 ## Hides the exploration scene's CanvasLayers for the duration of an encounter.
@@ -259,7 +262,7 @@ func open_pause() -> Control:
 			open_encyclopaedia()
 	)
 	menu.leave_chosen.connect(leave_the_gloom)
-	_request_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	request_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	return menu
 
 
@@ -272,7 +275,7 @@ func close_pause() -> void:
 		if is_instance_valid(node):
 			node.process_mode = _pause_paused[node]
 	_pause_paused.clear()
-	_request_mouse_mode(_mouse_mode_before_pause)
+	request_mouse_mode(_mouse_mode_before_pause)
 	if is_instance_valid(_focus_before_pause) and _focus_before_pause.is_visible_in_tree():
 		_focus_before_pause.grab_focus()
 	_focus_before_pause = null

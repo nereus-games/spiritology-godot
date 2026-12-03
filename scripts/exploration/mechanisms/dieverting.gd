@@ -213,15 +213,15 @@ func submit(who: Node, forced: int = -1) -> int:
 	# only applied once the die has come down.
 	_active = false
 	_pending = false
-	var locked: bool = "input_locked" in who
+	var locked: bool = who.has_method("lock_input")
 	if locked:
-		who.input_locked = true  # you do not walk off in the middle of a roll
+		who.lock_input(&"die")  # you do not walk off in the middle of a roll
 	await _play_roll(outcome + 1, who)  # faces 1..6 are the 6 outcomes, in the design doc's order
 	_post_message("UI_DIEVERTING_ROLL", [outcome + 1, tr(MESSAGE_KEYS[outcome])])
 	await _settle_back()
 	_mark_rolled()
 	if locked and is_instance_valid(who):
-		who.input_locked = false
+		who.unlock_input(&"die")
 	_apply(outcome, who)
 	return outcome
 
@@ -305,9 +305,12 @@ func _spawn_rival_groups(who: Node) -> void:
 	if _dungeon == null or rival_pool.is_empty():
 		return
 	var origin: Vector3i = who.tile if "tile" in who else tile
-	var spots: Array[Vector3i] = _dungeon.tile_search.free_tiles_near(origin, rival_spawn_radius)
+	var spots := _dungeon.tile_search.free_tiles_for_rivals_near(origin, rival_spawn_radius)
 	var n: int = mini(randi_range(1, rival_spawn_max), spots.size())
 	var spawner = RivalSpawner.new(_dungeon.config, _dungeon) if _dungeon.config != null else null
+	# The dungeon's limit on rivals holds for the die too.
+	if spawner != null:
+		n = mini(n, spawner.room_left())
 	for i in range(n):
 		var members: Array = spawner.roll_composition() if spawner != null else []
 		if not members.is_empty():

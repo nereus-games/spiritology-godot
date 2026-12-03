@@ -30,9 +30,14 @@ var _target_yaw_deg := 0.0
 ## facing only counts for movement once the 90-degree turn has completed.
 var _move_yaw_deg := 0.0
 
-## Movement lock: while set, move and turn input is ignored. Used by the narrow-bridge balance
-## test, which drives the position directly.
-var input_locked := false
+## Movement lock: while any system holds the player still — a bridge crossing, a die roll, an
+## elevator ride, a watch, a fall — move and turn input is ignored, and so is the action menu.
+## One lock per holder, so that whichever finishes first does not free the player for the others.
+var input_locked: bool:
+	get:
+		return not _input_locks.is_empty()
+
+var _input_locks: Dictionary = {}
 
 ## Lingering effects on the player (poison, disarray). Read by the traps through the
 ## `affliction` property, by duck typing.
@@ -61,6 +66,15 @@ func _ready() -> void:
 	# Yaw is driven by PlayerInputHandler — a rigid base plus mouse free look, as in the
 	# prototype — and the body continuously catches up to the target angle in _process.
 	_target_yaw_deg = rad_to_deg(rotation.y)
+
+
+## Holds the player still on behalf of `holder` until [method unlock_input] with the same name.
+func lock_input(holder: StringName) -> void:
+	_input_locks[holder] = true
+
+
+func unlock_input(holder: StringName) -> void:
+	_input_locks.erase(holder)
 
 
 ## Whether no move or turn is under way, and so a new action is allowed.
@@ -136,6 +150,7 @@ func try_move(local_dir: Vector3) -> void:
 	if _busy or _dungeon == null or input_locked:
 		return
 	# Disarray: a share of moves is deflected into a DIFFERENT translation, per the design doc.
+	var spends_disarray := affliction.has_disarray()
 	var deflected := affliction.consume_move()
 	if deflected:
 		local_dir = _random_translation_except(local_dir)
@@ -145,56 +160,55 @@ func try_move(local_dir: Vector3) -> void:
 	var delta := Vector3i(roundi(world.x), 0, roundi(world.z))
 	if delta == Vector3i.ZERO:
 		return
+	# A step that comes to nothing (a wall, a closed edge) is no move, and gives the disarray
+	# move it drew back.
+	if not await _step(delta, deflected) and spends_disarray:
+		affliction.give_back_move(deflected)
+
+
+## Carries out a step along `delta`, whatever it turns out to be: a walk, a climb, a fall, a gate,
+## an encounter. False when it comes to nothing.
+func _step(delta: Vector3i, deflected: bool) -> bool:
 	var target := tile + delta
 
 	# A teleport gate: going through it while it is open sends the duo to its arrival tile. Open
 	# or closed, it never lets you walk across to the other side.
 	var gate := Gateway.teleport_gate_between(_dungeon, tile, target)
 	if gate != null:
-		if gate.admits_from(tile):
-			await _go_through_gate(gate, target)
-		return
+		if not gate.admits_from(tile):
+			return false
+		await _go_through_gate(gate, target)
+		return true
 
 	# A closed gateway on the edge being crossed: nothing gets through — no stairs, no fall, no
-	# encounter.
-	if _dungeon.is_edge_blocked(tile, target):
-		return
+	# encounter. Nor through an impassable mechanism, such as a closed gateway.
+	if _dungeon.is_edge_blocked(tile, target) or _dungeon.is_blocked_by_mechanism(target):
+		return false
 
 	# Stairs ahead, as in the prototype: you are carried two tiles further plus a floor change.
 	# They can ONLY be taken along their own axis (`face_dir`); side-on they block like a wall.
 	var stairs := _stairs_at(target)
 	if stairs != null:
-		if delta == stairs.face_dir:
-			var dest: Vector3i = stairs.stairs_destination(tile, delta)
-			if _dungeon.is_floor(dest):
-				await climb_to(dest)
-		return  # wrong direction: blocked
+		var dest: Vector3i = stairs.stairs_destination(tile, delta)
+		if delta != stairs.face_dir or not _dungeon.is_floor(dest):
+			return false
+		await climb_to(dest)
+		return true
 
-	if _dungeon.is_blocked_by_mechanism(target):
-		return  # an impassable mechanism, such as a closed gateway
 	if _dungeon.layout.is_open_water(target):
 		# Water on this very level: nobody walks into it on purpose, so a chosen step is blocked
 		# like a wall, whatever lies further down. Only a DEFLECTED step — disarray — goes in, and
 		# it is a fall of height 0.
-		if deflected:
-			await fall_to(target, 0, true)
-		return
+		if not deflected:
+			return false
+		await fall_to(target, 0, true)
+		return true
 	if not _dungeon.is_floor(target):
-		# No floor here: a fall if there is floor further down (the lip of a drop), a wall if
-		# not.
-		var landing := _dungeon.layout.fall_landing(target)
-		if landing == target:
-			# Nothing below means a wall — unless level design left an outright hole, in which
-			# case the fall is bottomless, and fatal.
-			if _dungeon.layout.is_bottomless(target):
-				await fall_forever(target)
-			return
-		await fall_to(landing, target.y - landing.y, _dungeon.layout.drops_into_water(target))
-		return
+		return await _step_off_edge(target)
 	var occ := _dungeon.occupant_at(target)
 	if occ != null:
 		_dungeon.request_encounter(occ, false)  # an encounter, with no move
-		return
+		return true
 
 	tile = target
 	_busy = true
@@ -203,10 +217,24 @@ func try_move(local_dir: Vector3) -> void:
 	await tween.finished
 	_busy = false
 	# A step eats into the stealth states: invisibility and not-chased.
-	_tick_hidden_on_move()
+	tick_hidden_on_move()
 	# The reached tile's mechanisms first, such as traps, then the turn advances.
 	_dungeon.notify_entered(tile, self)
 	_dungeon.advance_turn()
+	return true
+
+
+## No floor at `target`: a fall if there is floor further down (the lip of a drop), a wall if not
+## — unless level design left an outright hole, in which case the fall is bottomless, and fatal.
+func _step_off_edge(target: Vector3i) -> bool:
+	var landing := _dungeon.layout.fall_landing(target)
+	if landing != target:
+		await fall_to(landing, target.y - landing.y, _dungeon.layout.drops_into_water(target))
+		return true
+	if not _dungeon.layout.is_bottomless(target):
+		return false
+	await fall_forever(target)
+	return true
 
 
 ## Goes through an open teleport gate: a step INTO it, towards `toward`, then the arrival —
@@ -224,7 +252,7 @@ func _go_through_gate(gate: Node, toward: Vector3i) -> void:
 	global_position = _dungeon.tile_to_world(tile)
 	if met:
 		return
-	_tick_hidden_on_move()
+	tick_hidden_on_move()
 	_dungeon.notify_entered(tile, self)
 	_dungeon.advance_turn()
 
@@ -256,7 +284,7 @@ func fall_to(landing: Vector3i, levels: int, into_water := false, come_up_on = n
 	GameSession.resolve_party_wipe()
 	if dest != landing:
 		teleport_to(dest)  # back up out of the water
-	_tick_hidden_on_move()
+	tick_hidden_on_move()
 	_dungeon.notify_entered(tile, self)
 	_dungeon.advance_turn()
 
@@ -269,7 +297,7 @@ func fall_to(landing: Vector3i, levels: int, into_water := false, come_up_on = n
 ## caught when the dungeon loads rather than by falling into it, once a dungeon validator
 ## exists.
 func fall_forever(into: Vector3i) -> void:
-	input_locked = true
+	lock_input(&"fall")
 	_busy = true
 	push_warning(
 		"[PlayerController] bottomless fall at %s: level design left a hole with no floor." % into
@@ -284,7 +312,7 @@ func fall_forever(into: Vector3i) -> void:
 	GameSession.set_den(GameSession.PartySlot.MAIN, 0)
 	GameSession.set_den(GameSession.PartySlot.TEAMMATE, 0)
 	GameSession.resolve_party_wipe()  # devitalised, so out of the dungeon
-	input_locked = false
+	unlock_input(&"fall")
 
 
 ## A random local translation direction other than `dir` — the disarray deflection.
@@ -321,7 +349,7 @@ func climb_to(dest: Vector3i) -> void:
 	tween.tween_property(self, "global_position", _dungeon.tile_to_world(dest), 0.4)
 	await tween.finished
 	_busy = false
-	_tick_hidden_on_move()
+	tick_hidden_on_move()
 	_dungeon.notify_entered(tile, self)
 	_dungeon.advance_turn()
 
@@ -360,7 +388,7 @@ func clear_hidden() -> void:
 
 
 ## Counts the stealth states down by one move.
-func _tick_hidden_on_move() -> void:
+func tick_hidden_on_move() -> void:
 	if invisible_moves > 0:
 		invisible_moves -= 1
 	if unpursued_moves > 0:

@@ -400,6 +400,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _action_menu == null or not _action_menu.has_actions():
 		return
+	if _held_still():
+		return
 	# Shift+Tab BEFORE Tab: `is_action_pressed` ignores modifiers by default, so Shift+Tab would
 	# fire `cycle_action` too. The reverse direction is tested with exact_match, which requires
 	# the Shift key, and the forward one picks up the rest.
@@ -412,16 +414,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("interact"):
 		_action_menu.confirm()
 		# The state may have changed — a tile dug, a gateway opened, an ability spent — so
-		# refresh.
+		# refresh, the map included.
 		if _dungeon != null and _player != null:
 			_refresh_actions()
+		_minimap.refresh()
 		get_viewport().set_input_as_handled()
 
 
 ## While the ability stack is open it takes the menu's keys: the cycling keys move, `interact`
 ## accepts, Backspace or Escape goes back a level. Returns true when the event was used.
 func _handle_stack_input(event: InputEvent) -> bool:
-	if _extra_actions == null or not _extra_actions.stack.is_open():
+	if _extra_actions == null or not _extra_actions.stack.is_open() or _held_still():
 		return false
 	var stack = _extra_actions.stack
 	if event.is_action_pressed("cycle_action_reverse", false, true):
@@ -437,7 +440,19 @@ func _handle_stack_input(event: InputEvent) -> bool:
 		stack.back()
 	else:
 		return false
+	# Consumed: Escape would otherwise go on to free the mouse as well.
+	get_viewport().set_input_as_handled()
 	return true
+
+
+## Whether the player is held still by something other than Static Camouflage's watch, whose
+## choice is made from this very menu.
+func _held_still() -> bool:
+	return (
+		_player != null
+		and _player.input_locked
+		and not (_dungeon != null and _dungeon.scouting.active)
+	)
 
 
 func _is_backspace(event: InputEvent) -> bool:

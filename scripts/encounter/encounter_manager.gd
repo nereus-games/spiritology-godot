@@ -25,6 +25,9 @@ signal reaction_noted(reactor: EncounterIndividual, ability: AbilityData, lines:
 ## turned its action into another. `line` is already translated. Announced apart from
 ## [signal turn_taken] because poison belongs to no turn.
 signal affliction_noted(individual: EncounterIndividual, line: String)
+## A line of the log that belongs to no one's turn: a talent acting, the Coal Vetch appearing.
+## Already translated.
+signal line_noted(line: String)
 ## How the encounter ended — see [method _check_end] for when each one applies:
 ## &"victory", &"defeat", &"fled", &"pacified", &"rivals_fled", &"timeout".
 signal ended(result: StringName)
@@ -249,7 +252,12 @@ func reveal_on_map() -> bool:
 
 ## A log line from a talent rather than from a turn. Prefixed so the two are told apart.
 func note_talent(line: String) -> void:
-	encounter_log.append(_tr("LOG_LINE_TALENT") % line)
+	_note(_tr("LOG_LINE_TALENT") % line)
+
+
+func _note(line: String) -> void:
+	encounter_log.append(line)
+	line_noted.emit(line)
 
 
 ## Builds an individual from a species slug.
@@ -464,7 +472,7 @@ func _take_turn(individual: EncounterIndividual) -> void:
 	@warning_ignore("redundant_await")
 	var action: EncounterAction = await agent_for(individual).decide(individual, self)
 	if action == null:
-		encounter_log.append(_tr("LOG_NO_ACTION") % individual.display_name())
+		_note(_tr("LOG_NO_ACTION") % individual.display_name())
 		return
 	if individual == _refusing and _teammate_refuses():
 		_emit_turn(
@@ -685,10 +693,13 @@ func _resolve_talk(individual: EncounterIndividual, action: EncounterAction) -> 
 	if GameSession.psy_above(1):
 		chance *= 1.0 - clampf(target.talk_chance_malus, 0.0, 1.0)
 	var effective := rng.randf() < chance
-	last_talk_effective = effective  # [bridges]
+	# Only a dialogue with the other side is one: talking to one's teammate (Serene Waves)
+	# reveals nothing on the map and earns no IFP on a species already in the duo.
+	var with_opponent := target.is_player != individual.is_player
+	last_talk_effective = effective and with_opponent  # [bridges]
 	var talk_yield := _talk_yield(individual, effective)
 	# Only a player's Talk earns IFP; a rival talking to a player character earns none.
-	if individual.is_player:
+	if individual.is_player and with_opponent:
 		ifp_earned.emit(
 			target.species_id(), talk_yield[0], _is_forlorn(target), effective, talk_yield[1]
 		)
@@ -775,7 +786,7 @@ func _carry_out_examines(individual: EncounterIndividual, ctx: EncounterContext)
 			examine_factor(individual, target, entry[1])
 		)
 		if CoalVetch.count_examine(self, individual, target) and CoalVetch.may_appear(self, target):
-			encounter_log.append(CoalVetch.appears(self, VETCH_EXAMINES))
+			_note(CoalVetch.appears(self, VETCH_EXAMINES))
 
 
 # --- Next-turn modifiers ---

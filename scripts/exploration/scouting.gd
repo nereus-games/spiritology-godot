@@ -105,7 +105,7 @@ func begin(groups: Array, rng: RandomNumberGenerator, player = null) -> void:
 	active = true
 	_player = player
 	if _player != null:
-		_player.input_locked = true
+		_player.lock_input(&"scouting")
 	_shown = 1
 
 
@@ -286,5 +286,5 @@ func end() -> void:
 	_shown = 0
 	_total = 0
 	if _player != null and is_instance_valid(_player):
-		_player.input_locked = false
+		_player.unlock_input(&"scouting")
 	_player = null

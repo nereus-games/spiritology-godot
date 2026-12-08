@@ -8,6 +8,10 @@ const EncounterContext := preload("res://scripts/encounter/effects/encounter_con
 const EthLossEffect := preload("res://scripts/encounter/effects/eth_loss_effect.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func execute(ctx: EncounterContext) -> void:
 	var pool := ctx.others()
 	if not pool.is_empty():

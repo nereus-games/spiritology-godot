@@ -6,6 +6,10 @@ extends "res://scripts/encounter/effects/ability_script.gd"
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func execute(ctx: EncounterContext) -> void:
 	var heat := ctx.weakness_of(ctx.user) == GameEnums.Energy.HEAT
 	for a in ctx.allies():

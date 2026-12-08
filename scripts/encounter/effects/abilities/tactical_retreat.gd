@@ -10,6 +10,10 @@ const EncounterContext := preload("res://scripts/encounter/effects/encounter_con
 const OneOffs := preload("res://scripts/encounter/effects/one_off_rules.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func execute(ctx: EncounterContext) -> void:
 	ctx.move_to_last(ctx.user)
 	OneOffs.convert_damage_to_eth(ctx, ctx.user, [GameEnums.Energy.ARCANE])

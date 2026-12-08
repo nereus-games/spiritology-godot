@@ -140,6 +140,15 @@ func primary():
 	return targets[0] if not targets.is_empty() else random_opponent()
 
 
+## The first designated target still standing, or `fallback` when there is none — an automatic
+## agent that named nobody, or an ability forced without a choice.
+func chosen_or(fallback):
+	for t in targets:
+		if t is _EncounterIndividual and not t.is_dissolved():
+			return t
+	return fallback
+
+
 ## n opponents drawn at random, optionally without repeats.
 func random_opponents(n: int, allow_repeat := true) -> Array:
 	var pool := opponents()

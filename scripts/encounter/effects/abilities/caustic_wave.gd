@@ -7,6 +7,10 @@ const EncounterContext := preload("res://scripts/encounter/effects/encounter_con
 const WEAKNESS_CHANCE := 0.5  ## the design doc's "X %", still to be balanced
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func execute(ctx: EncounterContext) -> void:
 	for r in ctx.opponents():
 		ctx.deal_damage(r, ctx.base_damage())

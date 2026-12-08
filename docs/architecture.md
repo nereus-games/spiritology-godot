@@ -103,6 +103,18 @@ after each turn, `EncounterContext.deal_damage` the second; what a reaction does
 through `EncounterManager.reaction_noted`, and a reaction's own damage does not set off further
 reactions.
 
+**Whom an ability is aimed at is declared by its script**, not guessed from its tags:
+`AbilityScript.targeting()` says whether the player picks nobody (the ability finds its own
+targets, like Sneak Attack's last rival in the order), a rival, a member of the team, a teammate
+only, anyone else, or anyone; `target_count()` asks for several picks (Thermal Beam's three, made
+one at a time, Back undoing one). `EncounterManager.candidate_targets` reads it for the menu and
+for the automatic agents alike, and `targeting_check.gd` fails on an implemented script that does
+not declare it. Only the scaffold of an unimplemented ability still guesses from the tags.
+
+**A Variable ability's energy is its user's current weakness**, read when it is played
+(`EncounterManager.ability_energy`); a Random one takes the round's energy, drawn once for
+everyone. A user with no weakness falls back on the round's energy, the doc being silent there.
+
 More pieces let the other abilities say what the doc says:
 
 - **A history.** `EncounterManager.history` (`encounter_history.gd`, handed to every context as

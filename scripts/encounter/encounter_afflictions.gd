@@ -39,10 +39,11 @@ static func disarrayed(
 		if not abilities.is_empty():
 			var ability: AbilityData = abilities[m.rng.randi() % abilities.size()]
 			var targets: Array = m.candidate_targets(individual, ability)
-			if not targets.is_empty():
-				options.append(
-					EncounterAction.use_ability(ability, [targets[m.rng.randi() % targets.size()]])
-				)
+			# An ability with nothing to pick finds its own targets.
+			var aimed: Array = (
+				[] if targets.is_empty() else [targets[m.rng.randi() % targets.size()]]
+			)
+			options.append(EncounterAction.use_ability(ability, aimed))
 	if individual.is_player:
 		if action.kind != EncounterAction.Kind.TALK and kinds.has(EncounterAction.Kind.TALK):
 			var talkable: Array = m.talk_targets(individual)

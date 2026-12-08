@@ -16,6 +16,10 @@ const EncounterContext := preload("res://scripts/encounter/effects/encounter_con
 const DAMAGE_CHANCE := 0.5
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func execute(ctx: EncounterContext) -> void:
 	var everyone: Array = ctx.all_individuals if not ctx.all_individuals.is_empty() else ctx.targets
 	for individual in everyone:

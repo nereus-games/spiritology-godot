@@ -58,8 +58,9 @@ last.** Only the one matching its current position is exposed. So moving someone
 turn order changes what they are vulnerable to, and reordering is an attack in its own
 right.
 
-Five energies: **heat, fluid, crystal, arcane, toxic**. Some abilities have a random or
-variable energy that changes every turn — the same for everyone using one that turn.
+Five energies: **heat, fluid, crystal, arcane, toxic**. Some abilities have a **random**
+energy, drawn anew every turn and the same for everyone using one that turn; others a
+**variable** one, which is the user's current weakness.
 
 Damage is raised by a fixed step **per condition met**, and conditions add up before being
 applied, rounded up:

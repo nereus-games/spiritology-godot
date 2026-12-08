@@ -13,6 +13,10 @@ const EncounterIndividual := preload("res://scripts/encounter/encounter_individu
 const OneOffs := preload("res://scripts/encounter/effects/one_off_rules.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.RIVAL
+
+
 func execute(ctx: EncounterContext) -> void:
 	var t = ctx.primary()
 	if t:

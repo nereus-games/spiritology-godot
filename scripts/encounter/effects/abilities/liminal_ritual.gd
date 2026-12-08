@@ -8,6 +8,10 @@ const EncounterContext := preload("res://scripts/encounter/effects/encounter_con
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func execute(ctx: EncounterContext) -> void:
 	var no_weakness := ctx.all_individuals.filter(
 		func(f): return not f.is_dissolved() and ctx.weakness_of(f) == GameEnums.Energy.NONE

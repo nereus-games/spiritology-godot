@@ -10,6 +10,10 @@ const EncounterIndividual := preload("res://scripts/encounter/encounter_individu
 const ActionWeights := preload("res://scripts/encounter/effects/action_weights.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func execute(ctx: EncounterContext) -> void:
 	ctx.recover_den(ctx.user, ctx.dmg(&"small"))
 	ctx.watch_reactions()

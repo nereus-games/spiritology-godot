@@ -5,6 +5,10 @@ extends "res://scripts/encounter/effects/ability_script.gd"
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.RIVAL
+
+
 func takes_user_away() -> bool:
 	return true
 

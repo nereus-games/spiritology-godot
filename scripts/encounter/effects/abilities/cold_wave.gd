@@ -7,6 +7,10 @@ extends "res://scripts/encounter/effects/ability_script.gd"
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func execute(ctx: EncounterContext) -> void:
 	var r = ctx.user.last_damager
 	if r and not r.is_dissolved() and not r.has_left() and r.is_player != ctx.user.is_player:

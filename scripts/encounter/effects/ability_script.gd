@@ -14,6 +14,40 @@ extends RefCounted
 const _EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
 const _EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
+## Whom the player picks when choosing the ability — see [method targeting].
+enum Targeting {
+	## No choice at all: the ability finds its own targets, or has none (Sneak Attack hits the
+	## last rival in the turn order, Self-Demand acts on its user).
+	AUTO,
+	## One rival.
+	RIVAL,
+	## The user or one of its teammates ("in-team target").
+	TEAM,
+	## One of the user's teammates, never the user itself ("teammate target").
+	TEAMMATE,
+	## Anyone but the user ("target different from user").
+	OTHER,
+	## Anyone standing, the user included.
+	ANYONE,
+	## The scaffold of an ability whose mechanic is not written yet: rivals if its tags look
+	## offensive, otherwise itself. See [method EncounterManager.candidate_targets].
+	TAGS,
+}
+
+
+## Whom the menu asks the player to pick, read by [method EncounterManager.candidate_targets]
+## and so shared by the menu and the automatic agents. Every implemented ability says it
+## explicitly — `targeting_check.gd` holds them to it — because the tags only guess: a
+## damaging ability is not necessarily aimed.
+func targeting() -> Targeting:
+	return Targeting.TAGS
+
+
+## How many picks the player makes, repeats allowed — Thermal Beam's three. The menu asks for them
+## one at a time; with a single candidate it asks nothing and aims every pick at it.
+func target_count() -> int:
+	return 1
+
 
 ## Whether the ability takes its own user out of the encounter — Ghosting, Opening up Closing.
 ## Read by [AutoAgent], which is not meant to leave on its own; the effect itself still goes

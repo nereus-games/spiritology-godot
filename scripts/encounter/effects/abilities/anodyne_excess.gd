@@ -9,6 +9,10 @@ const EncounterIndividual := preload("res://scripts/encounter/encounter_individu
 const WEAKNESS_CHANCE := 0.7
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func execute(ctx: EncounterContext) -> void:
 	ctx.request_ui(&"hide_rival_stats", {"until": "encounter_end", "cancel_on": "meditate"})
 	for o in ctx.others():

@@ -6,8 +6,12 @@ extends "res://scripts/encounter/effects/ability_script.gd"
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.TEAM
+
+
 func execute(ctx: EncounterContext) -> void:
-	var t = ctx.user  # a target on the team
+	var t = ctx.chosen_or(ctx.user)  # a target on the team
 	var w := ctx.weakness_of(t)
 	var same := ctx.team().filter(func(f): return f != t and ctx.weakness_of(f) == w).size()
 	ctx.recover_den(t, ctx.dmg(&"normal") + ctx.dmg(&"small") * same)

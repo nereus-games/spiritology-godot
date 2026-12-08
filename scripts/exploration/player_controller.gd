@@ -15,6 +15,11 @@ const Gateway := preload("res://scripts/exploration/mechanisms/gateway.gd")
 ## How fast the body catches up to the target angle, in degrees per second. High values keep
 ## free look glued to the mouse while 90-degree turns stay smooth. Ported from the prototype.
 @export var yaw_follow_speed := 720.0
+## How far, in degrees, the view may stray from the facing for the tile ahead to stay
+## interactive. Free look commits a quarter turn only at [member PlayerInputHandler.commit_angle],
+## about 50 degrees: without this, a wall half seen out of the corner of the eye would already offer
+## Examine. Néd found even that too generous, as soon as one starts to turn.
+@export var interact_tolerance_deg := 30.0
 
 ## The facing was set from outside ([method face_tile]), to `deg` degrees. [PlayerInputHandler]
 ## keeps its own copy of the heading and takes this one over.
@@ -89,6 +94,23 @@ func is_at_rest() -> bool:
 func facing_delta() -> Vector3i:
 	var world := Basis(Vector3.UP, deg_to_rad(_move_yaw_deg)) * Vector3.FORWARD
 	return Vector3i(roundi(world.x), 0, roundi(world.z))
+
+
+## Whether the view looks squarely enough ahead for the tile in front to be interactive — see
+## [member interact_tolerance_deg]. Read from the body's actual yaw, which lags behind a turn, so
+## that nothing is offered before the player sees it.
+func looks_ahead() -> bool:
+	var gap := angle_difference(rotation.y, deg_to_rad(_move_yaw_deg))
+	return absf(rad_to_deg(gap)) <= interact_tolerance_deg
+
+
+## Turns the view back onto the facing, free look reset, at the body's usual speed rather than at
+## once: what an Examine does, so that the player looks at what they are examining.
+func center_view() -> void:
+	var deg := _target_yaw_deg + wrapf(_move_yaw_deg - _target_yaw_deg + 180.0, 0.0, 360.0) - 180.0
+	_target_yaw_deg = deg
+	_move_yaw_deg = deg
+	facing_set.emit(deg)
 
 
 func _process(delta: float) -> void:

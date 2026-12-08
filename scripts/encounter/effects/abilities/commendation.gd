@@ -7,8 +7,12 @@ extends "res://scripts/encounter/effects/ability_script.gd"
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.OTHER
+
+
 func execute(ctx: EncounterContext) -> void:
-	var t = ctx.random_of(ctx.others())
+	var t = ctx.chosen_or(ctx.random_of(ctx.others()))
 	if t == null:
 		return
 	ctx.recover_eth(t, ctx.dmg(&"normal"))

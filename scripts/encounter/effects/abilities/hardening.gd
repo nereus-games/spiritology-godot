@@ -8,8 +8,12 @@ const EncounterContext := preload("res://scripts/encounter/effects/encounter_con
 const NextTurnModifiers := preload("res://scripts/encounter/effects/next_turn_modifiers.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.TEAM
+
+
 func execute(ctx: EncounterContext) -> void:
-	var t = ctx.user
+	var t = ctx.chosen_or(ctx.user)  # a target on the team
 	ctx.grant_immunity(t, [GameEnums.Energy.CRYSTAL])
 	ctx.scale_all_damage(t, 0.5)
 	# Two turns of the user's: a penalty that ended as its next turn began could never touch the

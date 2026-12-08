@@ -23,7 +23,7 @@ enum Energy {
 	ARCANE,
 	TOXIC,
 	RANDOM,  ## drawn afresh each round
-	VARIABLE,  ## decided by an effect of the ability itself
+	VARIABLE,  ## the user's current weakness, when it uses the ability
 	NONE,  ## no energy at all: talents, exploration, some encounter abilities
 }
 

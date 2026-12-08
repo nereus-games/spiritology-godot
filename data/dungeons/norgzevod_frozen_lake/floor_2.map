@@ -57,7 +57,7 @@ Q24 chest
 # crumbly
 P25 crumbly
 # decor
-K6 decor type=scratch_marks
+K6 decor type=scratch_marks wall=S
 # litter
 L25 litter
 # scenery

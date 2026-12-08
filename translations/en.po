@@ -961,6 +961,15 @@ msgstr "the tile directly above the stairs is floor"
 msgid "UI_DEV_ISSUE_STAIRS_FACE"
 msgstr "stairs need `face=N|E|S|W`"
 
+msgid "UI_DEV_ISSUE_DECOR_ON_WALL"
+msgstr "decor on a wall tile hides the wall: list it on the floor in front, `wall=`"
+
+msgid "UI_DEV_ISSUE_DECOR_WALL_MISSING"
+msgstr "the decor hangs on its %s side, where there is no wall"
+
+msgid "UI_DEV_ISSUE_DECOR_NOT_FLOOR"
+msgstr "decor hung on a wall must stand on floor, in front of it"
+
 msgid "UI_DEV_ISSUE_BRIDGE_NOT_PIT"
 msgstr "a bridge plank on a tile that is not a pit"
 

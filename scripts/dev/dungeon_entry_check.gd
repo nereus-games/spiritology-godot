@@ -77,6 +77,57 @@ func _leave(scene: Node) -> void:
 	GameSession.dungeon_states = JSON.parse_string(JSON.stringify(GameSession.dungeon_states))
 
 
+## Decor hangs on walls (Néd: on the lake it replaced a wall, or stood on the tile beside one).
+## The gooey marks the mapper draws on G15's north face are listed on G14, the floor in front.
+func _check_wall_decor(dm) -> void:
+	var front := Vector3i(6, 0, 13)  # G14
+	var wall := Vector3i(6, 0, 14)  # G15
+	var piece = null
+	for m in dm.mechanisms_at(front):
+		if m is Decor:
+			piece = m
+	_check(piece != null and piece.wall_dir == Vector3i(0, 0, 1), "G14's decor hangs on its S wall")
+	_check(dm.layout.is_wall(wall), "...and G15 is drawn as a wall")
+	_check(dm.mechanisms_at(wall).is_empty(), "...carrying nothing that would replace it")
+	var ids := func(facing):
+		var out: Array = []
+		for a in dm.actions_for(front, facing, null):
+			out.append(a.id)
+		return out
+	_check(ids.call(Vector3i(0, 0, 1)).has(&"examine"), "examined from G14, facing the wall")
+	_check(not ids.call(Vector3i(0, 0, -1)).has(&"examine"), "...and not with one's back to it")
+	_check(
+		(
+			not ids.call(Vector3i(1, 0, 0)).has(&"examine")
+			and not dm.actions_for(front + Vector3i(0, 0, -1), Vector3i(0, 0, 1), null).any(
+				func(a): return a.id == &"examine"
+			)
+		),
+		"...nor from the side, nor from the tile behind"
+	)
+	_check(_unhung(dm).is_empty(), "every piece the map lists hangs on a wall (%s)" % [_unhung(dm)])
+
+
+## The decor pieces with no wall behind them, by tile.
+func _unhung(dm) -> Array:
+	var out: Array = []
+	for child in dm.get_children():
+		if child is Decor and not child.is_queued_for_deletion():
+			var behind: Vector3i = child.tile + child.wall_dir
+			if child.wall_dir == Vector3i.ZERO or not dm.layout.is_wall(behind):
+				out.append(child.tile)
+	return out
+
+
+## Each piece's wall side, by tile.
+func _walls(dm) -> Dictionary:
+	var out := {}
+	for child in dm.get_children():
+		if child is Decor and not child.is_queued_for_deletion():
+			out[child.tile] = child.wall_dir
+	return out
+
+
 func _count(dm, script) -> int:
 	return _tiles(dm, script).size()
 
@@ -230,6 +281,7 @@ func _check_visits() -> void:
 	_check(_count(dm, Decor) == map_decor, "no decor drawn on the first visit")
 	_check(dm.rivals().is_empty(), "no rival without the encyclopaedia")
 	var start: Vector3i = scene.get_node("Player").tile
+	_check_wall_decor(dm)
 	var traps_1 := _tiles(dm, Trap)
 	_check(not traps_1.has(start), "...and no trap on the start tile")
 	for turn in range(1, 61):
@@ -246,13 +298,16 @@ func _check_visits() -> void:
 	_check(_tiles(dm, Trap) == traps_1, "the same traps, on the same tiles")
 	_check(dm.rivals().is_empty(), "still no rival without the encyclopaedia")
 	_check(_count(dm, Decor) == map_decor + drawn_decor, "the decor is drawn from the second visit")
+	_check(_unhung(dm).is_empty(), "...every piece on a wall (%s)" % [_unhung(dm)])
 	var decor_2 := _tiles(dm, Decor)
+	var walls_2 := _walls(dm)
 	await _leave(scene)
 
 	GameSession.give_key_item(ENCYCLOPAEDIA)
 	scene = await _enter()
 	dm = scene.get_node("DungeonManager")
 	_check(_tiles(dm, Decor) == decor_2, "visit 3: the decor stays where it was drawn")
+	_check(_walls(dm) == walls_2, "...on the same walls")
 	_check(_tiles(dm, Trap) == traps_1, "...and so do the traps")
 	_check(
 		dm.rivals().size() == _rule("spawn_at_entry", "rivals"),

@@ -584,6 +584,7 @@ func actions_for(from_tile: Vector3i, facing: Vector3i, who: Node) -> Array:
 	var actions: Array = []
 	for m in mechanisms_at(from_tile):
 		actions.append_array(m.on_tile_actions(who))
+		actions.append_array(m.on_facing_actions(who, facing))
 	if facing == Vector3i.ZERO:
 		return actions
 	for m in edge_mechanisms_between(from_tile, from_tile + facing):

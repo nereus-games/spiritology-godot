@@ -48,6 +48,9 @@ const MESSAGES := {
 	"STAIRS_DESTINATION": "the stairs lead to %s, which is not floor",
 	"STAIRS_ABOVE": "the tile directly above the stairs is floor",
 	"STAIRS_FACE": "stairs need `face=N|E|S|W`",
+	"DECOR_ON_WALL": "decor on a wall tile hides the wall: list it on the floor in front, `wall=`",
+	"DECOR_WALL_MISSING": "the decor hangs on its %s side, where there is no wall",
+	"DECOR_NOT_FLOOR": "decor hung on a wall must stand on floor, in front of it",
 	"BRIDGE_NOT_PIT": "a bridge plank on a tile that is not a pit",
 	"BRIDGE_NO_GAP": "a bridge over nothing: no floor or water below",
 	"BRIDGE_NOT_OVER_WATER": "the bridge says `over=water` but the tile has no water",
@@ -107,6 +110,7 @@ func validate(plan, config = null) -> Array:
 	_check_holes()
 	_index_edges_and_links()
 	_check_stairs()
+	_check_decor()
 	_check_water()
 	_check_bridges()
 	_check_lifts()
@@ -279,6 +283,42 @@ func _index_edges_and_links() -> void:
 					if axis == "ew" and d.x == 0 or axis == "ns" and d.z == 0:
 						continue
 					_link(tile - d, tile + d)
+
+
+## Examinable decor hangs on a wall, seen from the floor in front of it. Placed on the wall tile
+## itself, the wall would not be drawn: a tile that carries a mechanism draws itself.
+func _check_decor() -> void:
+	for p in _plan.placements:
+		if p["kind"] != &"decor":
+			continue
+		var tile: Vector3i = p["tile"]
+		var props: Dictionary = p["props"]
+		if _plan.wall_tiles.has(tile):
+			_add("error", "DECOR_ON_WALL", tile, [], p["source"])
+			continue
+		if not props.has("wall"):
+			continue
+		if not _plan.is_floor(tile):
+			_add("error", "DECOR_NOT_FLOOR", tile, [], p["source"])
+		var side: Vector3i = props["wall"]
+		if not _plan.wall_tiles.has(tile + side) or _carries_mechanism(tile + side):
+			_add("error", "DECOR_WALL_MISSING", tile, [_side_name(side)], p["source"])
+
+
+## Whether something on `tile` draws itself in place of the wall (a cracked wall). Scenery is not
+## drawn yet, and stands on walls freely.
+func _carries_mechanism(tile: Vector3i) -> bool:
+	for p in _plan.placements_at(tile):
+		if p["kind"] != &"scenery":
+			return true
+	return false
+
+
+func _side_name(d: Vector3i) -> String:
+	for key in Kinds.DIRECTIONS:
+		if Kinds.DIRECTIONS[key] == d:
+			return key
+	return str(d)
 
 
 func _check_stairs() -> void:

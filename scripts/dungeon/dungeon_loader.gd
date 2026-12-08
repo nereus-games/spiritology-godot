@@ -225,6 +225,8 @@ static func _place_mechanisms(plan, dm) -> void:
 					values["decor_type"] = ExaminableDecor.DecorType[
 						String(props["type"]).to_upper()
 					]
+				if props.has("wall"):
+					values["wall_dir"] = props["wall"]
 				ScenarioCatalog.place(dm, ExaminableDecor, tile, values)
 			_:
 				pass  # spawn points feed the config; scenery is not drawn yet

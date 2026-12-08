@@ -196,6 +196,12 @@ func on_tile_actions(_who: Node) -> Array:
 	return []
 
 
+## Contextual actions when the actor stands ON this tile and looks `facing` — decor on a wall,
+## examined from in front of it.
+func on_facing_actions(_who: Node, _facing: Vector3i) -> Array:
+	return []
+
+
 ## Turns the examiner's view onto this mechanism, free look reset: an Examine is offered with the
 ## view a little off the facing, and the player then looks at what they examine.
 func _look_at_it(who: Node) -> void:

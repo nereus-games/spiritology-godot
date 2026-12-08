@@ -464,6 +464,9 @@ func award_ifp(
 	# An ineffective Talk earns nothing.
 	if action == GameEnums.IfpAction.TALK_RIVAL and not dialogue_effective:
 		return 0
+	# Nor does what has no page: the Coal Vetch's agent is no variety.
+	if GameData.species(species_id) == null:
+		return 0
 	var main_page_complete := encyclopaedia.is_complete(species_id)
 	var forlorn_page := is_forlorn and main_page_complete
 	var amount := ifp_amount(action, is_forlorn, main_page_complete)

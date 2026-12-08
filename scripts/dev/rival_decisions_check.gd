@@ -106,7 +106,7 @@ func _check_talk() -> void:
 	r.species.talker_chance = 0.0
 	var low: int = _tally(m, r).get("TALK", 0)
 	_check(high > low, "a talkative variety Talks more (%d vs %d)" % [high, low])
-	var expected := RivalTactics.talk_chance(r) * DRAWS
+	var expected := RivalTactics.talk_chance(r, m) * DRAWS
 	_check(
 		absf(low - expected) < DRAWS * 0.06,
 		"with no Talker chance, about the default chance (%d, expected %d)" % [low, expected]

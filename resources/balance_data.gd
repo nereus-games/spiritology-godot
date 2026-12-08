@@ -100,12 +100,18 @@ extends Resource
 @export var psy_flee_distance_min: int = 2
 @export var psy_flee_distance_max: int = 3
 
-## A group the duo fled from above the first PSY rung is "10 % less" likely to Talk: the share
-## taken off its Talk chance (the species' talker_chance, a proxy; see
-## [method EncounterManager._resolve_talk]), as a fraction. Relative, not 10 points, and it does
-## not stack when the duo flees the same group twice. It only counts while the PSY score is still
-## above the first rung when the Talk happens.
-@export var psy_flee_talk_malus: float = 0.1
+## Running away at or under the first PSY rung: the group fled from gives the duo up with this
+## chance, and walks away from it for this many map turns instead of resting (design doc,
+## "Rivals", 2026-12-08). The chance is the doc's; the turns are a PLACEHOLDER, to be settled
+## by tests.
+@export var flee_withdraw_chance: float = 0.5
+@export var flee_withdraw_turns: int = 6
+
+## Above the first PSY rung, "rival's Talker chance is 10% less": the share taken off every
+## rival's Talker chance, as a fraction, in everything it drives (a rival opening a Talk, and
+## the proxy for whether a Talk works). Relative, not 10 points; see
+## [method EncounterManager.talker_chance].
+@export var psy_talker_malus: float = 0.1
 
 ## Poison carried into an encounter takes its DEN every this many rounds, after the round's last
 ## turn, and one such tick uses up one turn of the poison. The doc counts poison in map turns and
@@ -200,17 +206,21 @@ extends Resource
 @export_range(0.0, 1.0) var psy_oddity_chance: float = 0.3
 @export var psy_oddity_encounters: int = 3
 @export var psy_oddity_ids: PackedStringArray = PackedStringArray(["swapped_icons"])
-## The Coal Vetch in an encounter. The doc gives one figure, Steal's 50 % chance of failing while
-## an agent is there; the rest is ours. An agent can come after the player side has Examined one
-## rival [member coal_vetch_examine_threshold] times (the old TODO said "two"): from then on every
-## Examine of it rolls [member coal_vetch_examine_chance]. Steal rolls
-## [member coal_vetch_steal_appear_chance] ("a risk of a member appearing"). While an agent is
-## present, a player character's Examine yields only [member coal_vetch_examine_factor] of its IFP.
+## The Coal Vetch in an encounter (design doc, "Rivals"): "if players use Examine twice on the same
+## rival or Use Ability (even just once), there is a X % chance that an agent [...] appears".
+## Every Examine of one rival from the [member coal_vetch_examine_threshold]th on, and every
+## Use Ability of a player character, rolls [member coal_vetch_chance] (a PLACEHOLDER: the doc's
+## X), until an agent comes. Steal rolls [member coal_vetch_steal_appear_chance] (granop's
+## talent: "a risk of a member appearing") and, with an agent there, fails with
+## [member coal_vetch_steal_fail_chance] (the talent's "50 %").
+##
+## The agent is a rival individual of the encounter (2026-12-08), which talks
+## [member coal_vetch_talk_factor] as much as the others: its Talker chance is cut by that share.
 @export var coal_vetch_examine_threshold: int = 2
-@export_range(0.0, 1.0) var coal_vetch_examine_chance: float = 0.25
+@export_range(0.0, 1.0) var coal_vetch_chance: float = 0.2
 @export_range(0.0, 1.0) var coal_vetch_steal_appear_chance: float = 0.25
 @export_range(0.0, 1.0) var coal_vetch_steal_fail_chance: float = 0.5
-@export_range(0.0, 1.0) var coal_vetch_examine_factor: float = 0.5
+@export_range(0.0, 1.0) var coal_vetch_talk_factor: float = 0.5
 
 ## The Coal Vetch in a dungeon. A corruptible agent delays every agent still to arrive by
 ## [member coal_vetch_delay_turns] turns; the price is a number of objects, [member

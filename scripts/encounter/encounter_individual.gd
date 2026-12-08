@@ -39,11 +39,9 @@ var ability_ids: Array[StringName] = []
 ## Spent on the next hit.
 var next_damage_factor := 1.0
 
-## The share taken off the chance that a Talk aimed at this individual works, 0 to 1. Carried in
-## from the map for a rival the duo fled above the first PSY rung, and ignored once PSY is back
-## at or under it; see
-## [method EncounterManager._resolve_talk].
-var talk_chance_malus := 0.0
+## Whether it is the Coal Vetch's agent, come into the encounter after it began (see
+## `encounter_coal_vetch.gd`). A rival like the others, with no variety and no page.
+var is_coal_vetch_agent := false
 ## The lingering afflictions (poison, disarray) carried in from the map, or null. Duck-typed: the
 ## encounter only calls `has_poison`, `tick_poison`, `has_disarray` and `consume_move`, and knows
 ## nothing of where it comes from. It is the SAME object as the one on the map — every member

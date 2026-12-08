@@ -152,7 +152,6 @@ func begin(
 		if map_max_eth > 0:
 			individual.max_eth = map_max_eth
 			individual.eth = map_max_eth
-		individual.talk_chance_malus = float(state.get("talk_malus", 0.0))
 		individual.affliction = state.get("affliction", null)
 		for object_id in state.get("objects", []):
 			individual.carried_objects.append(StringName(object_id))
@@ -169,6 +168,7 @@ func begin(
 	_manager.line_noted.connect(_on_line_noted)
 	_manager.ended.connect(_on_ended)
 	_manager.departed.connect(_on_departed)
+	_manager.agent_appeared.connect(_on_agent_appeared)
 	_manager.ifp_earned.connect(_on_ifp_earned)
 	_manager.object_consumed.connect(_on_object_consumed)
 	_manager.object_obtained.connect(_on_object_obtained)
@@ -235,8 +235,17 @@ func _build_rival_art(rivals: Array) -> void:
 		var path := "res://assets/sprites/spirimonsters/%s.png" % individual.species_id()
 		if ResourceLoader.exists(path):
 			art.texture = load(path)
+		elif individual.is_coal_vetch_agent:
+			art.texture = _agent_stand_in()
 		art.set_meta("individual", individual)
 		_rivals_row.add_child(art)
+
+
+## The Coal Vetch's agent has no art yet: a dark red block, the colour of its post on the map.
+static func _agent_stand_in() -> Texture2D:
+	var image := Image.create(13, 16, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0.45, 0.05, 0.08))
+	return ImageTexture.create_from_image(image)
 
 
 ## The turn order changed: once the new row is laid out, each cell that changed place slides
@@ -577,6 +586,12 @@ func _on_object_consumed(object_id: StringName) -> void:
 ## Steal: the object taken from a rival goes into the inventory.
 func _on_object_obtained(object_id: StringName) -> void:
 	GameSession.add_object(object_id)
+
+
+## The Coal Vetch's agent joined the rivals: shown centre screen and in the turn order.
+func _on_agent_appeared(_cause: StringName) -> void:
+	_build_rival_art(_manager.all_rivals)
+	_refresh_timeline()
 
 
 ## Someone left before the end: the turn order and the artwork no longer show them.

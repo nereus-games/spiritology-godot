@@ -3,8 +3,9 @@
 ##
 ## The rules are `exploration_objects.gd`'s, the same the action menu goes through: which effects
 ## work in exploration, and the PSY ladder's refusal (above 40, poisoned: no object, with the
-## warning). The screen opens all the same under that refusal — seeing the inventory is not
-## forbidden, using it is. An object exploration cannot use is listed with Use greyed, and why.
+## warning). Under that refusal the screen is shut like the other views ([member poison_gated]):
+## the doc forbids using objects, and the screen only exists to use them. An object exploration
+## cannot use is listed with Use greyed, and why.
 ## Every effect usable in exploration works on the duo as a whole (cure the poison, heal both,
 ## avoid pursuit), so Use asks for no character.
 ##
@@ -28,6 +29,7 @@ var _status_text := ""
 
 func _init() -> void:
 	title_key = "UI_OBJECTS_TITLE"
+	poison_gated = true
 
 
 func _ready() -> void:

@@ -1,7 +1,7 @@
 ## Headless check on the Objects screen: reached from the pause while exploring; the inventory
 ## with counts; Use greyed on what exploration cannot use; an object used through the action
 ## menu's own rules (`exploration_objects.gd`), and refused, with the warning and nothing spent,
-## for a poisoned player above PSY 40.
+## for a poisoned player above PSY 40, whose screen is then shut like the other views.
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/objects_screen_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
@@ -79,7 +79,14 @@ func _run_all() -> void:
 	_check(screen.status_text() == warning, "the screen shows the warning")
 	_check(messages == [warning], "and the dungeon posts it, as from the action menu")
 	_check(player.affliction.has_poison(), "the poison stays")
+	screen.poisoned = true
+	screen.refresh()
+	_check(screen.is_forbidden(), "PSY 41, poisoned: the screen itself is shut")
+	_check(screen.find_child("Refusal", true, false) != null, "and shows the warning instead")
+	screen.poisoned = false
 	GameSession.psy_score = 40
+	screen.refresh()
+	_check(not screen.is_forbidden(), "PSY 40: the screen opens again")
 	outcome = screen.use_object(&"tea_drop")
 	_check(outcome == Objects.Outcome.USED, "PSY 40: the tea drop is used")
 	_check(not player.affliction.has_poison(), "and cures the poison")

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="SpeciesData" format=3]
+
+[ext_resource type="Script" path="res://resources/species_data.gd" id="1_agent"]
+
+[resource]
+script = ExtResource("1_agent")
+id = &"coal_vetch_agent"
+weakness_first = 7
+weakness_middle = 7
+weakness_last = 7
+talker_chance = 0.2
+origin_abilities = Array[StringName]([&"prohibition", &"warning", &"emotional_blackmail"])

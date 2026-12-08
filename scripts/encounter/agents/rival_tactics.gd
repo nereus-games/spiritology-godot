@@ -21,10 +21,10 @@ const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd"
 
 
 ## The chance the rival opens a dialogue this turn, before any ability's weighting: the default
-## chance plus a share of its variety's Talker chance.
-static func talk_chance(individual: EncounterIndividual) -> float:
+## chance plus a share of its Talker chance ([method EncounterManager.talker_chance]).
+static func talk_chance(individual: EncounterIndividual, manager: EncounterManager) -> float:
 	var b := BalanceData.current()
-	var talker: float = individual.species.talker_chance if individual.species else 0.0
+	var talker := manager.talker_chance(individual)
 	return clampf(b.rival_talk_chance_base + talker * b.rival_talker_weight, 0.0, 1.0)
 
 
@@ -90,7 +90,7 @@ static func examine_reaction(
 			challenges.append(o)
 	if challenges.is_empty():
 		return talk
-	if talk != null and rng.randf() < talk_chance(individual):
+	if talk != null and rng.randf() < talk_chance(individual, manager):
 		return talk
 	return choose(challenges, rng)
 

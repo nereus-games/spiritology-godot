@@ -17,8 +17,16 @@ const ExamineYield := preload("res://scripts/encounter/effects/examine_yield.gd"
 const EXAMINE_BONUS_POINTS := 2
 
 
+func targeting() -> Targeting:
+	return Targeting.TEAMMATE
+
+
 func execute(ctx: EncounterContext) -> void:
-	var t = ctx.random_of(ctx.allies())
+	# The teammate picked; a pick that is not a teammate (an automatic agent's) falls back on one
+	# at random.
+	var t = ctx.chosen_or(null)
+	if not ctx.is_ally(t):
+		t = ctx.random_of(ctx.allies())
 	if t:
 		ctx.move_to_first(t)
 		ctx.set_weakness(t, ctx.energy())

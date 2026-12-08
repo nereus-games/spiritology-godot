@@ -43,6 +43,12 @@ msgstr "%s : quel objet détruire ?"
 msgid "UI_ENCOUNTER_CHOOSE_TARGET"
 msgstr "Cible de %s ?"
 
+msgid "UI_ENCOUNTER_PICK_COUNT"
+msgstr "Cible de %s ? (%d/%d)"
+
+msgid "UI_ENCOUNTER_PICKED_SO_FAR"
+msgstr "Déjà choisi : %s"
+
 # The object's target. Using it on a character and giving it to a rival are two different
 # moves, and each option says which it is. %s = the object, then the target and its DEN.
 msgid "UI_ENCOUNTER_USE_OR_GIVE"
@@ -141,6 +147,15 @@ msgstr "(aléatoire)"
 
 msgid "UI_ENERGY_VARIABLE"
 msgstr "(variable)"
+
+msgid "UI_ENERGY_VARIABLE_HINT"
+msgstr "Variable : l’énergie de cette Capacité est la faiblesse actuelle de son utilisateur."
+
+msgid "UI_ENERGY_RANDOM_HINT"
+msgstr "Aléatoire : l’énergie de cette Capacité est tirée au sort à chaque tour, la même pour tous."
+
+msgid "UI_ENERGY_NOW"
+msgstr "Ce tour-ci : %s."
 
 # Top-left corner of the encounter screen.
 # The map's menu entry and the encounter's corner button.

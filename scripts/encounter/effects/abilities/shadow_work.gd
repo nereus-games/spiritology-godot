@@ -16,6 +16,10 @@ const ExamineYield := preload("res://scripts/encounter/effects/examine_yield.gd"
 const EXAMINE_BONUS_POINTS := 2
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func execute(ctx: EncounterContext) -> void:
 	var seen: Dictionary = {}
 	for f in ctx.all_individuals:

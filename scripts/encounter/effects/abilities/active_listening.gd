@@ -11,6 +11,10 @@ const EncounterContext := preload("res://scripts/encounter/effects/encounter_con
 const NextTurnModifiers := preload("res://scripts/encounter/effects/next_turn_modifiers.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func execute(ctx: EncounterContext) -> void:
 	ctx.deal_damage(ctx.user, ctx.base_damage())
 	ctx.grant_immunity_except(ctx.user, GameEnums.Energy.ARCANE)

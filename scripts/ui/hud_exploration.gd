@@ -239,7 +239,9 @@ func _refresh_actions() -> void:
 	if _dungeon.scouting.active:
 		_action_menu.set_actions(_dungeon.scouting.actions())
 		return
-	var contextual := _dungeon.actions_for(_player.tile, _player.facing_delta(), _player)
+	# The tile ahead counts only while the player actually looks at it.
+	var facing: Vector3i = _player.facing_delta() if _player.looks_ahead() else Vector3i.ZERO
+	var contextual := _dungeon.actions_for(_player.tile, facing, _player)
 	var actions: Array = _extra_actions.combine(contextual)
 	# Leaving, on an exit. After the other actions, so that arriving on the entrance does not leave
 	# it preselected.

@@ -42,7 +42,17 @@ static func options(individual: EncounterIndividual, manager: EncounterManager) 
 			continue
 		var targets := manager.candidate_targets(individual, a)
 		if targets.is_empty():
-			targets = [individual]
+			# Nothing to pick: the ability finds its own targets. It is scored as if aimed at the
+			# first rival standing, which is what a damaging one most likely hits.
+			var foes := manager.living_opponents(individual)
+			var scored_on: EncounterIndividual = foes[0] if not foes.is_empty() else individual
+			out.append(
+				_option(
+					EncounterAction.use_ability(a, []),
+					ability_score(individual, a, scored_on, manager)
+				)
+			)
+			continue
 		for t in targets:
 			out.append(
 				_option(

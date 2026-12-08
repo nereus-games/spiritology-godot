@@ -13,6 +13,10 @@ const EncounterContext := preload("res://scripts/encounter/effects/encounter_con
 const OneOffs := preload("res://scripts/encounter/effects/one_off_rules.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func execute(ctx: EncounterContext) -> void:
 	OneOffs.shuffle_trading_eth(ctx)
 	for f in ctx.all_individuals:

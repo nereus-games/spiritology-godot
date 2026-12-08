@@ -22,6 +22,10 @@ const OneOffs := preload("res://scripts/encounter/effects/one_off_rules.gd")
 const FACTOR := 2.0
 
 
+func targeting() -> Targeting:
+	return Targeting.RIVAL
+
+
 func is_usable(ctx: EncounterContext) -> bool:
 	return not ctx.history.repeated_twice(ctx.user)
 

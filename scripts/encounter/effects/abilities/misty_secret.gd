@@ -11,6 +11,10 @@ const EncounterContext := preload("res://scripts/encounter/effects/encounter_con
 const ActionWeights := preload("res://scripts/encounter/effects/action_weights.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func execute(ctx: EncounterContext) -> void:
 	for f in ctx.all_individuals:
 		if not f.is_dissolved():

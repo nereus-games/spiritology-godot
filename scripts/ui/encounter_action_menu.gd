@@ -178,10 +178,12 @@ func show_abilities(individual: EncounterIndividual, manager: EncounterManager) 
 		# The mockup's "ability description text area": the description follows the focus.
 		var btn := panel.add_described_option(
 			ability_label(ability),
-			ability_description(ability),
+			ability_description(ability, manager.ability_energy(ability, individual)),
 			func(): _on_ability_chosen(individual, manager, ability)
 		)
-		panel.set_energy_icon(btn, ability.energy)
+		# Random and Variable show the energy they take right now: the round's, or the user's
+		# weakness. The label still says which kind they are.
+		panel.set_energy_icon(btn, manager.ability_energy(ability, individual))
 		btn.disabled = not manager.can_play(individual, ability)
 	panel.add_option(tr("UI_ENCOUNTER_BACK"), func(): show_actions(individual, manager))
 	panel.focus_first_option()
@@ -269,9 +271,34 @@ func _show_object_targets(
 
 ## The ability's description, or "" while the .po files have none for it — most abilities have
 ## no text yet, and the description area then stays hidden rather than showing the raw key.
-func ability_description(ability: AbilityData) -> String:
+##
+## A Random or Variable ability is explained whatever its text, since its label alone cannot say
+## what the word means, nor which energy it takes this turn: `now` is that energy.
+func ability_description(
+	ability: AbilityData, now: GameEnums.Energy = GameEnums.Energy.NONE
+) -> String:
 	var text := tr(ability.desc_key())
-	return "" if text == ability.desc_key() else text
+	text = "" if text == ability.desc_key() else text
+	var hint := ""
+	if ability.energy == GameEnums.Energy.RANDOM:
+		hint = tr("UI_ENERGY_RANDOM_HINT")
+	elif ability.energy == GameEnums.Energy.VARIABLE:
+		hint = tr("UI_ENERGY_VARIABLE_HINT")
+	if hint == "":
+		return text
+	if now != GameEnums.Energy.NONE:
+		hint += " " + tr("UI_ENERGY_NOW") % tr(_ENERGY_TERMS.get(now, "TERM_ENERGY_NONE"))
+	return hint if text == "" else "%s\n%s" % [hint, text]
+
+
+## The name of each energy the hint can show.
+const _ENERGY_TERMS := {
+	GameEnums.Energy.HEAT: "TERM_ENERGY_HEAT",
+	GameEnums.Energy.FLUID: "TERM_ENERGY_FLUID",
+	GameEnums.Energy.CRYSTAL: "TERM_ENERGY_CRYSTAL",
+	GameEnums.Energy.ARCANE: "TERM_ENERGY_ARCANE",
+	GameEnums.Energy.TOXIC: "TERM_ENERGY_TOXIC",
+}
 
 
 func ability_label(ability: AbilityData) -> String:
@@ -321,28 +348,76 @@ func _aim_ability(
 		action.object_id = object_id
 		return action
 	var targets := manager.candidate_targets(individual, ability)
+	var count := EffectCatalog.script_for(ability).target_count()
 	if targets.size() <= 1:
-		# One target, or none left: nothing to choose.
-		ui._submit(make.call(targets))
+		# One target, or none to pick: nothing to choose. A single candidate takes every pick.
+		var picks: Array = []
+		if targets.size() == 1:
+			for i in count:
+				picks.append(targets[0])
+		ui._submit(make.call(picks))
 		return
 	var back := func():
 		if object_id == &"":
 			show_abilities(individual, manager)
 		else:
 			_show_sacrifice(individual, manager, ability)
+	if count > 1:
+		_pick_several(ability, targets, count, [], make, back)
+		return
 	show_targets(tr(ability.name_key()), targets, func(t): return make.call([t]), back)
+
+
+## Thermal Beam's picks, one at a time, with the count so far in the prompt. A pick may name the
+## same target again. Back undoes the last pick, and from the first one goes back to `on_back`.
+func _pick_several(
+	ability: AbilityData,
+	targets: Array,
+	count: int,
+	chosen: Array,
+	make: Callable,
+	on_back: Callable
+) -> void:
+	var title := tr("UI_ENCOUNTER_PICK_COUNT") % [tr(ability.name_key()), chosen.size() + 1, count]
+	var on_pick := func(t):
+		var more := chosen + [t]
+		if more.size() >= count:
+			ui._submit(make.call(more))
+		else:
+			_pick_several(ability, targets, count, more, make, on_back)
+	var undo := func():
+		if chosen.is_empty():
+			on_back.call()
+		else:
+			_pick_several(ability, targets, count, chosen.slice(0, -1), make, on_back)
+	_show_target_list(title, targets, on_pick, undo)
+	if not chosen.is_empty():
+		var names: Array = []
+		for t in chosen:
+			names.append(t.display_name())
+		panel.set_description(tr("UI_ENCOUNTER_PICKED_SO_FAR") % ", ".join(names))
 
 
 ## The generic targeting step. `make_action` builds the action for whichever target is
 ## picked; `on_back` reopens the menu it came from.
 func show_targets(title: String, targets: Array, make_action: Callable, on_back: Callable) -> void:
-	panel.set_prompt(tr("UI_ENCOUNTER_CHOOSE_TARGET") % title)
+	_show_target_list(
+		tr("UI_ENCOUNTER_CHOOSE_TARGET") % title,
+		targets,
+		func(t): ui._submit(make_action.call(t)),
+		on_back
+	)
+
+
+## One option per target under `prompt`; `on_pick` is given the one pressed.
+func _show_target_list(
+	prompt: String, targets: Array, on_pick: Callable, on_back: Callable
+) -> void:
+	panel.set_prompt(prompt)
 	panel.begin_submenu()
 	for t in targets:
 		var target: EncounterIndividual = t
-		var btn := panel.add_option(
-			ui._target_label(target), func(): ui._submit(make_action.call(target))
-		)
+		var btn := panel.add_option(ui._target_label(target), func(): on_pick.call(target))
 		# A restrained version of the mockup's highlight, which also calls for a bouncing
 		# arrow and a slight zoom: the aimed-at rival's artwork brightens, and the turn
 		# order picks it out.

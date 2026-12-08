@@ -78,11 +78,11 @@ Q35 crumbly
 Y12 crystal
 W24 crystal
 # decor
-G15 decor type=gooey_marks
-K15 decor type=scratch_marks
-J25 decor type=scratch_marks
-N26 decor type=scratch_marks
-X29 decor type=scratch_marks
+G14 decor type=gooey_marks wall=S
+K15 decor type=scratch_marks wall=W
+J25 decor type=scratch_marks wall=N
+N26 decor type=scratch_marks wall=W
+X29 decor type=scratch_marks wall=W
 # exit
 E6 exit_edge=W
 AB24 exit_edge=N tags=side_exit

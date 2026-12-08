@@ -43,7 +43,9 @@ static func capture(dm, rng: RandomNumberGenerator = null) -> Dictionary:
 	var examined: Array = []
 	for m in _mechanisms(dm):
 		if m is ExaminableDecor:
-			var entry := {"tile": _pack(m.tile), "type": int(m.decor_type)}
+			var entry := {
+				"tile": _pack(m.tile), "type": int(m.decor_type), "wall": _pack(m.wall_dir)
+			}
 			(examined if m.has_been_examined() else decor).append(entry)
 			continue
 		# A chest that fixed contents made may have been dropped during the visit (the dieverting),
@@ -177,7 +179,8 @@ static func _replace_decor(dm, decor: Array, examined: Array, rng: RandomNumberG
 		if free.is_empty():
 			return
 		var index := rng.randi_range(0, free.size() - 1)
-		decor.append({"tile": _pack(free[index]), "type": entry.type})
+		var wall := DungeonEntry.pick_wall(dm, free[index], rng)
+		decor.append({"tile": _pack(free[index]), "type": entry.type, "wall": _pack(wall)})
 		free.remove_at(index)
 
 
@@ -189,6 +192,8 @@ static func _restore_decor(dm, decor: Array) -> void:
 	for entry in decor:
 		var piece := ExaminableDecor.new()
 		piece.decor_type = int(entry.type) as ExaminableDecor.DecorType
+		if entry.has("wall"):  # a save from before decor hung on walls has none
+			piece.wall_dir = _unpack(entry.wall)
 		_add(dm, piece, _unpack(entry.tile))
 
 

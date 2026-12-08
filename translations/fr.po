@@ -949,6 +949,15 @@ msgstr "la case juste au-dessus de l'escalier est du sol"
 msgid "UI_DEV_ISSUE_STAIRS_FACE"
 msgstr "un escalier a besoin de `face=N|E|S|W`"
 
+msgid "UI_DEV_ISSUE_DECOR_ON_WALL"
+msgstr "un décor sur une case de mur cache le mur : le noter sur le sol devant, avec `wall=`"
+
+msgid "UI_DEV_ISSUE_DECOR_WALL_MISSING"
+msgstr "le décor est accroché côté %s, où il n'y a pas de mur"
+
+msgid "UI_DEV_ISSUE_DECOR_NOT_FLOOR"
+msgstr "un décor accroché à un mur doit être sur le sol, devant lui"
+
 msgid "UI_DEV_ISSUE_BRIDGE_NOT_PIT"
 msgstr "une planche de pont sur une case qui n'est pas une fosse"
 

@@ -114,11 +114,13 @@ const KINDS := {
 		"hazard": false,
 		"props": {"type": "str", "label": "str", "corner": "bool"},
 	},
+	# Examinable decor. `wall`: the side of the tile the wall it hangs on lies on; the tile is the
+	# floor in front of that wall, from which it is examined.
 	&"decor":
 	{
 		"floor": "any",
 		"hazard": false,
-		"props": {"type": "enum:gooey_marks|posters|scratch_marks"},
+		"props": {"type": "enum:gooey_marks|posters|scratch_marks", "wall": "dir"},
 	},
 }
 

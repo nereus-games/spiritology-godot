@@ -59,7 +59,7 @@ w = stairs dir=down face=W
 # crumbly
 K9 crumbly
 # decor
-M26 decor type=scratch_marks
+M26 decor type=scratch_marks wall=N
 # spawn
 O13 rival_spawn
 G16 rival_spawn

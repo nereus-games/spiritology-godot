@@ -66,6 +66,12 @@ hall tags=safe,no_teleport rect=B2:D3
 entrance, `X` an exit. A kind's properties are typed and checked
 (`scripts/dungeon/dungeon_kinds.gd` is the table; N is up the page for directions).
 
+Examinable decor **hangs on a wall**: `G14 decor type=gooey_marks wall=S` is listed on the floor
+tile in front of the wall and names the side the wall is on; it is examined from that tile, facing
+the wall. Listed on the wall tile itself it would stop the wall from being drawn (a tile carrying a
+mechanism draws itself), so the validator refuses that (`DECOR_ON_WALL`), and a `wall=` side with
+no plain wall behind it (`DECOR_WALL_MISSING`). The decor drawn at entry hangs on walls too.
+
 Water is never walked into on purpose; falling into it (off a bridge, or from a floor above)
 ends on the tile `rules.cfg` names, `[water] emerge = "F25@0"`. Stairs are one tile per storey
 they touch: the lower storey's tile climbs, the upper storey's descends; a long flight is a

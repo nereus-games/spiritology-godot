@@ -97,9 +97,15 @@ func draw(dm, record: Dictionary, start: Vector3i, rng: RandomNumberGenerator) -
 		record["traps_drawn"] = true
 	if not bool(record.get("decor_drawn", false)) and decor_count() > 0 and decor_allowed():
 		var types := _types("decor_types", DECOR_TYPES)
-		for tile in _take(free, decor_count(), rng):
+		# Decor hangs on walls: only tiles in front of one take it, when there are any.
+		var walled: Array[Vector3i] = []
+		for tile in free:
+			if not wall_sides(dm, tile).is_empty():
+				walled.append(tile)
+		var pool := walled if not walled.is_empty() else free
+		for tile in _take(pool, decor_count(), rng):
 			var type: String = types[rng.randi_range(0, types.size() - 1)]
-			placed.append(place_decor(dm, tile, type))
+			placed.append(place_decor(dm, tile, type, pick_wall(dm, tile, rng)))
 		record["decor_drawn"] = true
 	return placed
 
@@ -113,13 +119,36 @@ static func place_trap(dm, tile: Vector3i, kind: String) -> Node:
 	return trap
 
 
-## A piece of examinable decor of `type` (a name of [constant DECOR_TYPES]) on `tile`.
-static func place_decor(dm, tile: Vector3i, type: String) -> Node:
+## A piece of examinable decor of `type` (a name of [constant DECOR_TYPES]) on `tile`, hanging on
+## the wall on its `wall` side (none: standing on the tile).
+static func place_decor(dm, tile: Vector3i, type: String, wall := Vector3i.ZERO) -> Node:
 	var piece := ExaminableDecor.new()
 	piece.decor_type = ExaminableDecor.DecorType[type.to_upper()]
+	piece.wall_dir = wall
 	piece.position = dm.tile_to_world(tile)
 	dm.add_child(piece)
 	return piece
+
+
+## The sides of `tile` a plain wall stands on, in a fixed order. A wall that carries a mechanism
+## (a cracked wall) is no place for decor.
+static func wall_sides(dm, tile: Vector3i) -> Array[Vector3i]:
+	var out: Array[Vector3i] = []
+	for d in [Vector3i(0, 0, -1), Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(-1, 0, 0)]:
+		var n: Vector3i = tile + d
+		if not dm.mechanisms_at(n).is_empty():
+			continue
+		if dm.layout.is_wall(n) or dm.layout.is_declared_wall(n):
+			out.append(d)
+	return out
+
+
+## One of the walls of `tile` drawn at random, or zero when it has none.
+static func pick_wall(dm, tile: Vector3i, rng: RandomNumberGenerator) -> Vector3i:
+	var sides := wall_sides(dm, tile)
+	if sides.is_empty():
+		return Vector3i.ZERO
+	return sides[rng.randi_range(0, sides.size() - 1)]
 
 
 func _types(key: String, fallback: Array) -> Array:

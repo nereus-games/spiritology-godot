@@ -196,6 +196,12 @@ func on_tile_actions(_who: Node) -> Array:
 	return []
 
 
+## Contextual actions when the actor stands ON this tile and looks `facing` — decor on a wall,
+## examined from in front of it.
+func on_facing_actions(_who: Node, _facing: Vector3i) -> Array:
+	return []
+
+
 ## Contextual actions when the actor is ADJACENT and facing the tile — Recycle, Meditate,
 ## Refresh Crystal. `facing` is the tile delta being looked at.
 func on_adjacent_actions(_who: Node, _facing: Vector3i) -> Array:

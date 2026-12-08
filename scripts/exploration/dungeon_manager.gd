@@ -574,6 +574,9 @@ func notify_entered(tile: Vector3i, who: Node) -> void:
 ## of the mechanisms on the tile being looked at, `from_tile + facing` (Recycle, Examine), and
 ## those of the mechanisms sitting on the edge being looked at — a gateway can be opened or
 ## meditated at from either side. Consumed by the exploration action surface (the HUD).
+##
+## A zero `facing` means the player looks at nothing in particular (the view strays from the
+## facing): only the on-tile actions are offered.
 func actions_for(from_tile: Vector3i, facing: Vector3i, who: Node) -> Array:
 	# While Static Camouflage's watch lasts, the choice between its groups is all there is.
 	if scouting.active:
@@ -581,6 +584,8 @@ func actions_for(from_tile: Vector3i, facing: Vector3i, who: Node) -> Array:
 	var actions: Array = []
 	for m in mechanisms_at(from_tile):
 		actions.append_array(m.on_tile_actions(who))
+	if facing == Vector3i.ZERO:
+		return actions
 	for m in edge_mechanisms_between(from_tile, from_tile + facing):
 		actions.append_array(m.on_adjacent_actions(who, facing))
 	# Whatever blocks sight blocks interaction: nothing BEHIND a closed gateway is actionable.

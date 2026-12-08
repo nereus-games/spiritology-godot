@@ -9,6 +9,10 @@ extends "res://scripts/encounter/effects/ability_script.gd"
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.TEAM
+
+
 func picks_object() -> bool:
 	return true
 

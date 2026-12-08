@@ -9,6 +9,10 @@ const EncounterContext := preload("res://scripts/encounter/effects/encounter_con
 const ActionWeights := preload("res://scripts/encounter/effects/action_weights.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.RIVAL
+
+
 func execute(ctx: EncounterContext) -> void:
 	for m in ctx.team():
 		ctx.set_weakness(m, GameEnums.Energy.HEAT, 1, m)  # until THEIR next turn

@@ -7,6 +7,10 @@ const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func execute(ctx: EncounterContext) -> void:
 	ctx.deal_damage(ctx.user, ctx.dmg(&"mini"))
 	ctx.scale_all_damage(ctx.user, 0.5)

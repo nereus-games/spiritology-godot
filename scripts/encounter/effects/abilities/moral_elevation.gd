@@ -15,6 +15,10 @@ extends "res://scripts/encounter/effects/ability_script.gd"
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func is_usable(ctx: EncounterContext) -> bool:
 	return ctx.history.side_helped_recently(not ctx.user.is_player)
 

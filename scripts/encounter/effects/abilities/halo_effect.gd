@@ -24,6 +24,10 @@ const ExamineYield := preload("res://scripts/encounter/effects/examine_yield.gd"
 const BONUS_PER_CRITERION := 2
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func execute(ctx: EncounterContext) -> void:
 	var picks: Array = []
 	for other in ctx.others():

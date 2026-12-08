@@ -7,6 +7,10 @@ extends "res://scripts/encounter/effects/ability_script.gd"
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.RIVAL
+
+
 func execute(ctx: EncounterContext) -> void:
 	var t = ctx.primary()
 	ctx.move_to_first(ctx.user)

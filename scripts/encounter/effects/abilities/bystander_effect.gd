@@ -16,6 +16,10 @@ const NextTurnModifiers := preload("res://scripts/encounter/effects/next_turn_mo
 const EXAMINE_BONUS_POINTS := 5
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func execute(ctx: EncounterContext) -> void:
 	ctx.set_weakness(ctx.user, GameEnums.Energy.CRYSTAL)
 	ctx.limit_actions(ctx.user, 1)

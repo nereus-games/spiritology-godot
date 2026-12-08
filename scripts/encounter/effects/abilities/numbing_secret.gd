@@ -7,6 +7,10 @@ const ActionRules := preload("res://scripts/encounter/action_rules.gd")
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.RIVAL
+
+
 func execute(ctx: EncounterContext) -> void:
 	var t = ctx.primary()
 	if t:

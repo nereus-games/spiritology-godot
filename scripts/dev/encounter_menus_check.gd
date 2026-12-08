@@ -211,10 +211,27 @@ func _walk_altruism(ui, who: EncounterIndividual) -> void:
 	# The spade is the smaller stack: the rule with no pick would take a notice.
 	if not _press(ui._options, altruism) or not _press(ui._options, _tr("OBJECT_SPADE_NAME")):
 		return
+	# Then whom to heal: the character itself or its teammate.
+	_check(
+		ui._prompt.text == _tr("UI_ENCOUNTER_CHOOSE_TARGET") % altruism,
+		"...then asks whom to heal, on the team"
+	)
+	var picks := _buttons(ui._options)
+	_check(picks.size() == 3, "...the character, its teammate, and Back")
+	if picks.is_empty():
+		return
+	# Read at the moment Altruism is played: the rivals act right after, and may hurt it again.
+	var healed := {"den": -1}
+	ui._manager.turn_taken.connect(
+		func(actor, action, _lines):
+			if actor == who and action.kind == EncounterAction.Kind.ABILITY:
+				healed["den"] = who.den
+	)
+	picks[0].pressed.emit()
 	await _settle()
 	_check(GameSession.inventory.get(&"spade", 0) == 0, "the object picked is destroyed")
 	_check(GameSession.inventory.get(&"notice", 0) == 2, "...and no other")
-	_check(who.den > 40, "...and the character is healed (%d)" % who.den)
+	_check(healed["den"] > 40, "...and the character is healed (%d)" % healed["den"])
 
 
 ## The effect's side of the pick, without a screen.

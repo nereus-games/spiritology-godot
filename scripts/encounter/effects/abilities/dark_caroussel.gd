@@ -7,6 +7,10 @@ const ActionRules := preload("res://scripts/encounter/action_rules.gd")
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func execute(ctx: EncounterContext) -> void:
 	var pool := ctx.others()
 	if pool.size() >= 2:

@@ -27,6 +27,10 @@ const ExamineYield := preload("res://scripts/encounter/effects/examine_yield.gd"
 const EXAMINE_BONUS_PER_STEP := 2
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func execute(ctx: EncounterContext) -> void:
 	var steps := _steps(ctx)
 	ExamineYield.boost(ctx, ctx.user, EXAMINE_BONUS_PER_STEP * steps, 2)

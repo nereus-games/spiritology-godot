@@ -10,6 +10,10 @@ const EncounterContext := preload("res://scripts/encounter/effects/encounter_con
 const ExamineYield := preload("res://scripts/encounter/effects/examine_yield.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.RIVAL
+
+
 func execute(ctx: EncounterContext) -> void:
 	ctx.set_energy(ctx.weakness_of(ctx.user))
 	var t = ctx.primary()

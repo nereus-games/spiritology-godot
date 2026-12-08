@@ -10,6 +10,10 @@ const EncounterContext := preload("res://scripts/encounter/effects/encounter_con
 const NextTurnModifiers := preload("res://scripts/encounter/effects/next_turn_modifiers.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func execute(ctx: EncounterContext) -> void:
 	ctx.recover_eth(ctx.user, ctx.dmg(&"normal"))
 	ctx.remove_weakness(ctx.user)

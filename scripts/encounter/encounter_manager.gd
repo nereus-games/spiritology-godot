@@ -11,6 +11,7 @@
 extends Node
 
 const ActionRules := preload("res://scripts/encounter/action_rules.gd")
+const AbilityScript := preload("res://scripts/encounter/effects/ability_script.gd")
 const AutoAgent := preload("res://scripts/encounter/agents/auto_agent.gd")
 const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
 const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
@@ -329,17 +330,29 @@ func can_play(individual: EncounterIndividual, ability: AbilityData) -> bool:
 	if not individual.can_use(ability):
 		return false
 	if not ActionRules.allows(
-		individual, EncounterAction.Kind.ABILITY, ability, ability_energy(ability)
+		individual, EncounterAction.Kind.ABILITY, ability, ability_energy(ability, individual)
 	):
 		return false
 	return EffectCatalog.script_for(ability).is_usable(_make_context(individual, ability, []))
 
 
-## The ability's energy this round: Random and Variable resolved to the round's energy.
-func ability_energy(ability: AbilityData) -> GameEnums.Energy:
-	if ability.energy == GameEnums.Energy.RANDOM or ability.energy == GameEnums.Energy.VARIABLE:
+## The ability's energy when `user` plays it now. Random is the round's energy, drawn once for
+## everyone. Variable is the user's current weakness ("This Ability's energy corresponds to its
+## user's current weakness"); a user with no weakness falls back on the round's energy, the doc
+## saying nothing of that case. Without a user, Variable reads as the round's energy too.
+func ability_energy(ability: AbilityData, user: EncounterIndividual = null) -> GameEnums.Energy:
+	if ability.energy == GameEnums.Energy.RANDOM:
 		return _round_energy
+	if ability.energy == GameEnums.Energy.VARIABLE:
+		var own := _weakness_now(user) if user != null else GameEnums.Energy.NONE
+		return own if own != GameEnums.Energy.NONE else _round_energy
 	return ability.energy
+
+
+func _weakness_now(individual: EncounterIndividual) -> GameEnums.Energy:
+	return individual.active_weakness(
+		timeline.position_of(individual) if timeline else GameEnums.TurnPosition.MIDDLE
+	)
 
 
 ## Whether the restrictions and bans on `individual` allow this action. Passing always is. Only
@@ -348,7 +361,10 @@ func ability_energy(ability: AbilityData) -> GameEnums.Energy:
 func action_allowed(individual: EncounterIndividual, action: EncounterAction) -> bool:
 	if action.kind == EncounterAction.Kind.ABILITY and action.ability != null:
 		return ActionRules.allows(
-			individual, EncounterAction.Kind.ABILITY, action.ability, ability_energy(action.ability)
+			individual,
+			EncounterAction.Kind.ABILITY,
+			action.ability,
+			ability_energy(action.ability, individual)
 		)
 	return ActionRules.allows(individual, action.kind)
 
@@ -358,8 +374,8 @@ func kind_allowed(individual: EncounterIndividual, kind: EncounterAction.Kind) -
 	return ActionRules.allows_kind(individual, kind)
 
 
-## Whether the ability is aimed at opponents. A SCAFFOLD built on the tags, standing in
-## until the doc describes targeting ability by ability.
+## Whether the ability is aimed at opponents, guessed from its tags. Only the scaffold of an
+## unimplemented ability relies on it ([constant AbilityScript.Targeting.TAGS]).
 func is_offensive(ability: AbilityData) -> bool:
 	return (
 		ability.tags.has("damage")
@@ -369,14 +385,32 @@ func is_offensive(ability: AbilityData) -> bool:
 	)
 
 
-## Legal targets: opponents still standing if the ability is offensive, otherwise itself.
+## Whom the player may pick for the ability, as its script declares
+## ([method AbilityScript.targeting]). Empty when there is nothing to pick: the ability finds its
+## own targets, and the menu plays it at once.
 ##
-## One rule, shared by [AutoAgent] and the player's menu, so the two cannot drift. Abilities
-## with global reach (Tumult) widen their own scope at execution time through
-## [member EncounterContext.all_individuals] and are not concerned by this.
+## One rule, shared by [AutoAgent] and the player's menu, so the two cannot drift.
 func candidate_targets(individual: EncounterIndividual, ability: AbilityData) -> Array:
+	var allies := allies_of(individual).filter(
+		func(f): return f != individual and not f.is_dissolved()
+	)
+	var foes := living_opponents(individual)
+	match EffectCatalog.script_for(ability).targeting():
+		AbilityScript.Targeting.AUTO:
+			return []
+		AbilityScript.Targeting.RIVAL:
+			return foes
+		AbilityScript.Targeting.TEAM:
+			return [individual] + allies
+		AbilityScript.Targeting.TEAMMATE:
+			return allies
+		AbilityScript.Targeting.OTHER:
+			return allies + foes
+		AbilityScript.Targeting.ANYONE:
+			return [individual] + allies + foes
+	# TAGS: the scaffold of an ability not written yet.
 	if is_offensive(ability):
-		return opponents_of(individual).filter(func(f): return not f.is_dissolved())
+		return foes
 	return [individual]
 
 
@@ -788,9 +822,7 @@ func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) 
 	var ability := action.ability
 	# Which targets have their exposed weakness struck — captured BEFORE the effect runs,
 	# since the effect may change weaknesses on its way through. Feeds Examine Weakness.
-	var energy := ability.energy
-	if energy == GameEnums.Energy.RANDOM or energy == GameEnums.Energy.VARIABLE:
-		energy = _round_energy
+	var energy := ability_energy(ability, individual)
 	var touched := EncounterIndividual.weakness_struck(energy, action.targets, timeline)
 	# Paid BEFORE the effect, so that an ability which restores ETH cannot refund itself.
 	# Agents only ever offer what is affordable; pay_eth clamps at 0 regardless.
@@ -843,7 +875,9 @@ func _make_context(
 	ctx.timeline = timeline
 	ctx.rng = rng
 	ctx.completed_species = completed_species
-	ctx.resolved_energy = _round_energy
+	ctx.resolved_energy = (
+		ability_energy(ability, individual) if ability != null else _round_energy
+	)
 	ctx.history = history
 	ctx.inventory_view = inventory_view
 	return ctx

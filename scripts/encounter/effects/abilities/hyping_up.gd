@@ -9,6 +9,10 @@ const EncounterContext := preload("res://scripts/encounter/effects/encounter_con
 const ActionWeights := preload("res://scripts/encounter/effects/action_weights.gd")
 
 
+func targeting() -> Targeting:
+	return Targeting.AUTO
+
+
 func execute(ctx: EncounterContext) -> void:
 	for r in ctx.opponents():
 		ctx.deal_damage(r, ctx.base_damage())

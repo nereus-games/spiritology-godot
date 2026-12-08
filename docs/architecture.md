@@ -436,9 +436,17 @@ page that has fragments. Same split as everywhere:
   the session (`report_to`: destroyed, vanished parasites, arranged count, completion, in that
   order), the layout saved in `puzzle_state`, tiles to pixels, the new area's slot layout.
   `encyclopaedia_assembly_check` drives it, the real `GameSession` included.
-- `encyclopaedia_assembly_screen.gd` — layout, input (with key repeat), tweens, notices.
+- `encyclopaedia_assembly_screen.gd` — layout, input (with key repeat), tweens, notices. The new
+  fragment area is two columns, one on each side of the desk, fragments taking a side each in
+  turn. A held arrow stops repeating once a request is refused or pushed back, so a piece is
+  knocked back once per contact, by `KICK_TILES`; a shake always ends on the fragment's `rest`
+  position, never where a previous animation was caught (`assembly_recoil_check`).
 - `encyclopaedia_assembly_fragment.gd` and `encyclopaedia_assembly_art.gd` — a fragment's drawing:
-  procedural placeholder, outline from the side profiles, stain, cracks, no asset and no text.
+  the outline from the side profiles, stain, cracks. The pictures are TEST art in
+  `assets/encyclopaedia/`, drawn by `tools/generate_test_art.py`: each page is a strip of an
+  abstract picture (its parasites another strip), and a quiet lattice lies behind the desk. Both
+  stand in for the species' own illustrations; without the files the procedural picture of old
+  comes back.
 - `scenes/dev/encyclopaedia_assembly_shot.tscn` — PNGs of the initial, manipulating, damaged and
   completed states, seeded.
 

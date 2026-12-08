@@ -36,6 +36,9 @@ var flash_colour := Color(1.0, 0.3, 0.25)
 ## Quarter turns the node was turned by in all, unwrapped: -1 and 3 are the same turn, but the
 ## animation must go the short way.
 var turns: int = 0
+## Where the fragment belongs, whatever animation is under way: the last [method glide]'s goal.
+## A shake or a kick always comes back here, never to wherever it was caught mid-flight.
+var rest := Vector2.ZERO
 
 var _tween: Tween
 
@@ -87,6 +90,7 @@ func glide(
 	if _tween != null:
 		_tween.kill()
 	turns = to_turns
+	rest = to
 	var angle := to_turns * PI / 2.0
 	if seconds <= 0.0:
 		position = to
@@ -106,14 +110,15 @@ func glide(
 		_tween.chain().tween_property(self, "position", to, seconds * 1.2)
 
 
-## A short shake along `axis`, ending where the fragment already should be: `at`.
-func shake(at: Vector2, axis: Vector2, strength: float) -> void:
+## A short shake along `axis`, ending where the fragment belongs: [member rest]. Shaking again
+## before the first is over starts from the same place, so shakes never add up into a drift.
+func shake(axis: Vector2, strength: float) -> void:
 	if _tween != null:
 		_tween.kill()
 	_tween = create_tween()
 	_tween.set_trans(Tween.TRANS_SINE)
 	for factor in [1.0, -0.8, 0.5, -0.25, 0.0]:
-		_tween.tween_property(self, "position", at + axis * strength * factor, 0.05)
+		_tween.tween_property(self, "position", rest + axis * strength * factor, 0.05)
 	pulse(flash_colour, 0.3)
 
 

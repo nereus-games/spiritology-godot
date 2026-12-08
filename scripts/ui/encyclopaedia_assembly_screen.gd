@@ -2,23 +2,26 @@
 ## Manipulation"): a view over [code]puzzle_desk.gd[/code], through
 ## [code]encyclopaedia_assembly_logic.gd[/code], and over [GameSession]'s model.
 ##
-## Two sections, as in the doc: the manipulation area, which takes most of the display and shows
-## its grid only while a fragment is held, and the new fragment area, set apart on the right with
-## no grid, where fresh fragments lie inert. A held fragment moves a tile at a time, but its
-## drawing glides there; it turns a quarter either way; one that would hover over another is
-## refused, and shakes. After every request the screen tells the session what became of the
-## page (arranged count, destroyed fragments, vanished parasites, completion) and parks the
-## layout in the page's `puzzle_state`, so that leaving and coming back keeps it.
+## Two sections, as in the doc: the manipulation area, which takes most of the display and shows its
+## grid only while a fragment is held, and the new fragment area, with no grid, where fresh
+## fragments lie inert. The new fragment area is split in two columns, one on each side of the desk,
+## which keeps the desk in the middle of the screen and halves the trips to fetch a piece (Néd found
+## the single column on the right one long trip after another). Fragments take a side each in turn.
+## Behind the desk lies a test picture, a quiet lattice. A held fragment moves a tile at a time, but
+## its drawing glides there; it turns a quarter either way; one that would hover over another is
+## refused, and shakes. After every request the screen tells the session what became of the page
+## (arranged count, destroyed fragments, vanished parasites, completion) and parks the layout in the
+## page's `puzzle_state`, so that leaving and coming back keeps it.
 ##
-## Not tied to the encyclopaedia screen: it is a scene that can be instanced over anything.
-## Set [member species_id] (and [member forlorn]) before it enters the tree; [signal closed] says
-## the player left. Run as a scene of its own, leaving goes back to the dev scenario picker.
+## Not tied to the encyclopaedia screen: it is a scene that can be instanced over anything. Set
+## [member species_id] (and [member forlorn]) before it enters the tree; [signal closed] says the
+## player left. Run as a scene of its own, leaving goes back to the dev scenario picker.
 ##
 ## Controls (input actions, so keyboard and gamepad alike): the arrows or D-pad move the cursor
 ## between fragments, or the held fragment one tile; Accept picks up and puts down; Cancel puts
-## down, or leaves; `assembly_rotate_left` / `assembly_rotate_right` (Q / E, shoulder buttons)
-## turn the held fragment; `assembly_stash` (Backspace, Y) sends a lone one back to the new
-## fragment area; Tab and Shift+Tab (`ui_focus_next` / `ui_focus_prev`) cycle the cursor.
+## down, or leaves; `assembly_rotate_left` / `assembly_rotate_right` (Q / E, shoulder buttons) turn
+## the held fragment; `assembly_stash` (Backspace, Y) sends a lone one back to the new fragment
+## area; Tab and Shift+Tab (`ui_focus_next` / `ui_focus_prev`) cycle the cursor.
 ##
 ## Sounds are only a hook: [signal sound_requested] names them (`parasite_snicker`, `snap`,
 ## `refused`, `page_assembled`) and nothing plays them yet.
@@ -36,10 +39,13 @@ const RETURN_SCENE := TransitionManager.SCENARIO_PICKER
 
 ## Seconds a one-tile glide takes; the repeat interval is longer, so a held key never queues up.
 const GLIDE_SECONDS := 0.09
+## How far a piece pushed back by a wrong contact overshoots, in tiles: a nudge, no more.
+const KICK_TILES := 0.35
 const REPEAT_DELAY := 0.28
 const REPEAT_INTERVAL := 0.1
 const NOTICE_SECONDS := 3.5
-const NEW_AREA_WIDTH := 264.0
+## Width of each of the two columns of the new fragment area.
+const NEW_AREA_WIDTH := 150.0
 const AREA_GAP := 14.0
 
 const COLOR_BACKGROUND := Color(0.07, 0.07, 0.1)
@@ -50,6 +56,8 @@ const COLOR_NEW := Color(0.2, 0.15, 0.115)
 const COLOR_NEW_EDGE := Color(0.72, 0.52, 0.3)
 const COLOR_DIM := Color(0.62, 0.65, 0.72)
 const COLOR_GOLD := Color(0.95, 0.85, 0.45)
+## The backdrop, darkened so that the fragments stand out against it.
+const BACKDROP_TINT := Color(0.42, 0.42, 0.5)
 
 ## The sound hook: nothing is played, see the class docs.
 signal sound_requested(sound: StringName)
@@ -67,12 +75,15 @@ var _stage: Control
 var _layer: Control
 var _body: Control
 var _new_label: Label
+var _new_label_right: Label
 var _summary: Label
 var _notice: Label
 var _hint: Label
 var _desk_area := Rect2()
-var _new_area := Rect2()
-var _new_inner := Rect2()
+## The two columns of the new fragment area, left then right, and their insides.
+var _new_areas: Array[Rect2] = [Rect2(), Rect2()]
+var _new_inners: Array[Rect2] = [Rect2(), Rect2()]
+var _backdrop: Texture2D
 var _desk_rect := Rect2()
 var _tile_px: float = 1.0
 var _grid_alpha: float = 0.0
@@ -104,6 +115,7 @@ func _ready() -> void:
 	logic.desk.destroy_bonus = GameSession.psy_destroy_bonus()
 	_picture = Art.picture(logic.page_seed, false)
 	_decoy = Art.picture(logic.page_seed, true)
+	_backdrop = Art.backdrop()
 	logic.ensure_cursor()
 	logic.report_to(GameSession, species_id, forlorn)
 	_save()
@@ -165,7 +177,12 @@ func _build_ui() -> void:
 	_new_label.text = tr("UI_ASSEMBLY_NEW_AREA")
 	_new_label.add_theme_font_size_override("font_size", 14)
 	_new_label.add_theme_color_override("font_color", COLOR_NEW_EDGE)
+	# The column is narrow: the label wraps rather than spilling over its border.
+	_new_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_new_label.custom_minimum_size.x = NEW_AREA_WIDTH - 28.0
 	_body.add_child(_new_label)
+	_new_label_right = _new_label.duplicate()
+	_body.add_child(_new_label_right)
 	_notice = Label.new()
 	_notice.add_theme_font_size_override("font_size", 18)
 	_notice.add_theme_color_override("font_color", COLOR_GOLD)
@@ -190,14 +207,18 @@ func _layout() -> void:
 	var b := _body.size
 	if b.x < 100.0 or b.y < 100.0 or logic == null:
 		return
-	_desk_area = Rect2(0.0, 0.0, b.x - NEW_AREA_WIDTH - AREA_GAP, b.y)
-	_new_area = Rect2(b.x - NEW_AREA_WIDTH, 0.0, NEW_AREA_WIDTH, b.y)
+	var side := NEW_AREA_WIDTH + AREA_GAP
+	_desk_area = Rect2(side, 0.0, b.x - 2.0 * side, b.y)
+	_new_areas[0] = Rect2(0.0, 0.0, NEW_AREA_WIDTH, b.y)
+	_new_areas[1] = Rect2(b.x - NEW_AREA_WIDTH, 0.0, NEW_AREA_WIDTH, b.y)
 	_desk_rect = Logic.desk_rect(_desk_area.grow(-8.0))
 	_tile_px = Logic.tile_px_for(_desk_rect.size)
-	_new_inner = Rect2(
-		_new_area.position + Vector2(12.0, 36.0), _new_area.size - Vector2(24.0, 48.0)
-	)
-	_new_label.position = _new_area.position + Vector2(14.0, 10.0)
+	for i in 2:
+		_new_inners[i] = Rect2(
+			_new_areas[i].position + Vector2(12.0, 52.0), _new_areas[i].size - Vector2(24.0, 64.0)
+		)
+	_new_label.position = _new_areas[0].position + Vector2(14.0, 10.0)
+	_new_label_right.position = _new_areas[1].position + Vector2(14.0, 10.0)
 	_notice.position = Vector2(_desk_area.position.x, _desk_area.end.y - 40.0)
 	_notice.size = Vector2(_desk_area.size.x, 30.0)
 	_stage.queue_redraw()
@@ -206,6 +227,10 @@ func _layout() -> void:
 
 func _draw_stage() -> void:
 	_stage.draw_rect(_desk_area, COLOR_DESK)
+	if _backdrop != null:
+		_stage.draw_texture_rect_region(
+			_backdrop, _desk_area, _cover(_backdrop.get_size(), _desk_area.size), BACKDROP_TINT
+		)
 	_stage.draw_rect(_desk_area, COLOR_DESK_EDGE, false, 2.0)
 	if _grid_alpha > 0.01:
 		var colour := Color(COLOR_GRID.r, COLOR_GRID.g, COLOR_GRID.b, 0.2 * _grid_alpha)
@@ -226,9 +251,14 @@ func _draw_stage() -> void:
 			)
 		_stage.draw_rect(_desk_rect, strong, false, 2.0)
 	# The new fragment area: another colour, a double border, one of them dashed; no grid.
-	_stage.draw_rect(_new_area, COLOR_NEW)
-	_stage.draw_rect(_new_area, COLOR_NEW_EDGE, false, 3.0)
-	var inner := _new_area.grow(-7.0)
+	for area in _new_areas:
+		_draw_new_column(area)
+
+
+func _draw_new_column(area: Rect2) -> void:
+	_stage.draw_rect(area, COLOR_NEW)
+	_stage.draw_rect(area, COLOR_NEW_EDGE, false, 3.0)
+	var inner := area.grow(-7.0)
 	var dashed := Color(COLOR_NEW_EDGE.r, COLOR_NEW_EDGE.g, COLOR_NEW_EDGE.b, 0.7)
 	_stage.draw_dashed_line(
 		inner.position, Vector2(inner.end.x, inner.position.y), dashed, 1.5, 7.0
@@ -238,6 +268,18 @@ func _draw_stage() -> void:
 	_stage.draw_dashed_line(
 		Vector2(inner.position.x, inner.end.y), inner.position, dashed, 1.5, 7.0
 	)
+
+
+## The region of a picture of `source` size that covers `target` with the same proportions,
+## centred: the picture is cropped, never stretched.
+static func _cover(source: Vector2, target: Vector2) -> Rect2:
+	if source.x <= 0.0 or source.y <= 0.0 or target.y <= 0.0:
+		return Rect2(Vector2.ZERO, source)
+	var aspect := target.x / target.y
+	var size := Vector2(source.x, source.x / aspect)
+	if size.y > source.y:
+		size = Vector2(source.y * aspect, source.y)
+	return Rect2((source - size) / 2.0, size)
 
 
 func _set_grid_alpha(value: float) -> void:
@@ -269,7 +311,9 @@ func refresh(animate: bool = false, kicks: Dictionary = {}) -> void:
 	if logic == null or _tile_px <= 0.0:
 		return
 	var order: Array = logic.new_area_order()
-	var layout := Logic.slot_layout(_new_inner.size, order.size(), minf(_tile_px * 4.0, 96.0))
+	# Fragments take a column each in turn, so the two columns hold the same number, give or take.
+	var per_column := ceili(order.size() / 2.0)
+	var layout := Logic.slot_layout(_new_inners[0].size, per_column, minf(_tile_px * 4.0, 96.0))
 	for id in logic.desk.ids():
 		var fresh := not _views.has(id)
 		if fresh:
@@ -282,7 +326,8 @@ func refresh(animate: bool = false, kicks: Dictionary = {}) -> void:
 			to = Logic.tile_to_px(f.position, _tile_px, _desk_rect.position)
 			side = _tile_px * Logic.FRAGMENT_TILES
 		else:
-			to = Logic.slot_position(order.find(id), layout, _new_inner)
+			var index := order.find(id)
+			to = Logic.slot_position(index / 2, layout, _new_inners[index % 2])
 			side = layout["slot"]
 		var turns: int = view.turns + posmod(f.rotation - view.turns + 2, 4) - 2
 		var seconds := GLIDE_SECONDS if animate and not fresh else 0.0
@@ -494,6 +539,9 @@ func _request(outcome: Variant, direction: Vector2i) -> void:
 		_shake_held(Vector2.RIGHT)
 		return
 	if not outcome.accepted():
+		# A held arrow stops repeating against what refuses it: it would only shake the piece
+		# again and again, and stain it for nothing. Pressing again tries again.
+		_held = Vector2i.ZERO
 		sound_requested.emit(&"refused")
 		var axis := Vector2(direction) if direction != Vector2i.ZERO else Vector2.RIGHT
 		_shake_held(axis)
@@ -506,9 +554,12 @@ func _request(outcome: Variant, direction: Vector2i) -> void:
 		and logic.desk.has_fragment(snap.a)
 		and logic.desk.has_fragment(snap.b)
 	):
+		# One small recoil per contact, always the same: the held arrow stops repeating, so that
+		# keeping it down neither knocks the piece again nor damages it again on every repeat.
+		_held = Vector2i.ZERO
 		var toward: Vector2 = _centre_of(snap.b) - _centre_of(snap.a)
 		for id in logic.desk.group_of(snap.mover):
-			kicks[id] = toward.normalized() * _tile_px * 0.7
+			kicks[id] = toward.normalized() * _tile_px * KICK_TILES
 	refresh(true, kicks)
 	_show(outcome)
 	logic.report_to(GameSession, species_id, forlorn, outcome)
@@ -550,9 +601,8 @@ func _shake_held(axis: Vector2) -> void:
 		return
 	for id in logic.desk.group_of(logic.selected):
 		var view: FragmentView = _views[id]
-		var at := view.position
 		view.flash_colour = Color(1.0, 0.3, 0.25)
-		view.shake(at, axis, _tile_px * 0.35)
+		view.shake(axis, _tile_px * 0.35)
 
 
 func _centre_of(id: Variant) -> Vector2:

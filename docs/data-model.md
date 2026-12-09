@@ -25,6 +25,7 @@ Run after **any** edit under `data/` or `translations/`:
 | `data/objects/<slug>.tres` | `ObjectData` | 6 |
 | `data/dungeons/<slug>.tres` | `DungeonConfig` | 7, all for test scenarios; three of them (`dev_world_*`) make up the world map |
 | `data/scenarios/<slug>.tres` | `ScenarioData` | 21 (the dev test scenarios) |
+| `data/coal_vetch/agent.tres` | `SpeciesData` | 1: the Coal Vetch's agent in an encounter, no variety and no page; abilities are placeholders |
 
 Abilities and talents deliberately share one directory: in Notion they are one database,
 distinguished by a `Type` column. `GameData` routes them into separate registries by
@@ -216,7 +217,8 @@ cost would *give* ETH back), never a particular balance.
 | `object_heal_den` | 25 | "gives Y DEN to a target" |
 | `flee_distance_min` / `_max` | 3 / 5 | the doc's figures: "teleporting 3–5 tiles away" |
 | `psy_flee_distance_min` / `_max` | 2 / 3 | the doc's "2 to 3 tiles", read as walkable steps; above PSY rung 1 |
-| `psy_flee_talk_malus` | 0.1 | "rivals talk 10 % less": a relative cut of the Talk chance, for a group fled from above rung 1, while PSY stays above it |
+| `flee_withdraw_chance` / `_turns` | 50 % / 6 | at or under PSY rung 1, a group fled from "goes away" with this chance, for this many turns (the turns are ours) |
+| `psy_talker_malus` | 0.1 | "rival's Talker chance is 10% less" above rung 1: a relative cut, for every rival |
 | `affliction_poison_round_interval` | 1 | nothing — poison is counted in map turns; one tick every this many encounter rounds |
 | `rival_rest_turns` | 3 | nothing — a group's pause after an encounter is our own |
 | `spawn_weight_common` / `_normal` | 3 / 2 | a rare species weighs 1; the multipliers are proposed, unanswered |
@@ -225,9 +227,9 @@ cost would *give* ETH back), never a particular balance.
 | `decor_psy_threshold` / `decor_spawn_chance` | 20 / 45 % | the figures the doc gives |
 | `decor_spawn_groups_max` / `decor_spawn_radius` | 2 / 4 | "one or more groups nearby" |
 | `camouflage_unknown_chance` / `_litter_chance` | 15 % / 35 % | "X % chances (Y %" next to or on litter) of a group Static Camouflage shows including unknown species |
-| `coal_vetch_examine_threshold` / `_chance` | 2 / 25 % | an agent may appear after repeated Examines of one rival (the doc gives no figure) |
+| `coal_vetch_examine_threshold` / `coal_vetch_chance` | 2 / 20 % | the doc's X: one roll at the 2nd Examine of a rival, one at the duo's first Use Ability |
 | `coal_vetch_steal_appear_chance` / `_fail_chance` | 25 % / 50 % | Steal "has a risk" of an agent appearing; with one there, "50 % chance of failing" |
-| `coal_vetch_examine_factor` | 0.5 | nothing: what an agent's presence leaves of a player character's Examine |
+| `coal_vetch_talk_factor` | 0.5 | an agent "talks 50 % less" than the others: a factor on its Talker chance |
 | `coal_vetch_delay_turns` | 20 | nothing: how long a bribe holds the agents still to arrive |
 | `coal_vetch_bribe_base` / `_step` | 1 / 1 | nothing: the price in objects, and what each bribe adds to the next |
 | `coal_vetch_catch_den` | 20 | nothing: the DEN an agent takes from each of the duo when it reaches them |

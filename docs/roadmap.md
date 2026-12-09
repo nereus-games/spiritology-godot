@@ -166,8 +166,7 @@ unblock.
   bridge, the width of spawn waves, rivals spawned by examined decor, and parts of every rung
   but the second.
   At or under 10: a group fled from gives the duo up half the time, and walks away from it for
-  `flee_withdraw_turns` turns instead of resting (`RivalBehavior.withdraw`; the turns are a
-  placeholder). Above 10: the group never gives up, the duo lands 2 to 3 walkable steps off on a
+  `flee_withdraw_turns` (5, simulated) turns instead of resting (`RivalBehavior.withdraw`). Above 10: the group never gives up, the duo lands 2 to 3 walkable steps off on a
   tile with no trap and no rival on it, facing the group (`psy_flee_*` in `balance.tres`), and
   every rival's Talker chance is 10 % lower, relatively (`psy_talker_malus`,
   `EncounterManager.talker_chance`; "global", 2026-12-08).

@@ -109,10 +109,12 @@ extends Resource
 
 ## Running away at or under the first PSY rung: the group fled from gives the duo up with this
 ## chance, and walks away from it for this many map turns instead of resting (design doc,
-## "Rivals", 2026-12-08). The chance is the doc's; the turns are a PLACEHOLDER, to be settled
-## by tests.
+## "Rivals", 2026-12-08). The chance is the doc's; the turns were simulated on the frozen lake
+## (2026-12-09): a group that withdraws sees a still duo again within 30 turns 82 % of the time
+## at 0 turns, 57 % at 4, 52 % at 6, 48 % at 8, and a duo walking off 35 / 18 / 20 / 19 %. Past
+## 4 or 5 it gains little: the group is out of sight, and only wanders back by chance.
 @export var flee_withdraw_chance: float = 0.5
-@export var flee_withdraw_turns: int = 6
+@export var flee_withdraw_turns: int = 5
 
 ## Above the first PSY rung, "rival's Talker chance is 10% less": the share taken off every
 ## rival's Talker chance, as a fraction, in everything it drives (a rival opening a Talk, and

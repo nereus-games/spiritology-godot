@@ -217,7 +217,7 @@ cost would *give* ETH back), never a particular balance.
 | `object_heal_den` | 25 | "gives Y DEN to a target" |
 | `flee_distance_min` / `_max` | 3 / 5 | the doc's figures: "teleporting 3–5 tiles away" |
 | `psy_flee_distance_min` / `_max` | 2 / 3 | the doc's "2 to 3 tiles", read as walkable steps; above PSY rung 1 |
-| `flee_withdraw_chance` / `_turns` | 50 % / 6 | at or under PSY rung 1, a group fled from "goes away" with this chance, for this many turns (the turns are ours) |
+| `flee_withdraw_chance` / `_turns` | 50 % / 5 | at or under PSY rung 1, a group fled from "goes away" with this chance, for this many turns (the doc's X, simulated) |
 | `psy_talker_malus` | 0.1 | "rival's Talker chance is 10% less" above rung 1: a relative cut, for every rival |
 | `affliction_poison_round_interval` | 1 | nothing — poison is counted in map turns; one tick every this many encounter rounds |
 | `rival_rest_turns` | 3 | nothing — a group's pause after an encounter is our own |

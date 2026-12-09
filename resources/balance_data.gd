@@ -201,11 +201,14 @@ extends Resource
 @export var psy_extra_parasites: int = 1
 ## PSY above the second rung: "temporary oddities, such as swapped icons". When an encounter
 ## ends, an oddity begins with this chance, picked among [member psy_oddity_ids], and lasts
-## [member psy_oddity_encounters] further encounters. The doc says only "after event 3": what
-## that event is has not been written down, so nothing gates on it yet.
+## [member psy_oddity_encounters] further encounters. Chance and length are PLACEHOLDERS ("TBD").
+## None begins before the story event [member psy_oddity_after_event] has happened
+## ([member GameSession.fired_events]): the doc's "only after [event #3]", the dungeon of doubles
+## in *Story + Characters / Dissociative Disorders*. Not built yet, so no oddity happens yet.
 @export_range(0.0, 1.0) var psy_oddity_chance: float = 0.3
 @export var psy_oddity_encounters: int = 3
 @export var psy_oddity_ids: PackedStringArray = PackedStringArray(["swapped_icons"])
+@export var psy_oddity_after_event: StringName = &"event_3"
 ## The Coal Vetch in an encounter (design doc, "Rivals"): "if players use Examine twice on the same
 ## rival or Use Ability (even just once), there is a X % chance that an agent [...] appears".
 ## Every Examine of one rival from the [member coal_vetch_examine_threshold]th on, and every

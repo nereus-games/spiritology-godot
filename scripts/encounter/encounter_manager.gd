@@ -267,6 +267,12 @@ func talker_chance(individual: EncounterIndividual) -> float:
 	return chance
 
 
+## Whether `individual` has an encyclopaedia page, and so yields IFP: all do but the Coal Vetch's
+## agent, which is no variety. Every [signal ifp_earned] asks it first.
+func has_page(individual: EncounterIndividual) -> bool:
+	return not individual.is_coal_vetch_agent
+
+
 ## A rival that comes into the encounter after it began (the Coal Vetch's agent): it joins the
 ## rivals, and takes its turns from the end of the order, after everyone who was there.
 func join_rival(individual: EncounterIndividual) -> void:
@@ -640,7 +646,7 @@ func _teammate_refuses() -> bool:
 ## yields nothing, which is why the caller guards on `individual.is_player`.
 func _award_dissolutions(dissolved_before: Array) -> void:
 	for r in rivals:
-		if r.is_dissolved() and not dissolved_before.has(r):
+		if r.is_dissolved() and not dissolved_before.has(r) and has_page(r):
 			ifp_earned.emit(
 				r.species_id(), GameEnums.IfpAction.DISSOLVE_RIVAL, _is_forlorn(r), true, 1.0
 			)
@@ -805,6 +811,8 @@ func examine_factor(
 ## weakness. Returns whether anything was announced.
 func gather_weakness_info(gatherer: EncounterIndividual, other: EncounterIndividual) -> bool:
 	if not gatherer.is_player or other == null or not all_rivals.has(other):
+		return false
+	if not has_page(other):
 		return false
 	ifp_earned.emit(
 		other.species_id(), GameEnums.IfpAction.WEAKNESS_INFO, _is_forlorn(other), true, 1.0

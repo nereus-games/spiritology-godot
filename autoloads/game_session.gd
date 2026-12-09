@@ -254,8 +254,8 @@ func oddity_active(oddity_id: StringName) -> bool:
 	return active_oddity == oddity_id
 
 
-## Called at the end of every encounter: ticks the oddity in force down, and above PSY 20 may
-## begin a new one. The hook other oddities plug into: add an id to `psy_oddity_ids` and let
+## Called at the end of every encounter: ticks the oddity in force down, and above PSY 20, once
+## the story event [member BalanceData.psy_oddity_after_event] has happened, may begin a new one. The hook other oddities plug into: add an id to `psy_oddity_ids` and let
 ## the view that shows it ask [method oddity_active].
 func _tick_oddities() -> void:
 	if active_oddity != &"":
@@ -265,6 +265,9 @@ func _tick_oddities() -> void:
 		return
 	var balance := BalanceData.current()
 	if not psy_above(2) or balance.psy_oddity_ids.is_empty():
+		return
+	var gate := String(balance.psy_oddity_after_event)
+	if gate != "" and not fired_events.has(gate):
 		return
 	if oddity_rng.randf() < balance.psy_oddity_chance:
 		var pick := oddity_rng.randi_range(0, balance.psy_oddity_ids.size() - 1)
@@ -463,9 +466,6 @@ func award_ifp(
 ) -> int:
 	# An ineffective Talk earns nothing.
 	if action == GameEnums.IfpAction.TALK_RIVAL and not dialogue_effective:
-		return 0
-	# Nor does what has no page: the Coal Vetch's agent is no variety.
-	if GameData.species(species_id) == null:
 		return 0
 	var main_page_complete := encyclopaedia.is_complete(species_id)
 	var forlorn_page := is_forlorn and main_page_complete

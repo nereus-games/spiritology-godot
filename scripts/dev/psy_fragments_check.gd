@@ -88,7 +88,10 @@ func _check_oddities() -> void:
 	_check(GameSession.active_oddity == &"", "PSY 20: no oddity")
 	GameSession.psy_score = 21
 	GameSession.register_encounter_end(false)
-	_check(GameSession.oddity_active(&"swapped_icons"), "PSY 21: an oddity begins")
+	_check(GameSession.active_oddity == &"", "PSY 21 before event #3: no oddity")
+	GameSession.fired_events[String(balance.psy_oddity_after_event)] = true
+	GameSession.register_encounter_end(false)
+	_check(GameSession.oddity_active(&"swapped_icons"), "PSY 21 after event #3: an oddity begins")
 	for _i in balance.psy_oddity_encounters - 1:
 		GameSession.register_encounter_end(false)
 	_check(GameSession.oddity_active(&"swapped_icons"), "it lasts its encounters")

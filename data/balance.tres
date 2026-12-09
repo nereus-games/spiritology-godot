@@ -66,6 +66,7 @@ psy_extra_parasites = 1
 psy_oddity_chance = 0.3
 psy_oddity_encounters = 3
 psy_oddity_ids = PackedStringArray("swapped_icons")
+psy_oddity_after_event = &"event_3"
 qte_period = 1.2
 qte_zone_center = 0.5
 qte_zone_width = 0.3

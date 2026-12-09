@@ -1,6 +1,8 @@
-## Headless check of fleeing above the first PSY rung: the group stays, the duo lands only 2 to 3
-## walkable steps off on a tile with nothing on it, turned to face the group, and that group's
-## Talk chance is lower from then on. At the rung itself, nothing of it applies.
+## Headless check of fleeing, by PSY. Above the first rung the group stays, never gives the duo
+## up, and the duo lands only 2 to 3 walkable steps off on a tile with nothing on it, turned to
+## face the group. At or under it the duo lands 3 to 5 steps off, and the group gives it up half
+## the time: it walks away for a while, then goes back to its ways. Above the first rung, every
+## rival's Talker chance is 10 % lower.
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/psy_flee_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
@@ -42,6 +44,7 @@ func _ready() -> void:
 func _run_all() -> void:
 	await get_tree().process_frame
 	await _check_flight()
+	await _check_withdrawal()
 	await _check_talk_malus()
 	_finish()
 
@@ -106,12 +109,8 @@ func _check_flight() -> void:
 			)
 		if not is_instance_valid(g) or g.tile != NEXT_TO_START:
 			group_issues.append("the group moved or is gone")
-		elif absf(g.members[0].talk_malus - balance.psy_flee_talk_malus) > 0.0001:
-			group_issues.append("malus %f" % g.members[0].talk_malus)
-		else:
-			var state: Dictionary = g.encounter_states()[0]
-			if absf(float(state.get("talk_malus", 0.0)) - balance.psy_flee_talk_malus) > 0.0001:
-				group_issues.append("malus missing from the encounter state")
+		elif g.is_withdrawing() or not g.is_resting():
+			group_issues.append("the group gave the duo up")
 		if is_instance_valid(g):
 			g.remove_from_dungeon()
 		await get_tree().process_frame
@@ -120,37 +119,70 @@ func _check_flight() -> void:
 	_check(not_facing.is_empty(), "...facing the group %s" % [not_facing.slice(0, 3)])
 	_check(
 		group_issues.is_empty(),
-		"...the group stays put and talks less %s" % [group_issues.slice(0, 3)]
+		"...the group stays put and rests %s" % [group_issues.slice(0, 3)]
 	)
 
 	# At the rung itself (strictly above is needed) nothing of this applies.
 	var near: Array = []
-	var malus: Array = []
+	var gone := 0
 	for i in FLIGHTS:
 		var g = await _flee(scene, player, dm, balance.psy_rung_1)
 		var steps: Dictionary = dm.tile_search.walking_distances(START, balance.flee_distance_max)
 		var walked: int = steps.get(player.tile, -1)
 		if walked < balance.flee_distance_min:
 			near.append("%s (%d)" % [player.tile, walked])
-		if g.members[0].talk_malus != 0.0:
-			malus.append("malus")
+		if g.is_withdrawing():
+			gone += 1
 		g.remove_from_dungeon()
 		await get_tree().process_frame
 	_check(
 		near.is_empty(), "at PSY %d the flight is the usual 3 to 5 %s" % [balance.psy_rung_1, near]
 	)
-	_check(malus.is_empty(), "...and the group's Talk chance is untouched")
+	_check(gone > 0 and gone < FLIGHTS, "...and the group gives the duo up some of the time (%d/%d)" % [gone, FLIGHTS])
 	GameSession.psy_score = 0
 	scene.queue_free()
 	await get_tree().process_frame
 
 
-## One Talk from a player at a rival with the given Talk chance and malus.
-func _talk(chance: float, malus: float, seed: int) -> bool:
+## A withdrawing group walks away from the player, starts no encounter, then goes back to its ways.
+func _check_withdrawal() -> void:
+	print("[a group that gives the duo up]")
+	ScenarioCatalog.selected_id = &"movement"
+	var scene = EXPLORATION.instantiate()
+	get_tree().root.add_child(scene)
+	await get_tree().process_frame
+	var dm = scene.get_node("DungeonManager")
+	var player = scene.get_node("Player")
+	player.teleport_to(START)
+	var g = await _spawn_group(dm, NEXT_TO_START + Vector3i(0, 0, 1))
+	var requested := []
+	dm.encounter_requested.connect(func(_r, _by): requested.append(true))
+	var turns := 3
+	g.withdraw(turns)
+	var gap := func() -> int: return absi(g.tile.x - START.x) + absi(g.tile.z - START.z)
+	var before: int = gap.call()
+	var closer := false
+	for t in turns:
+		var was: int = gap.call()
+		await g.take_turn(START)
+		await get_tree().process_frame
+		if gap.call() < was:
+			closer = true
+	_check(gap.call() > before, "it walks away from the player (%d -> %d)" % [before, gap.call()])
+	_check(not closer, "...never closer")
+	_check(requested.is_empty(), "...and starts no encounter")
+	_check(not g.is_withdrawing(), "after %d turns it is done" % turns)
+	g.remove_from_dungeon()
+	scene.queue_free()
+	await get_tree().process_frame
+
+
+## One Talk from a player at a rival with the given Talker chance.
+func _talk(chance: float, seed: int) -> bool:
 	var p := EncounterManager.make_individual(&"kalilk", true)
 	var r := EncounterManager.make_individual(&"ravbak", false)
+	r.species = r.species.duplicate()
 	r.species.talker_chance = chance
-	r.talk_chance_malus = malus
 	var m := EncounterManager.new()
 	m.setup([p], [r], seed)
 	m.psy_score = GameSession.psy_score  # as the encounter screen hands it over
@@ -165,24 +197,23 @@ func _talk(chance: float, malus: float, seed: int) -> bool:
 
 
 func _check_talk_malus() -> void:
-	print("[the Talk chance]")
-	GameSession.psy_score = BalanceData.current().psy_rung_1 + 1
-	var plain: bool = await _talk(1.0, 0.0, 20261022)
-	var whole: bool = await _talk(1.0, 1.0, 20261022)
-	_check(plain, "a sure Talk works with no malus")
-	_check(not whole, "...and fails once the whole chance is taken off")
-
-	# The malus only counts while PSY is above the first rung.
-	GameSession.psy_score = BalanceData.current().psy_rung_1
-	var calmed: bool = await _talk(1.0, 1.0, 20261022)
-	_check(calmed, "...but is ignored once PSY is back at the rung")
-	GameSession.psy_score = BalanceData.current().psy_rung_1 + 1
+	print("[the Talker chance]")
+	var balance := BalanceData.current()
+	var own := balance.psy_talker_malus
+	balance.psy_talker_malus = 1.0
+	GameSession.psy_score = balance.psy_rung_1
+	var calm: bool = await _talk(1.0, 20261022)
+	GameSession.psy_score = balance.psy_rung_1 + 1
+	var shaken: bool = await _talk(1.0, 20261022)
+	_check(calm, "at the rung, a sure Talk works")
+	_check(not shaken, "...above it, with the whole chance taken off any rival, it fails")
+	balance.psy_talker_malus = own
 
 	# 10 % less is relative: from a 50 % chance, 45 %.
 	var seen := 0
 	var trials := 400
 	for i in trials:
-		var ok: bool = await _talk(0.5, 0.1, 1000 + i)
+		var ok: bool = await _talk(0.5, 1000 + i)
 		if ok:
 			seen += 1
 	var rate := float(seen) / float(trials)

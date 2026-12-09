@@ -65,7 +65,7 @@ static func talk(
 	m.last_talk_effective = effective and with_opponent
 	var talk_yield := _talk_yield(m, individual, effective)
 	# Only a player's Talk earns IFP; a rival talking to a player character earns none.
-	if individual.is_player and with_opponent:
+	if individual.is_player and with_opponent and m.has_page(target):
 		m.ifp_earned.emit(
 			target.species_id(),
 			talk_yield.ifp_action,
@@ -118,9 +118,10 @@ static func examine(
 	# The yield is the table's amount times the info factor: the bonuses on the examiner
 	# (Priming, Catatonia) and its talents (Recon Glide's 10 %). GameSession rounds it.
 	var info := m.examine_factor(individual, target)
-	m.ifp_earned.emit(
-		target.species_id(), GameEnums.IfpAction.EXAMINE_RIVAL, target.is_forlorn, true, info
-	)
+	if m.has_page(target):
+		m.ifp_earned.emit(
+			target.species_id(), GameEnums.IfpAction.EXAMINE_RIVAL, target.is_forlorn, true, info
+		)
 	var suffix := m._tr("LOG_EXAMINE_INFO_FACTOR") % info if not is_equal_approx(info, 1.0) else ""
 	var lines: Array = [m._tr("LOG_EXAMINE") % [target.display_name(), suffix]]
 	# Repeated Examines of one rival draw the Coal Vetch's eye.
@@ -167,7 +168,7 @@ static func carry_out_examines(
 		return
 	for entry in ctx.examines:
 		var target: EncounterIndividual = entry[0]
-		if not m.rivals.has(target) or target.is_dissolved():
+		if not m.rivals.has(target) or target.is_dissolved() or not m.has_page(target):
 			continue
 		m.ifp_earned.emit(
 			target.species_id(),

@@ -172,13 +172,7 @@ func _acts_this_turn() -> bool:
 func take_turn(player_tile: Vector3i) -> void:
 	if _busy or _dungeon == null:
 		return
-	if _rest > 0:
-		_rest -= 1
-		return
-	if _withdraw > 0:
-		_withdraw -= 1
-		if _acts_this_turn():
-			await _step_away_from(player_tile)
+	if await _pauses(player_tile):
 		return
 	if not _acts_this_turn():
 		return
@@ -661,6 +655,20 @@ func withdraw(turns: int) -> void:
 
 func is_withdrawing() -> bool:
 	return _withdraw > 0
+
+
+## Spends a turn of rest or of withdrawal, if one is under way, and says whether it did: then the
+## group does nothing else this turn.
+func _pauses(player_tile: Vector3i) -> bool:
+	if _rest > 0:
+		_rest -= 1
+		return true
+	if _withdraw > 0:
+		_withdraw -= 1
+		if _acts_this_turn():
+			await _step_away_from(player_tile)
+		return true
+	return false
 
 
 ## One step that takes the group farther from `player_tile` (Manhattan distance on its floor),

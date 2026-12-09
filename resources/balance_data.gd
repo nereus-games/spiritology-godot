@@ -72,8 +72,15 @@ extends Resource
 ## chance added to it.
 @export var rival_talk_chance_base: float = 0.05
 @export var rival_talker_weight: float = 0.5
-## Native abilities ("commonly use their native Abilities") score this much more, relatively.
-@export var rival_native_bonus: float = 0.5
+## How often a rival plays an ability, by the doc's words ("Rivals"): ordinary rivals "commonly
+## use their 2 native Abilities, sometimes use one they learned from a different species, and
+## rarely use the special one from their Forlorn variant"; a Forlorn rival commonly uses its 3
+## natives, the Forlorn one included. Each ability's draw weight (its score raised to
+## [member rival_choice_sharpness]) is multiplied by its word's figure, so the figures are the
+## ratios themselves: commonly 10 times sometimes and 50 times rarely (2026-12-08, to be tested).
+@export var rival_weight_commonly: float = 1.0
+@export var rival_weight_sometimes: float = 0.1
+@export var rival_weight_rarely: float = 0.02
 ## The ability played on the rival's previous turn scores this share less.
 @export var rival_repeat_malus: float = 0.5
 ## How much a missing share of DEN or ETH makes healing, recovering or Meditating worth.
@@ -211,9 +218,9 @@ extends Resource
 @export var psy_oddity_after_event: StringName = &"event_3"
 ## The Coal Vetch in an encounter (design doc, "Rivals"): "if players use Examine twice on the same
 ## rival or Use Ability (even just once), there is a X % chance that an agent [...] appears".
-## Every Examine of one rival from the [member coal_vetch_examine_threshold]th on, and every
-## Use Ability of a player character, rolls [member coal_vetch_chance] (a PLACEHOLDER: the doc's
-## X), until an agent comes. Steal rolls [member coal_vetch_steal_appear_chance] (granop's
+## The [member coal_vetch_examine_threshold]th Examine of one rival, and the player side's first
+## Use Ability of the encounter, each roll [member coal_vetch_chance] once (a PLACEHOLDER: the
+## doc's X), until an agent comes. Steal rolls [member coal_vetch_steal_appear_chance] (granop's
 ## talent: "a risk of a member appearing") and, with an agent there, fails with
 ## [member coal_vetch_steal_fail_chance] (the talent's "50 %").
 ##

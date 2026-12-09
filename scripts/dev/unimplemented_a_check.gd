@@ -34,6 +34,7 @@ func _ready() -> void:
 
 func _run_all() -> void:
 	await get_tree().process_frame
+	_no_coal_vetch()
 	await _check_cranny_crossing()
 	_check_markers()
 	_finish()

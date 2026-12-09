@@ -5,8 +5,8 @@
 ## section 5, "Rival decisions"):
 ##  - "Rivals have a default chance of initiating Talk during an encounter, which then can be
 ##    affected by the species Talker chance" — [method talk_chance];
-##  - Forlorn rivals "commonly use their 3 native Abilities [...] and sometimes use one learned
-##    from a different species" — read as true of every rival: native abilities score higher.
+##  - how often each ability is played: "commonly", "sometimes", "rarely" — [method frequency],
+##    a multiplier on the ability's draw weight.
 ##
 ## Every draw comes from the encounter's rng, so a fixed seed still replays the same encounter.
 ## Static functions, no state: what happened before is read from [member EncounterManager.history].
@@ -49,14 +49,17 @@ static func options(individual: EncounterIndividual, manager: EncounterManager) 
 			out.append(
 				_option(
 					EncounterAction.use_ability(a, []),
-					ability_score(individual, a, scored_on, manager)
+					ability_score(individual, a, scored_on, manager),
+					frequency(individual, a)
 				)
 			)
 			continue
 		for t in targets:
 			out.append(
 				_option(
-					EncounterAction.use_ability(a, [t]), ability_score(individual, a, t, manager)
+					EncounterAction.use_ability(a, [t]),
+					ability_score(individual, a, t, manager),
+					frequency(individual, a)
 				)
 			)
 	var meditate := EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual])
@@ -95,13 +98,29 @@ static func examine_reaction(
 	return choose(challenges, rng)
 
 
-static func _option(action: EncounterAction, score: float) -> Dictionary:
-	return {"action": action, "score": score}
+static func _option(action: EncounterAction, score: float, freq := 1.0) -> Dictionary:
+	return {"action": action, "score": score, "frequency": freq}
+
+
+## How often a rival plays `ability`, as a multiplier on its draw weight (design doc, "Rivals"):
+## [member BalanceData.rival_weight_commonly] for its natives (its variety's origin abilities),
+## [member BalanceData.rival_weight_rarely] for the Forlorn ability of an ORDINARY rival, and
+## [member BalanceData.rival_weight_sometimes] for what it learned from other varieties. A Forlorn
+## rival's Forlorn ability is one of its 3 natives. 1 for a player character.
+static func frequency(individual: EncounterIndividual, ability: AbilityData) -> float:
+	var b := BalanceData.current()
+	if individual.is_player or individual.species == null:
+		return 1.0
+	if ability.id == individual.species.forlorn_ability and not individual.is_forlorn:
+		return b.rival_weight_rarely
+	if individual.species.origin_abilities.has(ability.id):
+		return b.rival_weight_commonly
+	return b.rival_weight_sometimes
 
 
 ## Picks one of [method options] at random, each in proportion to its score raised to
-## [member BalanceData.rival_choice_sharpness]: the higher the sharpness, the more the best
-## option dominates.
+## [member BalanceData.rival_choice_sharpness], times its [method frequency]: the higher the
+## sharpness, the more the best option dominates; the frequencies keep their ratios whatever it is.
 static func choose(options_list: Array, rng: RandomNumberGenerator) -> EncounterAction:
 	if options_list.is_empty():
 		# Everything forbidden: the doc's "…", which passes without giving up its place.
@@ -110,7 +129,7 @@ static func choose(options_list: Array, rng: RandomNumberGenerator) -> Encounter
 	var weights: Array[float] = []
 	var total := 0.0
 	for o in options_list:
-		var w := pow(maxf(o.score, 0.0), sharpness)
+		var w := pow(maxf(o.score, 0.0), sharpness) * float(o.get("frequency", 1.0))
 		weights.append(w)
 		total += w
 	if total <= 0.0:
@@ -124,7 +143,8 @@ static func choose(options_list: Array, rng: RandomNumberGenerator) -> Encounter
 
 
 ## An ability on one target: what it does (damage, help, hindrance) weighed by how much the
-## situation needs it, then the native bonus and the repetition penalty.
+## situation needs it, then the repetition penalty. How often its kind is played is apart, see
+## [method frequency].
 static func ability_score(
 	individual: EncounterIndividual,
 	ability: AbilityData,
@@ -161,8 +181,6 @@ static func ability_score(
 	# An ability with no tag the score knows still gets played now and then.
 	if score <= 0.0:
 		score = b.rival_utility_score * 0.5
-	if individual.species != null and individual.species.origin_abilities.has(ability.id):
-		score *= 1.0 + b.rival_native_bonus
 	var before = manager.history.previous_turn(individual)
 	if before != null and before.ability_id == ability.id:
 		score *= 1.0 - clampf(b.rival_repeat_malus, 0.0, 1.0)

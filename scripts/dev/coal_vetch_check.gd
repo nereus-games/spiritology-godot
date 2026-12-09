@@ -157,6 +157,18 @@ func _check_examines() -> void:
 	_check(seen.is_empty(), "at a chance of 0, repeated Examines call nobody")
 	m.free()
 
+	# One roll per rival, at the threshold: a miss there is not tried again on the next Examine.
+	_balance.coal_vetch_chance = 0.0
+	m = _encounter()
+	p0 = m.players[0]
+	seen = _appearances(m)
+	_play(m, p0, [_examine(m.rivals[0]), _examine(m.rivals[0]), _examine(m.rivals[0])])
+	await m.run(2)
+	_balance.coal_vetch_chance = 1.0
+	await m.run(1)
+	_check(seen.is_empty(), "a third Examine of the same rival does not roll again")
+	m.free()
+
 	# The threshold too.
 	_balance.coal_vetch_chance = 1.0
 	_balance.coal_vetch_examine_threshold = 3
@@ -183,7 +195,21 @@ func _check_ability() -> void:
 	var seen := _appearances(m)
 	_play(m, p0, [_ability(&"one_s_ethos", [m.rivals[0]]), _ability(&"one_s_ethos", [m.rivals[0]])])
 	await m.run(2)
-	_check(seen == [&"ability"], "a player character's Use Ability calls an agent, once (%s)" % [seen])
+	_check(
+		seen == [&"ability"], "a player character's Use Ability calls an agent, once (%s)" % [seen]
+	)
+	m.free()
+
+	# Only the first Use Ability rolls: one that missed is not tried again.
+	_balance.coal_vetch_chance = 0.0
+	m = _encounter()
+	p0 = m.players[0]
+	seen = _appearances(m)
+	_play(m, p0, [_ability(&"one_s_ethos", [m.rivals[0]]), _ability(&"one_s_ethos", [m.rivals[0]])])
+	await m.run(1)
+	_balance.coal_vetch_chance = 1.0
+	await m.run(1)
+	_check(seen.is_empty(), "only the first Use Ability of the encounter rolls")
 	m.free()
 
 	m = _encounter()

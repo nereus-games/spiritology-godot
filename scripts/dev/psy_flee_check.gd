@@ -118,8 +118,7 @@ func _check_flight() -> void:
 	_check(not_free.is_empty(), "...on a tile with no trap and nobody on it %s" % [not_free])
 	_check(not_facing.is_empty(), "...facing the group %s" % [not_facing.slice(0, 3)])
 	_check(
-		group_issues.is_empty(),
-		"...the group stays put and rests %s" % [group_issues.slice(0, 3)]
+		group_issues.is_empty(), "...the group stays put and rests %s" % [group_issues.slice(0, 3)]
 	)
 
 	# At the rung itself (strictly above is needed) nothing of this applies.
@@ -138,7 +137,10 @@ func _check_flight() -> void:
 	_check(
 		near.is_empty(), "at PSY %d the flight is the usual 3 to 5 %s" % [balance.psy_rung_1, near]
 	)
-	_check(gone > 0 and gone < FLIGHTS, "...and the group gives the duo up some of the time (%d/%d)" % [gone, FLIGHTS])
+	_check(
+		gone > 0 and gone < FLIGHTS,
+		"...and the group gives the duo up some of the time (%d/%d)" % [gone, FLIGHTS]
+	)
 	GameSession.psy_score = 0
 	scene.queue_free()
 	await get_tree().process_frame

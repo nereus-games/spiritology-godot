@@ -225,7 +225,9 @@ func _check_balance() -> void:
 		"action_weight_bonus",
 		"ethos_talk_bonus",
 		"rival_talker_weight",
-		"rival_native_bonus",
+		"rival_weight_commonly",
+		"rival_weight_sometimes",
+		"rival_weight_rarely",
 		"rival_support_need",
 		"rival_finish_bonus"
 	]:

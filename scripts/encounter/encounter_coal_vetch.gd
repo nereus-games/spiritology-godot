@@ -26,24 +26,29 @@ static func count_examine(m, individual: EncounterIndividual, target: EncounterI
 	return true
 
 
-## Whether the Examine just counted of `target` calls an agent: none is there yet, it has now been
-## examined [member BalanceData.coal_vetch_examine_threshold] times or more, and the roll against
-## [member BalanceData.coal_vetch_chance] succeeds. The roll is made on every Examine from the
-## threshold on, until an agent comes.
+## Whether the Examine just counted of `target` calls an agent: none is there yet, this is the
+## [member BalanceData.coal_vetch_examine_threshold]th Examine of it, and the roll against
+## [member BalanceData.coal_vetch_chance] succeeds. One roll per rival, when the doc's condition
+## ("Examine twice on the same rival") is first met: rolling on every later Examine too would
+## bring an agent into nearly every encounter whatever the chance.
 static func may_appear(m, target: EncounterIndividual) -> bool:
 	if m.coal_vetch_present:
 		return false
 	var balance := BalanceData.current()
-	if int(m._examine_counts.get(target, 0)) < balance.coal_vetch_examine_threshold:
+	if int(m._examine_counts.get(target, 0)) != balance.coal_vetch_examine_threshold:
 		return false
 	return m._vetch_rng.randf() < balance.coal_vetch_chance
 
 
-## Whether `individual`'s Use Ability calls an agent: a player character's, none there yet, and
-## the roll against [member BalanceData.coal_vetch_chance] succeeds. Every Use Ability rolls.
+## Whether `individual`'s Use Ability calls an agent: a player character's, the first of the
+## encounter ("Use Ability (even just once)": the condition is met then, once), none there yet,
+## and the roll against [member BalanceData.coal_vetch_chance] succeeds. One roll per encounter:
+## the duo uses some 20 to 30 abilities in one, and a roll on each would bring an agent nearly
+## every time even at 5 %.
 static func may_appear_on_ability(m, individual: EncounterIndividual) -> bool:
-	if m.coal_vetch_present or not individual.is_player:
+	if m.coal_vetch_present or not individual.is_player or m._ability_rolled:
 		return false
+	m._ability_rolled = true
 	return m._vetch_rng.randf() < BalanceData.current().coal_vetch_chance
 
 
@@ -52,7 +57,11 @@ static func appears(m, cause: StringName) -> String:
 	m.coal_vetch_present = true
 	var agent := make_agent(m.all_rivals)
 	if agent != null:
-		m.join_rival(agent)
+		# It joins the rivals, and takes its turns from the end of the order, after everyone who
+		# was there.
+		m.rivals.append(agent)
+		m.all_rivals.append(agent)
+		m.timeline.order.append(agent)
 	m.agent_appeared.emit(cause)
 	return m._tr("LOG_VETCH_APPEARS")
 

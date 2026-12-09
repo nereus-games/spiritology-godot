@@ -147,8 +147,8 @@ func _init(p_species: SpeciesData, p_is_player: bool, p_forlorn: bool = false) -
 ## Filtering to ENCOUNTER type happens later, when the manager offers a choice.
 ##
 ## A player character only has the abilities the player has revealed in the encyclopaedia (see
-## [method GameSession.usable_abilities]); a rival has all of its species', except that the
-## Forlorn ability is the Forlorn variant's alone.
+## [method GameSession.usable_abilities]); a rival has all of its species', the Forlorn ability
+## included: an ordinary rival "rarely" uses it (design doc, "Rivals"; see `rival_tactics.gd`).
 func _populate_abilities() -> void:
 	if is_player:
 		ability_ids.append_array(GameSession.usable_abilities(species.id))
@@ -161,7 +161,7 @@ func _populate_abilities() -> void:
 		[species.forlorn_ability],
 	]:
 		for aid in list:
-			if aid == &"" or (aid == species.forlorn_ability and not is_forlorn):
+			if aid == &"":
 				continue
 			if not seen.has(aid):
 				seen[aid] = true

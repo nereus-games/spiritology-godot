@@ -41,8 +41,8 @@ signal line_noted(line: String)
 ## &"victory", &"defeat", &"fled", &"pacified", &"rivals_fled", &"timeout".
 signal ended(result: StringName)
 
-## A member of the Coal Vetch has appeared in the encounter, and joined the rivals ([method
-## join_rival]). `cause` is [constant VETCH_EXAMINES], [constant VETCH_ABILITY] or
+## A member of the Coal Vetch has appeared in the encounter, and joined the rivals
+## (`encounter_coal_vetch.gd`). `cause` is [constant VETCH_EXAMINES], [constant VETCH_ABILITY] or
 ## [constant VETCH_STEAL]. It happens at most once per encounter.
 signal agent_appeared(cause: StringName)
 
@@ -181,6 +181,8 @@ var coal_vetch_present := false
 
 ## Examines the player side made of each rival, by rival: what repeated Examines are counted on.
 var _examine_counts: Dictionary = {}
+## Whether the player side's first Use Ability has rolled for the Coal Vetch already.
+var _ability_rolled := false
 ## The line announcing that disarray swapped the action being resolved, until its turn is out.
 var _deflection_note := ""
 
@@ -207,6 +209,7 @@ func setup(
 	_refuse_next = false
 	coal_vetch_present = false
 	_examine_counts.clear()
+	_ability_rolled = false
 	_deflection_note = ""
 	_vetch_rng.seed = seed ^ 0xC0A1
 	_reaction_rng.seed = seed ^ 0xE7A3
@@ -271,14 +274,6 @@ func talker_chance(individual: EncounterIndividual) -> float:
 ## agent, which is no variety. Every [signal ifp_earned] asks it first.
 func has_page(individual: EncounterIndividual) -> bool:
 	return not individual.is_coal_vetch_agent
-
-
-## A rival that comes into the encounter after it began (the Coal Vetch's agent): it joins the
-## rivals, and takes its turns from the end of the order, after everyone who was there.
-func join_rival(individual: EncounterIndividual) -> void:
-	rivals.append(individual)
-	all_rivals.append(individual)
-	timeline.order.append(individual)
 
 
 ## Is the encounter's PSY strictly above rung `rung` of the doc's ladder?

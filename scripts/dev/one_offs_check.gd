@@ -33,6 +33,7 @@ func _ready() -> void:
 
 func _run_all() -> void:
 	await get_tree().process_frame
+	_no_coal_vetch()
 	_check_shuffle()
 	await _check_deflection()
 	await _check_self_denial()

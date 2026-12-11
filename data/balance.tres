@@ -88,6 +88,7 @@ coal_vetch_chance = 0.05
 coal_vetch_steal_appear_chance = 0.25
 coal_vetch_steal_fail_chance = 0.5
 coal_vetch_talk_factor = 0.5
+coal_vetch_agent_species = Array[StringName]([])
 coal_vetch_delay_turns = 20
 coal_vetch_bribe_base = 1
 coal_vetch_bribe_step = 1

@@ -159,7 +159,7 @@ unblock.
   take the shortest path to the player, and a corruptible agent delays them for a price that rises
   (`coal_vetch.gd`). The price now carries over between visits; the arrivals restart with each
   visit, the time "too long" being counted from the visit's start. What is left: the agent has no
-  art, no variety and only placeholder abilities and gauges, and meeting one on the map opens
+  art of its own, the varieties that work for the Coal Vetch are not listed, and meeting one on the map opens
   no encounter; the bribe has no screen to choose the objects paid
   with; the lake's arrival turns are placeholders.
 - **PSY's consequences.** Built so far (`GameSession.psy_above`): the IFP bands, the narrow
@@ -378,11 +378,12 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   one is there. Read as one roll per condition met: the second Examine of each rival (an
   ability's Examine counts), the player side's first Use Ability of the encounter, each Steal;
   `coal_vetch_chance` 5 % (placeholder; 20 % was too high: an agent halves the duo's wins), at most one agent. The agent is a rival individual
-  (2026-12-08) that joins at the end of the turn order and plays from the next round; its data
-  (`data/coal_vetch/agent.tres`) has no variety and no page, so it yields no IFP and goes back
-  to no group; its three abilities, and its gauges (the largest maximums among the rivals
-  present), are placeholders. It talks half as much (`coal_vetch_talk_factor` on its Talker
-  chance, the varieties' mean).
+  (2026-12-08) that joins at the end of the turn order and plays from the next round; it is an ordinary
+  rival (2026-12-11) of one of `coal_vetch_agent_species`, "a limited set of rival species that
+  can work for the Coal Vetch" not listed yet (empty: one of the varieties present), with that
+  variety's abilities, page and IFP, the maximums of a rival present, and it goes back to no
+  group. It talks half as much (`coal_vetch_talk_factor` on its Talker chance). Its own art is
+  still to come.
 - **The Coal Vetch in a dungeon.** "Stays too long" is the arrivals' own turn, counted from the
   start of the visit; the turn is the map's unit of time. An arriving agent appears on its tile, or
   the nearest free one, and does not move the turn it arrives. It takes one step a turn along the

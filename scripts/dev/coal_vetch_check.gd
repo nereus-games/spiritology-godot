@@ -3,7 +3,9 @@
 ## In an encounter: repeated Examines of one rival call an agent at the configured threshold and
 ## chance, at most once; so does a player character's Use Ability; Steal runs the risk too, and
 ## fails while an agent is there; the agent joins the rivals, takes turns from the next round,
-## talks half as much, yields no IFP and goes back to no group; the dice are the agent's own.
+## is an ordinary rival of a variety present (or of the configured ones), with the maximums of a
+## rival present, talks half as much, yields IFP like any other, and goes back to no group; the
+## dice are the agent's own.
 ##
 ## In a dungeon: the arrivals happen on their turns, on their tiles; an agent walks the shortest
 ## path to the player, across floors by staircase; meeting it opens no encounter; the corruptible
@@ -38,7 +40,10 @@ const BALANCE_FIELDS := [
 	"coal_vetch_bribe_base",
 	"coal_vetch_bribe_step",
 	"coal_vetch_catch_den",
+	"coal_vetch_agent_species",
 ]
+## A variety absent from the test encounter, listed as working for the Coal Vetch.
+const AGENT_VARIETY := &"basipik"
 
 
 ## Plays queued actions, then passes.
@@ -256,8 +261,22 @@ func _check_agent_is_a_rival() -> void:
 		return
 	_check(m.timeline.order.back() == agent, "...at the end of the turn order")
 	_check(not acted.has(agent), "...and does not play in the round it came")
-	_check(not m.has_page(agent), "...and has no page")
-	_check(agent.max_den == 80 and agent.max_eth == 70, "...with the largest maximums present")
+	var kinds: Array = []
+	for r in m.rivals:
+		if r != agent:
+			kinds.append(r.species_id())
+	_check(
+		kinds.has(agent.species_id()) and not agent.is_forlorn,
+		"...an ordinary rival of a variety present (%s)" % agent.species_id()
+	)
+	_check(
+		(
+			(agent.max_den == 80 and agent.max_eth == 40)
+			or (agent.max_den == 60 and agent.max_eth == 70)
+		),
+		"...with the maximums of a rival present (%d / %d)" % [agent.max_den, agent.max_eth]
+	)
+	_check(agent.den == agent.max_den and agent.eth == agent.max_eth, "...at full")
 	_check(
 		is_equal_approx(m.talker_chance(agent), agent.species.talker_chance * 0.5),
 		"it talks half as much (%.3f)" % m.talker_chance(agent)
@@ -266,7 +285,7 @@ func _check_agent_is_a_rival() -> void:
 	_play(m, p0, [_examine(agent)])
 	gained.clear()
 	await m.run(1)
-	_check(not gained.has(agent.species_id()), "an Examine of it yields no IFP: it has no page")
+	_check(gained.has(agent.species_id()), "an Examine of it yields IFP, as of any rival")
 	var unknown := true
 	for aid in agent.ability_ids:
 		unknown = unknown and load("res://data/abilities/%s.tres" % aid) != null
@@ -274,6 +293,20 @@ func _check_agent_is_a_rival() -> void:
 	_check(acted.has(agent), "it plays from the next round")
 	var report := m.rival_report()
 	_check(report.size() == 2, "it is left out of the report to the map (%d)" % report.size())
+	m.free()
+	# The varieties that work for the Coal Vetch, once listed, are the only ones drawn.
+	_balance.coal_vetch_agent_species = [AGENT_VARIETY]
+	m = _encounter()
+	_play(m, m.players[0], [_examine(m.rivals[0]), _examine(m.rivals[0])])
+	await m.run(2)
+	agent = null
+	for r in m.rivals:
+		if r.is_coal_vetch_agent:
+			agent = r
+	_check(
+		agent != null and agent.species_id() == AGENT_VARIETY,
+		"with the Coal Vetch's varieties listed, the agent is one of them"
+	)
 	m.free()
 
 

@@ -231,6 +231,9 @@ extends Resource
 ##
 ## The agent is a rival individual of the encounter (2026-12-08), which talks
 ## [member coal_vetch_talk_factor] as much as the others: its Talker chance is cut by that share.
+## Otherwise an ordinary rival (2026-12-11) of one of [member coal_vetch_agent_species], "a limited
+## set of rival species that can work for the Coal Vetch" that the doc does not list yet: while
+## it is empty, of one of the varieties present in the encounter.
 ##
 ## 20 % was judged too high (2026-12-11): an agent is one more rival. Simulated on the lake's
 ## varieties (3000 encounters, 1 to 3 rivals of 50 DEN), the share of encounters with an agent
@@ -241,6 +244,7 @@ extends Resource
 @export_range(0.0, 1.0) var coal_vetch_steal_appear_chance: float = 0.25
 @export_range(0.0, 1.0) var coal_vetch_steal_fail_chance: float = 0.5
 @export_range(0.0, 1.0) var coal_vetch_talk_factor: float = 0.5
+@export var coal_vetch_agent_species: Array[StringName] = []
 
 ## The Coal Vetch in a dungeon. A corruptible agent delays every agent still to arrive by
 ## [member coal_vetch_delay_turns] turns; the price is a number of objects, [member

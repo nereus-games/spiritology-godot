@@ -5,16 +5,14 @@
 ## The design doc ("Rivals"): "If players use Examine twice on the same rival or Use Ability (even
 ## just once), there is a X % chance that an agent from The Coal Vetch appears within the ongoing
 ## encounter." Once there, the agent is a rival individual like the others (2026-12-08): it takes
-## turns, has DEN and ETH, can be targeted and dissolved, and only talks less.
+## turns, has DEN and ETH, can be targeted and dissolved, and only talks less. It is an ordinary
+## rival of a variety that works for the Coal Vetch (2026-12-11), with that variety's abilities,
+## page and IFP; only its art will set it apart.
 ##
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
 
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
-
-## The agent's data: no variety, and no encyclopaedia page. Its abilities are PLACEHOLDERS, until
-## the Coal Vetch's ranks have theirs.
-const AGENT_DATA := "res://data/coal_vetch/agent.tres"
 
 
 ## Counts an Examine of `target` by `individual`, if it counts: a player character's Examine of
@@ -55,7 +53,7 @@ static func may_appear_on_ability(m, individual: EncounterIndividual) -> bool:
 ## An agent comes and joins the rivals. Returns the log line saying so.
 static func appears(m, cause: StringName) -> String:
 	m.coal_vetch_present = true
-	var agent := make_agent(m.all_rivals)
+	var agent := make_agent(m.all_rivals, m._vetch_rng)
 	if agent != null:
 		# It joins the rivals, and takes its turns from the end of the order, after everyone who
 		# was there.
@@ -66,25 +64,34 @@ static func appears(m, cause: StringName) -> String:
 	return m._tr("LOG_VETCH_APPEARS")
 
 
-## A new agent. It has the largest DEN and ETH maximums among `rivals` (a PLACEHOLDER: the doc gives
-## the agents no figures, and the strongest rival present keeps it in the dungeon's range), at
-## full; [member BalanceData] base values when there is none.
-static func make_agent(rivals: Array) -> EncounterIndividual:
-	var data := load(AGENT_DATA) as SpeciesData
-	if data == null:
-		push_error("[CoalVetch] no agent data at %s" % AGENT_DATA)
-		return null
-	var agent := EncounterIndividual.new(data, false)
-	agent.is_coal_vetch_agent = true
-	var top_den := 0
-	var top_eth := 0
+## A new agent, drawn with `rng`: an ordinary rival (never the Forlorn variant) of one of the
+## varieties in [member BalanceData.coal_vetch_agent_species], or, while that list is empty, of
+## one of the varieties among `rivals` (a PLACEHOLDER: the doc says only that a limited set of
+## varieties works for the Coal Vetch). Its DEN and ETH maximums are those of one of `rivals`,
+## at full, so that it is a rival of this dungeon; the species' own when there is none.
+static func make_agent(rivals: Array, rng: RandomNumberGenerator) -> EncounterIndividual:
+	var present: Array[EncounterIndividual] = []
 	for r in rivals:
-		top_den = maxi(top_den, r.max_den)
-		top_eth = maxi(top_eth, r.max_eth)
-	if top_den > 0:
-		agent.max_den = top_den
-		agent.den = top_den
-	if top_eth > 0:
-		agent.max_eth = top_eth
-		agent.eth = top_eth
+		if not r.is_coal_vetch_agent and r.species != null:
+			present.append(r)
+	var pool: Array[StringName] = BalanceData.current().coal_vetch_agent_species.duplicate()
+	if pool.is_empty():
+		for r in present:
+			if not pool.has(r.species.id):
+				pool.append(r.species.id)
+	if pool.is_empty():
+		push_error("[CoalVetch] no variety to draw an agent from")
+		return null
+	var species: SpeciesData = GameData.species(pool[rng.randi_range(0, pool.size() - 1)])
+	if species == null:
+		push_error("[CoalVetch] unknown agent variety in %s" % [pool])
+		return null
+	var agent := EncounterIndividual.new(species, false)
+	agent.is_coal_vetch_agent = true
+	if not present.is_empty():
+		var model: EncounterIndividual = present[rng.randi_range(0, present.size() - 1)]
+		agent.max_den = model.max_den
+		agent.den = model.max_den
+		agent.max_eth = model.max_eth
+		agent.eth = model.max_eth
 	return agent

@@ -235,17 +235,8 @@ func _build_rival_art(rivals: Array) -> void:
 		var path := "res://assets/sprites/spirimonsters/%s.png" % individual.species_id()
 		if ResourceLoader.exists(path):
 			art.texture = load(path)
-		elif individual.is_coal_vetch_agent:
-			art.texture = _agent_stand_in()
 		art.set_meta("individual", individual)
 		_rivals_row.add_child(art)
-
-
-## The Coal Vetch's agent has no art yet: a dark red block, the colour of its post on the map.
-static func _agent_stand_in() -> Texture2D:
-	var image := Image.create(13, 16, false, Image.FORMAT_RGBA8)
-	image.fill(Color(0.45, 0.05, 0.08))
-	return ImageTexture.create_from_image(image)
 
 
 ## The turn order changed: once the new row is laid out, each cell that changed place slides

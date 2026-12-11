@@ -25,7 +25,6 @@ Run after **any** edit under `data/` or `translations/`:
 | `data/objects/<slug>.tres` | `ObjectData` | 6 |
 | `data/dungeons/<slug>.tres` | `DungeonConfig` | 7, all for test scenarios; three of them (`dev_world_*`) make up the world map |
 | `data/scenarios/<slug>.tres` | `ScenarioData` | 21 (the dev test scenarios) |
-| `data/coal_vetch/agent.tres` | `SpeciesData` | 1: the Coal Vetch's agent in an encounter, no variety and no page; abilities are placeholders |
 
 Abilities and talents deliberately share one directory: in Notion they are one database,
 distinguished by a `Type` column. `GameData` routes them into separate registries by
@@ -230,6 +229,7 @@ cost would *give* ETH back), never a particular balance.
 | `coal_vetch_examine_threshold` / `coal_vetch_chance` | 2 / 5 % | the doc's X: one roll at the 2nd Examine of a rival, one at the duo's first Use Ability |
 | `coal_vetch_steal_appear_chance` / `_fail_chance` | 25 % / 50 % | Steal "has a risk" of an agent appearing; with one there, "50 % chance of failing" |
 | `coal_vetch_talk_factor` | 0.5 | an agent "talks 50 % less" than the others: a factor on its Talker chance |
+| `coal_vetch_agent_species` | empty | the varieties that work for the Coal Vetch, one drawn for each agent; empty: one of the varieties present (the doc does not list them yet) |
 | `coal_vetch_delay_turns` | 20 | nothing: how long a bribe holds the agents still to arrive |
 | `coal_vetch_bribe_base` / `_step` | 1 / 1 | nothing: the price in objects, and what each bribe adds to the next |
 | `coal_vetch_catch_den` | 20 | nothing: the DEN an agent takes from each of the duo when it reaches them |

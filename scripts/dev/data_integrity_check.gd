@@ -17,7 +17,6 @@ extends "res://scripts/dev/check_harness.gd"
 
 const Parser := preload("res://scripts/dungeon/dungeon_map_parser.gd")
 
-const CoalVetchEncounter := preload("res://scripts/encounter/encounter_coal_vetch.gd")
 const SPECIES_DIR := "res://data/species/"
 const ABILITIES_DIR := "res://data/abilities/"
 const OBJECTS_DIR := "res://data/objects/"
@@ -280,6 +279,9 @@ func _check_balance() -> void:
 	]:
 		if not (0.0 <= float(b.get(field)) and float(b.get(field)) <= 1.0):
 			bad.append("%s = %s (must be 0..1)" % [field, b.get(field)])
+	for id in b.coal_vetch_agent_species:
+		if GameData.species(id) == null:
+			bad.append("coal_vetch_agent_species: unknown variety %s" % id)
 	for field in [
 		"coal_vetch_examine_threshold",
 		"coal_vetch_delay_turns",
@@ -530,8 +532,6 @@ func _check_translations() -> void:
 	var expected := {}
 	for key in map_names:
 		expected[key] = true
-	# The Coal Vetch's agent: a SpeciesData outside data/species/, with a name and no page.
-	expected[(load(CoalVetchEncounter.AGENT_DATA) as SpeciesData).name_key()] = true
 	for registry in [_species, _abilities, _talents, _objects, _dungeons, _scenarios]:
 		for id in registry:
 			var res = registry[id]

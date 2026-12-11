@@ -213,7 +213,7 @@ cost would *give* ETH back), never a particular balance.
 | `damage_mini` … `damage_big` | 5 / 7 / 10 / 14 | tier names only |
 | `modifier_per_condition` | +36 % | the one figure the doc does give |
 | `meditate_eth` / `meditate_damage_bonus` | 12 / +36 % | "recovers X ETH; damage +Y %" |
-| `object_heal_den` | 25 | "gives Y DEN to a target" |
+| `object_heal_den` | 20 | "gives Y DEN to a target", Y = 20 (decided, from a simulation) |
 | `flee_distance_min` / `_max` | 3 / 5 | the doc's figures: "teleporting 3–5 tiles away" |
 | `psy_flee_distance_min` / `_max` | 2 / 3 | the doc's "2 to 3 tiles", read as walkable steps; above PSY rung 1 |
 | `flee_withdraw_chance` / `_turns` | 50 % / 8 | at or under PSY rung 1, a group fled from "goes away" with this chance, for this many turns (the doc's X, simulated) |

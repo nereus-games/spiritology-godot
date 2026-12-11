@@ -37,9 +37,11 @@ extends Resource
 @export var meditate_eth: int = 12
 @export var meditate_damage_bonus: float = 0.36
 
-## Rune stone: "gives Y DEN to a target". Used whenever [member ObjectData.magnitude] is
-## 0, which is to say for as long as the doc writes "Y DEN" instead of a number.
-@export var object_heal_den: int = 25
+## Rune stone: "gives Y DEN to a target", Y = 20 (decided 2026-12-11). Used whenever
+## [member ObjectData.magnitude] is 0. Simulated (4 stones, a stone between encounters on whoever
+## misses at least Y): an early encounter won costs the duo about 62 DEN, 31 a character, so a
+## stone of 20 gives back two thirds of it; 25 was judged too much (80 %).
+@export var object_heal_den: int = 20
 
 ## What one point of "info bonus" is worth on an Examine: its IFP are multiplied by
 ## `1 + points * examine_bonus_step`. The doc writes the bonuses as "more info" without a figure

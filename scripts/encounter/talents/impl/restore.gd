@@ -12,7 +12,7 @@
 extends "res://scripts/encounter/talents/talent_script.gd"
 
 ## PLACEHOLDERS: the design doc writes "X % DEN / Y % ETH" without giving numbers (same status as
-## the ETH tiers or [member BalanceData.object_heal_den]). To be settled by playing.
+## the ETH tiers). To be settled by playing.
 const DEN_FRACTION := 0.2
 const ETH_FRACTION := 0.35
 

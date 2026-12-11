@@ -53,12 +53,13 @@ nothing would warn you. See `NOTICE`.
 Requires Godot 4.7.
 
 ```bash
-./tools/parse_check.sh   # parses every GDScript file
-./tools/run_checks.sh    # headless regression suite
+./tools/check_all.sh     # what CI checks, side by side; --fix reformats first
 ```
 
-Both are also CI jobs. `run_checks.sh` rebuilds Godot's global class cache on first run,
-so a fresh clone works with no extra step.
+It runs the headless regression suite, the dungeon validator, `gdformat`, `gdlint`,
+`reuse lint` and a check that every script's `.uid` is committed. It installs gdtoolkit and
+reuse on first use, at the versions CI pins, and needs `python3` for that. CI also parses
+every file on its own with `./tools/parse_check.sh`.
 
 Data under `data/` is hand-maintained and is the source of truth; `docs/data-model.md`
 explains how it is filled in, and `data_integrity_check` is what keeps it consistent.

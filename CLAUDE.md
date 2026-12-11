@@ -16,14 +16,23 @@ Requires **Godot 4.7**, and the binary is not on the PATH on the author's machin
 
 ```bash
 godot --path .                 # runs the game — the title screen; test scenarios from there
-./tools/run_checks.sh          # 56 headless regression checks, one per core (~15 s)
-./tools/parse_check.sh         # parses every GDScript file, one per core (~15 s)
-./tools/validate_dungeons.sh   # level-design rules on data/dungeons/<slug>/ (CI runs it)
+./tools/check_all.sh           # before pushing: what CI checks, side by side (~20 s)
+./tools/check_all.sh --fix     # the same, after reformatting the GDScript files (gdformat)
+./tools/run_checks.sh          # the headless regression checks alone, one per core (~15 s)
+./tools/parse_check.sh         # parses every file in a Godot of its own: CI's strictest sweep
+./tools/validate_dungeons.sh   # level-design rules on data/dungeons/<slug>/
 ./tools/dungeon_preview.sh dump|png|stats|walk <slug>   # look at a dungeon without playing it
 ```
 
-`run_checks.sh` takes filters: `./tools/run_checks.sh encounter data`. Both run one Godot per
-core; `JOBS=1` runs them one at a time.
+`check_all.sh` is the one to run before a push. It runs the checks, the dungeon validator,
+`gdformat`, `gdlint`, `reuse lint` and a check that every script's `.uid` is in git, with one
+line each and the log of what fails. gdtoolkit and reuse install themselves on first use,
+at the versions CI pins. Only the per-file parse sweep is left to CI: `script_load_check`
+covers the same ground in one process.
+
+`run_checks.sh` takes filters, `./tools/run_checks.sh encounter data`, and `-q` to print only
+what fails. It starts the slowest checks first, by the durations of the last run. Both it
+and `parse_check.sh` run one Godot per core; `JOBS=1` runs them one at a time.
 
 Two things headless checks cannot judge have screenshot scenes. They open a window briefly
 and write a PNG — no editor involved:
@@ -106,7 +115,8 @@ fine. The rule in force:
 
 `tools/run_checks.sh` rebuilds the cache with `--import` when `.godot/` is missing, so a
 fresh clone works; an existing clone whose cache predates a change of `class_name`s will not
-until it reimports (`godot --headless --path . --import`).
+until it reimports (`godot --headless --path . --import`). `check_all.sh` reimports every
+time, which also writes the `.uid` of a new script.
 
 **`--check-only` reports autoloads as undefined.** They are not registered in that mode.
 `parse_check.sh` filters exactly those, reading the names from `project.godot` rather than

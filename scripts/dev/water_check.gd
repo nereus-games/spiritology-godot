@@ -343,34 +343,44 @@ func _cross(ctx: Dictionary, dir: Vector3i) -> void:
 		await get_tree().process_frame
 
 
-## A plank boarded from its side leads the balance test off it: never into the water or into
-## whatever else is there as if it were ground.
+## A plank is never left from its side (Néd crossed one sideways on the frozen lake): a step that
+## way, water beside it or not, goes nowhere. Level design ending a plank against a wall stops the
+## crossing on it.
 func _check_leaving_sideways() -> void:
 	var ctx := await _setup()
 	var dm = ctx.dm
+	var plank = null
+	for m in dm.mechanisms_at(PLANK):
+		if m.has_method("admits_step"):
+			plank = m
 	var wet := Vector3i.ZERO
 	for d in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]:
-		if dm.layout.is_open_water(PLANK + d):
+		if dm.layout.is_open_water(PLANK + d) and not plank.admits_step(d):
 			wet = d
-	_check(wet != Vector3i.ZERO, "(fixture) the plank has water beside it")
-	await _cross(ctx, wet)
+	_check(wet != Vector3i.ZERO, "(fixture) the plank has water on its side")
+	_check(dm.is_edge_blocked(PLANK, PLANK + wet), "a plank's side is closed")
+	ctx.player.teleport_to(PLANK)
+	ctx.player.face_tile(PLANK + wet)
+	await ctx.player.try_move(Vector3.FORWARD)
 	_check(
-		ctx.player.tile == EMERGE,
-		"crossing off the side of a plank is a fall into the water (%s)" % ctx.player.tile
+		ctx.player.tile == PLANK,
+		"a step off the side of a plank does not fall into the water (%s)" % ctx.player.tile
 	)
-	_check(not ctx.player.input_locked, "...with the controls free again")
 	await _teardown(ctx)
 	ctx = await _setup()
 	dm = ctx.dm
-	var solid: Vector3i = PLANK + wet
+	var along := Vector3i(wet.z, 0, wet.x)  # a quarter turn from the side: the plank's own axis
+	var solid: Vector3i = PLANK + along
 	dm.layout._water.erase(solid)
+	dm.layout.remove_floor(solid)
 	dm.layout.declare_wall(solid)
 	var turns: int = dm.turn_count
-	await _cross(ctx, wet)
+	await _cross(ctx, along)
 	_check(
 		ctx.player.tile == PLANK,
-		"...and against a wall it stops on the plank (%s)" % ctx.player.tile
+		"a plank ending against a wall stops the crossing on it (%s)" % ctx.player.tile
 	)
+	_check(not ctx.player.input_locked, "...with the controls free again")
 	_check(dm.turn_count == turns + 1, "...the turn spent")
 	await _teardown(ctx)
 

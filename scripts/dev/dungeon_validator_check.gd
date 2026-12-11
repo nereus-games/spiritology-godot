@@ -244,6 +244,26 @@ func _check_holes_and_bridges() -> void:
 	_check(_has(nowhere, "BRIDGE_NO_GAP"), "a bridge over nothing")
 	# The ravine floor is walled off from the entrance: a fall leaves no way back.
 	_check(_has(good, "BRIDGE_NO_WAY_BACK"), "a fall that cannot climb back")
+	_check_bridge_axis()
+
+
+## A bridge says which way it is crossed, leads from floor to floor that way, and is closed on
+## its sides: Néd met a plank on the frozen lake laid towards a wall, and crossed it sideways.
+func _check_bridge_axis() -> void:
+	var under := _floor(0, ["#######", "#.....#", "#.....#", "#.....#", "#######"])
+	var rows := ["#######", "#..#..#", "#E===.#", "#..#..#", "#######"]
+	var along := [under, _floor(1, rows, "[legend]\n= = bridge axis=ew\n")]
+	_check(not _has(along, "BRIDGE_NO_AXIS"), "a bridge with its axis")
+	_check(not _has(along, "BRIDGE_END_NOT_FLOOR"), "...leading from floor to floor")
+	var bare := [under, _floor(1, rows, "[legend]\n= = bridge\n")]
+	_check(_has(bare, "BRIDGE_NO_AXIS"), "a bridge with no axis is refused")
+	var across := [under, _floor(1, rows, "[legend]\n= = bridge axis=ns\n")]
+	_check(_has(across, "BRIDGE_END_NOT_FLOOR"), "a bridge laid towards walls")
+	# The middle plank has floor north and south of it, behind the walls of the row: the pocket
+	# at (3, 1) is reached only by stepping off the plank sideways, which is refused.
+	var pocket := ["#######", "###.###", "#E===.#", "#######", "#######"]
+	var sideways := [under, _floor(1, pocket, "[legend]\n= = bridge axis=ew\n")]
+	_check(_has(sideways, "UNREACHABLE"), "a bridge is not left from the side")
 
 
 func _check_stairs() -> void:

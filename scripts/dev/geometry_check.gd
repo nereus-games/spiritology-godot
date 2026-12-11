@@ -778,18 +778,32 @@ func _check_stairs_contact(dm, player) -> void:
 	var top: Vector3i = flight.level_link_to()
 	var met: Array = []
 	var on_met := func(rival: Node, by_rival: bool) -> void: met.append([rival, by_rival])
+	# Only the request is under test: the exploration scene would open the encounter itself, a
+	# frame later, on a rival this check has removed by then.
+	var others: Array = dm.encounter_requested.get_connections()
+	for c in others:
+		dm.encounter_requested.disconnect(c["callable"])
 	dm.encounter_requested.connect(on_met)
 
 	var start: Vector3i = player.tile
 	player.teleport_to(foot)
 	var waiting = ScenarioCatalog._spawn_rival(dm, &"ravbak", top)
 	await get_tree().process_frame
+	var turn: int = dm.turn_count
 	await player._step(flight.face_dir, false)
 	_check(
 		met.size() == 1 and met[0][0] == waiting and not met[0][1],
 		"climbing onto a rival's tile opens an encounter (%s)" % [met]
 	)
-	_check(player.tile == foot, "and the player stays at the foot of the stairs (%s)" % player.tile)
+	# Néd's report: the encounter opened with the duo still at the foot, and it was still there
+	# afterwards. The climb happens, then the encounter, on the rival's tile.
+	_check(player.tile == top, "the player climbs all the way up to the rival (%s)" % player.tile)
+	_check(
+		player.global_position.is_equal_approx(dm.tile_to_world(top)),
+		"and is seen at the top (%s)" % player.global_position
+	)
+	_check(dm.turn_count == turn, "contact costs no turn (%d -> %d)" % [turn, dm.turn_count])
+	player.teleport_to(foot)
 
 	met.clear()
 	dm.release(top)
@@ -804,6 +818,8 @@ func _check_stairs_contact(dm, player) -> void:
 	_check(waiting.tile == foot, "and the rival stays at the foot (%s)" % waiting.tile)
 
 	dm.encounter_requested.disconnect(on_met)
+	for c in others:
+		dm.encounter_requested.connect(c["callable"], c["flags"])
 	waiting.remove_from_dungeon()
 	player.teleport_to(start)
 	await get_tree().process_frame

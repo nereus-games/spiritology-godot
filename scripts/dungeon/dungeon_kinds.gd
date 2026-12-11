@@ -15,6 +15,14 @@
 ## No `class_name` (the CLI class-cache trap): referenced by `preload`.
 extends RefCounted
 
+## What the level editor's tool for a kind starts with, before the designer changes anything:
+## stairs climbing north, a bridge running north-south (its `axis` is required; the form turns it,
+## before the bridge is laid as after).
+const EDITOR_DEFAULTS := {
+	&"stairs": {"dir": "up", "face": Vector3i(0, 0, -1)},
+	&"bridge": {"axis": "ns"},
+}
+
 ## Accepted by every placement and every annotated tile.
 const COMMON := {
 	"note": "str",  # the designer's own remark, kept and otherwise ignored
@@ -89,12 +97,14 @@ const KINDS := {
 	},
 	# `over`: what lies under the plank. A fall from it lands on the floor below, or in the water
 	# of the same tile (and the water gives the player back at the dungeon's emerge tile).
+	# `axis`: the way the plank runs, `ew` from its west tile to its east one. The bridge is
+	# crossed along it, in either direction, and never boarded or left from the side.
 	&"bridge":
 	{
 		"floor": "yes",
 		"hazard": true,
 		"pit": true,
-		"props": {"over": "enum:void|water"},
+		"props": {"over": "enum:void|water", "axis": "enum:ns|ew"},
 	},
 	&"guardrail": {"floor": "any", "hazard": false, "props": {"edge": "dir"}},
 	&"crumbly": {"floor": "yes", "hazard": true, "props": {"loot": "list"}},
@@ -185,6 +195,21 @@ static func prop_type(kind: StringName, prop: String) -> String:
 	if KINDS.has(kind):
 		return KINDS[kind]["props"].get(prop, "")
 	return ""
+
+
+## Whether a bridge's plank runs east-west: its `axis` when it has one. Without, a guess the
+## validator refuses to rely on — east-west when floor lies east or west of the tile and not
+## north or south; a guess Néd caught pointing a plank at a wall.
+static func bridge_along_x(plan, tile: Vector3i, props: Dictionary) -> bool:
+	if props.has("axis"):
+		return props["axis"] == "ew"
+	var ew: bool = (
+		plan.is_floor(tile + Vector3i(1, 0, 0)) or plan.is_floor(tile + Vector3i(-1, 0, 0))
+	)
+	var ns: bool = (
+		plan.is_floor(tile + Vector3i(0, 0, 1)) or plan.is_floor(tile + Vector3i(0, 0, -1))
+	)
+	return ew and not ns
 
 
 ## Whether a placement stands in the way of a safe area. A trapped chest is a hazard; a plain

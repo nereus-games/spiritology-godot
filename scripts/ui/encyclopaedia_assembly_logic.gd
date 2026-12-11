@@ -53,6 +53,10 @@ var cursor: Variant = null
 ## there, so that taking one out moves no other (Néd: the pieces shuffling up made a fragment
 ## spotted earlier hard to find again). See [method new_area_slots].
 var _slots := {}
+## How many slots the new fragment area has until the page is next opened. It never shrinks
+## meanwhile: a fragment taken out leaves its hole, and the area keeps its size, even empty
+## (Néd: no shifting, no resizing while assembling; the area is tidied up when the page opens).
+var _capacity := 0
 
 
 ## What one request did, for the view to show and for [method report_to].
@@ -121,11 +125,13 @@ static func open(
 	logic._make_desk()
 	if assembled:
 		logic._build_assembled()
+		logic.new_area_slots()
 		return logic
 	if not logic._restore(state, true_count, parasite_count, arranged):
 		logic._make_desk()
 		logic.next_parasite = FIRST_PARASITE_ID
 		logic._build_fresh(true_count, parasite_count, arranged)
+	logic.new_area_slots()  # tidied up: the fragments there take the first slots, in no order
 	return logic
 
 
@@ -133,6 +139,7 @@ func _make_desk() -> void:
 	desk = Desk.new(DESK_TILES, FRAGMENT_TILES, hash([page_seed, opens]))
 	desk.wrap_edges = true
 	_slots.clear()
+	_capacity = 0
 
 
 func _page_edges() -> Dictionary:
@@ -466,8 +473,9 @@ func new_area_order() -> Array:
 
 ## The slot of every fragment of the new fragment area, id -> index from 0. A fragment keeps its
 ## slot while it stays there: one that leaves frees its slot and moves no other, and one that
-## arrives (gathered, or sent back) takes the lowest free slot. Fragments are given slots in a
-## fixed shuffle — the doc has them "in no particular order" — the same every time the page opens.
+## arrives (sent back) takes the lowest free slot. Fragments are given slots in a fixed shuffle —
+## the doc has them "in no particular order" — the same every time the page opens, and the page
+## opening is the only time the gaps close up.
 func new_area_slots() -> Dictionary:
 	for id in _slots.keys():
 		if not desk.has_fragment(id) or desk.fragment(id).area != Fragment.Area.NEW:
@@ -483,15 +491,16 @@ func new_area_slots() -> Dictionary:
 			free += 1
 		_slots[id] = free
 		taken[free] = true
+		_capacity = maxi(_capacity, free + 1)
 	return _slots
 
 
-## How many slots the new fragment area needs: one past the highest taken, gaps included.
+## How many slots the new fragment area has: as many as it held fragments when the page opened,
+## gaps and all, or more if more were sent back since. Zero only when it has held none since: it
+## is then not shown.
 func new_area_slot_count() -> int:
-	var count := 0
-	for index in new_area_slots().values():
-		count = maxi(count, int(index) + 1)
-	return count
+	new_area_slots()
+	return _capacity
 
 
 func _shuffled_new_area() -> Array:

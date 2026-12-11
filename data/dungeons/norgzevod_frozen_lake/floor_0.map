@@ -56,12 +56,12 @@ v = stairs dir=up face=S
 
 [tiles]
 # bridge
-G6 bridge over=water
-K12 bridge over=void
-F13 bridge over=water
-L13 bridge over=void
-F14 bridge over=water
-U30 bridge over=water
+G6 bridge over=water axis=ew
+K12 bridge over=void axis=ew
+F13 bridge over=water axis=ns
+L13 bridge over=void axis=ns
+F14 bridge over=water axis=ns
+U30 bridge over=water axis=ns
 # chest
 Z9 chest
 AB25 chest

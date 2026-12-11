@@ -979,6 +979,12 @@ msgstr "a bridge over nothing: no floor or water below"
 msgid "UI_DEV_ISSUE_BRIDGE_NOT_OVER_WATER"
 msgstr "the bridge says `over=water` but the tile has no water"
 
+msgid "UI_DEV_ISSUE_BRIDGE_NO_AXIS"
+msgstr "a bridge needs `axis=ns|ew`: the way it is crossed"
+
+msgid "UI_DEV_ISSUE_BRIDGE_END_NOT_FLOOR"
+msgstr "the bridge leads onto %s, which is neither floor nor stairs"
+
 msgid "UI_DEV_ISSUE_WATER_NO_EMERGE"
 msgstr "there is water but no `[water] emerge` tile in rules.cfg"
 

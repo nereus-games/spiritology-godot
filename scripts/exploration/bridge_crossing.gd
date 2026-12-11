@@ -121,6 +121,7 @@ func advance_tile(player) -> void:
 				_dungeon.request_encounter(occupant, false)
 		return
 	player.teleport_to(dest)
+	player.last_step = direction
 	_dungeon.notify_entered(dest, player)  # engages the next tile if it is still bridge
 	var still := false
 	for m in _dungeon.mechanisms_at(dest):
@@ -131,9 +132,9 @@ func advance_tile(player) -> void:
 	_dungeon.advance_turn()
 
 
-## The tile ahead of the plank is no ground: a plank boarded from its side, or one level design
-## ends against something. Open water or open air is stepped into, stairs are taken if met their
-## way, and anything solid stops the character on the plank, free to step back.
+## The tile ahead of the plank is no ground: a plank level design ends against something. Open
+## water or open air is stepped into, stairs are taken if met their way, and anything solid stops
+## the character on the plank, free to step back.
 func _leave_plank(player, dest: Vector3i) -> void:
 	var plank := from_tile
 	var dir := direction

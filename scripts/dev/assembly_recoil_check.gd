@@ -14,8 +14,11 @@ const Logic := preload("res://scripts/ui/encyclopaedia_assembly_logic.gd")
 
 const SPECIES := &"kalilk"
 const PIECE := 6
-## Against the left edge of the desk: a step left is refused.
-const AT_EDGE := Vector2i(0, 4)
+## Against another fragment, on its left: a step left is refused. (The desk's edges can be
+## crossed now, so they refuse nothing any more.)
+const AT_EDGE := Vector2i(4, 4)
+const BLOCKER := 7
+const BLOCKER_AT := Vector2i(0, 4)
 
 
 func _ready() -> void:
@@ -35,12 +38,13 @@ func _run_all() -> void:
 		await get_tree().process_frame
 	var logic: Variant = screen.logic
 	logic.desk.restore_fragment(PIECE, Fragment.Area.DESK, AT_EDGE, 0, false, 0.0)
+	logic.desk.restore_fragment(BLOCKER, Fragment.Area.DESK, BLOCKER_AT, 0, false, 0.0)
 	logic.select(PIECE)
 	screen.refresh(false)
 	var view = screen._views[PIECE]
 	var home: Vector2 = Logic.tile_to_px(AT_EDGE, screen._tile_px, screen._desk_rect.position)
 
-	print("[an arrow held against the edge]")
+	print("[an arrow held against another fragment]")
 	for i in 12:
 		screen._held = Vector2i.LEFT
 		screen._act_on(Vector2i.LEFT)
@@ -54,6 +58,23 @@ func _run_all() -> void:
 		"twelve shakes later the piece is back on its tile (%s vs %s)" % [view.position, home]
 	)
 	_check(logic.desk.fragment(PIECE).position == AT_EDGE, "the desk never moved it")
+
+	# Néd: with no new fragment left, the new fragment area should not be shown at all.
+	print("[the new fragment area, empty]")
+	_check(screen._new_shown and screen._desk_area.position.x > 0.0, "shown while it holds some")
+	logic.release()
+	for id in logic.desk.ids():
+		if logic.desk.fragment(id).area == Fragment.Area.NEW:
+			logic.desk.restore_fragment(id, Fragment.Area.DESK, Vector2i(20, 20), 0, false, 0.0)
+	screen.refresh(false)
+	_check(not screen._new_shown, "hidden once empty")
+	_check(screen._desk_area.position.x == 0.0, "...and the desk takes the whole width")
+	_check(not screen._new_label.visible, "...its labels gone too")
+	logic.desk.restore_fragment(PIECE, Fragment.Area.DESK, Vector2i(30, 4), 0, false, 0.0)
+	logic.select(PIECE)
+	logic.stash()
+	screen.refresh(true)
+	_check(screen._new_shown and screen._new_label.visible, "back as soon as one is sent there")
 
 	screen.queue_free()
 	await get_tree().process_frame

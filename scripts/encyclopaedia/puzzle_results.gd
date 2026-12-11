@@ -46,6 +46,9 @@ class MoveResult:
 	var blocked: Blocked = Blocked.NONE
 	## Snaps this request set off: none or one.
 	var snaps: Array[SnapResult] = []
+	## The move went off one edge of the desk and came in by the opposite one, all of it at once
+	## (see `wrap_edges` in puzzle_desk.gd).
+	var wrapped: bool = false
 
 	## Whether the request was carried out. A move that set off an incorrect snap WAS carried
 	## out, then undone: see `SnapResult.pushed_back`.

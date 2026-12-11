@@ -9,7 +9,8 @@
 ##
 ## Rules, in the doc's terms:
 ## - A fragment never overlaps another on the desk, and never leaves it. A request that would
-##   do so is refused and changes nothing.
+##   do so is refused and changes nothing. With [member wrap_edges], the edges can be crossed
+##   instead: a move off one comes in by the opposite one.
 ## - After each request, if a moved fragment lies less than SNAP_DISTANCE tiles from another one
 ##   (in the gap between their facing sides AND in how far they are off alignment) and the two
 ##   facing sides are of complementary shape, they snap.
@@ -48,6 +49,12 @@ var rng := RandomNumberGenerator.new()
 var destroy_bonus: float = 0.0
 ## Where the tunable figures are read from (`puzzle_*`).
 var balance: BalanceData = BalanceData.current()
+
+## Whether the desk's edges can be crossed (Néd's request): a fragment, or a group, moved off one
+## edge comes in by the opposite one, flush against it — the whole of it in one go, never one part
+## on each side. Refused, like any move, if it would land on another fragment. Turns still stop at
+## the edges.
+var wrap_edges: bool = false
 
 ## True once the page was completed.
 var complete: bool = false
@@ -263,14 +270,44 @@ func move(id: Variant, direction: Vector2i) -> Results.MoveResult:
 		result.blocked = Results.MoveResult.Blocked.NOT_ON_DESK
 		return result
 	var group := group_of(id)
+	var shift := direction
+	if wrap_edges:
+		shift = _wrapped_shift(group, direction)
+		if shift == Vector2i.ZERO:
+			result.blocked = Results.MoveResult.Blocked.OUT_OF_AREA
+			return result
+		result.wrapped = shift != direction
 	var states := {}
 	for member in group:
 		var f: Fragment = _fragments[member]
 		states[member] = {
-			"area": Fragment.Area.DESK, "position": f.position + direction, "rotation": f.rotation
+			"area": Fragment.Area.DESK, "position": f.position + shift, "rotation": f.rotation
 		}
 	_apply(id, group, states, result)
+	if not result.accepted():
+		result.wrapped = false
 	return result
+
+
+## How far `group` goes for a move along `direction` with the edges crossable: one tile, or, when
+## that would take it off the desk, across to the opposite edge, flush against it. Zero when the
+## group is as wide as the desk along that axis, and so has nowhere to go.
+func _wrapped_shift(group: Array, direction: Vector2i) -> Vector2i:
+	var box := rect_of(group[0])
+	for member in group:
+		box = box.merge(rect_of(member))
+	if Rect2i(Vector2i.ZERO, desk_size).encloses(Rect2i(box.position + direction, box.size)):
+		return direction
+	var shift := Vector2i.ZERO
+	if direction.x < 0:
+		shift.x = desk_size.x - box.end.x
+	elif direction.x > 0:
+		shift.x = -box.position.x
+	elif direction.y < 0:
+		shift.y = desk_size.y - box.end.y
+	else:
+		shift.y = -box.position.y
+	return shift
 
 
 ## Turns the fragment, and everything bonded to it, a quarter turn. A group turns about the

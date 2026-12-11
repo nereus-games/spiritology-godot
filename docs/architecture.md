@@ -434,6 +434,9 @@ fragments against all others, needs the gap between facing sides below 2 tiles a
 along the side below 2 tiles, and brings the group flush and aligned; a request sets off at most
 one snap; "pushed back" restores the position (and rotation, and area) from before the request;
 a HOLE is a target that is out of the desk, over a third fragment, or enclosing an empty cell.
+With `wrap_edges` (the assembly screen sets it), a move that would leave the desk sends the
+whole group across to the opposite edge, flush against it, in one go; refused if something lies
+there, or if the group is as wide as the desk. Turns still stop at the edges.
 
 ## The assembly screen
 
@@ -450,7 +453,11 @@ page that has fragments. Same split as everywhere:
   `encyclopaedia_assembly_check` drives it, the real `GameSession` included.
 - `encyclopaedia_assembly_screen.gd` — layout, input (with key repeat), tweens, notices. The new
   fragment area is two columns, one on each side of the desk, fragments taking a side each in
-  turn. A held arrow stops repeating once a request is refused or pushed back, so a piece is
+  turn, each keeping its slot while others leave (`new_area_slots`); with none left the area is not
+  drawn and the desk takes the whole width. The cursor stops once per group, and picking up any
+  of its pieces picks up the group. The desk's edges can be crossed (`wrap_edges`): a move off one
+  brings the whole group in by the opposite edge, flush, and its drawing jumps rather than glides
+  across. A held arrow stops repeating once a request is refused or pushed back, so a piece is
   knocked back once per contact, by `KICK_TILES`; a shake always ends on the fragment's `rest`
   position, never where a previous animation was caught (`assembly_recoil_check`).
 - `encyclopaedia_assembly_fragment.gd` and `encyclopaedia_assembly_art.gd` — a fragment's drawing:

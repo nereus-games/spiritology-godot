@@ -179,6 +179,10 @@ func _process(delta: float) -> void:
 	_tapped_axis = Vector2.ZERO
 	_tapped_turn = 0.0
 	if _controller.input_locked:
+		# Whatever holds the player may move the view itself (see
+		# [method PlayerController.center_view]): carry on from where it leaves the pitch.
+		if _rig != null:
+			_pitch = _rig.pitch_deg()
 		return
 	_handle_rotation(tapped_turn)
 	_handle_movement(delta, tapped_axis)

@@ -77,7 +77,7 @@ func examine(who: Node) -> void:
 	if _examined or _recycled:
 		return
 	_examined = true
-	_look_at_it(who)
+	await _look_at_it(who)
 	if not INFO_SPECIES.is_empty():
 		var sp: StringName = INFO_SPECIES[randi() % INFO_SPECIES.size()]
 		GameSession.award_ifp(sp, GameEnums.IfpAction.EXAMINE_DECOR)

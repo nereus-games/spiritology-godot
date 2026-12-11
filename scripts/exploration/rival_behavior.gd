@@ -495,11 +495,15 @@ func _nearest_level_link(direction: int) -> Node:
 
 
 ## Takes the `link` from the current tile — a staircase to climb, and so on. Returns false when
-## the destination is not walkable, or is occupied.
+## the destination is not walkable, or is occupied. The player standing there is contact: an
+## encounter, with no move, and the turn's action is spent.
 func _use_level_link(link) -> bool:
 	var dest: Vector3i = link.level_link_to()
 	if not _dungeon.is_floor(dest) or _dungeon.occupant_at(dest) != null:
 		return false
+	if dest == _dungeon.player_tile():
+		_dungeon.request_encounter(self, true)
+		return true
 	_dungeon.release(tile)
 	_dungeon.reserve(dest, self)
 	await _step_to(dest)

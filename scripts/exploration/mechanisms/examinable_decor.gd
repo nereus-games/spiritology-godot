@@ -103,7 +103,7 @@ func examine(who: Node) -> void:
 	if _examined:
 		return
 	_examined = true
-	_look_at_it(who)
+	await _look_at_it(who)
 	# Decor that has been read is greyed out but not flattened: it is a wall element, and
 	# squashing it to the floor would make no sense.
 	_grey_marker()

@@ -6,7 +6,11 @@
 ## grid only while a fragment is held, and the new fragment area, with no grid, where fresh
 ## fragments lie inert. The new fragment area is split in two columns, one on each side of the desk,
 ## which keeps the desk in the middle of the screen and halves the trips to fetch a piece (Néd found
-## the single column on the right one long trip after another). Fragments take a side each in turn.
+## the single column on the right one long trip after another). Fragments take a side each in turn,
+## and keep their place there while others leave; with no fragment left in it, the new fragment
+## area is not shown at all and the desk takes the whole width. A group of fragments correctly
+## assembled is picked up and pointed at as one. The desk's edges can be crossed: a move off one
+## brings the held fragment, or its whole group, in by the opposite one.
 ## Behind the desk lies a test picture, a quiet lattice. A held fragment moves a tile at a time, but
 ## its drawing glides there; it turns a quarter either way; one that would hover over another is
 ## refused, and shakes. After every request the screen tells the session what became of the page
@@ -84,6 +88,8 @@ var _desk_area := Rect2()
 var _new_areas: Array[Rect2] = [Rect2(), Rect2()]
 var _new_inners: Array[Rect2] = [Rect2(), Rect2()]
 var _backdrop: Texture2D
+## Whether the new fragment area is shown: only while it holds a fragment.
+var _new_shown: bool = true
 var _desk_rect := Rect2()
 var _tile_px: float = 1.0
 var _grid_alpha: float = 0.0
@@ -207,7 +213,8 @@ func _layout() -> void:
 	var b := _body.size
 	if b.x < 100.0 or b.y < 100.0 or logic == null:
 		return
-	var side := NEW_AREA_WIDTH + AREA_GAP
+	_new_shown = not logic.new_area_slots().is_empty()
+	var side := NEW_AREA_WIDTH + AREA_GAP if _new_shown else 0.0
 	_desk_area = Rect2(side, 0.0, b.x - 2.0 * side, b.y)
 	_new_areas[0] = Rect2(0.0, 0.0, NEW_AREA_WIDTH, b.y)
 	_new_areas[1] = Rect2(b.x - NEW_AREA_WIDTH, 0.0, NEW_AREA_WIDTH, b.y)
@@ -219,6 +226,8 @@ func _layout() -> void:
 		)
 	_new_label.position = _new_areas[0].position + Vector2(14.0, 10.0)
 	_new_label_right.position = _new_areas[1].position + Vector2(14.0, 10.0)
+	_new_label.visible = _new_shown
+	_new_label_right.visible = _new_shown
 	_notice.position = Vector2(_desk_area.position.x, _desk_area.end.y - 40.0)
 	_notice.size = Vector2(_desk_area.size.x, 30.0)
 	_stage.queue_redraw()
@@ -251,8 +260,9 @@ func _draw_stage() -> void:
 			)
 		_stage.draw_rect(_desk_rect, strong, false, 2.0)
 	# The new fragment area: another colour, a double border, one of them dashed; no grid.
-	for area in _new_areas:
-		_draw_new_column(area)
+	if _new_shown:
+		for area in _new_areas:
+			_draw_new_column(area)
 
 
 func _draw_new_column(area: Rect2) -> void:
@@ -307,12 +317,17 @@ func _show_grid(on: bool, instant: bool = false) -> void:
 ## Puts every fragment's drawing where the desk says it is, and redresses everything. With
 ## `animate` the drawings glide, and those of removed fragments vanish; `kicks` (id to a
 ## pixel offset) makes the drawings of those fragments overshoot, as when pushed back.
-func refresh(animate: bool = false, kicks: Dictionary = {}) -> void:
+## `wrapped` lists fragments that crossed an edge of the desk: their drawings jump rather than
+## glide the whole width across.
+func refresh(animate: bool = false, kicks: Dictionary = {}, wrapped: Array = []) -> void:
 	if logic == null or _tile_px <= 0.0:
 		return
-	var order: Array = logic.new_area_order()
+	if logic.new_area_slots().is_empty() == _new_shown:
+		_layout()  # the new fragment area appears or goes: the desk takes its room, or yields it
+		return
+	var slots: Dictionary = logic.new_area_slots()
 	# Fragments take a column each in turn, so the two columns hold the same number, give or take.
-	var per_column := ceili(order.size() / 2.0)
+	var per_column := ceili(logic.new_area_slot_count() / 2.0)
 	var layout := Logic.slot_layout(_new_inners[0].size, per_column, minf(_tile_px * 4.0, 96.0))
 	for id in logic.desk.ids():
 		var fresh := not _views.has(id)
@@ -326,11 +341,11 @@ func refresh(animate: bool = false, kicks: Dictionary = {}) -> void:
 			to = Logic.tile_to_px(f.position, _tile_px, _desk_rect.position)
 			side = _tile_px * Logic.FRAGMENT_TILES
 		else:
-			var index := order.find(id)
+			var index: int = slots[id]
 			to = Logic.slot_position(index / 2, layout, _new_inners[index % 2])
 			side = layout["slot"]
 		var turns: int = view.turns + posmod(f.rotation - view.turns + 2, 4) - 2
-		var seconds := GLIDE_SECONDS if animate and not fresh else 0.0
+		var seconds := GLIDE_SECONDS if animate and not fresh and not wrapped.has(id) else 0.0
 		view.glide(to, side, turns, seconds, kicks.get(id, Vector2.ZERO))
 	for id in _views.keys():
 		if not logic.desk.has_fragment(id):
@@ -364,16 +379,19 @@ func _dress() -> void:
 	var held_group := []
 	if logic.selected != null:
 		held_group = logic.desk.group_of(logic.selected)
+	var pointed := []
+	if logic.cursor != null and logic.selected == null:
+		pointed = logic.desk.group_of(logic.cursor)
 	for id in _views:
 		var view: FragmentView = _views[id]
 		var f: Fragment = logic.desk.fragment(id)
 		var mark := FragmentView.Mark.NONE
 		if held_group.has(id):
 			mark = FragmentView.Mark.SELECTED
-		elif logic.cursor == id and logic.selected == null:
+		elif pointed.has(id):
 			mark = FragmentView.Mark.CURSOR
 		view.dress(f.damaged, f.stain, logic.desk.is_bonded(id), mark)
-		view.z_index = 5 if held_group.has(id) else (1 if logic.cursor == id else 0)
+		view.z_index = 5 if held_group.has(id) else (1 if pointed.has(id) else 0)
 	var arranged: int = logic.desk.arranged_count()
 	_summary.text = tr("UI_ASSEMBLY_SUMMARY") % [arranged, Logic.PAGE_FRAGMENTS, _percent()]
 	_hint.text = tr("UI_ASSEMBLY_HINT_HOLD" if logic.is_selected() else "UI_ASSEMBLY_HINT_BROWSE")
@@ -560,7 +578,10 @@ func _request(outcome: Variant, direction: Vector2i) -> void:
 		var toward: Vector2 = _centre_of(snap.b) - _centre_of(snap.a)
 		for id in logic.desk.group_of(snap.mover):
 			kicks[id] = toward.normalized() * _tile_px * KICK_TILES
-	refresh(true, kicks)
+	var wrapped := []
+	if outcome.result.wrapped:
+		wrapped = logic.desk.group_of(logic.selected) if logic.selected != null else []
+	refresh(true, kicks, wrapped)
 	_show(outcome)
 	logic.report_to(GameSession, species_id, forlorn, outcome)
 	_save()

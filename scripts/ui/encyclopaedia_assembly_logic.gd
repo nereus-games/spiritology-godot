@@ -41,10 +41,18 @@ var page_seed: int = 0
 var next_parasite: int = FIRST_PARASITE_ID
 ## How many times this page was opened; reseeds the destruction rolls.
 var opens: int = 0
-## The fragment held, or null. The grid is visible exactly while this is not null.
+## The fragment held, or null; its whole group moves with it. The grid is visible exactly while
+## this is not null.
 var selected: Variant = null
-## The fragment the cursor is on, or null.
+## The group the cursor is on, named by its first fragment ([method unit_of]), or null. A group
+## of fragments correctly assembled is one stop for the cursor, not one per fragment (Néd: hopping
+## piece by piece through an assembled block wasted time).
 var cursor: Variant = null
+
+## Where each fragment of the new fragment area lies there: id -> slot index. Kept while it stays
+## there, so that taking one out moves no other (Néd: the pieces shuffling up made a fragment
+## spotted earlier hard to find again). See [method new_area_slots].
+var _slots := {}
 
 
 ## What one request did, for the view to show and for [method report_to].
@@ -123,6 +131,8 @@ static func open(
 
 func _make_desk() -> void:
 	desk = Desk.new(DESK_TILES, FRAGMENT_TILES, hash([page_seed, opens]))
+	desk.wrap_edges = true
+	_slots.clear()
 
 
 func _page_edges() -> Dictionary:
@@ -324,13 +334,20 @@ func grid_visible() -> bool:
 	return selected != null
 
 
-## Holds `id`, in either area. False if there is no such fragment.
+## Holds `id`, and with it its group, in either area. False if there is no such fragment.
 func select(id: Variant) -> bool:
 	if id == null or not desk.has_fragment(id):
 		return false
 	selected = id
-	cursor = id
+	cursor = unit_of(id)
 	return true
+
+
+## The fragment that names `id`'s group: the first of it. Null for an unknown fragment.
+func unit_of(id: Variant) -> Variant:
+	if id == null or not desk.has_fragment(id):
+		return null
+	return desk.group_of(id)[0]
 
 
 func release() -> void:
@@ -391,6 +408,7 @@ func _finish(outcome: Outcome) -> Outcome:
 		selected = null
 	if cursor != null and not desk.has_fragment(cursor):
 		cursor = null
+	cursor = unit_of(cursor)  # a snap may have merged its group into another
 	return outcome
 
 
@@ -438,16 +456,49 @@ static func _hits_any(rect: Rect2i, rects: Array[Rect2i]) -> bool:
 # --------------------------------------------------------------------------
 
 
-## Fragments of the new fragment area, in the order they lie there: a fixed shuffle (the doc has
-## them "in no particular order"), so that a fragment keeps its place while others come and go.
+## Fragments of the new fragment area, in the order of their slots there.
 func new_area_order() -> Array:
-	var ids := []
+	var slots := new_area_slots()
+	var ordered: Array = slots.keys()
+	ordered.sort_custom(func(a: Variant, b: Variant) -> bool: return slots[a] < slots[b])
+	return ordered
+
+
+## The slot of every fragment of the new fragment area, id -> index from 0. A fragment keeps its
+## slot while it stays there: one that leaves frees its slot and moves no other, and one that
+## arrives (gathered, or sent back) takes the lowest free slot. Fragments are given slots in a
+## fixed shuffle — the doc has them "in no particular order" — the same every time the page opens.
+func new_area_slots() -> Dictionary:
+	for id in _slots.keys():
+		if not desk.has_fragment(id) or desk.fragment(id).area != Fragment.Area.NEW:
+			_slots.erase(id)
+	var taken := {}
+	for id in _slots:
+		taken[_slots[id]] = true
+	var free := 0
+	for id in _shuffled_new_area():
+		if _slots.has(id):
+			continue
+		while taken.has(free):
+			free += 1
+		_slots[id] = free
+		taken[free] = true
+	return _slots
+
+
+## How many slots the new fragment area needs: one past the highest taken, gaps included.
+func new_area_slot_count() -> int:
+	var count := 0
+	for index in new_area_slots().values():
+		count = maxi(count, int(index) + 1)
+	return count
+
+
+func _shuffled_new_area() -> Array:
+	var keyed := []
 	for id in desk.ids():
 		if desk.fragment(id).area == Fragment.Area.NEW:
-			ids.append(id)
-	var keyed := []
-	for id in ids:
-		keyed.append([hash([page_seed, id]), id])
+			keyed.append([hash([page_seed, id]), id])
 	keyed.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	var ordered := []
 	for pair in keyed:
@@ -455,49 +506,77 @@ func new_area_order() -> Array:
 	return ordered
 
 
-## Every fragment in cycling order: those on the desk, top to bottom then left to right, then
-## those of the new fragment area.
+## Every stop of the cursor in cycling order: the groups on the desk (a lone fragment is a group
+## of one), top to bottom then left to right by their top-left corner, then the fragments of the
+## new fragment area. Each group is named by [method unit_of].
 func cycle_order() -> Array:
-	var on_desk := []
+	var corners := {}
 	for id in desk.ids():
-		if desk.fragment(id).area == Fragment.Area.DESK:
-			on_desk.append(id)
+		if desk.fragment(id).area != Fragment.Area.DESK:
+			continue
+		var unit: Variant = unit_of(id)
+		var at: Vector2i = desk.fragment(id).position
+		if not corners.has(unit):
+			corners[unit] = at
+		else:
+			corners[unit] = Vector2i(mini(corners[unit].x, at.x), mini(corners[unit].y, at.y))
+	var on_desk: Array = corners.keys()
 	on_desk.sort_custom(
 		func(a: Variant, b: Variant) -> bool:
-			var pa: Vector2i = desk.fragment(a).position
-			var pb: Vector2i = desk.fragment(b).position
+			var pa: Vector2i = corners[a]
+			var pb: Vector2i = corners[b]
 			return pa.y < pb.y or (pa.y == pb.y and pa.x < pb.x)
 	)
 	return on_desk + new_area_order()
 
 
-## Puts the cursor somewhere sensible if it is nowhere: the first fragment in cycling order.
+## Puts the cursor somewhere sensible if it is nowhere: the first stop in cycling order. A cursor
+## on a fragment is moved onto the name of its group.
 func ensure_cursor() -> void:
 	if cursor != null and desk.has_fragment(cursor):
+		cursor = unit_of(cursor)
 		return
 	var order := cycle_order()
 	cursor = order[0] if not order.is_empty() else null
 
 
-## Moves the cursor to the next (`step` 1) or previous (-1) fragment in cycling order.
+## Moves the cursor to the next (`step` 1) or previous (-1) stop in cycling order.
 func cycle_cursor(step: int) -> void:
 	var order := cycle_order()
 	if order.is_empty():
 		cursor = null
 		return
-	var at := order.find(cursor)
+	var at := order.find(unit_of(cursor))
 	cursor = order[posmod(at + step, order.size())] if at >= 0 else order[0]
 
 
-## Moves the cursor to the fragment lying in `direction` from it. `centres` maps every
-## fragment's id to the pixel position of its centre, in either area.
+## Moves the cursor to the group lying in `direction` from it. `centres` maps every fragment's
+## id to the pixel position of its centre, in either area; a group stands at the average of its
+## fragments' centres.
 func hop_cursor(centres: Dictionary, direction: Vector2) -> void:
 	ensure_cursor()
 	if cursor == null:
 		return
-	var target: Variant = hop_target(centres, cursor, direction)
+	var target: Variant = hop_target(group_centres(centres), cursor, direction)
 	if target != null:
 		cursor = target
+
+
+## `centres` (fragment id -> pixel centre) folded into one centre per group, keyed by
+## [method unit_of]: the average of its fragments'.
+func group_centres(centres: Dictionary) -> Dictionary:
+	var sums := {}
+	var counts := {}
+	for id in centres:
+		var unit: Variant = unit_of(id)
+		if unit == null:
+			continue
+		sums[unit] = sums.get(unit, Vector2.ZERO) + centres[id]
+		counts[unit] = counts.get(unit, 0) + 1
+	var out := {}
+	for unit in sums:
+		out[unit] = sums[unit] / counts[unit]
+	return out
 
 
 ## The fragment to hop to from `from` in `direction` (a unit axis vector): the one ahead that is

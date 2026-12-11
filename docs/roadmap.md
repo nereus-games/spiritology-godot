@@ -616,7 +616,10 @@ The encyclopaedia, built on 2026-10-22 from the "Encyclopaedia" page, which leav
   add fragments to the new area (lowest free page cell first, parasites numbered after the old).
   Selecting is separate from moving: Accept picks up (the grid shows), arrows move, Accept or
   Cancel puts down; Backspace sends a lone fragment back. A refused move shakes the fragment.
-  Fragments in the new area are in a fixed shuffled order. Key repeat: 0.28 s then every 0.1 s.
+  Fragments in the new area are in a fixed shuffled order, in two columns either side of the
+  desk; a fragment keeps its slot while others leave, one arriving takes the lowest free slot,
+  and the area is hidden while empty. The cursor and the selection take a group as one. The
+  desk's edges can be crossed, a group going over whole to the opposite edge (Néd's request). Key repeat: 0.28 s then every 0.1 s.
   The Forlorn tab opens the desk on the Forlorn page.
 - **The screens.** Pages are ordered by species identifier in a grid (6 x 6 for 36 species);
   the doc gives no order.

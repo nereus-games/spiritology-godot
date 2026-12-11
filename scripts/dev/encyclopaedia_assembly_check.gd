@@ -44,6 +44,7 @@ func _run_all() -> void:
 	_check_selection_and_grid()
 	_check_entry()
 	_check_blocked()
+	_check_crossing_edges()
 	_check_stain()
 	_check_cursor()
 	_check_report()
@@ -171,11 +172,18 @@ func _check_blocked() -> void:
 	var last: Variant = null
 	while guard < 100:
 		last = logic.step(Vector2i.LEFT)
-		if not last.accepted():
+		if not last.accepted() or last.result.wrapped:
 			break
 		guard += 1
-	_check(last.blocked() == Results.MoveResult.Blocked.OUT_OF_AREA, "the desk's edge stops it")
-	_check(logic.desk.fragment(0).position.x == 0, "...flush against it")
+	_check(last.accepted() and last.result.wrapped, "the desk's edge does not stop it")
+	_check(
+		logic.desk.fragment(0).position.x == Logic.DESK_TILES.x - Logic.FRAGMENT_TILES,
+		(
+			"...it comes in by the opposite edge, flush against it (%s)"
+			% logic.desk.fragment(0).position
+		)
+	)
+	_check(guard > 0, "...once it had reached the edge, not before")
 	# Two fragments side by side, and a third pushed into them.
 	logic.desk.restore_fragment(1, Fragment.Area.DESK, Vector2i(10, 10), 0, false, 0.0)
 	logic.desk.restore_fragment(2, Fragment.Area.DESK, Vector2i(14, 10), 0, false, 0.0)
@@ -184,6 +192,54 @@ func _check_blocked() -> void:
 	var bump: Variant = logic.step(Vector2i.RIGHT)
 	_check(bump.blocked() == Results.MoveResult.Blocked.OVERLAP, "another fragment stops it")
 	_check(logic.desk.fragment(1).position == Vector2i(10, 10), "...and nothing moved")
+
+
+## Néd: the desk's edges can be crossed, and a fragment or a group crosses in one go — never one
+## part on each side — arriving flush against the opposite edge.
+func _check_crossing_edges() -> void:
+	print("[crossing the desk's edges]")
+	var logic: Variant = _open(6, 0, 3)  # fragments 0, 1, 2: one row of the page, bonded
+	var group: Array = logic.desk.group_of(0)
+	_check(group.size() == 3, "an assembled group of three")
+	var box := _box(logic, group)
+	# Lay it against the top edge.
+	for id in group:
+		var at: Vector2i = logic.desk.fragment(id).position
+		logic.desk.restore_fragment(
+			id, Fragment.Area.DESK, at - Vector2i(0, box.position.y), 1, false, 0.0
+		)
+	box = _box(logic, group)
+	logic.select(1)
+	var up: Variant = logic.step(Vector2i.UP)
+	var after := _box(logic, group)
+	_check(up.accepted() and up.result.wrapped, "a group off the top edge is let through")
+	_check(
+		after.end.y == Logic.DESK_TILES.y, "...arriving flush against the bottom one (%s)" % after
+	)
+	_check(after.size == box.size and after.position.x == box.position.x, "...whole, in one piece")
+	var down: Variant = logic.step(Vector2i.DOWN)
+	_check(down.result.wrapped and _box(logic, group).position.y == 0, "and back over the bottom")
+	var right: Variant = logic.step(Vector2i.RIGHT)
+	_check(right.accepted() and not right.result.wrapped, "an ordinary step is no crossing")
+	# Something in the way on the far side: refused, nothing moved.
+	logic.release()
+	var lone: Variant = _open(6, 0)
+	lone.desk.restore_fragment(0, Fragment.Area.DESK, Vector2i(0, 8), 0, false, 0.0)
+	lone.desk.restore_fragment(1, Fragment.Area.DESK, Vector2i(44, 8), 0, false, 0.0)
+	lone.select(0)
+	var barred: Variant = lone.step(Vector2i.LEFT)
+	_check(
+		barred.blocked() == Results.MoveResult.Blocked.OVERLAP and not barred.result.wrapped,
+		"a fragment waiting on the far side bars the crossing"
+	)
+	_check(lone.desk.fragment(0).position == Vector2i(0, 8), "...and nothing moved")
+
+
+func _box(logic: Variant, group: Array) -> Rect2i:
+	var box: Rect2i = logic.desk.rect_of(group[0])
+	for id in group:
+		box = box.merge(logic.desk.rect_of(id))
+	return box
 
 
 func _check_stain() -> void:
@@ -229,10 +285,39 @@ func _check_cursor() -> void:
 	var shuffled: Array = logic.new_area_order()
 	_check(shuffled.size() == 6 and shuffled != [0, 1, 2, 3, 100, 101], "the new area is shuffled")
 	_check(shuffled == _open(4, 2).new_area_order(), "...the same way every time")
+	var slots: Dictionary = logic.new_area_slots().duplicate()
 	logic.select(0)
 	logic.step(Vector2i.UP)
 	_check(logic.cycle_order()[0] == 0, "fragments on the desk come first in cycling")
 	_check(not logic.new_area_order().has(0), "...and leave the new area's order")
+	# Néd: taking a fragment out shuffled the rest up, and one spotted earlier had moved.
+	var kept := true
+	for id in logic.new_area_slots():
+		kept = kept and logic.new_area_slots()[id] == slots[id]
+	_check(kept and logic.new_area_slots().size() == 5, "the others keep their slots")
+	_check(logic.new_area_slot_count() == 6, "...the gap left open")
+	logic.stash()
+	_check(logic.new_area_slots().get(0) == slots[0], "sent back, it takes the free slot again")
+
+	print("[a group is one stop]")
+	var grouped: Variant = _open(6, 0, 3)  # 0, 1, 2 assembled; 3, 4, 5 in the new area
+	grouped.ensure_cursor()
+	_check(grouped.cycle_order().size() == 4, "three assembled and three loose: four stops")
+	_check(grouped.cursor == 0, "the cursor rests on the group")
+	var spots := {}
+	for id in grouped.desk.ids():
+		spots[id] = Vector2(grouped.desk.fragment(id).position) * 10.0
+	spots[3] = Vector2(1000, 0)
+	spots[4] = Vector2(1000, 100)
+	spots[5] = Vector2(1000, 200)
+	grouped.hop_cursor(spots, Vector2.RIGHT)
+	_check(grouped.cursor in [3, 4, 5], "one hop right leaves the group (%s)" % [grouped.cursor])
+	grouped.hop_cursor(spots, Vector2.LEFT)
+	_check(grouped.cursor == 0, "...and one hop back lands on it, not on one of its pieces")
+	grouped.select(2)
+	_check(grouped.cursor == 0, "picking up a piece of it picks up the group")
+	var moved: Variant = grouped.step(Vector2i.DOWN)
+	_check(moved.accepted(), "...which moves as one")
 
 
 func _check_report() -> void:

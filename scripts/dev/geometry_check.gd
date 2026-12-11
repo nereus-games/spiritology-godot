@@ -682,6 +682,7 @@ func _check_stairs(dm, player) -> void:
 	_check(
 		missing.is_empty(), "a walkable flight for every tier 0-1-2-3-4 (missing: %s)" % [missing]
 	)
+	await _check_stairs_contact(dm, player)
 
 	# The design doc's scale: "2+ height units -> 10 damage, plus 5 per additional unit".
 	for pair in [[1, 0], [2, 10], [3, 15], [4, 20]]:
@@ -757,3 +758,52 @@ func _check_stairs(dm, player) -> void:
 			player.tile == start and lift.tile == start,
 			"stepping back on returns it to its starting point (%s)" % player.tile
 		)
+
+
+## Someone waiting at the far end of a flight is met there, as on any step: the player climbing
+## onto a rival's tile opens an encounter instead of sharing the tile, and a rival taking the
+## stairs onto the player's tile does the same. Néd's test: the climb went through with no
+## encounter, and the rival then walked down into the place the player had just left.
+func _check_stairs_contact(dm, player) -> void:
+	var flight = null
+	for m in dm.get_children():
+		if m.has_method("stairs_destination") and m.level_delta > 0:
+			if dm.is_walkable(m.level_link_from()) and dm.is_floor(m.level_link_to()):
+				flight = m
+				break
+	if flight == null:
+		_check(false, "a walkable flight to test contact on")
+		return
+	var foot: Vector3i = flight.level_link_from()
+	var top: Vector3i = flight.level_link_to()
+	var met: Array = []
+	var on_met := func(rival: Node, by_rival: bool) -> void: met.append([rival, by_rival])
+	dm.encounter_requested.connect(on_met)
+
+	var start: Vector3i = player.tile
+	player.teleport_to(foot)
+	var waiting = ScenarioCatalog._spawn_rival(dm, &"ravbak", top)
+	await get_tree().process_frame
+	await player._step(flight.face_dir, false)
+	_check(
+		met.size() == 1 and met[0][0] == waiting and not met[0][1],
+		"climbing onto a rival's tile opens an encounter (%s)" % [met]
+	)
+	_check(player.tile == foot, "and the player stays at the foot of the stairs (%s)" % player.tile)
+
+	met.clear()
+	dm.release(top)
+	dm.reserve(foot, waiting)
+	waiting.tile = foot
+	player.teleport_to(top)
+	await waiting._use_level_link(flight)
+	_check(
+		met.size() == 1 and met[0][0] == waiting and met[0][1],
+		"a rival taking the stairs onto the player's tile opens an encounter (%s)" % [met]
+	)
+	_check(waiting.tile == foot, "and the rival stays at the foot (%s)" % waiting.tile)
+
+	dm.encounter_requested.disconnect(on_met)
+	waiting.remove_from_dungeon()
+	player.teleport_to(start)
+	await get_tree().process_frame

@@ -52,17 +52,37 @@ func _run_all() -> void:
 	var examine = _find(hud, &"examine")
 	_check(examine != null, "Examine is there to press")
 	if examine != null:
+		var rig = player.get_node("CameraRig")
+		rig.set_pitch(-20.0)  # looking down at it, too
+		var off := tolerance - 5.0
+		var started := Time.get_ticks_msec()
 		examine.callable.call()
 		_check(
 			is_equal_approx(player.current_yaw_deg(), 90.0),
 			"the view turns back onto the facing (%.1f)" % player.current_yaw_deg()
 		)
-		for i in 30:
-			await get_tree().process_frame
+		_check(player.input_locked, "controls are held while the camera moves")
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var gap := _off_by(player)
 		_check(
-			absf(rad_to_deg(angle_difference(player.rotation.y, PI / 2.0))) < 0.5,
-			"...and the body follows"
+			gap > 1.0 and gap < off,
+			"a camera move, not a jump: %.1f of %.1f degrees left after two frames" % [gap, off]
 		)
+		while player.input_locked and Time.get_ticks_msec() - started < 2000:
+			await get_tree().process_frame
+		var took := (Time.get_ticks_msec() - started) / 1000.0
+		_check(not player.input_locked, "controls come back once it is there")
+		_check(
+			took >= player.center_view_duration() * 0.9,
+			"as long as a quarter turn (%.2f s for %.2f s)" % [took, player.center_view_duration()]
+		)
+		_check(_off_by(player) < 0.5, "the body is on the facing (%.1f)" % _off_by(player))
+		_check(absf(rig.pitch_deg()) < 0.5, "and level again (%.1f)" % rig.pitch_deg())
+		for i in 10:
+			await get_tree().process_frame
+		_check(_off_by(player) < 0.5, "and stays there once the controls are back")
+		_check(absf(rig.pitch_deg()) < 0.5, "the pitch too (%.1f)" % rig.pitch_deg())
 		_check(player.facing_delta() == Vector3i(-1, 0, 0), "the facing has not moved")
 
 	scene.queue_free()
@@ -76,6 +96,11 @@ func _run_all() -> void:
 func _look(player, deg: float) -> void:
 	player.rotation.y = deg_to_rad(90.0 + deg)
 	player.set_yaw_target(90.0 + deg)
+
+
+## How far, in degrees, the body still is from the facing (yaw 90, towards -x).
+func _off_by(player) -> float:
+	return absf(rad_to_deg(angle_difference(player.rotation.y, PI / 2.0)))
 
 
 func _offered(hud) -> Array:

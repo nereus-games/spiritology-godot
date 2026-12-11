@@ -60,6 +60,11 @@ func set_pitch(deg: float) -> void:
 	rotation.x = deg_to_rad(_pitch_deg)
 
 
+## The vertical look now, in degrees.
+func pitch_deg() -> float:
+	return _pitch_deg
+
+
 func _process(delta: float) -> void:
 	_update_idle_noise(delta)
 

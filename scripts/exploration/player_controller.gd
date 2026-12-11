@@ -28,6 +28,8 @@ signal facing_set(deg: float)
 var tile: Vector3i
 var _dungeon: DungeonManager
 var _busy := false
+## [method center_view] is moving the view: the body does not chase the target meanwhile.
+var _gliding := false
 ## The target VISUAL yaw in degrees — the rigid base plus free look. The body catches up to
 ## it.
 var _target_yaw_deg := 0.0
@@ -104,18 +106,49 @@ func looks_ahead() -> bool:
 	return absf(rad_to_deg(gap)) <= interact_tolerance_deg
 
 
-## Turns the view back onto the facing, free look reset, at the body's usual speed rather than at
-## once: what an Examine does, so that the player looks at what they are examining.
+## Turns the view back onto the facing, free look and vertical look reset: what an Examine does,
+## so that the player looks at what they are examining. A camera move rather than a jump — Néd
+## found the jump too abrupt — taking as long as a quarter turn does at [member yaw_follow_speed],
+## eased, with move, turn and look input held for its length. Returns once the view is there;
+## at once when it already was.
 func center_view() -> void:
 	var deg := _target_yaw_deg + wrapf(_move_yaw_deg - _target_yaw_deg + 180.0, 0.0, 360.0) - 180.0
+	var rig := get_node_or_null("CameraRig")
+	var pitch: float = rig.pitch_deg() if rig != null else 0.0
+	var from := rad_to_deg(rotation.y)
+	from = deg + wrapf(from - deg + 180.0, 0.0, 360.0) - 180.0
 	_target_yaw_deg = deg
 	_move_yaw_deg = deg
 	facing_set.emit(deg)
+	if absf(from - deg) < 0.5 and absf(pitch) < 0.5:
+		return
+	lock_input(&"center_view")
+	_gliding = true
+	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var glide := Callable(self, "_glide_view").bind(from, deg, pitch, rig)
+	tween.tween_method(glide, 0.0, 1.0, center_view_duration())
+	await tween.finished
+	_gliding = false
+	unlock_input(&"center_view")
+
+
+## One frame of [method center_view]: `t` of the way from (`from`, `pitch`) to (`to`, level).
+func _glide_view(t: float, from: float, to: float, pitch: float, rig: Node) -> void:
+	rotation.y = deg_to_rad(lerpf(from, to, t))
+	if rig != null:
+		rig.set_pitch(lerpf(pitch, 0.0, t))
+
+
+## How long [method center_view] takes: a quarter turn's time.
+func center_view_duration() -> float:
+	return 90.0 / yaw_follow_speed
 
 
 func _process(delta: float) -> void:
 	# The body continuously catches up to the target angle — free look plus 90-degree turns — by
 	# the shortest way round.
+	if _gliding:
+		return  # [method center_view] moves the view itself
 	var target := deg_to_rad(_target_yaw_deg)
 	var step := deg_to_rad(yaw_follow_speed) * delta
 	rotation.y += clampf(angle_difference(rotation.y, target), -step, step)
@@ -212,11 +245,7 @@ func _step(delta: Vector3i, deflected: bool) -> bool:
 	# They can ONLY be taken along their own axis (`face_dir`); side-on they block like a wall.
 	var stairs := _dungeon.stairs_at(target)
 	if stairs != null:
-		var dest: Vector3i = stairs.stairs_destination(tile, delta)
-		if delta != stairs.face_dir or not _dungeon.is_floor(dest):
-			return false
-		await climb_to(dest)
-		return true
+		return await _take_stairs(stairs, delta)
 
 	if _dungeon.layout.is_open_water(target):
 		# Water on this very level: nobody walks into it on purpose, so a chosen step is blocked
@@ -244,6 +273,22 @@ func _step(delta: Vector3i, deflected: bool) -> bool:
 	# The reached tile's mechanisms first, such as traps, then the turn advances.
 	_dungeon.notify_entered(tile, self)
 	_dungeon.advance_turn()
+	return true
+
+
+## Steps into `stairs` along `delta`. False when that is not their axis, or nothing is at the
+## other end.
+func _take_stairs(stairs: Node, delta: Vector3i) -> bool:
+	var dest: Vector3i = stairs.stairs_destination(tile, delta)
+	if delta != stairs.face_dir or not _dungeon.is_floor(dest):
+		return false
+	# Someone waiting at the other end: contact, as on any step — an encounter, with no move.
+	# Climbing onto their tile instead left the two of them sharing it, with no encounter.
+	var waiting := _dungeon.occupant_at(dest)
+	if waiting != null:
+		_dungeon.request_encounter(waiting, false)
+		return true
+	await climb_to(dest)
 	return true
 
 

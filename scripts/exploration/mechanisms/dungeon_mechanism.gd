@@ -203,10 +203,11 @@ func on_facing_actions(_who: Node, _facing: Vector3i) -> Array:
 
 
 ## Turns the examiner's view onto this mechanism, free look reset: an Examine is offered with the
-## view a little off the facing, and the player then looks at what they examine.
+## view a little off the facing, and the player then looks at what they examine. Returns once
+## the camera has got there, so that what is found shows with the view on it.
 func _look_at_it(who: Node) -> void:
 	if who != null and who.has_method("center_view"):
-		who.center_view()
+		await who.center_view()
 
 
 ## Contextual actions when the actor is ADJACENT and facing the tile — Recycle, Meditate,

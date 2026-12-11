@@ -41,8 +41,9 @@ signal line_noted(line: String)
 ## &"victory", &"defeat", &"fled", &"pacified", &"rivals_fled", &"timeout".
 signal ended(result: StringName)
 
-## A member of the Coal Vetch has appeared in the encounter. `cause` is [constant VETCH_EXAMINES]
-## or [constant VETCH_STEAL]. It happens at most once per encounter.
+## A member of the Coal Vetch has appeared in the encounter, and joined the rivals
+## (`encounter_coal_vetch.gd`). `cause` is [constant VETCH_EXAMINES], [constant VETCH_ABILITY] or
+## [constant VETCH_STEAL]. It happens at most once per encounter.
 signal agent_appeared(cause: StringName)
 
 ## An individual left the encounter before its end. `reason` is [constant FLED] or
@@ -99,8 +100,10 @@ var last_talk_effective := false
 
 const ABILITY_DIR := "res://data/abilities/"
 
-## Why a Coal Vetch agent came: repeated Examines of one rival, or the risk Steal carries.
+## Why a Coal Vetch agent came: repeated Examines of one rival, a player character's Use Ability,
+## or the risk Steal carries.
 const VETCH_EXAMINES := &"examines"
+const VETCH_ABILITY := &"ability"
 const VETCH_STEAL := &"steal"
 
 ## Why an individual left: it ran away (Run Away, a smoke bomb, Ghosting)...
@@ -171,13 +174,15 @@ var history := EncounterHistory.new()
 var _refusing: EncounterIndividual = null
 var _refuse_next := false
 
-## Whether a member of the Coal Vetch is in the encounter. It is not an individual: it has no
-## turn, no DEN and nobody to target it, and only changes the rules while it is there (see
-## `encounter_coal_vetch.gd`, [method examine_factor] and `encounter_objects.gd`).
+## Whether a member of the Coal Vetch has come into the encounter: one comes at most. It is a
+## rival individual among the others (see `encounter_coal_vetch.gd`), and makes Steal likelier to
+## fail while it is there (`encounter_objects.gd`).
 var coal_vetch_present := false
 
 ## Examines the player side made of each rival, by rival: what repeated Examines are counted on.
 var _examine_counts: Dictionary = {}
+## Whether the player side's first Use Ability has rolled for the Coal Vetch already.
+var _ability_rolled := false
 ## The line announcing that disarray swapped the action being resolved, until its turn is out.
 var _deflection_note := ""
 
@@ -204,6 +209,7 @@ func setup(
 	_refuse_next = false
 	coal_vetch_present = false
 	_examine_counts.clear()
+	_ability_rolled = false
 	_deflection_note = ""
 	_vetch_rng.seed = seed ^ 0xC0A1
 	_reaction_rng.seed = seed ^ 0xE7A3
@@ -247,6 +253,21 @@ func _load_talent(slug: StringName) -> TalentData:
 		return null
 	var path := ABILITY_DIR + String(slug) + ".tres"
 	return load(path) as TalentData if ResourceLoader.exists(path) else null
+
+
+## An individual's Talker chance as the encounter reads it: its variety's, a share lower for every
+## rival above the first PSY rung ([member BalanceData.psy_talker_malus], "rival's Talker chance
+## is 10% less") and for a Coal Vetch agent ([member BalanceData.coal_vetch_talk_factor]). What
+## a rival opening a Talk and the proxy for a Talk that works both read.
+func talker_chance(individual: EncounterIndividual) -> float:
+	var chance: float = individual.species.talker_chance if individual.species else 0.0
+	if individual.is_player:
+		return chance
+	if individual.is_coal_vetch_agent:
+		chance *= BalanceData.current().coal_vetch_talk_factor
+	if psy_above(1):
+		chance *= 1.0 - clampf(BalanceData.current().psy_talker_malus, 0.0, 1.0)
+	return chance
 
 
 ## Is the encounter's PSY strictly above rung `rung` of the doc's ladder?
@@ -732,10 +753,13 @@ func pacify(individual: EncounterIndividual) -> void:
 ## is what exploration writes back onto the group on the map.
 ##
 ## `outcome` is &"dissolved", [constant FLED], [constant PACIFIED], or &"stayed" for a rival
-## still in the encounter when it ended — after a defeat, a flight or a timeout.
+## still in the encounter when it ended — after a defeat, a flight or a timeout. The Coal Vetch's
+## agent is left out: it belongs to no group on the map, and goes with the encounter.
 func rival_report() -> Array:
 	var out: Array = []
 	for rival in all_rivals:
+		if rival.is_coal_vetch_agent:
+			continue
 		var outcome := &"stayed"
 		if rival.is_dissolved():
 			outcome = &"dissolved"
@@ -759,8 +783,7 @@ func rival_report() -> Array:
 ## The factor on the IFP of an Examine of `target` by `individual`: its info bonus points, plus
 ## `extra_points` an ability puts on this one Examine (Halo Effect), as
 ## [method ExamineYield.factor_for] values them, times what each of its talents makes of it
-## (Reconnaissance Glide), and by [member BalanceData.coal_vetch_examine_factor] once a Coal Vetch
-## agent is present.
+## (Reconnaissance Glide).
 func examine_factor(
 	individual: EncounterIndividual, target: EncounterIndividual, extra_points := 0
 ) -> float:
@@ -768,9 +791,6 @@ func examine_factor(
 	for t in _talents:
 		if t.owner == individual:
 			info = t.modify_examine_info(self, target, info)
-	# An agent watching makes a player character's Examine yield less.
-	if coal_vetch_present and individual.is_player:
-		info *= BalanceData.current().coal_vetch_examine_factor
 	return info
 
 
@@ -857,6 +877,13 @@ func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) 
 	turn_taken.emit(individual, action, ctx.log_lines)
 	_flush_deflection_note(individual)
 	_announce_reactions(ctx.reactions_noted)
+	# A player character's Use Ability may call the Coal Vetch, while a rival is still standing to
+	# go on with: after the ability, so that the agent is no target of it.
+	if (
+		not living_opponents(individual).is_empty()
+		and CoalVetch.may_appear_on_ability(self, individual)
+	):
+		_note(CoalVetch.appears(self, VETCH_ABILITY))
 	# Departures happen at the END of the turn — Opening up Closing's "the user flees at the end
 	# of the turn" — so that the rest of the effect still sees everyone.
 	for leaver in ctx.departures:

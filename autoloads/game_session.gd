@@ -254,8 +254,9 @@ func oddity_active(oddity_id: StringName) -> bool:
 	return active_oddity == oddity_id
 
 
-## Called at the end of every encounter: ticks the oddity in force down, and above PSY 20 may
-## begin a new one. The hook other oddities plug into: add an id to `psy_oddity_ids` and let
+## Called at the end of every encounter: ticks the oddity in force down, and above PSY 20, once
+## the story event [member BalanceData.psy_oddity_after_event] has happened, may begin a new
+## one. The hook other oddities plug into: add an id to `psy_oddity_ids` and let
 ## the view that shows it ask [method oddity_active].
 func _tick_oddities() -> void:
 	if active_oddity != &"":
@@ -265,6 +266,9 @@ func _tick_oddities() -> void:
 		return
 	var balance := BalanceData.current()
 	if not psy_above(2) or balance.psy_oddity_ids.is_empty():
+		return
+	var gate := String(balance.psy_oddity_after_event)
+	if gate != "" and not fired_events.has(gate):
 		return
 	if oddity_rng.randf() < balance.psy_oddity_chance:
 		var pick := oddity_rng.randi_range(0, balance.psy_oddity_ids.size() - 1)

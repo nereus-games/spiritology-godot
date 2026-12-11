@@ -86,6 +86,11 @@ var den: int:
 ## out of one. See [method rest].
 var _rest := 0
 
+## Turns left during which the group walks AWAY from the player instead of doing anything else:
+## no chase, no wandering, and no encounter started by walking into the player. The duo has just
+## fled it at low PSY (see [method withdraw]). The player can still walk into it.
+var _withdraw := 0
+
 ## Cross-floor chase: the tile the player was seen arriving on, and the turns left to reach
 ## it.
 var _level_target: Vector3i
@@ -167,8 +172,7 @@ func _acts_this_turn() -> bool:
 func take_turn(player_tile: Vector3i) -> void:
 	if _busy or _dungeon == null:
 		return
-	if _rest > 0:
-		_rest -= 1
+	if await _pauses(player_tile):
 		return
 	if not _acts_this_turn():
 		return
@@ -643,6 +647,70 @@ func rest(turns: int) -> void:
 
 func is_resting() -> bool:
 	return _rest > 0
+
+
+## The group gives up the duo for `turns` turns and walks away from it (design doc, "Rivals": under
+## the first PSY rung, a group fled from may go away for a while). Like [method rest], it loses
+## track of the player; unlike it, it moves. It ends any rest: the two are alternatives.
+func withdraw(turns: int) -> void:
+	rest(0)
+	_withdraw = maxi(turns, 0)
+
+
+func is_withdrawing() -> bool:
+	return _withdraw > 0
+
+
+## Spends a turn of rest or of withdrawal, if one is under way, and says whether it did: then the
+## group does nothing else this turn.
+func _pauses(player_tile: Vector3i) -> bool:
+	if _rest > 0:
+		_rest -= 1
+		return true
+	if _withdraw > 0:
+		_withdraw -= 1
+		if _acts_this_turn():
+			await _step_away_from(player_tile)
+		return true
+	return false
+
+
+## One step that takes the group farther from `player_tile` (Manhattan distance on its floor),
+## the larger gain first, or none when every way out brings it closer or is barred. Never onto the
+## player, a plank, stairs, a teleport gate or into a safe area: walking away should not look like
+## anything else.
+func _step_away_from(player_tile: Vector3i) -> void:
+	var here := _flat_distance(tile, player_tile)
+	var best := Vector3i.ZERO
+	var best_gain := 0
+	var dirs := [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]
+	for d in dirs:
+		var next: Vector3i = tile + d
+		var gain := _flat_distance(next, player_tile) - here
+		if gain <= best_gain or next == player_tile:
+			continue
+		if _dungeon.is_narrow_bridge(next) or _dungeon.stairs_at(next) != null:
+			continue
+		if Gateway.teleport_gate_between(_dungeon, tile, next) != null:
+			continue
+		if not _dungeon.can_step(tile, next) or not _dungeon.safe_areas.rival_may_enter(next):
+			continue
+		best = d
+		best_gain = gain
+	if best == Vector3i.ZERO:
+		return
+	var next := tile + best
+	if _dungeon.move_occupant(tile, next, self):
+		await _step_to(next)
+		if _dungeon == null:
+			return
+		_dungeon.notify_entered(next, self)
+
+
+static func _flat_distance(a: Vector3i, b: Vector3i) -> int:
+	if a.y != b.y:
+		return 1 << 20
+	return absi(a.x - b.x) + absi(a.z - b.z)
 
 
 ## The group leaves the grid for good — devitalised outside an encounter, or gone after the duo

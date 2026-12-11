@@ -224,7 +224,9 @@ func _check_balance() -> void:
 		"action_weight_bonus",
 		"ethos_talk_bonus",
 		"rival_talker_weight",
-		"rival_native_bonus",
+		"rival_weight_commonly",
+		"rival_weight_sometimes",
+		"rival_weight_rarely",
 		"rival_support_need",
 		"rival_finish_bonus"
 	]:
@@ -267,16 +269,24 @@ func _check_balance() -> void:
 		bad.append("puzzle_stain_max = %s (must be 0..<1)" % b.puzzle_stain_max)
 	# The Coal Vetch: probabilities stay probabilities, and a bribe must delay and cost something.
 	for field in [
-		"coal_vetch_examine_chance",
+		"coal_vetch_chance",
 		"coal_vetch_steal_appear_chance",
 		"coal_vetch_steal_fail_chance",
-		"coal_vetch_examine_factor",
-		"examine_reaction_chance"
+		"coal_vetch_talk_factor",
+		"examine_reaction_chance",
+		"flee_withdraw_chance",
+		"psy_talker_malus"
 	]:
 		if not (0.0 <= float(b.get(field)) and float(b.get(field)) <= 1.0):
 			bad.append("%s = %s (must be 0..1)" % [field, b.get(field)])
+	for id in b.coal_vetch_agent_species:
+		if GameData.species(id) == null:
+			bad.append("coal_vetch_agent_species: unknown variety %s" % id)
 	for field in [
-		"coal_vetch_examine_threshold", "coal_vetch_delay_turns", "coal_vetch_bribe_base"
+		"coal_vetch_examine_threshold",
+		"coal_vetch_delay_turns",
+		"coal_vetch_bribe_base",
+		"flee_withdraw_turns"
 	]:
 		if int(b.get(field)) < 1:
 			bad.append("%s = %s (must be >= 1)" % [field, b.get(field)])

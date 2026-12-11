@@ -166,7 +166,7 @@ unblock.
   bridge, the width of spawn waves, rivals spawned by examined decor, and parts of every rung
   but the second.
   At or under 10: a group fled from gives the duo up half the time, and walks away from it for
-  `flee_withdraw_turns` (5, simulated) turns instead of resting (`RivalBehavior.withdraw`). Above 10: the group never gives up, the duo lands 2 to 3 walkable steps off on a
+  `flee_withdraw_turns` (8, simulated) turns instead of resting (`RivalBehavior.withdraw`). Above 10: the group never gives up, the duo lands 2 to 3 walkable steps off on a
   tile with no trap and no rival on it, facing the group (`psy_flee_*` in `balance.tres`), and
   every rival's Talker chance is 10 % lower, relatively (`psy_talker_malus`,
   `EncounterManager.talker_chance`; "global", 2026-12-08).
@@ -377,7 +377,7 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   is a X % chance" of an agent; granop's Steal has "a risk" of one and fails half the time while
   one is there. Read as one roll per condition met: the second Examine of each rival (an
   ability's Examine counts), the player side's first Use Ability of the encounter, each Steal;
-  `coal_vetch_chance` 20 % (placeholder), at most one agent. The agent is a rival individual
+  `coal_vetch_chance` 5 % (placeholder; 20 % was too high: an agent halves the duo's wins), at most one agent. The agent is a rival individual
   (2026-12-08) that joins at the end of the turn order and plays from the next round; its data
   (`data/coal_vetch/agent.tres`) has no variety and no page, so it yields no IFP and goes back
   to no group; its three abilities, and its gauges (the largest maximums among the rivals

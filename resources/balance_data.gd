@@ -110,11 +110,14 @@ extends Resource
 ## Running away at or under the first PSY rung: the group fled from gives the duo up with this
 ## chance, and walks away from it for this many map turns instead of resting (design doc,
 ## "Rivals", 2026-12-08). The chance is the doc's; the turns were simulated on the frozen lake
-## (2026-12-09): a group that withdraws sees a still duo again within 30 turns 82 % of the time
-## at 0 turns, 57 % at 4, 52 % at 6, 48 % at 8, and a duo walking off 35 / 18 / 20 / 19 %. Past
-## 4 or 5 it gains little: the group is out of sight, and only wanders back by chance.
+## (2026-12-11, about 250 flights each): the share of flights after which the group fled from
+## is back next to a duo standing still within 10 turns. Above PSY rung 1 (rest only) 49 %;
+## under it, with no withdrawal 52 % (the gap the designers found too small); with the 50 %
+## withdrawal, 38 % at 3 or 5 turns and 28 % at 8. A group that withdraws 8 turns comes back
+## within 10 turns in 7 % of flights, against 28 % for one that rests 8 turns in place: walking
+## away is what counts, not the pause alone.
 @export var flee_withdraw_chance: float = 0.5
-@export var flee_withdraw_turns: int = 5
+@export var flee_withdraw_turns: int = 8
 
 ## Above the first PSY rung, "rival's Talker chance is 10% less": the share taken off every
 ## rival's Talker chance, as a fraction, in everything it drives (a rival opening a Talk, and
@@ -228,8 +231,13 @@ extends Resource
 ##
 ## The agent is a rival individual of the encounter (2026-12-08), which talks
 ## [member coal_vetch_talk_factor] as much as the others: its Talker chance is cut by that share.
+##
+## 20 % was judged too high (2026-12-11): an agent is one more rival. Simulated on the lake's
+## varieties (3000 encounters, 1 to 3 rivals of 50 DEN), the share of encounters with an agent
+## is about the chance itself, and the duo wins 72 % of encounters without one, 32 to 39 % with
+## one, with 100 then about 40 of its 200 DEN left. At 5 %, about 1 encounter in 18.
 @export var coal_vetch_examine_threshold: int = 2
-@export_range(0.0, 1.0) var coal_vetch_chance: float = 0.2
+@export_range(0.0, 1.0) var coal_vetch_chance: float = 0.05
 @export_range(0.0, 1.0) var coal_vetch_steal_appear_chance: float = 0.25
 @export_range(0.0, 1.0) var coal_vetch_steal_fail_chance: float = 0.5
 @export_range(0.0, 1.0) var coal_vetch_talk_factor: float = 0.5

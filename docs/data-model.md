@@ -217,7 +217,7 @@ cost would *give* ETH back), never a particular balance.
 | `object_heal_den` | 25 | "gives Y DEN to a target" |
 | `flee_distance_min` / `_max` | 3 / 5 | the doc's figures: "teleporting 3–5 tiles away" |
 | `psy_flee_distance_min` / `_max` | 2 / 3 | the doc's "2 to 3 tiles", read as walkable steps; above PSY rung 1 |
-| `flee_withdraw_chance` / `_turns` | 50 % / 5 | at or under PSY rung 1, a group fled from "goes away" with this chance, for this many turns (the doc's X, simulated) |
+| `flee_withdraw_chance` / `_turns` | 50 % / 8 | at or under PSY rung 1, a group fled from "goes away" with this chance, for this many turns (the doc's X, simulated) |
 | `psy_talker_malus` | 0.1 | "rival's Talker chance is 10% less" above rung 1: a relative cut, for every rival |
 | `affliction_poison_round_interval` | 1 | nothing — poison is counted in map turns; one tick every this many encounter rounds |
 | `rival_rest_turns` | 3 | nothing — a group's pause after an encounter is our own |
@@ -227,7 +227,7 @@ cost would *give* ETH back), never a particular balance.
 | `decor_psy_threshold` / `decor_spawn_chance` | 20 / 45 % | the figures the doc gives |
 | `decor_spawn_groups_max` / `decor_spawn_radius` | 2 / 4 | "one or more groups nearby" |
 | `camouflage_unknown_chance` / `_litter_chance` | 15 % / 35 % | "X % chances (Y %" next to or on litter) of a group Static Camouflage shows including unknown species |
-| `coal_vetch_examine_threshold` / `coal_vetch_chance` | 2 / 20 % | the doc's X: one roll at the 2nd Examine of a rival, one at the duo's first Use Ability |
+| `coal_vetch_examine_threshold` / `coal_vetch_chance` | 2 / 5 % | the doc's X: one roll at the 2nd Examine of a rival, one at the duo's first Use Ability |
 | `coal_vetch_steal_appear_chance` / `_fail_chance` | 25 % / 50 % | Steal "has a risk" of an agent appearing; with one there, "50 % chance of failing" |
 | `coal_vetch_talk_factor` | 0.5 | an agent "talks 50 % less" than the others: a factor on its Talker chance |
 | `coal_vetch_delay_turns` | 20 | nothing: how long a bribe holds the agents still to arrive |

@@ -336,7 +336,7 @@ func _check_examine_reaction() -> void:
 	balance.examine_reaction_chance = 1.0
 	var reactions := 0
 	var aimed := true
-	var kept_turn := true
+	var in_place := true
 	for i in 8:
 		var f := _field(SEED + i)
 		var m: EncounterManager = f.m
@@ -348,16 +348,39 @@ func _check_examine_reaction() -> void:
 			reactions += 1
 			aimed = aimed and played[0].targets == [f.p1]
 			aimed = aimed and played[0].kind in [K.TALK, K.ABILITY]
-			kept_turn = kept_turn and played.size() == 2
+			in_place = in_place and played.size() == 1
 		m.free()
 	_check(reactions == 8, "at a chance of 1, the rival always reacts (%d/8)" % reactions)
 	_check(aimed, "...with a Talk or an ability on the examiner")
-	_check(kept_turn, "...and still plays its own turn")
+	_check(in_place, "...on its own turn, in place of its action: no turn more")
 
-	balance.examine_reaction_chance = 0.0
+	# A rival whose turn came before the Examine reacts on its turn of the next round.
 	var f := _field()
+	f.m.timeline.order = [f.r, f.p1, f.p2]
 	f.a1.queued = [EncounterAction.of_kind(K.EXAMINE, [f.r])]
 	var turns := _record(f.m)
+	var reacted_in := []
+	f.m.line_noted.connect(
+		func(line):
+			if line.contains(_tr("LOG_EXAMINE_REACTION").split("%")[1].substr(1)):
+				reacted_in.append(f.m.round_number)
+	)
+	await f.m.run(2)
+	var played := _of(turns, f.r)
+	_check(
+		reacted_in == [2] and played.size() == 2,
+		(
+			"a rival that had already played reacts on its next turn, one turn a round (%s)"
+			% [reacted_in]
+		)
+	)
+	_check(played.size() == 2 and played[1].targets == [f.p1], "...aimed at the examiner")
+	f.m.free()
+
+	balance.examine_reaction_chance = 0.0
+	f = _field()
+	f.a1.queued = [EncounterAction.of_kind(K.EXAMINE, [f.r])]
+	turns = _record(f.m)
 	await f.m.run(1)
 	_check(
 		not _logged(f.m, "LOG_EXAMINE_REACTION") and _of(turns, f.r).size() == 1,

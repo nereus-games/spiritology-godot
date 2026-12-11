@@ -49,10 +49,10 @@ extends Resource
 ## Reconnaissance Glide's 10 %, is the value used here.
 @export var examine_bonus_step: float = 0.10
 
-## Examine: "rival may react with Talk or Challenge". The chance the examined rival reacts at once
-## to a player character's Examine, without spending its own turn. The doc gives no figure: a
-## placeholder. Talk or Challenge is then decided by the rival's own chance of opening a dialogue
-## (`rival_tactics.gd`).
+## Examine: "rival may react with Talk or Challenge". The chance the examined rival reacts to a
+## player character's Examine, on its next turn and in place of its usual choice (never at
+## once: no double turn, 2026-12-11). The doc gives no figure: a placeholder. Talk or Challenge
+## is then decided by the rival's own chance of opening a dialogue (`rival_tactics.gd`).
 @export_range(0.0, 1.0) var examine_reaction_chance: float = 0.25
 
 ## Rivals choosing an action "more often" (Radiant Secret, Hyping Up, Misty Secret, Business

@@ -160,10 +160,11 @@ More pieces let the other abilities say what the doc says:
   is lost. A lost action is drawn as the individual's next turn begins, among the kinds it could
   play, and banned for that turn. A forced Talk is played at the start of the turn without asking
   the agent, aimed at whoever forced it, and outranks the rules.
-- **The examined rival's reaction.** After a player character's Examine, the rival may react at
-  once (`BaseActions.examine_reaction`): a Talk to the examiner or an ability on it. It is not a
-  turn — the rival keeps its own, and the history does not record it — and it has its own dice
-  (`_reaction_rng`), so an encounter where nobody Examines replays as before.
+- **The examined rival's reaction.** After a player character's Examine, the rival may be set to
+  react (`BaseActions.examine_reaction`). It does so on its next turn, in place of the action its
+  agent would choose (`BaseActions.reaction_action`, asked first by `_take_turn`): a Talk to the
+  examiner or an ability on it. Never at once, which would give it two turns in a row. It has
+  its own dice (`_reaction_rng`), so an encounter where nobody Examines replays as before.
 
 Some rules are static helpers in `effects/` (`action_weights.gd`, `next_turn_modifiers.gd`,
 `one_off_rules.gd`) rather than methods of the context, from when the context had no room left

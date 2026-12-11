@@ -107,7 +107,7 @@ static func talk_chance(
 
 ## Examine: "gets info on rival; reveals objects they carry; rival may react with Talk or
 ## Challenge". The IFP are awarded — Examine "works all the time" — the rival's objects are
-## revealed, and the rival may react at once ([method examine_reaction]).
+## revealed, and the rival may react on its next turn ([method examine_reaction]).
 static func examine(
 	m: EncounterManager, individual: EncounterIndividual, action: EncounterAction
 ) -> void:
@@ -132,11 +132,11 @@ static func examine(
 
 
 ## Examine: "rival may react with Talk or Challenge". After a player character's Examine, the
-## examined rival reacts at once with [member BalanceData.examine_reaction_chance]: a Talk to the
-## examiner, or an ability on it, chosen as [method RivalTactics.examine_reaction] says. The
-## reaction is not a turn: the rival keeps its own, and nothing it does is recorded as one. Its
-## dice are the manager's `_reaction_rng`, so that an encounter where nobody Examines replays as
-## it did.
+## examined rival is set to react with [member BalanceData.examine_reaction_chance]. It does so
+## on its next turn, in place of the action it would have chosen ([method reaction_action]): not
+## at once, which would give it two turns in a row (design doc reply, 2026-12-11: "too steep if
+## an offensive ability is chosen"). The last examiner is the one it reacts to. Its dice are the
+## manager's `_reaction_rng`, so that an encounter where nobody Examines replays as it did.
 static func examine_reaction(
 	m: EncounterManager, examiner: EncounterIndividual, examined: EncounterIndividual
 ) -> void:
@@ -146,16 +146,28 @@ static func examine_reaction(
 		return
 	if m._reaction_rng.randf() >= BalanceData.current().examine_reaction_chance:
 		return
-	var action := RivalTactics.examine_reaction(examined, examiner, m, m._reaction_rng)
-	if action == null:
-		return
-	m._note(m._tr("LOG_EXAMINE_REACTION") % [examined.display_name(), examiner.display_name()])
-	var own_damage := m._action_damage
-	if action.kind == EncounterAction.Kind.TALK:
-		talk(m, examined, action)
-	else:
-		m._resolve_ability(examined, action)
-	m._action_damage = own_damage
+	m._pending_reactions[examined] = examiner
+
+
+## The reaction `individual` owes, if any, as the action of the turn it is starting: a Talk to
+## its last examiner or an ability on it, chosen as [method RivalTactics.examine_reaction] says.
+## The debt is settled by this turn whatever happens (null when the examiner is gone or nothing
+## can reach it: the rival then decides as usual).
+static func reaction_action(
+	m: EncounterManager, individual: EncounterIndividual
+) -> EncounterAction:
+	if not m._pending_reactions.has(individual):
+		return null
+	var examiner: EncounterIndividual = m._pending_reactions[individual]
+	m._pending_reactions.erase(individual)
+	if examiner.is_dissolved() or examiner.has_left() or not m.players.has(examiner):
+		return null
+	var action := RivalTactics.examine_reaction(individual, examiner, m, m._reaction_rng)
+	if action != null:
+		m._note(
+			m._tr("LOG_EXAMINE_REACTION") % [individual.display_name(), examiner.display_name()]
+		)
+	return action
 
 
 ## The Examines an ability made of other individuals (Halo Effect). Only a player character's

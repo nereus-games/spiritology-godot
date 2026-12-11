@@ -183,6 +183,9 @@ var coal_vetch_present := false
 var _examine_counts: Dictionary = {}
 ## Whether the player side's first Use Ability has rolled for the Coal Vetch already.
 var _ability_rolled := false
+## The rivals set to react to an Examine on their next turn, each to its examiner (see
+## [method BaseActions.examine_reaction]).
+var _pending_reactions: Dictionary = {}
 ## The line announcing that disarray swapped the action being resolved, until its turn is out.
 var _deflection_note := ""
 
@@ -210,6 +213,7 @@ func setup(
 	coal_vetch_present = false
 	_examine_counts.clear()
 	_ability_rolled = false
+	_pending_reactions.clear()
 	_deflection_note = ""
 	_vetch_rng.seed = seed ^ 0xC0A1
 	_reaction_rng.seed = seed ^ 0xE7A3
@@ -549,6 +553,7 @@ func _notification(what: int) -> void:
 func _release_individuals() -> void:
 	for participant in all_players + all_rivals:
 		participant.release_cross_references()
+	_pending_reactions.clear()
 
 
 func _begin_round() -> void:
@@ -577,8 +582,13 @@ func _take_turn(individual: EncounterIndividual) -> void:
 	var action := ActionRules.forced_talk_action(self, individual)
 	var forced := action != null
 	if forced:
+		# Being made to Talk outranks a reaction to an Examine too: the turn is spent on it.
+		_pending_reactions.erase(individual)
 		_note(_tr("LOG_TALK_FORCED") % individual.display_name())
 	else:
+		# A rival examined since its last turn may react now, in place of what it would choose.
+		action = BaseActions.reaction_action(self, individual)
+	if not forced and action == null:
 		# The agent may be synchronous or a coroutine; `await` covers both.
 		@warning_ignore("redundant_await")
 		action = await agent_for(individual).decide(individual, self)

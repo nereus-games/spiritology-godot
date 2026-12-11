@@ -425,10 +425,10 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   disarray never swaps to one. Reactive Depreciation still reads "the last rival that acted
   differently" as a random rival.
 - **The rival's reaction to an Examine** (`examine_reaction_chance`, 0.25, a placeholder). After a
-  player character's Examine, the examined rival reacts at once: it Talks to the examiner on its
-  own chance of opening a dialogue (the rival tactics' talk chance), otherwise plays the tactics'
-  scored draw among its abilities aimed at the examiner; with only one possible, that one. The
-  reaction is not a turn and is not in the history.
+  player character's Examine, the examined rival reacts on its next turn, in place of its usual
+  choice (2026-12-11: at once gave it two turns in a row): it Talks to the examiner on its own
+  chance of opening a dialogue (the rival tactics' talk chance), otherwise plays the tactics'
+  scored draw among its abilities aimed at the examiner; with only one possible, that one.
 - **Opening the encyclopaedia.** Once it is held, from anywhere: the I key, an entry in the
   map's menu and a button in the encounter's corner (`TransitionManager.open_encyclopaedia`). It
   opens over what is on screen, which pauses beneath. Its look in the menus is still to do.

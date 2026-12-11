@@ -6,6 +6,7 @@
 ## As a start scene rather than --script; see geometry_check.gd.
 extends "res://scripts/dev/check_harness.gd"
 
+const RivalTactics := preload("res://scripts/encounter/agents/rival_tactics.gd")
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
 
@@ -224,10 +225,20 @@ func _check_individual(balance: BalanceData) -> void:
 	_check(forlorn.max_eth == roundi(balance.base_eth * balance.forlorn_eth_factor), "more ETH")
 	_check(forlorn.den == forlorn.max_den and forlorn.eth == forlorn.max_eth, "...and full")
 	_check(sp.forlorn_ability in forlorn.ability_ids, "it has the Forlorn ability")
-	_check(not (sp.forlorn_ability in plain.ability_ids), "an ordinary rival does not")
+	_check(sp.forlorn_ability in plain.ability_ids, "an ordinary rival has it too, to use rarely")
+	var b := BalanceData.current()
+	var ability: AbilityData = GameData.ability(sp.forlorn_ability)
+	_check(
+		RivalTactics.frequency(plain, ability) == b.rival_weight_rarely,
+		"...rarely for the ordinary rival"
+	)
+	_check(
+		RivalTactics.frequency(forlorn, ability) == b.rival_weight_commonly,
+		"...commonly for the Forlorn one, a native among its 3"
+	)
 	var kept := true
 	for aid in sp.origin_abilities:
-		if aid != sp.forlorn_ability and not (aid in plain.ability_ids):
+		if not (aid in plain.ability_ids):
 			kept = false
 	_check(kept, "...and keeps its other abilities")
 	_check(not EncounterIndividual.new(sp, true, true).is_forlorn, "a player character never is")

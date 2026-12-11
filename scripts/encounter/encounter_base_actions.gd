@@ -95,17 +95,13 @@ static func talk(
 static func talk_chance(
 	m: EncounterManager, individual: EncounterIndividual, target: EncounterIndividual
 ) -> float:
-	var chance: float = target.species.talker_chance if target.species else 0.0
+	var chance: float = m.talker_chance(target)
 	# Talents on the speaker's side may adjust it — Slick Merchant adds 15 % over the first
 	# three turns, applied to that same proxy.
 	var speaker_team := m.allies_of(individual)
 	for t in m._talents:
 		if speaker_team.has(t.owner):
 			chance = t.modify_talk_chance(m, individual, target, chance)
-	# The target was fled from above the first PSY rung: its chance is a share lower, whatever
-	# the talents did, for as long as PSY stays above that rung. Relative, and applied last.
-	if m.psy_above(1):
-		chance *= 1.0 - clampf(target.talk_chance_malus, 0.0, 1.0)
 	return chance
 
 

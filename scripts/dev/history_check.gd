@@ -35,6 +35,7 @@ func _ready() -> void:
 
 func _run_all() -> void:
 	await get_tree().process_frame
+	_no_coal_vetch()
 	await _check_recording()
 	await _check_halo_effect()
 	await _check_glorification()

@@ -15,6 +15,7 @@
 extends RefCounted
 
 const View := preload("res://scripts/dungeon/dungeon_view.gd")
+const Kinds := preload("res://scripts/dungeon/dungeon_kinds.gd")
 
 const DEFAULT_SCALE := 24
 
@@ -277,7 +278,7 @@ static func _placements(plan, img: Image, y: int, extent: Rect2i, s: int, _lay: 
 					maxi(2, s / 10)
 				)
 			&"bridge":
-				_bridge_bar(plan, img, o, s, tile)
+				_bridge_bar(img, o, s, Kinds.bridge_along_x(plan, tile, props))
 			&"lift":
 				_icon(img, o, s, "lift", Color8(230, 175, 45), INK, Vector3i.ZERO)
 			&"crumbly":
@@ -392,17 +393,10 @@ static func _edge_bar(
 	_blend_rect(img, rect, color)
 
 
-## A plank: a bar through the middle of the tile, along the way the bridge runs (east-west when
-## floor lies east or west of it and not north or south, as in the loader).
-static func _bridge_bar(plan, img: Image, o: Vector2i, s: int, tile: Vector3i) -> void:
-	var ew: bool = (
-		plan.is_floor(tile + Vector3i(1, 0, 0)) or plan.is_floor(tile + Vector3i(-1, 0, 0))
-	)
-	var ns: bool = (
-		plan.is_floor(tile + Vector3i(0, 0, 1)) or plan.is_floor(tile + Vector3i(0, 0, -1))
-	)
+## A plank: a bar through the middle of the tile, along the way the bridge runs.
+static func _bridge_bar(img: Image, o: Vector2i, s: int, along_x: bool) -> void:
 	var thick := maxi(4, s * 3 / 10)
-	if ew and not ns:
+	if along_x:
 		img.fill_rect(Rect2i(o.x, o.y + (s - thick) / 2, s, thick), ORANGE)
 	else:
 		img.fill_rect(Rect2i(o.x + (s - thick) / 2, o.y, thick, s), ORANGE)

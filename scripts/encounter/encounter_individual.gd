@@ -39,11 +39,10 @@ var ability_ids: Array[StringName] = []
 ## Spent on the next hit.
 var next_damage_factor := 1.0
 
-## The share taken off the chance that a Talk aimed at this individual works, 0 to 1. Carried in
-## from the map for a rival the duo fled above the first PSY rung, and ignored once PSY is back
-## at or under it; see
-## [method EncounterManager._resolve_talk].
-var talk_chance_malus := 0.0
+## Whether it is the Coal Vetch's agent, come into the encounter after it began (see
+## `encounter_coal_vetch.gd`). An ordinary rival of its variety, page and IFP included, which
+## only talks less.
+var is_coal_vetch_agent := false
 ## The lingering afflictions (poison, disarray) carried in from the map, or null. Duck-typed: the
 ## encounter only calls `has_poison`, `tick_poison`, `has_disarray` and `consume_move`, and knows
 ## nothing of where it comes from. It is the SAME object as the one on the map — every member
@@ -149,8 +148,8 @@ func _init(p_species: SpeciesData, p_is_player: bool, p_forlorn: bool = false) -
 ## Filtering to ENCOUNTER type happens later, when the manager offers a choice.
 ##
 ## A player character only has the abilities the player has revealed in the encyclopaedia (see
-## [method GameSession.usable_abilities]); a rival has all of its species', except that the
-## Forlorn ability is the Forlorn variant's alone.
+## [method GameSession.usable_abilities]); a rival has all of its species', the Forlorn ability
+## included: an ordinary rival "rarely" uses it (design doc, "Rivals"; see `rival_tactics.gd`).
 func _populate_abilities() -> void:
 	if is_player:
 		ability_ids.append_array(GameSession.usable_abilities(species.id))
@@ -163,7 +162,7 @@ func _populate_abilities() -> void:
 		[species.forlorn_ability],
 	]:
 		for aid in list:
-			if aid == &"" or (aid == species.forlorn_ability and not is_forlorn):
+			if aid == &"":
 				continue
 			if not seen.has(aid):
 				seen[aid] = true

@@ -63,7 +63,7 @@ func _rival_decision(individual: EncounterIndividual, manager: EncounterManager)
 		and manager.kind_allowed(individual, EncounterAction.Kind.TALK)
 		and not talk_targets.is_empty()
 	):
-		if manager.rng.randf() < RivalTactics.talk_chance(individual):
+		if manager.rng.randf() < RivalTactics.talk_chance(individual, manager):
 			var target = talk_targets[manager.rng.randi_range(0, talk_targets.size() - 1)]
 			return EncounterAction.of_kind(EncounterAction.Kind.TALK, [target])
 	return RivalTactics.choose(RivalTactics.options(individual, manager), manager.rng)

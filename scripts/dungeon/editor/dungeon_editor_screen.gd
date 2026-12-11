@@ -627,9 +627,7 @@ func _hint() -> String:
 
 func _template(kind: StringName) -> Dictionary:
 	if not _templates.has(kind):
-		_templates[kind] = (
-			{"dir": "up", "face": Kinds.DIRECTIONS["N"]} if kind == &"stairs" else {}
-		)
+		_templates[kind] = Kinds.EDITOR_DEFAULTS.get(kind, {}).duplicate()
 	return _templates[kind]
 
 

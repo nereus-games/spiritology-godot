@@ -14,10 +14,6 @@ var max_den: int
 var den: int
 var max_eth: int
 var eth: int
-## The share taken off its Talk chance, 0 to 1: set when the duo flees its group above the first
-## PSY rung. It rides into every later encounter in [method encounter_state], but only counts
-## while PSY is above that rung when a Talk happens.
-var talk_malus := 0.0
 ## The objects it carries, decided when it is spawned (see `RivalSpawner.roll_objects`). They ride
 ## into every encounter through [method encounter_state]; a stolen one leaves the list.
 var objects: Array[StringName] = []
@@ -59,8 +55,6 @@ func encounter_state() -> Dictionary:
 	var state := {"den": den, "max_den": max_den, "eth": eth, "max_eth": max_eth}
 	if forlorn:
 		state["forlorn"] = true
-	if talk_malus > 0.0:
-		state["talk_malus"] = talk_malus
 	if not objects.is_empty():
 		state["objects"] = objects.duplicate()
 		state["objects_known"] = objects_known

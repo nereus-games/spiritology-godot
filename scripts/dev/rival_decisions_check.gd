@@ -106,7 +106,7 @@ func _check_talk() -> void:
 	r.species.talker_chance = 0.0
 	var low: int = _tally(m, r).get("TALK", 0)
 	_check(high > low, "a talkative variety Talks more (%d vs %d)" % [high, low])
-	var expected := RivalTactics.talk_chance(r) * DRAWS
+	var expected := RivalTactics.talk_chance(r, m) * DRAWS
 	_check(
 		absf(low - expected) < DRAWS * 0.06,
 		"with no Talker chance, about the default chance (%d, expected %d)" % [low, expected]
@@ -149,16 +149,48 @@ func _check_weakness() -> void:
 
 
 func _check_native_and_repeat() -> void:
-	print("[native abilities first, no endless repeat]")
+	print("[commonly, sometimes, rarely; no endless repeat]")
 	var m := _encounter([&"kalilk"], 19)
 	var r: EncounterIndividual = m.rivals[0]
+	var b := BalanceData.current()
 	var native: AbilityData = m.resolve_ability(r.species.origin_abilities[0])
+	if native.id == r.species.forlorn_ability:
+		native = m.resolve_ability(r.species.origin_abilities[1])
 	var target: EncounterIndividual = m.players[0]
+	_check(RivalTactics.frequency(r, native) == b.rival_weight_commonly, "a native: commonly")
+	var forlorn: AbilityData = m.resolve_ability(r.species.forlorn_ability)
+	_check(
+		RivalTactics.frequency(r, forlorn) == b.rival_weight_rarely,
+		"the Forlorn one, for an ordinary rival: rarely"
+	)
 	var as_native := RivalTactics.ability_score(r, native, target, m)
 	r.species = r.species.duplicate()
 	r.species.origin_abilities = []
+	_check(RivalTactics.frequency(r, native) == b.rival_weight_sometimes, "learned: sometimes")
 	var as_learned := RivalTactics.ability_score(r, native, target, m)
-	_check(as_native > as_learned, "native %.2f > learned %.2f" % [as_native, as_learned])
+	_check(
+		is_equal_approx(as_native, as_learned),
+		"what an ability does scores the same, native or not (%.2f, %.2f)" % [as_native, as_learned]
+	)
+	# The frequency is a factor on the draw weight, after the sharpness: the ratio holds whole.
+	var one := {
+		"action": EncounterAction.of_kind(EncounterAction.Kind.MEDITATE),
+		"score": 1.0,
+		"frequency": 1.0,
+	}
+	var tenth := {
+		"action": EncounterAction.of_kind(EncounterAction.Kind.PASS), "score": 1.0, "frequency": 0.1
+	}
+	var picks := 0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for i in 2000:
+		if RivalTactics.choose([one, tenth], rng).kind == EncounterAction.Kind.PASS:
+			picks += 1
+	_check(
+		absf(picks / 2000.0 - 1.0 / 11.0) < 0.02,
+		"a frequency of 0.1 gives 1 pick in 11 (%d/2000)" % picks
+	)
 	m.history.begin_round(1)
 	m.history.record_turn(
 		r, EncounterAction.use_ability(native, [target]), 0, GameEnums.Energy.NONE

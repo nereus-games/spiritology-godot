@@ -42,6 +42,12 @@ func _restore_forlorn_odds(saved: Dictionary) -> void:
 		balance.set(field, saved[field])
 
 
+## No Coal Vetch agent comes into an encounter: for a check whose individuals a rival joining
+## half-way would upset. Every player character's first Use Ability may call one otherwise.
+func _no_coal_vetch() -> void:
+	BalanceData.current().coal_vetch_chance = 0.0
+
+
 func _finish() -> void:
 	print("")
 	if _fails.is_empty():

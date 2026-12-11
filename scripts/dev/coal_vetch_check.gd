@@ -1,8 +1,11 @@
 ## Headless check of the Coal Vetch, through both of its entrances.
 ##
 ## In an encounter: repeated Examines of one rival call an agent at the configured threshold and
-## chance, at most once; Steal runs the risk too, and fails while an agent is there; an agent's
-## presence cuts a player character's Examine yield; the dice are the agent's own.
+## chance, at most once; so does a player character's Use Ability; Steal runs the risk too, and
+## fails while an agent is there; the agent joins the rivals, takes turns from the next round,
+## is an ordinary rival of a variety present (or of the configured ones), with the maximums of a
+## rival present, talks half as much, yields IFP like any other, and goes back to no group; the
+## dice are the agent's own.
 ##
 ## In a dungeon: the arrivals happen on their turns, on their tiles; an agent walks the shortest
 ## path to the player, across floors by staircase; meeting it opens no encounter; the corruptible
@@ -29,15 +32,18 @@ var _saved := {}
 
 const BALANCE_FIELDS := [
 	"coal_vetch_examine_threshold",
-	"coal_vetch_examine_chance",
+	"coal_vetch_chance",
 	"coal_vetch_steal_appear_chance",
 	"coal_vetch_steal_fail_chance",
-	"coal_vetch_examine_factor",
+	"coal_vetch_talk_factor",
 	"coal_vetch_delay_turns",
 	"coal_vetch_bribe_base",
 	"coal_vetch_bribe_step",
 	"coal_vetch_catch_den",
+	"coal_vetch_agent_species",
 ]
+## A variety absent from the test encounter, listed as working for the Coal Vetch.
+const AGENT_VARIETY := &"basipik"
 
 
 ## Plays queued actions, then passes.
@@ -61,6 +67,8 @@ func _run_all() -> void:
 	for f in BALANCE_FIELDS:
 		_saved[f] = _balance.get(f)
 	await _check_examines()
+	await _check_ability()
+	await _check_agent_is_a_rival()
 	await _check_steal()
 	await _check_dice_are_its_own()
 	await _check_dungeon()
@@ -112,7 +120,7 @@ func _appearances(m: EncounterManager) -> Array:
 func _check_examines() -> void:
 	print("[repeated Examines]")
 	_balance.coal_vetch_examine_threshold = 2
-	_balance.coal_vetch_examine_chance = 1.0
+	_balance.coal_vetch_chance = 1.0
 	var m := _encounter()
 	var p0: EncounterIndividual = m.players[0]
 	var p1: EncounterIndividual = m.players[1]
@@ -145,7 +153,7 @@ func _check_examines() -> void:
 	m.free()
 
 	# The chance is what decides it.
-	_balance.coal_vetch_examine_chance = 0.0
+	_balance.coal_vetch_chance = 0.0
 	m = _encounter()
 	p0 = m.players[0]
 	seen = _appearances(m)
@@ -154,8 +162,20 @@ func _check_examines() -> void:
 	_check(seen.is_empty(), "at a chance of 0, repeated Examines call nobody")
 	m.free()
 
+	# One roll per rival, at the threshold: a miss there is not tried again on the next Examine.
+	_balance.coal_vetch_chance = 0.0
+	m = _encounter()
+	p0 = m.players[0]
+	seen = _appearances(m)
+	_play(m, p0, [_examine(m.rivals[0]), _examine(m.rivals[0]), _examine(m.rivals[0])])
+	await m.run(2)
+	_balance.coal_vetch_chance = 1.0
+	await m.run(1)
+	_check(seen.is_empty(), "a third Examine of the same rival does not roll again")
+	m.free()
+
 	# The threshold too.
-	_balance.coal_vetch_examine_chance = 1.0
+	_balance.coal_vetch_chance = 1.0
 	_balance.coal_vetch_examine_threshold = 3
 	m = _encounter()
 	p0 = m.players[0]
@@ -165,19 +185,127 @@ func _check_examines() -> void:
 	_check(seen.is_empty(), "at a threshold of 3, two Examines call nobody")
 	m.free()
 
-	# The yield, while an agent is there.
 	_balance.coal_vetch_examine_threshold = 2
-	_balance.coal_vetch_examine_factor = 0.5
+
+
+func _ability(slug: StringName, targets: Array) -> EncounterAction:
+	return EncounterAction.use_ability(load("res://data/abilities/%s.tres" % slug), targets)
+
+
+func _check_ability() -> void:
+	print("[Use Ability]")
+	_balance.coal_vetch_chance = 1.0
+	var m := _encounter()
+	var p0: EncounterIndividual = m.players[0]
+	var seen := _appearances(m)
+	_play(m, p0, [_ability(&"one_s_ethos", [m.rivals[0]]), _ability(&"one_s_ethos", [m.rivals[0]])])
+	await m.run(2)
+	_check(
+		seen == [&"ability"], "a player character's Use Ability calls an agent, once (%s)" % [seen]
+	)
+	m.free()
+
+	# Only the first Use Ability rolls: one that missed is not tried again.
+	_balance.coal_vetch_chance = 0.0
 	m = _encounter()
 	p0 = m.players[0]
-	var before := m.examine_factor(p0, m.rivals[0])
-	m.coal_vetch_present = true
+	seen = _appearances(m)
+	_play(m, p0, [_ability(&"one_s_ethos", [m.rivals[0]]), _ability(&"one_s_ethos", [m.rivals[0]])])
+	await m.run(1)
+	_balance.coal_vetch_chance = 1.0
+	await m.run(1)
+	_check(seen.is_empty(), "only the first Use Ability of the encounter rolls")
+	m.free()
+
+	m = _encounter()
+	seen = _appearances(m)
+	_play(m, m.rivals[0], [_ability(&"one_s_ethos", [m.players[0]])])
+	await m.run(1)
+	_check(seen.is_empty(), "a rival's Use Ability calls nobody")
+	m.free()
+
+	_balance.coal_vetch_chance = 0.0
+	m = _encounter()
+	p0 = m.players[0]
+	seen = _appearances(m)
+	_play(m, p0, [_ability(&"one_s_ethos", [m.rivals[0]])])
+	await m.run(1)
+	_check(seen.is_empty(), "at a chance of 0, Use Ability calls nobody")
+	m.free()
+
+
+func _check_agent_is_a_rival() -> void:
+	print("[the agent, a rival]")
+	_balance.coal_vetch_chance = 1.0
+	_balance.coal_vetch_examine_threshold = 2
+	_balance.coal_vetch_talk_factor = 0.5
+	var m := _encounter()
+	var p0: EncounterIndividual = m.players[0]
+	m.rivals[0].max_den = 80
+	m.rivals[1].max_den = 60
+	m.rivals[0].max_eth = 40
+	m.rivals[1].max_eth = 70
+	var gained: Array = []
+	m.ifp_earned.connect(func(sid, _a, _f, _e, _y): gained.append(sid))
+	var acted: Array = []
+	m.turn_taken.connect(func(who, _action, _l): acted.append(who))
+	_play(m, p0, [_examine(m.rivals[0]), _examine(m.rivals[0])])
+	await m.run(2)
+	var agent: EncounterIndividual = null
+	for r in m.rivals:
+		if r.is_coal_vetch_agent:
+			agent = r
+	_check(agent != null, "the agent joins the rivals")
+	if agent == null:
+		m.free()
+		return
+	_check(m.timeline.order.back() == agent, "...at the end of the turn order")
+	_check(not acted.has(agent), "...and does not play in the round it came")
+	var kinds: Array = []
+	for r in m.rivals:
+		if r != agent:
+			kinds.append(r.species_id())
 	_check(
-		is_equal_approx(m.examine_factor(p0, m.rivals[0]), before * 0.5),
-		"an agent's presence halves a player character's Examine"
+		kinds.has(agent.species_id()) and not agent.is_forlorn,
+		"...an ordinary rival of a variety present (%s)" % agent.species_id()
 	)
 	_check(
-		is_equal_approx(m.examine_factor(m.rivals[0], p0), before), "...and leaves a rival's alone"
+		(
+			(agent.max_den == 80 and agent.max_eth == 40)
+			or (agent.max_den == 60 and agent.max_eth == 70)
+		),
+		"...with the maximums of a rival present (%d / %d)" % [agent.max_den, agent.max_eth]
+	)
+	_check(agent.den == agent.max_den and agent.eth == agent.max_eth, "...at full")
+	_check(
+		is_equal_approx(m.talker_chance(agent), agent.species.talker_chance * 0.5),
+		"it talks half as much (%.3f)" % m.talker_chance(agent)
+	)
+	_check(m.living_opponents(p0).has(agent), "the duo has it to face")
+	_play(m, p0, [_examine(agent)])
+	gained.clear()
+	await m.run(1)
+	_check(gained.has(agent.species_id()), "an Examine of it yields IFP, as of any rival")
+	var unknown := true
+	for aid in agent.ability_ids:
+		unknown = unknown and load("res://data/abilities/%s.tres" % aid) != null
+	_check(not agent.ability_ids.is_empty() and unknown, "its abilities all exist")
+	_check(acted.has(agent), "it plays from the next round")
+	var report := m.rival_report()
+	_check(report.size() == 2, "it is left out of the report to the map (%d)" % report.size())
+	m.free()
+	# The varieties that work for the Coal Vetch, once listed, are the only ones drawn.
+	_balance.coal_vetch_agent_species = [AGENT_VARIETY]
+	m = _encounter()
+	_play(m, m.players[0], [_examine(m.rivals[0]), _examine(m.rivals[0])])
+	await m.run(2)
+	agent = null
+	for r in m.rivals:
+		if r.is_coal_vetch_agent:
+			agent = r
+	_check(
+		agent != null and agent.species_id() == AGENT_VARIETY,
+		"with the Coal Vetch's varieties listed, the agent is one of them"
 	)
 	m.free()
 
@@ -230,17 +358,18 @@ func _check_steal() -> void:
 	m.free()
 
 
-## The same seed gives the same encounter whether an agent can come or not: its dice are its own.
+## The same seed gives the same encounter whether the agent's dice are rolled or not: they are its
+## own. (Once an agent HAS come, it plays, and draws from the encounter's dice like any rival.)
 func _check_dice_are_its_own() -> void:
 	print("[the agent's own dice]")
-	_balance.coal_vetch_examine_chance = 0.0
-	var first: int = await _roll_after_examines(0.0)
-	var second: int = await _roll_after_examines(1.0)
-	_check(first == second, "the encounter's own random draws do not depend on the agent")
+	_balance.coal_vetch_chance = 0.0
+	var first: int = await _roll_after_examines(99)
+	var second: int = await _roll_after_examines(2)
+	_check(first == second, "the encounter's own random draws do not depend on the agent's")
 
 
-func _roll_after_examines(chance: float) -> int:
-	_balance.coal_vetch_examine_chance = chance
+func _roll_after_examines(threshold: int) -> int:
+	_balance.coal_vetch_examine_threshold = threshold
 	var m := _encounter(777)
 	_play(m, m.players[0], [_examine(m.rivals[0]), _examine(m.rivals[0]), _examine(m.rivals[0])])
 	await m.run(3)

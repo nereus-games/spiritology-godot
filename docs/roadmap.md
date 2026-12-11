@@ -153,26 +153,23 @@ unblock.
   encyclopaedia notices (see *Encyclopaedia detail*). What is left is the look: the doc's layout
   and round icons, which are art. (`hud_exploration.gd`)
 - **The Coal Vetch**, a faction with two entrances, both built on a placeholder reading (see
-  *Decisions taken in code*). In an encounter, repeated Examines of one rival or a Steal can
-  call an agent, which makes Steal fail half the time and cuts the player side's Examines
-  (`encounter_manager.gd`). In a dungeon, agents arrive at hand-placed points on hand-set turns,
+  *Decisions taken in code*). In an encounter, a second Examine of one rival, the duo's first Use
+  Ability, or a Steal can call an agent, which joins the rivals as an individual and makes Steal
+  fail half the time (`encounter_coal_vetch.gd`). In a dungeon, agents arrive at hand-placed points on hand-set turns,
   take the shortest path to the player, and a corruptible agent delays them for a price that rises
   (`coal_vetch.gd`). The price now carries over between visits; the arrivals restart with each
   visit, the time "too long" being counted from the visit's start. What is left: the agent has no
-  art, no species and no encounter of its own; the bribe has no screen to choose the objects paid
+  art of its own, the varieties that work for the Coal Vetch are not listed, and meeting one on the map opens
+  no encounter; the bribe has no screen to choose the objects paid
   with; the lake's arrival turns are placeholders.
 - **PSY's consequences.** Built so far (`GameSession.psy_above`): the IFP bands, the narrow
   bridge, the width of spawn waves, rivals spawned by examined decor, and parts of every rung
   but the second.
-  Above 10: the group stays when the duo flees (it always does; the 50 % disappearance was
-  dropped), the duo lands 2 to 3 walkable steps off on a tile with no trap and no rival on it,
-  facing the group, and that group's Talk chance is 10 % lower while PSY stays above 10
-  (`psy_flee_*` in `balance.tres`; `RivalMember.talk_malus`, carried into the encounter by
-  `encounter_state`, applied last in `EncounterManager._resolve_talk`). The malus is a
-  placeholder reading: relative, not stacking, ignored whenever PSY is 10 or less at the time of
-  the Talk (the flag stays on the group), and aimed at a group, not at one rival. The doc lists
-  "Talker chance is 10% less" as a bullet of its own, which may mean every rival: asked in a
-  comment on *Game Design* (2026-12-03), unanswered.
+  At or under 10: a group fled from gives the duo up half the time, and walks away from it for
+  `flee_withdraw_turns` (8, simulated) turns instead of resting (`RivalBehavior.withdraw`). Above 10: the group never gives up, the duo lands 2 to 3 walkable steps off on a
+  tile with no trap and no rival on it, facing the group (`psy_flee_*` in `balance.tres`), and
+  every rival's Talker chance is 10 % lower, relatively (`psy_talker_malus`,
+  `EncounterManager.talker_chance`; "global", 2026-12-08).
   Above 30: a rival's density is hidden in the encounter's turn order (Talk's IFP already drops
   to its top-tier row). Above 40: rivals have no cooldown turn on the map, a poisoned player
   cannot Meditate or use objects, in exploration or in encounters, with a warning
@@ -181,12 +178,13 @@ unblock.
   `psy_teammate_refusal_chance`).
   Above 20: damaged fragments are likelier to be destroyed on the assembly desk
   (`psy_destroy_bonus`), and temporary oddities may begin after an encounter, swapped icons in the
-  encyclopaedia grid being the one so far (`psy_oddity_*`, `GameSession._tick_oddities`). Above 30:
+  encyclopaedia grid being the one so far (`psy_oddity_*`, `GameSession._tick_oddities`), but only
+  once the story's event #3 has happened (`psy_oddity_after_event`), which no dungeon plays yet. Above 30:
   one more wrong fragment each time fragments are produced (`psy_extra_parasites`), and wider spawn waves
   (`wave_psy_threshold`, the doc's 30; how many more groups is still a placeholder, section 5). Above 40: poison also forbids
   the encyclopaedia, the dungeon map and the team view (`GameSession.psy_forbids_while_poisoned`,
-  asked by each screen on opening). Still unbuilt: the oddity gate "after event 3", which the doc leaves unexplained; and further oddities beyond swapped
-  icons. Dungeons staying dark above 40 is built: see *Dark dungeons*, below. (`game_session.gd`)
+  asked by each screen on opening), and so does the Objects screen. Still unbuilt: event #3 itself
+  (*Story + Characters / Dissociative Disorders*), and further oddities beyond swapped icons. Dungeons staying dark above 40 is built: see *Dark dungeons*, below. (`game_session.gd`)
 - **Dark dungeons** ("In the Dark"). The model is built (`DungeonManager.sight`, `dungeon_sight.gd`):
   a dungeon is dark when `DungeonConfig.dark` is set or PSY is above 40; sight is then one tile;
   rivals out of sight are hidden and, within earshot, announced by a message (`UI_DARK_HEARD`);
@@ -260,9 +258,10 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   fragments" above PSY 20 adds `psy_destroy_bonus` (0.25) to the destruction chance of an
   already damaged fragment, read when the assembly desk opens. "One more wrong fragment each
   time" above PSY 30 is one extra parasitic fragment per batch of fragments formed by an IFP
-  award (not per fragment, not for the starting duo). "Temporary oddities after event 3": no
-  event 3 is defined anywhere, so nothing gates on it. Instead, above PSY 20, each encounter end
-  starts an oddity with chance `psy_oddity_chance` (0.3), chosen in `psy_oddity_ids`, lasting
+  award (not per fragment, not for the starting duo; confirmed 2026-12-08). "Temporary oddities
+  after event 3": event #3 is the dungeon of doubles in *Dissociative Disorders*, an event of
+  `GameSession.fired_events` that no dungeon fires yet, so no oddity happens in a game; the `psy_mid`
+  dev scenario marks it as past. Once it has, above PSY 20, each encounter end starts an oddity with chance `psy_oddity_chance` (0.3), chosen in `psy_oddity_ids`, lasting
   `psy_oddity_encounters` (3) encounters, in memory only (not saved). "Swapped icons" swaps the
   icons of the grid's cells in pairs (first with second, ...), each with its own page state.
   Poison above PSY 40 closes the encyclopaedia screen on opening, with a notice, reading poison
@@ -289,9 +288,8 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   IFP once the ordinary page is complete, and has an exclusive ability. Read as: a stronger
   rival (the DEN and ETH factors above, applied to a spawned member's maximums and to an
   individual made without a map state), rolled per member rather than per group, only at spawn
-  and not for fixed groups, and never a player character. The Forlorn ability is the variant's
-  alone: an ordinary rival no longer has it, though the data lists it among the species'
-  origin abilities. A Forlorn flag survives encounters the way DEN does. The encyclopaedia's
+  and not for fixed groups, and never a player character. An ordinary rival has the Forlorn
+  ability too, and uses it "rarely" (see *Rival decisions*); for the Forlorn one it is a native. A Forlorn flag survives encounters the way DEN does. The encyclopaedia's
   Forlorn tab shows the page's completion, the ability (revealed at 15 arranged fragments) and a
   line saying the page fills only once the ordinary page is complete; its fragments open the
   same assembly desk.
@@ -305,14 +303,18 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   often"** as percentage points added to the chance of the action that turn, drawn before the
   rival's usual choice.
 - **Rival decisions** (`scripts/encounter/agents/rival_tactics.gd`). The doc gives a default
-  Talk chance raised by the variety's Talker chance, and native abilities used "commonly". The
-  rest is invented: a rival first Talks on `rival_talk_chance_base` plus half its Talker chance,
-  otherwise draws among every usable ability on every legal target, and Meditate, in proportion
-  to a score squared. A hit scores its damage against an ordinary one, raised by the doc's
+  Talk chance raised by the variety's Talker chance, and how often each ability is played:
+  natives "commonly", abilities learned from other varieties "sometimes", an ordinary rival's
+  Forlorn ability "rarely". The rest is invented: a rival first Talks on `rival_talk_chance_base`
+  plus half its Talker chance, otherwise draws among every usable ability on every legal target,
+  and Meditate, in proportion to a score squared, times the ability's frequency
+  (`rival_weight_commonly` / `_sometimes` / `_rarely`, 1 / 0.1 / 0.02 as asked on 2026-12-08:
+  simulated, about 79 % / 20 % / 1 % of a rival's abilities, the rare one in 12 to 18 % of
+  encounters). A hit scores its damage against an ordinary one, raised by the doc's
   conditions (exposed weakness, shared Spiricosm, same variety) and doubled when it would
   dissolve the target; a recovery scores the missing share of its gauge; anything that hinders
-  or protects scores a flat 0.6; native abilities ×1.5; the ability played last turn ×0.5;
-  Meditate 0.2 plus the missing share of ETH. Every figure is in `data/balance.tres`
+  or protects scores a flat 0.6; the ability played last turn ×0.5; Meditate 0.2 plus the
+  missing share of ETH. Every figure is in `data/balance.tres`
   (`rival_*`). Player characters played headless keep the old first-ability rule.
 - **"Recently"** (Moral Elevation's mutual aid, Catatonia's damage) is this round or the
   previous one; **"this turn"** is until the ability user's next turn, as for every timed effect.
@@ -366,14 +368,22 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   rival drops nothing, and giving a rival an object does not make it carry it.
 - **Fleeing** takes out only the character who runs, and the rivals stay on their tile; the
   "50 % chance the rival disappears" was dropped on 2026-09-18, because from the map it looked
-  exactly like the whole group being devitalised (`exploration.gd`, `_run_away`).
-- **The Coal Vetch in an encounter** (`coal_vetch_*` in `balance.tres`). The doc gives only
-  Steal's "50 % chance of failing" while an agent is present. An agent is not an individual: it
-  is a flag on the encounter, with no turn and no DEN. It can come after the player side has
-  Examined one rival twice (the old TODO's "two Examines on the same rival", also counting an
-  ability's Examine), each further Examine rolling 25 %, and on a Steal (25 %); once per
-  encounter. While it is there, a player character's Examine yields half its IFP (rounded down)
-  and Steal fails half the time.
+  exactly like the whole group being devitalised. What came back on 2026-12-08, at or under PSY
+  10, is a group that walks away in sight and stops chasing for a while (`exploration.gd`,
+  `_run_away`; `RivalBehavior.withdraw`): it steps to whichever neighbour takes it farthest from
+  the player, never onto a plank, stairs, a gate or into a safe area.
+- **The Coal Vetch in an encounter** (`coal_vetch_*` in `balance.tres`, `encounter_coal_vetch.gd`).
+  The doc: "if players use Examine twice on the same rival or Use Ability (even just once), there
+  is a X % chance" of an agent; granop's Steal has "a risk" of one and fails half the time while
+  one is there. Read as one roll per condition met: the second Examine of each rival (an
+  ability's Examine counts), the player side's first Use Ability of the encounter, each Steal;
+  `coal_vetch_chance` 5 % (placeholder; 20 % was too high: an agent halves the duo's wins), at most one agent. The agent is a rival individual
+  (2026-12-08) that joins at the end of the turn order and plays from the next round; it is an ordinary
+  rival (2026-12-11) of one of `coal_vetch_agent_species`, "a limited set of rival species that
+  can work for the Coal Vetch" not listed yet (empty: one of the varieties present), with that
+  variety's abilities, page and IFP, the maximums of a rival present, and it goes back to no
+  group. It talks half as much (`coal_vetch_talk_factor` on its Talker chance). Its own art is
+  still to come.
 - **The Coal Vetch in a dungeon.** "Stays too long" is the arrivals' own turn, counted from the
   start of the visit; the turn is the map's unit of time. An arriving agent appears on its tile, or
   the nearest free one, and does not move the turn it arrives. It takes one step a turn along the
@@ -443,8 +453,8 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   The doc lists the pause entries but not the views it forbids under poison; the team view and the
   dungeon map join the exploring pause, between Encyclopaedia and Objects, with keys of their own
   (physical T and C). A screen chosen from the pause returns to it, the cursor on its entry; the
-  encyclopaedia, reachable from anywhere, still returns to the game. Objects: the screen opens
-  even under PSY-40 poison (seeing the inventory is not forbidden, using it is), and Use asks for
+  encyclopaedia, reachable from anywhere, still returns to the game. Objects: under PSY-40 poison the
+  screen is shut like the views (2026-12-08), and Use asks for
   no character, since every effect usable in exploration works on the duo; during a Static
   Camouflage watch Use is greyed. Team view: "known" abilities are what the variety may use, the
   encyclopaedia's gated ones only once revealed; a spent exploration ability is marked;
@@ -618,7 +628,8 @@ The encyclopaedia, built on 2026-10-22 from the "Encyclopaedia" page, which leav
   Cancel puts down; Backspace sends a lone fragment back. A refused move shakes the fragment.
   Fragments in the new area are in a fixed shuffled order, in two columns either side of the
   desk; a fragment keeps its slot while others leave, one arriving takes the lowest free slot,
-  and the area is hidden while empty. The cursor and the selection take a group as one. The
+  and the area keeps its size, holes and all, until the page is opened again: only then do the
+  gaps close up, and an area opened empty is hidden (Néd's request). The cursor and the selection take a group as one. The
   desk's edges can be crossed, a group going over whole to the opposite edge (Néd's request). Key repeat: 0.28 s then every 0.1 s.
   The Forlorn tab opens the desk on the Forlorn page.
 - **The screens.** Pages are ordered by species identifier in a grid (6 x 6 for 36 species);

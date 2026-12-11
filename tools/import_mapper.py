@@ -9,7 +9,7 @@ floor. The terrain becomes the grid of each floor and the features become `[tile
 by cell like in the viewer. What the export does not state is read off the floor images:
 
   - a staircase's direction: its widest, brightest bar is the end that goes up;
-  - which edge a gate sits on, and which way a cracked wall is crossed;
+  - which edge a gate sits on, and which way a cracked wall or a narrow bridge is crossed;
   - the extent of a hatched event area.
 
 It is a BOOTSTRAP, not a build step. Run it to start a dungeon, then edit the files by hand: a
@@ -147,6 +147,19 @@ def cracked_axis(img: np.ndarray, x: int, z: int):
     return "ew" if horizontal > vertical else "ns"
 
 
+def bridge_axis(img: np.ndarray, x: int, z: int):
+    """`ew` when the bridge's thin orange bar lies across the cell west to east, `ns` when north
+    to south: the way the bridge is crossed."""
+    mask = orange(crop(img, pixel_rect(x, z)))
+    ys, xs = np.nonzero(mask)
+    if len(xs) < 20:
+        return None
+    wide, tall = xs.max() - xs.min(), ys.max() - ys.min()
+    if abs(wide - tall) < CELL / 4:
+        return None
+    return "ew" if wide > tall else "ns"
+
+
 def pink_diamond(region: np.ndarray) -> np.ndarray:
     r, g, b = region[..., 0].astype(int), region[..., 1].astype(int), region[..., 2].astype(int)
     return (r > 200) & (g > 100) & (g < 200) & (b > 90) & (b < 190) & (r - g > 40)
@@ -277,7 +290,10 @@ def main(source: str, out_dir: Path) -> None:
                 over = "water" if under == "~" else "void"
                 if under not in "~_":
                     warn(f"floor {f} {e['cell']}: bridge over '{under}', taken as void")
-                line = ("bridge", f"bridge over={over}")
+                axis = bridge_axis(images[f], x, z)
+                if axis is None:
+                    warn(f"floor {f} {e['cell']}: bridge axis not found, left for the validator")
+                line = ("bridge", f"bridge over={over}" + (f" axis={axis}" if axis else ""))
             elif t in ("gate_meditation", "gate_automated"):
                 kind = t.split("_")[1]
                 edge = gate_edge(images[f], x, z)

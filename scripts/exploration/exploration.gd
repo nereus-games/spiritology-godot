@@ -213,14 +213,17 @@ func _on_encounter_finished(result: StringName, rivals: Array) -> void:
 ## rivals still in the encounter stay on the group's tile, and rest like after any other
 ## encounter.
 ##
-## Above the first PSY rung ([method GameSession.psy_above]) the duo lands closer, only
-## [member BalanceData.psy_flee_distance_min] to _max steps off, on a tile with no trap and no
-## rival on it, turned to face the group; and the group is
-## [member BalanceData.psy_flee_talk_malus] less likely to Talk while PSY stays above that rung.
-## The group stays either way.
+## At or under the first PSY rung ([method GameSession.psy_above]), the group may give the duo up:
+## with [member BalanceData.flee_withdraw_chance] it walks away from it for
+## [member BalanceData.flee_withdraw_turns] turns instead of resting (design doc, "Rivals").
+##
+## Above that rung the duo lands closer, only [member BalanceData.psy_flee_distance_min] to _max
+## steps off, on a tile with no trap and no rival on it, turned to face the group; and the group
+## never gives it up.
 ##
 ## The design doc was once read as adding "a 50 % chance the rival disappears"; that was dropped
-## (2026-09-18) — a group vanishing looked exactly like every rival in it being devitalised.
+## (2026-09-18) — a group vanishing looked exactly like every rival in it being devitalised. What
+## came back on 2026-12-08 is a group that goes away on the map, in sight.
 func _run_away(group: Node) -> void:
 	var balance := BalanceData.current()
 	var player := get_node_or_null("Player")
@@ -237,10 +240,11 @@ func _run_away(group: Node) -> void:
 			player.teleport_to(dest)
 		if shaken and group != null and player.has_method("face_tile"):
 			player.face_tile(group.tile)
-	if group != null:
-		if shaken:
-			for m in group.members:
-				m.talk_malus = balance.psy_flee_talk_malus
+	if group == null:
+		return
+	if not shaken and randf() < balance.flee_withdraw_chance:
+		group.withdraw(balance.flee_withdraw_turns)
+	else:
 		group.rest(balance.rival_rest_turns)
 
 

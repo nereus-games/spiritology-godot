@@ -37,9 +37,11 @@ extends Resource
 @export var meditate_eth: int = 12
 @export var meditate_damage_bonus: float = 0.36
 
-## Rune stone: "gives Y DEN to a target". Used whenever [member ObjectData.magnitude] is
-## 0, which is to say for as long as the doc writes "Y DEN" instead of a number.
-@export var object_heal_den: int = 25
+## Rune stone: "gives Y DEN to a target", Y = 20 (decided 2026-12-11). Used whenever
+## [member ObjectData.magnitude] is 0. Simulated (4 stones, a stone between encounters on whoever
+## misses at least Y): an early encounter won costs the duo about 62 DEN, 31 a character, so a
+## stone of 20 gives back two thirds of it; 25 was judged too much (80 %).
+@export var object_heal_den: int = 20
 
 ## What one point of "info bonus" is worth on an Examine: its IFP are multiplied by
 ## `1 + points * examine_bonus_step`. The doc writes the bonuses as "more info" without a figure
@@ -72,8 +74,15 @@ extends Resource
 ## chance added to it.
 @export var rival_talk_chance_base: float = 0.05
 @export var rival_talker_weight: float = 0.5
-## Native abilities ("commonly use their native Abilities") score this much more, relatively.
-@export var rival_native_bonus: float = 0.5
+## How often a rival plays an ability, by the doc's words ("Rivals"): ordinary rivals "commonly
+## use their 2 native Abilities, sometimes use one they learned from a different species, and
+## rarely use the special one from their Forlorn variant"; a Forlorn rival commonly uses its 3
+## natives, the Forlorn one included. Each ability's draw weight (its score raised to
+## [member rival_choice_sharpness]) is multiplied by its word's figure, so the figures are the
+## ratios themselves: commonly 10 times sometimes and 50 times rarely (2026-12-08, to be tested).
+@export var rival_weight_commonly: float = 1.0
+@export var rival_weight_sometimes: float = 0.1
+@export var rival_weight_rarely: float = 0.02
 ## The ability played on the rival's previous turn scores this share less.
 @export var rival_repeat_malus: float = 0.5
 ## How much a missing share of DEN or ETH makes healing, recovering or Meditating worth.
@@ -100,12 +109,23 @@ extends Resource
 @export var psy_flee_distance_min: int = 2
 @export var psy_flee_distance_max: int = 3
 
-## A group the duo fled from above the first PSY rung is "10 % less" likely to Talk: the share
-## taken off its Talk chance (the species' talker_chance, a proxy; see
-## [method EncounterManager._resolve_talk]), as a fraction. Relative, not 10 points, and it does
-## not stack when the duo flees the same group twice. It only counts while the PSY score is still
-## above the first rung when the Talk happens.
-@export var psy_flee_talk_malus: float = 0.1
+## Running away at or under the first PSY rung: the group fled from gives the duo up with this
+## chance, and walks away from it for this many map turns instead of resting (design doc,
+## "Rivals", 2026-12-08). The chance is the doc's; the turns were simulated on the frozen lake
+## (2026-12-11, about 250 flights each): the share of flights after which the group fled from
+## is back next to a duo standing still within 10 turns. Above PSY rung 1 (rest only) 49 %;
+## under it, with no withdrawal 52 % (the gap the designers found too small); with the 50 %
+## withdrawal, 38 % at 3 or 5 turns and 28 % at 8. A group that withdraws 8 turns comes back
+## within 10 turns in 7 % of flights, against 28 % for one that rests 8 turns in place: walking
+## away is what counts, not the pause alone.
+@export var flee_withdraw_chance: float = 0.5
+@export var flee_withdraw_turns: int = 8
+
+## Above the first PSY rung, "rival's Talker chance is 10% less": the share taken off every
+## rival's Talker chance, as a fraction, in everything it drives (a rival opening a Talk, and
+## the proxy for whether a Talk works). Relative, not 10 points; see
+## [method EncounterManager.talker_chance].
+@export var psy_talker_malus: float = 0.1
 
 ## Poison carried into an encounter takes its DEN every this many rounds, after the round's last
 ## turn, and one such tick uses up one turn of the poison. The doc counts poison in map turns and
@@ -195,22 +215,38 @@ extends Resource
 @export var psy_extra_parasites: int = 1
 ## PSY above the second rung: "temporary oddities, such as swapped icons". When an encounter
 ## ends, an oddity begins with this chance, picked among [member psy_oddity_ids], and lasts
-## [member psy_oddity_encounters] further encounters. The doc says only "after event 3": what
-## that event is has not been written down, so nothing gates on it yet.
+## [member psy_oddity_encounters] further encounters. Chance and length are PLACEHOLDERS ("TBD").
+## None begins before the story event [member psy_oddity_after_event] has happened
+## ([member GameSession.fired_events]): the doc's "only after [event #3]", the dungeon of doubles
+## in *Story + Characters / Dissociative Disorders*. Not built yet, so no oddity happens yet.
 @export_range(0.0, 1.0) var psy_oddity_chance: float = 0.3
 @export var psy_oddity_encounters: int = 3
 @export var psy_oddity_ids: PackedStringArray = PackedStringArray(["swapped_icons"])
-## The Coal Vetch in an encounter. The doc gives one figure, Steal's 50 % chance of failing while
-## an agent is there; the rest is ours. An agent can come after the player side has Examined one
-## rival [member coal_vetch_examine_threshold] times (the old TODO said "two"): from then on every
-## Examine of it rolls [member coal_vetch_examine_chance]. Steal rolls
-## [member coal_vetch_steal_appear_chance] ("a risk of a member appearing"). While an agent is
-## present, a player character's Examine yields only [member coal_vetch_examine_factor] of its IFP.
+@export var psy_oddity_after_event: StringName = &"event_3"
+## The Coal Vetch in an encounter (design doc, "Rivals"): "if players use Examine twice on the same
+## rival or Use Ability (even just once), there is a X % chance that an agent [...] appears".
+## The [member coal_vetch_examine_threshold]th Examine of one rival, and the player side's first
+## Use Ability of the encounter, each roll [member coal_vetch_chance] once (a PLACEHOLDER: the
+## doc's X), until an agent comes. Steal rolls [member coal_vetch_steal_appear_chance] (granop's
+## talent: "a risk of a member appearing") and, with an agent there, fails with
+## [member coal_vetch_steal_fail_chance] (the talent's "50 %").
+##
+## The agent is a rival individual of the encounter (2026-12-08), which talks
+## [member coal_vetch_talk_factor] as much as the others: its Talker chance is cut by that share.
+## Otherwise an ordinary rival (2026-12-11) of one of [member coal_vetch_agent_species], "a limited
+## set of rival species that can work for the Coal Vetch" that the doc does not list yet: while
+## it is empty, of one of the varieties present in the encounter.
+##
+## 20 % was judged too high (2026-12-11): an agent is one more rival. Simulated on the lake's
+## varieties (3000 encounters, 1 to 3 rivals of 50 DEN), the share of encounters with an agent
+## is about the chance itself, and the duo wins 72 % of encounters without one, 32 to 39 % with
+## one, with 100 then about 40 of its 200 DEN left. At 5 %, about 1 encounter in 18.
 @export var coal_vetch_examine_threshold: int = 2
-@export_range(0.0, 1.0) var coal_vetch_examine_chance: float = 0.25
+@export_range(0.0, 1.0) var coal_vetch_chance: float = 0.05
 @export_range(0.0, 1.0) var coal_vetch_steal_appear_chance: float = 0.25
 @export_range(0.0, 1.0) var coal_vetch_steal_fail_chance: float = 0.5
-@export_range(0.0, 1.0) var coal_vetch_examine_factor: float = 0.5
+@export_range(0.0, 1.0) var coal_vetch_talk_factor: float = 0.5
+@export var coal_vetch_agent_species: Array[StringName] = []
 
 ## The Coal Vetch in a dungeon. A corruptible agent delays every agent still to arrive by
 ## [member coal_vetch_delay_turns] turns; the price is a number of objects, [member

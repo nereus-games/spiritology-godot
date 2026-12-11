@@ -200,7 +200,8 @@ same way rivals do. The base is `mechanisms/dungeon_mechanism.gd`, and the hooks
 that base: traps, gates, chests, crumbly ground, litter, refresh crystals, the dieverting
 die, cracked walls, examinable decor, narrow bridges, stairs, lifts, guardrails. Gates come
 in four kinds, the fourth being the teleport gate, and lifts can be linked so that stepping
-onto one moves the others.
+onto one moves the others. A narrow bridge runs along its `axis` and is crossed that way only:
+`is_edge_blocked` closes its sides, for the player, the rivals and every search alike.
 
 **Safe areas** are not a mechanism but a declaration: level design marks tiles in
 `dungeon_manager.safe_areas` (`safe_areas.gd`), rivals never enter them, and
@@ -454,8 +455,9 @@ page that has fragments. Same split as everywhere:
   `encyclopaedia_assembly_check` drives it, the real `GameSession` included.
 - `encyclopaedia_assembly_screen.gd` — layout, input (with key repeat), tweens, notices. The new
   fragment area is two columns, one on each side of the desk, fragments taking a side each in
-  turn, each keeping its slot while others leave (`new_area_slots`); with none left the area is not
-  drawn and the desk takes the whole width. The cursor stops once per group, and picking up any
+  turn, each keeping its slot while others leave (`new_area_slots`). The area keeps its size until
+  the page is next opened, holes and all: opening it is what closes the gaps, and an area opened
+  empty is not drawn, the desk taking the whole width. The cursor stops once per group, and picking up any
   of its pieces picks up the group. The desk's edges can be crossed (`wrap_edges`): a move off one
   brings the whole group in by the opposite edge, flush, and its drawing jumps rather than glides
   across. A held arrow stops repeating once a request is refused or pushed back, so a piece is

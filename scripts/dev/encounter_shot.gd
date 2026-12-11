@@ -8,7 +8,7 @@
 ##   Godot --path . res://scenes/dev/encounter_shot.tscn -- <out.png> [duo] [rivals] [view] [log]
 ##   duo and rivals are comma-separated slugs; defaults below.
 ##   view: bar (default), abilities, objects or targets, for the first character of the duo;
-##   a few objects are put in the inventory.
+##   a few objects are put in the inventory. agent: the bar, once a Coal Vetch agent has come.
 ##   log: docked (default, the debug view) or open (the player's view, the LOG panel open).
 ## No --headless: a rendering context is needed, so a window opens briefly.
 ##
@@ -18,6 +18,7 @@ extends Node
 
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+const CoalVetch := preload("res://scripts/encounter/encounter_coal_vetch.gd")
 
 const ENCOUNTER := preload("res://scenes/encounter/encounter.tscn")
 
@@ -71,6 +72,8 @@ func _show_view(ui: Node, view: String) -> void:
 	var who: EncounterIndividual = manager.players[0]
 	for id in OBJECTS:
 		GameSession.add_object(id)
+	if view == "agent":
+		CoalVetch.appears(manager, manager.VETCH_ABILITY)
 	ui._actions.show_actions(who, manager)
 	match view:
 		"abilities":

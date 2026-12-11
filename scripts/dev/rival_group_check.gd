@@ -269,8 +269,10 @@ func _check_flight(ctx: Dictionary) -> void:
 		if not is_instance_valid(g):
 			left_behind.append("the group is gone")
 			continue
-		if g.tile != NEXT_TO_START or not g.is_resting() or g.den != 33:
-			left_behind.append("%s, resting=%s, DEN %d" % [g.tile, g.is_resting(), g.den])
+		# At low PSY the group rests, or gives the duo up and walks away (psy_flee_check).
+		var paused: bool = g.is_resting() or g.is_withdrawing()
+		if g.tile != NEXT_TO_START or not paused or g.den != 33:
+			left_behind.append("%s, paused=%s, DEN %d" % [g.tile, paused, g.den])
 		g.remove_from_dungeon()
 		await get_tree().process_frame
 	_check(
@@ -287,7 +289,7 @@ func _check_flight(ctx: Dictionary) -> void:
 	_check(
 		left_behind.is_empty(),
 		(
-			"the rivals stay on their tile, resting, with the damage they took%s"
+			"the rivals stay on their tile, resting or withdrawing, with the damage they took%s"
 			% ("" if left_behind.is_empty() else " — " + "; ".join(left_behind.slice(0, 3)))
 		)
 	)
@@ -396,8 +398,11 @@ func _check_encounter_states() -> void:
 	_check(rivals.size() == 2, "both members are in the encounter")
 	if rivals.size() == 2:
 		var r0: EncounterIndividual = rivals[0]
+		# The encounter has started: a rival playing before the duo may have Meditated already, or
+		# been hit, so its gauges are read as "from 20 DEN and 5 ETH".
+		var meditated := 5 + BalanceData.current().meditate_eth
 		_check(
-			r0.max_den == 60 and r0.den == 20 and r0.max_eth == 40 and r0.eth == 5,
+			r0.max_den == 60 and r0.den <= 20 and r0.max_eth == 40 and r0.eth in [5, meditated],
 			(
 				"the first arrives with its DEN and ETH (%d/%d, %d/%d)"
 				% [r0.den, r0.max_den, r0.eth, r0.max_eth]

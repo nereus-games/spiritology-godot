@@ -203,8 +203,9 @@ static func _place_mechanisms(plan, dm) -> void:
 				path.assign(props.get("path", []))
 				lifts[tile] = ScenarioCatalog.place(dm, Elevator, tile, {"path": path})
 			&"bridge":
-				ScenarioCatalog.spawn_plank(dm, tile, _runs_along_x(plan, tile))
-				ScenarioCatalog.place(dm, NarrowBridge, tile)
+				var along_x := Kinds.bridge_along_x(plan, tile, props)
+				ScenarioCatalog.spawn_plank(dm, tile, along_x)
+				ScenarioCatalog.place(dm, NarrowBridge, tile, {"along_x": along_x})
 			&"guardrail":
 				ScenarioCatalog.place(
 					dm, Guardrail, tile, {"edge_dir": props.get("edge", Vector3i(0, 0, 1))}
@@ -278,15 +279,3 @@ static func _names(list: Array) -> Array[StringName]:
 	for item in list:
 		out.append(StringName(item))
 	return out
-
-
-## A plank lies along the bridge: east-west when the tiles beside it east and west are floor and
-## the ones north and south are not.
-static func _runs_along_x(plan, tile: Vector3i) -> bool:
-	var ew: bool = (
-		plan.is_floor(tile + Vector3i(1, 0, 0)) or plan.is_floor(tile + Vector3i(-1, 0, 0))
-	)
-	var ns: bool = (
-		plan.is_floor(tile + Vector3i(0, 0, 1)) or plan.is_floor(tile + Vector3i(0, 0, -1))
-	)
-	return ew and not ns

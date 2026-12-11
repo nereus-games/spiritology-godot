@@ -212,7 +212,6 @@ static func _pack_group(rival) -> Dictionary:
 					"max_den": m.max_den,
 					"eth": m.eth,
 					"max_eth": m.max_eth,
-					"talk_malus": m.talk_malus,
 					"objects": _strings(m.objects),
 					"objects_known": m.objects_known,
 					"forlorn": m.forlorn,
@@ -230,7 +229,6 @@ static func _restore_group(dm, entry: Dictionary, entrance: Vector3i) -> void:
 		)
 		member.den = int(saved.den)
 		member.eth = int(saved.eth)
-		member.talk_malus = float(saved.talk_malus)
 		member.objects.assign(_names(saved.objects))
 		member.objects_known = bool(saved.objects_known)
 		member.forlorn = bool(saved.forlorn)  # its maximums were saved already raised

@@ -550,6 +550,18 @@ func is_edge_blocked(from_tile: Vector3i, to_tile: Vector3i) -> bool:
 	for m in edge_mechanisms_between(from_tile, to_tile):
 		if m.blocks_walk():
 			return true
+	return _crosses_plank_sideways(from_tile, to_tile)
+
+
+## A narrow bridge is crossed along its axis: a step onto one, or off one, from the side is barred
+## like a wall. Without this, a bridge laid east-west could be walked across north-south, the
+## balance test and all.
+func _crosses_plank_sideways(from_tile: Vector3i, to_tile: Vector3i) -> bool:
+	var delta := to_tile - from_tile
+	for t in [from_tile, to_tile]:
+		for m in mechanisms_at(t):
+			if m.has_method("admits_step") and not m.admits_step(delta):
+				return true
 	return false
 
 

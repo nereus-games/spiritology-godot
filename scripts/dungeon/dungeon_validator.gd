@@ -54,6 +54,8 @@ const MESSAGES := {
 	"BRIDGE_NOT_PIT": "a bridge plank on a tile that is not a pit",
 	"BRIDGE_NO_GAP": "a bridge over nothing: no floor or water below",
 	"BRIDGE_NOT_OVER_WATER": "the bridge says `over=water` but the tile has no water",
+	"BRIDGE_NO_AXIS": "a bridge needs `axis=ns|ew`: the way it is crossed",
+	"BRIDGE_END_NOT_FLOOR": "the bridge leads onto %s, which is neither floor nor stairs",
 	"WATER_NO_EMERGE": "there is water but no `[water] emerge` tile in rules.cfg",
 	"WATER_EMERGE_NOT_FLOOR": "the tile the player emerges on (%s) is not floor",
 	"WATER_NO_WAY_BACK": "after falling into the water there is no way back to the entrance",
@@ -277,6 +279,9 @@ func _index_edges_and_links() -> void:
 				var end = _fall_end(tile)
 				if end != null:
 					_link(tile, end)
+				# And it is crossed along its axis only: its sides are closed like walls.
+				for d in _across(props):
+					_blocked_edges[_edge_key(tile, tile + d)] = true
 			&"cracked_wall":
 				var axis: String = props.get("axis", "")
 				for d in NEIGHBOURS:
@@ -341,13 +346,25 @@ func _check_stairs() -> void:
 			_add("error", "STAIRS_ABOVE", tile, [], p["source"])
 
 
-## A narrow bridge spans a drop, and a fall from it must leave a way back.
+## The two directions a bridge is NOT crossed in: across its axis. None without an axis.
+func _across(props: Dictionary) -> Array:
+	match props.get("axis", ""):
+		"ew":
+			return [Vector3i(0, 0, 1), Vector3i(0, 0, -1)]
+		"ns":
+			return [Vector3i(1, 0, 0), Vector3i(-1, 0, 0)]
+	return []
+
+
+## A narrow bridge runs along an axis, from floor to floor; it spans a drop, and a fall from it
+## must leave a way back.
 func _check_bridges() -> void:
 	var back: Dictionary = {}  # where a fall ends -> bool, so a long bridge walks once per end
 	for p in _plan.placements:
 		if p["kind"] != &"bridge":
 			continue
 		var tile: Vector3i = p["tile"]
+		_check_bridge_ends(p)
 		var over_water: bool = p["props"].get("over", "void") == "water"
 		if over_water and not _plan.water_tiles.has(tile):
 			_add("warning", "BRIDGE_NOT_OVER_WATER", tile, [], p["source"])
@@ -367,6 +384,25 @@ func _check_bridges() -> void:
 				[],
 				p["source"]
 			)
+
+
+## Each end of a bridge, along its axis, is ground to step onto: floor (another plank counts) or
+## a flight of stairs. Néd met a plank laid towards a wall.
+func _check_bridge_ends(p: Dictionary) -> void:
+	var tile: Vector3i = p["tile"]
+	var axis: String = p["props"].get("axis", "")
+	if axis == "":
+		_add("error", "BRIDGE_NO_AXIS", tile, [], p["source"])
+		return
+	var step := Vector3i(1, 0, 0) if axis == "ew" else Vector3i(0, 0, 1)
+	for end in [tile + step, tile - step]:
+		if _plan.is_floor(end):
+			continue
+		var stairs := false
+		for q in _plan.placements_at(end):
+			stairs = stairs or q["kind"] == &"stairs"
+		if not stairs:
+			_add("error", "BRIDGE_END_NOT_FLOOR", tile, [_tile_label(end)], p["source"])
 
 
 ## Water is a place to fall into, never to walk into, and it hands the player back on a tile the

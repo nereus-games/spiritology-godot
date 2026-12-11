@@ -402,7 +402,7 @@ func _draw_placements(plan) -> void:
 		var tile: Vector3i = p["tile"]
 		if tile.y != floor_y or not view.has_point(tile_center(tile)):
 			continue
-		_draw_placement(p)
+		_draw_placement(p, plan)
 		var props: Dictionary = p["props"]
 		if zoom >= 8.0:
 			var rect := _tile_rect(tile)
@@ -415,7 +415,7 @@ func _draw_placements(plan) -> void:
 			draw_rect(_tile_rect(tile).grow(1.0), Color(1, 1, 0.3), false, 2.0)
 
 
-func _draw_placement(p: Dictionary) -> void:
+func _draw_placement(p: Dictionary, plan) -> void:
 	var kind: StringName = p["kind"]
 	var props: Dictionary = p["props"]
 	var rect := _tile_rect(p["tile"])
@@ -436,17 +436,23 @@ func _draw_placement(p: Dictionary) -> void:
 			_draw_edge_bar(rect, props.get("edge"), ORANGE, 0.08)
 			return
 		&"bridge":
-			var plank := ORANGE
+			# The planks run the way the bridge is crossed, turned by its `axis`.
+			var along_x := Kinds.bridge_along_x(plan, p["tile"], props)
 			for k in [-0.28, 0.0, 0.28]:
-				draw_rect(
-					Rect2(
-						rect.position.x + zoom * 0.08,
-						center.y + zoom * k - zoom * 0.06,
-						zoom * 0.84,
-						zoom * 0.12
-					),
-					plank
+				var bar := Rect2(
+					rect.position.x + zoom * 0.08,
+					center.y + zoom * k - zoom * 0.06,
+					zoom * 0.84,
+					zoom * 0.12
 				)
+				if not along_x:
+					bar = Rect2(
+						center.x + zoom * k - zoom * 0.06,
+						rect.position.y + zoom * 0.08,
+						zoom * 0.12,
+						zoom * 0.84
+					)
+				draw_rect(bar, ORANGE)
 			return
 		&"cracked_wall":
 			draw_rect(rect, Color(0.28, 0.28, 0.30))

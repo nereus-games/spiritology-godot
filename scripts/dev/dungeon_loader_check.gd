@@ -184,6 +184,42 @@ func _check_water() -> void:
 	_check(not bare.layout.has_emerge_tile(), "a dungeon with no [water] rule has no emerge tile")
 
 
+## Néd's report: the plank at K12 pointed at the wall K11, and could be crossed north-south as
+## well as east-west. It runs east-west, from J12 to L12, and only that way.
+func _check_the_lake_bridge(scene, dm: DungeonManager, player) -> void:
+	var k12 := Vector3i(10, 0, 11)
+	var plank = null
+	for m in dm.mechanisms_at(k12):
+		if m.has_method("admits_step"):
+			plank = m
+	_check(plank != null and plank.along_x, "the lake: the bridge at K12 runs east-west")
+	var laid_along_x := false
+	for child in dm.get_children():
+		if child is MeshInstance3D and child.mesh is BoxMesh:
+			var at: Vector3 = child.position - dm.tile_to_world(k12)
+			if at.length() < 0.1 and child.mesh.size.y < 0.2:  # the plank, not a slab below
+				laid_along_x = child.mesh.size.x > child.mesh.size.z
+	_check(laid_along_x, "...and its plank is laid that way")
+	var south := k12 + Vector3i(0, 0, 1)
+	var west := k12 + Vector3i(-1, 0, 0)
+	_check(dm.is_edge_blocked(south, k12), "...closed on its side, from K13")
+	_check(not dm.is_edge_blocked(west, k12), "...open at its end, from J12")
+	player.teleport_to(south)
+	player.face_tile(k12)
+	await player.try_move(Vector3.FORWARD)
+	_check(player.tile == south, "the lake: no stepping onto the bridge from the side")
+	# A sidestep along the plank, looking north: the crossing goes east, the way of the step.
+	player.teleport_to(west)
+	player.face_tile(west + Vector3i(0, 0, -1))
+	await player.try_move(Vector3.RIGHT)
+	_check(player.tile == k12, "the lake: a sidestep along the plank boards it")
+	_check(
+		plank != null and plank.direction() == Vector3i(1, 0, 0),
+		"...and crosses it the way of the step (%s)" % [plank.direction() if plank else null]
+	)
+	scene.bridge.finish(player)
+
+
 func _check_the_frozen_lake() -> void:
 	# The fixtures above are dungeons too, in the "dungeon" group, and the player would find the
 	# first of them rather than the lake's own.
@@ -291,5 +327,6 @@ func _check_the_frozen_lake() -> void:
 	player.face_tile(pond)
 	await player.try_move(Vector3.FORWARD)
 	_check(player.tile == shore, "the lake: a step into the water is blocked")
+	await _check_the_lake_bridge(scene, dm, player)
 	scene.queue_free()
 	ScenarioCatalog.selected_dungeon = &""

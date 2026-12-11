@@ -2,15 +2,20 @@
 ##
 ## Per the design doc the character ADVANCES ON ITS OWN, and the player corrects in real time
 ## with lateral moves to stay upright. Every tile of the bridge carries this mechanism: stepping
-## onto one engages a balance test that advances ONE tile along the direction being FACED, so a
-## bridge works in both directions. The pure balance logic lives in [NarrowBridgeBalance]; the
-## real-time driver — lateral input, camera roll, chaining tile to tile, falling — is in
-## `exploration.gd`.
+## onto one engages a balance test that advances ONE tile the way the step went, so a bridge
+## works in both directions — along its own axis only. It is never boarded, nor left, from the
+## side ([method DungeonManager.is_edge_blocked]). The pure balance logic lives in
+## [NarrowBridgeBalance]; the real-time driver — lateral input, camera roll, chaining tile to tile,
+## falling — is in `exploration.gd`.
 ##
 ## No `class_name`: `extends` by path. References the GameSession autoload, for the PSY score.
 extends "res://scripts/exploration/mechanisms/dungeon_mechanism.gd"
 
 const NarrowBridgeBalance := preload("res://scripts/exploration/narrow_bridge_balance.gd")
+
+## The way the plank runs: east-west when true, north-south otherwise. Level design says which
+## (`axis=` in a map file); the dev scenarios' bridges all run north-south.
+@export var along_x := false
 
 var _balance
 var _engaged := false
@@ -36,7 +41,21 @@ func on_enter(who: Node) -> void:
 	var aff = who.get("affliction")
 	if aff != null:
 		disarrayed = aff.has_disarray()
-	engage(who.facing_delta(), disarrayed)
+	engage(_way_in(who), disarrayed)
+
+
+## Whether a step along `delta` may board or leave this plank: only along its axis.
+func admits_step(delta: Vector3i) -> bool:
+	return delta.z == 0 if along_x else delta.x == 0
+
+
+## The way the crossing goes: the step that brought `who` here, which may be a sidestep along the
+## plank while looking elsewhere; failing that, the way they face; failing that, the axis.
+func _way_in(who: Node) -> Vector3i:
+	for dir in [who.get("last_step"), who.facing_delta()]:
+		if dir is Vector3i and dir != Vector3i.ZERO and admits_step(dir):
+			return Vector3i(dir.x, 0, dir.z)
+	return Vector3i(1, 0, 0) if along_x else Vector3i(0, 0, 1)
 
 
 ## Engages the balance test to advance ONE tile along `dir`.

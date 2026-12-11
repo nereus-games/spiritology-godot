@@ -66,8 +66,22 @@ func _run_all() -> void:
 	for id in logic.desk.ids():
 		if logic.desk.fragment(id).area == Fragment.Area.NEW:
 			logic.desk.restore_fragment(id, Fragment.Area.DESK, Vector2i(20, 20), 0, false, 0.0)
+	var desk_at: Rect2 = screen._desk_rect
 	screen.refresh(false)
-	_check(not screen._new_shown, "hidden once empty")
+	# Néd, again: no resizing while assembling — the area goes only when the page is reopened.
+	_check(screen._new_shown, "emptied while assembling, it stays")
+	_check(screen._desk_rect == desk_at, "...and the desk keeps its size")
+	var state: Dictionary = logic.save_state()
+	screen.queue_free()
+	await get_tree().process_frame
+	GameSession.encyclopaedia.set_puzzle_state(SPECIES, false, state)
+	screen = Screen.instantiate()
+	screen.species_id = SPECIES
+	get_tree().root.add_child(screen)
+	for i in 10:
+		await get_tree().process_frame
+	logic = screen.logic
+	_check(not screen._new_shown, "reopened empty, it is not shown")
 	_check(screen._desk_area.position.x == 0.0, "...and the desk takes the whole width")
 	_check(not screen._new_label.visible, "...its labels gone too")
 	logic.desk.restore_fragment(PIECE, Fragment.Area.DESK, Vector2i(30, 4), 0, false, 0.0)

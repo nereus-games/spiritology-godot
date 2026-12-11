@@ -7,8 +7,9 @@
 ## fragments lie inert. The new fragment area is split in two columns, one on each side of the desk,
 ## which keeps the desk in the middle of the screen and halves the trips to fetch a piece (Néd found
 ## the single column on the right one long trip after another). Fragments take a side each in turn,
-## and keep their place there while others leave; with no fragment left in it, the new fragment
-## area is not shown at all and the desk takes the whole width. A group of fragments correctly
+## and keep their place there while others leave, holes and all: the area keeps its size, and is
+## tidied up only when the page is next opened. Opened with nothing in it, the new fragment area
+## is not shown at all and the desk takes the whole width. A group of fragments correctly
 ## assembled is picked up and pointed at as one. The desk's edges can be crossed: a move off one
 ## brings the held fragment, or its whole group, in by the opposite one.
 ## Behind the desk lies a test picture, a quiet lattice. A held fragment moves a tile at a time, but
@@ -213,7 +214,7 @@ func _layout() -> void:
 	var b := _body.size
 	if b.x < 100.0 or b.y < 100.0 or logic == null:
 		return
-	_new_shown = not logic.new_area_slots().is_empty()
+	_new_shown = logic.new_area_slot_count() > 0
 	var side := NEW_AREA_WIDTH + AREA_GAP if _new_shown else 0.0
 	_desk_area = Rect2(side, 0.0, b.x - 2.0 * side, b.y)
 	_new_areas[0] = Rect2(0.0, 0.0, NEW_AREA_WIDTH, b.y)
@@ -322,7 +323,7 @@ func _show_grid(on: bool, instant: bool = false) -> void:
 func refresh(animate: bool = false, kicks: Dictionary = {}, wrapped: Array = []) -> void:
 	if logic == null or _tile_px <= 0.0:
 		return
-	if logic.new_area_slots().is_empty() == _new_shown:
+	if (logic.new_area_slot_count() > 0) != _new_shown:
 		_layout()  # the new fragment area appears or goes: the desk takes its room, or yields it
 		return
 	var slots: Dictionary = logic.new_area_slots()

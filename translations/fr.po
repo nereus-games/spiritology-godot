@@ -982,6 +982,12 @@ msgstr "un pont au-dessus de rien : ni sol ni eau en dessous"
 msgid "UI_DEV_ISSUE_BRIDGE_NOT_OVER_WATER"
 msgstr "le pont indique `over=water` mais la case n'a pas d'eau"
 
+msgid "UI_DEV_ISSUE_BRIDGE_NO_AXIS"
+msgstr "un pont demande `axis=ns|ew` : le sens dans lequel on le traverse"
+
+msgid "UI_DEV_ISSUE_BRIDGE_END_NOT_FLOOR"
+msgstr "le pont mène sur %s, qui n'est ni du sol ni un escalier"
+
 msgid "UI_DEV_ISSUE_WATER_NO_EMERGE"
 msgstr "il y a de l'eau mais pas de case `[water] emerge` dans rules.cfg"
 

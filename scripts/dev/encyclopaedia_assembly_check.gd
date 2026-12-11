@@ -60,6 +60,46 @@ func _open(true_count: int, parasites: int, arranged: int = 0, state: Dictionary
 	return Logic.open(SPECIES, false, state, true_count, parasites, arranged, false)
 
 
+## Néd, again: taking pieces out of the new fragment area must shift nothing and resize nothing,
+## within one column as across both; the area is tidied up only when the page is opened again.
+func _check_slots_until_reopened() -> void:
+	print("[the new fragment area keeps its shape until the page reopens]")
+	var logic: Variant = _open(4, 2)
+	var slots: Dictionary = logic.new_area_slots().duplicate()
+	var last: Variant = null  # the fragment in the highest slot, whose leaving once shrank the area
+	for id in slots:
+		if last == null or slots[id] > slots[last]:
+			last = id
+	logic.select(last)
+	logic.step(Vector2i.UP)
+	_check(logic.new_area_slot_count() == 6, "the last slot emptied, the area keeps its 6 slots")
+	var kept := true
+	for id in logic.new_area_slots():
+		kept = kept and logic.new_area_slots()[id] == slots[id]
+	_check(kept, "...and every other fragment its own")
+	for id in slots.keys():
+		if logic.desk.fragment(id).area == Fragment.Area.NEW:
+			logic.select(id)
+			logic.step(Vector2i.UP)
+			logic.release()
+	_check(logic.new_area_slots().is_empty(), "all taken out")
+	_check(logic.new_area_slot_count() == 6, "...and the area still has its 6 slots, all empty")
+	var again: Variant = _open(4, 2, 0, logic.save_state())
+	_check(again.new_area_slot_count() == 0, "reopened with none left: no slot at all")
+	var some: Variant = _open(4, 2)
+	some.select(some.new_area_order()[2])
+	some.step(Vector2i.UP)
+	some.release()
+	var tidied: Variant = _open(4, 2, 0, some.save_state())
+	var compact := true
+	for index in tidied.new_area_slots().values():
+		compact = compact and index < 5
+	_check(
+		tidied.new_area_slot_count() == 5 and compact,
+		"reopened with five: five slots, the hole closed up"
+	)
+
+
 ## Whether no two fragments on the desk overlap and all of them lie inside it.
 func _tidy(logic: Variant) -> bool:
 	var rects: Array[Rect2i] = []
@@ -298,6 +338,7 @@ func _check_cursor() -> void:
 	_check(logic.new_area_slot_count() == 6, "...the gap left open")
 	logic.stash()
 	_check(logic.new_area_slots().get(0) == slots[0], "sent back, it takes the free slot again")
+	_check_slots_until_reopened()
 
 	print("[a group is one stop]")
 	var grouped: Variant = _open(6, 0, 3)  # 0, 1, 2 assembled; 3, 4, 5 in the new area

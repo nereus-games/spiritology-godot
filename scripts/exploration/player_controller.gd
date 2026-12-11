@@ -26,6 +26,9 @@ const Gateway := preload("res://scripts/exploration/mechanisms/gateway.gd")
 signal facing_set(deg: float)
 
 var tile: Vector3i
+## The way the last step on the level went, whichever way the duo looked: a narrow bridge
+## boarded with a sidestep is crossed that way.
+var last_step := Vector3i.ZERO
 var _dungeon: DungeonManager
 var _busy := false
 ## [method center_view] is moving the view: the body does not chase the target meanwhile.
@@ -263,6 +266,7 @@ func _step(delta: Vector3i, deflected: bool) -> bool:
 		return true
 
 	tile = target
+	last_step = delta
 	_busy = true
 	var tween := create_tween()
 	tween.tween_property(self, "global_position", _dungeon.tile_to_world(target), move_duration)
@@ -282,10 +286,13 @@ func _take_stairs(stairs: Node, delta: Vector3i) -> bool:
 	var dest: Vector3i = stairs.stairs_destination(tile, delta)
 	if delta != stairs.face_dir or not _dungeon.is_floor(dest):
 		return false
-	# Someone waiting at the other end: contact, as on any step — an encounter, with no move.
-	# Climbing onto their tile instead left the two of them sharing it, with no encounter.
+	# Someone waiting at the other end: the duo still climbs all the way up to them, and the
+	# encounter starts there — staying at the foot of the stairs looked as if the rival had
+	# been met from two tiles away. Contact costs no turn, so none passes: the rival stays put
+	# for the encounter rather than taking a turn on a tile it now shares.
 	var waiting := _dungeon.occupant_at(dest)
 	if waiting != null:
+		await _climb(dest)
 		_dungeon.request_encounter(waiting, false)
 		return true
 	await climb_to(dest)
@@ -399,6 +406,14 @@ func teleport_to(to_tile: Vector3i) -> void:
 func climb_to(dest: Vector3i) -> void:
 	if dest.y != tile.y:
 		_dungeon.notify_level_change(self, tile, dest)  # watching rivals can follow
+	await _climb(dest)
+	tick_hidden_on_move()
+	_dungeon.notify_entered(tile, self)
+	_dungeon.advance_turn()
+
+
+## The climb itself, from foot to top or back: the duo is carried there, and nothing else.
+func _climb(dest: Vector3i) -> void:
 	tile = dest
 	_busy = true
 	var tween := create_tween()
@@ -406,9 +421,6 @@ func climb_to(dest: Vector3i) -> void:
 	tween.tween_property(self, "global_position", _dungeon.tile_to_world(dest), 0.4)
 	await tween.finished
 	_busy = false
-	tick_hidden_on_move()
-	_dungeon.notify_entered(tile, self)
-	_dungeon.advance_turn()
 
 
 # --------------------------------------------------------------------------

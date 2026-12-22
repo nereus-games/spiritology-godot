@@ -37,8 +37,8 @@ func _note(key: String, args = null) -> void:
 	log.append(line if args == null else line % args)
 
 
-## The same, told to the player on the HUD banner too: for what lasts, and shows nowhere else.
-func _announce(key: String, args = null) -> void:
+## The same, told to the player on the HUD banner too.
+func announce(key: String, args = null) -> void:
 	_note(key, args)
 	if dungeon != null and dungeon.has_method("post_message"):
 		var line: String = log.back()
@@ -55,20 +55,20 @@ func _announce(key: String, args = null) -> void:
 func hide_from_rivals(tiles: int) -> void:
 	if player != null and player.has_method("set_invisible"):
 		player.set_invisible(tiles)
-	_announce("LOG_EXPL_INVISIBLE", tiles)
+	announce("LOG_EXPL_INVISIBLE", tiles)
 
 
 ## Keeps the rivals from pursuing the player for `moves` moves (torment veil).
 func avoid_pursuit(moves: int) -> void:
 	if player != null and player.has_method("set_unpursued"):
 		player.set_unpursued(moves)
-	_announce("LOG_EXPL_UNPURSUED", moves)
+	announce("LOG_EXPL_UNPURSUED", moves)
 
 
 ## Both characters put on the costume of `species` for `moves` moves.
 func wear_costume(species: StringName, moves: int) -> void:
 	DuoLook.put_on(species, moves, dungeon)
-	_announce("LOG_EXPL_COSTUME", moves)
+	announce("LOG_EXPL_COSTUME", moves)
 
 
 ## PSY rung 4: poison forbids Meditate and objects. True when that applies right now.
@@ -77,11 +77,41 @@ func poison_forbids_actions() -> bool:
 	return aff != null and GameSession.psy_forbids_while_poisoned(aff.has_poison())
 
 
-## Tells the player why the action was refused, on the HUD banner and in the log.
 func refuse_poisoned_action() -> void:
-	_note("UI_PSY_POISON_FORBIDS")
-	if dungeon != null:
-		dungeon.post_message(TranslationServer.translate("UI_PSY_POISON_FORBIDS"))
+	refuse("UI_PSY_POISON_FORBIDS")
+
+
+## Tells the player why the action was refused, on the HUD banner and in the log.
+func refuse(reason_key: String) -> void:
+	announce(reason_key)
+
+
+## What keeps the player from doing anything else right now, as a translation key, or "": a narrow
+## bridge to balance on, Static Camouflage's watch, a die rolling, a lift, a fall.
+func held_reason() -> String:
+	if player == null or not player.get("input_locked"):
+		return ""
+	return "UI_BUSY_BALANCING" if player.is_held_by(&"bridge") else "UI_ABILITY_BUSY"
+
+
+func is_poisoned() -> bool:
+	var aff = player.get("affliction") if player != null else null
+	return aff != null and aff.has_poison()
+
+
+## Whether neither character has any DEN to get back.
+func duo_at_full_den() -> bool:
+	return _duo_slots().all(
+		func(slot) -> bool: return GameSession.get_den(slot) >= GameSession.MAX_DEN
+	)
+
+
+## The slots holding a character: a duo may be a character alone.
+func _duo_slots() -> Array:
+	var slots: Array = [GameSession.PartySlot.MAIN]
+	if GameSession.teammate != &"":
+		slots.append(GameSession.PartySlot.TEAMMATE)
+	return slots
 
 
 ## Meditate in a dark dungeon shows every rival for a few moves. Nothing happens when the
@@ -112,11 +142,24 @@ func cure_poison() -> void:
 	_note("LOG_EXPL_POISON_CURED")
 
 
-## Gives `amount` DEN back to both characters of the duo (a rune stone).
+## Gives up to `amount` DEN back to both characters of the duo (a rune stone), and notes what each
+## one really got.
 func heal_duo(amount: int) -> void:
-	GameSession.heal_den(GameSession.PartySlot.MAIN, amount)
-	GameSession.heal_den(GameSession.PartySlot.TEAMMATE, amount)
-	_note("LOG_EXPL_DUO_HEALED", amount)
+	var gains: PackedStringArray = []
+	for slot in _duo_slots():
+		var before := GameSession.get_den(slot)
+		var gained := GameSession.heal_den(slot, amount) - before
+		if gained > 0:
+			var line := String(TranslationServer.translate("LOG_EXPL_HEALED"))
+			gains.append(line % [_character_name(slot), gained])
+	log.append(", ".join(gains))
+
+
+func _character_name(slot: GameSession.PartySlot) -> String:
+	var is_main := slot == GameSession.PartySlot.MAIN
+	var id := GameSession.main_character if is_main else GameSession.teammate
+	var species: SpeciesData = GameData.species(id)
+	return String(TranslationServer.translate(species.name_key())) if species != null else ""
 
 
 ## Gives `amount` ETH back to both characters of the duo (Meditate).

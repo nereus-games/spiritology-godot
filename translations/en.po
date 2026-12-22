@@ -364,6 +364,10 @@ msgstr "Already used during this visit."
 msgid "UI_ABILITY_BUSY"
 msgstr "Finish what you are doing first."
 
+# On a narrow bridge.
+msgid "UI_BUSY_BALANCING"
+msgstr "You are too busy keeping your balance."
+
 # --- Encyclopaedia notices on the exploration HUD --------------------------------------
 # %s = the species, %d = fragments formed, %d = the page's percentage.
 msgid "NOTICE_ENC_FRAGMENTS"
@@ -395,8 +399,9 @@ msgstr "unpursued for %d tiles"
 msgid "LOG_EXPL_POISON_CURED"
 msgstr "poison cured"
 
-msgid "LOG_EXPL_DUO_HEALED"
-msgstr "duo healed for %d DEN"
+# A character, then the DEN it got back; one per character, joined by commas.
+msgid "LOG_EXPL_HEALED"
+msgstr "%s +%d DEN"
 
 msgid "LOG_EXPL_DUO_ETH_RECOVERED"
 msgstr "duo recovered %d ETH"
@@ -2088,7 +2093,7 @@ msgid "OBJECT_NOTICE_NAME"
 msgstr "Notice"
 
 msgid "OBJECT_RUNE_STONE_DESC"
-msgstr "gives Y DEN to a target"
+msgstr "gives %d DEN to a target"
 
 msgid "OBJECT_RUNE_STONE_NAME"
 msgstr "Rune stone"
@@ -2427,6 +2432,12 @@ msgstr "%s ×%d"
 
 msgid "UI_OBJECTS_NOT_HERE"
 msgstr "Cannot be used while exploring."
+
+msgid "UI_OBJECTS_DEN_FULL"
+msgstr "The duo is already at full DEN."
+
+msgid "UI_OBJECTS_NO_POISON"
+msgstr "Nobody is poisoned."
 
 msgid "UI_OBJECTS_USE"
 msgstr "Use"

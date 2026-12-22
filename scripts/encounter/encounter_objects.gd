@@ -45,13 +45,8 @@ static func resolve_use(m, individual: EncounterIndividual, action: EncounterAct
 	var lines: Array = []
 	match obj.effect:
 		GameEnums.ObjectEffect.HEAL_DEN:
-			# "gives Y DEN to a target" — Y is a placeholder in the doc, so magnitude stays
-			# 0 and the balance value stands in.
-			var amount: int = (
-				obj.magnitude if obj.magnitude > 0 else BalanceData.current().object_heal_den
-			)
 			var before := target.den
-			target.recover_den(amount)
+			target.recover_den(obj.heal_amount())
 			lines.append(
 				(
 					m._tr("LOG_OBJECT_HEAL_GIVEN" if given else "LOG_OBJECT_HEAL_USED")

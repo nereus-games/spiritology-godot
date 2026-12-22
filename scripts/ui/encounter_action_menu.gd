@@ -209,16 +209,9 @@ func _list_inventory(on_pick: Callable) -> void:
 		var object_id: StringName = id
 		panel.add_described_option(
 			"%s ×%d" % [tr(obj.name_key()), GameSession.inventory[id]],
-			_object_description(obj),
+			obj.description(),
 			func(): on_pick.call(object_id)
 		)
-
-
-## The object's description, or nothing when the design doc gives none — most objects have one.
-func _object_description(obj: ObjectData) -> String:
-	var key := obj.description_key()
-	var text := tr(key)
-	return "" if text == key else text
 
 
 func _on_object_chosen(
@@ -241,7 +234,7 @@ func _show_object_targets(
 	for f in manager.allies_of(individual):
 		if f != individual and not f.is_dissolved():
 			own_side.append(f)
-	var use_hint := _object_description(obj)
+	var use_hint := obj.description()
 	var give_hint := tr("UI_ENCOUNTER_GIVE_HINT")
 	for t in own_side + manager.living_opponents(individual):
 		var target: EncounterIndividual = t
@@ -254,6 +247,9 @@ func _show_object_targets(
 				a.object_id = obj.id
 				ui._submit(a)
 		)
+		# Nothing to give back to a character at full DEN. A rival may be given anything.
+		var heals := obj.effect == GameEnums.ObjectEffect.HEAL_DEN
+		btn.disabled = heals and not giving and target.den >= target.max_den
 		var hint := give_hint if giving else use_hint
 		btn.focus_entered.connect(
 			func():

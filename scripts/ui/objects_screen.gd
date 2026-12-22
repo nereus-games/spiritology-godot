@@ -2,10 +2,10 @@
 ## inventory, each object with its count and description, and Use on the ones exploration can use.
 ##
 ## The rules are `exploration_objects.gd`'s, the same the action menu goes through: which effects
-## work in exploration, and the PSY ladder's refusal (above 40, poisoned: no object, with the
-## warning). Under that refusal the screen is shut like the other views ([member poison_gated]):
-## the doc forbids using objects, and the screen only exists to use them. An object exploration
-## cannot use is listed with Use greyed, and why.
+## work in exploration and are of any use now, and the PSY ladder's refusal (above 40, poisoned: no
+## object, with the warning). Under that refusal the screen is shut like the other views
+## ([member poison_gated]): the doc forbids using objects, and the screen only exists to use them.
+## An object that cannot be used now is listed with Use greyed, and why.
 ## Using an object is an action, and takes a turn: the screen closes, the pause it came from with
 ## it, and the turn passes on the map, which says what the object did.
 ##
@@ -53,14 +53,7 @@ func listed_ids() -> Array:
 
 ## Why exploration cannot use this object now, as a translation key, or "" when it can.
 func reason_unusable(object_id: StringName) -> String:
-	var data: ObjectData = GameData.object(object_id)
-	if data == null or not Objects.usable_in_exploration(data.effect):
-		return "UI_OBJECTS_NOT_HERE"
-	# Static Camouflage's watch: its choice is all the action menu offers while it lasts.
-	var dungeon = context.dungeon if context != null else null
-	if dungeon != null and dungeon.get("scouting") != null and dungeon.scouting.active:
-		return "UI_ABILITY_BUSY"
-	return ""
+	return Objects.reason_unusable(object_id, context)
 
 
 func _build_body(box: VBoxContainer) -> void:
@@ -135,29 +128,16 @@ func _first_enabled() -> Button:
 func use_object(object_id: StringName) -> int:
 	if reason_unusable(object_id) != "":
 		return Objects.Outcome.FAILED
-	var data: ObjectData = GameData.object(object_id)
-	var log_size: int = context.log.size()
 	var outcome := Objects.try_use(object_id, context)
-	match outcome:
-		Objects.Outcome.REFUSED:
-			_status_text = tr("UI_PSY_POISON_FORBIDS")
-		Objects.Outcome.USED:
-			var effect: String = context.log.back() if context.log.size() > log_size else ""
-			_status_text = tr("UI_OBJECTS_USED") % [tr(data.name_key()), effect]
-			_back_to_the_map()
-			return outcome
-		_:
-			_status_text = tr("UI_OBJECTS_FAILED")
+	if outcome == Objects.Outcome.USED:
+		# The map first, and only then the turn: a rival may open an encounter during it.
+		TransitionManager.close_screen()
+		context.pass_turn()
+		return outcome
+	var refused := outcome == Objects.Outcome.REFUSED
+	_status_text = context.log.back() if refused else tr("UI_OBJECTS_FAILED")
 	refresh()
 	return outcome
-
-
-## The map first, and only then the turn: a rival may open an encounter during it.
-func _back_to_the_map() -> void:
-	TransitionManager.close_screen()
-	if context.dungeon != null:
-		context.dungeon.post_message(_status_text)
-	context.pass_turn()
 
 
 func status_text() -> String:
@@ -166,7 +146,7 @@ func status_text() -> String:
 
 ## What the object does and, for a costume, which variety flees it.
 func _description(data: ObjectData) -> String:
-	var text := tr(data.description_key())
+	var text := data.description()
 	var worn: SpeciesData = GameData.species(data.species_id) if data.species_id != &"" else null
 	if data.effect != GameEnums.ObjectEffect.DISGUISE or worn == null or worn.shunned_by == &"":
 		return text

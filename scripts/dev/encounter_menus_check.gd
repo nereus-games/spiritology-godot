@@ -456,6 +456,16 @@ func _check_objects(ui) -> void:
 		var give_to := tr("UI_ENCOUNTER_GIVE_TO") % ui._target_label(ui._manager.rivals[0])
 		_check(_option(ui, use_on) != null, "it can be used on the character itself")
 		_check(_option(ui, give_to) != null, "or given to a rival")
+		_check(not _option(ui, use_on).disabled, "a tea drop, at full DEN or not")
+		var stone := GameData.object(&"rune_stone")
+		for missing in [0, 1]:
+			who.den = who.max_den - missing
+			ui._actions._show_object_targets(who, ui._manager, stone)
+			use_on = tr("UI_ENCOUNTER_USE_ON") % ui._target_label(who)
+			var greyed: bool = _option(ui, use_on).disabled
+			_check(greyed == (missing == 0), "a rune stone, %d DEN missing" % missing)
+			_check(not _option(ui, give_to).disabled, "...may be given to a rival")
+		who.den = who.max_den
 	ui._actions.show_actions(who, ui._manager)
 
 

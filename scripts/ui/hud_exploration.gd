@@ -237,6 +237,10 @@ func _refresh_actions() -> void:
 		_extra_actions = ExplorationExtraActions.new(context)
 		_action_menu.context = context
 		_stack_view.bind(_extra_actions.stack)
+	# Keeping one's balance leaves no room for anything else.
+	if _player.has_method("is_held_by") and _player.is_held_by(&"bridge"):
+		_action_menu.set_actions([])
+		return
 	# Static Camouflage's watch: its choice is all there is, abilities and objects included.
 	if _dungeon.scouting.active:
 		_action_menu.set_actions(_dungeon.scouting.actions())

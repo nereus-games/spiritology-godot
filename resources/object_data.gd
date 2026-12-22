@@ -43,3 +43,17 @@ func name_key() -> String:
 ## Translation key of the description: OBJECT_<ID>_DESC.
 func description_key() -> String:
 	return "OBJECT_%s_DESC" % GameEnums.key_token(id)
+
+
+## The DEN this object gives, for [constant GameEnums.ObjectEffect.HEAL_DEN].
+func heal_amount() -> int:
+	return magnitude if magnitude > 0 else BalanceData.current().object_heal_den
+
+
+## The description to display, its number filled in, or "" when the design doc gives none.
+func description() -> String:
+	var key := description_key()
+	var text := String(TranslationServer.translate(key))
+	if text == key:
+		return ""
+	return text % heal_amount() if "%d" in text else text

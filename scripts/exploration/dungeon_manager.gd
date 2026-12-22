@@ -317,11 +317,8 @@ func advance_turn() -> void:
 
 
 ## The turn of an action other than a move. During a step (an object used from the pause menu,
-## opened in the middle of one) it waits for the step's own turn, and follows it. On a narrow
-## bridge none passes: "turns here are not defined by player interaction, but by bridge length".
+## opened in the middle of one) it waits for the step's own turn, and follows it.
 func pass_turn() -> void:
-	if _player != null and _player.has_method("is_held_by") and _player.is_held_by(&"bridge"):
-		return
 	if _player != null and _player.has_method("is_at_rest") and not _player.is_at_rest():
 		_turn_owed = true
 		return

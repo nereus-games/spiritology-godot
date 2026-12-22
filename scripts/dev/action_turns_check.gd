@@ -17,6 +17,7 @@ const Crystal := preload("res://scripts/exploration/mechanisms/refresh_crystal.g
 const Cracked := preload("res://scripts/exploration/mechanisms/cracked_wall.gd")
 const Agent := preload("res://scripts/exploration/mechanisms/corruptible_agent.gd")
 const Gateway := preload("res://scripts/exploration/mechanisms/gateway.gd")
+const VetchAgent := preload("res://scripts/exploration/coal_vetch_agent.gd")
 const Chest := preload("res://scripts/exploration/mechanisms/chest.gd")
 const Dieverting := preload("res://scripts/exploration/mechanisms/dieverting.gd")
 
@@ -28,6 +29,8 @@ var _player
 var _hud
 ## Where the player stands: open floor, with two more tiles of it to the south.
 var _tile: Vector3i
+## What the dungeon has told the player.
+var _messages: Array = []
 
 
 ## A Coal Vetch that takes one bribe when it is told the duo can pay.
@@ -64,6 +67,7 @@ func _run_all() -> void:
 	_hud = _scene.get_node("HudExploration")
 	for link in _dm.encounter_requested.get_connections():
 		_dm.encounter_requested.disconnect(link.callable)
+	_dm.message_posted.connect(func(text): _messages.append(text))
 	_player.set_start_yaw(PI)  # facing +z
 	_tile = _open_floor()
 	_player.teleport_to(_tile)
@@ -75,6 +79,7 @@ func _run_all() -> void:
 	await _check_watch()
 	await _check_not_actions()
 	await _check_one_at_a_time()
+	await _check_quick_turns()
 
 	Catalog.dev_granted = []
 	GameSession.reset()
@@ -130,7 +135,16 @@ func _check_objects_and_abilities() -> void:
 	print("[Meditate, objects, abilities]")
 	await _expect(&"meditate", 1, "meditating")
 	GameSession.add_object(&"rune_stone", 1)
+	GameSession.set_den(GameSession.PartySlot.MAIN, GameSession.MAX_DEN)
+	GameSession.set_den(GameSession.PartySlot.TEAMMATE, GameSession.MAX_DEN)
+	_messages.clear()
+	await _expect(&"rune_stone", 0, "a rune stone with both at full DEN")
+	_check(_messages == [tr("UI_OBJECTS_DEN_FULL")], "...which says why (%s)" % [_messages])
+	_check(GameSession.object_count(&"rune_stone") == 1, "...and is kept")
+	GameSession.set_den(GameSession.PartySlot.MAIN, 90)
+	_messages.clear()
 	await _expect(&"rune_stone", 1, "using an object")
+	_check(_messages.size() == 1 and "+10" in _messages[0], "...which says so (%s)" % [_messages])
 	GameSession.add_object(&"tea_drop", 1)
 	GameSession.psy_score = 45
 	_player.affliction.add_poison(3, 1)
@@ -220,6 +234,42 @@ func _check_one_at_a_time() -> void:
 	await _expect(&"meditate", 0, "meditating")
 	_player._busy = false
 	_check(GameSession.get_eth(GameSession.PartySlot.MAIN) == 10, "...nothing happens at all")
+	_player.lock_input(&"bridge")
+	_hud._refresh_actions()
+	_check(not _hud._action_menu.has_actions(), "on a narrow bridge, no action is offered")
+	_player.unlock_input(&"bridge")
+	_hud._refresh_actions()
+	_check(_offered(&"meditate") != null, "...and they come back after it")
+
+
+## Turns that follow one another faster than a rival's move is drawn: it plays every one, as when
+## each move has the time to be drawn.
+func _check_quick_turns() -> void:
+	print("[turns in quick succession]")
+	for kind in ["rival", "Coal Vetch agent"]:
+		var slow: int = await _moves_in_turns(kind, true)
+		var quick: int = await _moves_in_turns(kind, false)
+		_check(slow >= 2 and quick == slow, "%s: %d moves, %d drawn out" % [kind, quick, slow])
+
+
+## How many tiles a walker crosses in 4 turns: a rival walking away from the player, or an agent
+## coming.
+func _moves_in_turns(kind: String, drawn: bool) -> int:
+	var is_rival := kind == "rival"
+	var walker = RIVAL_SCENE.instantiate() if is_rival else VetchAgent.new()
+	walker.position = _dm.tile_to_world(_tile + SOUTH if is_rival else _far_floor())
+	_dm.add_child(walker)
+	if is_rival:
+		walker.withdraw(10)
+	var moves := 0
+	for i in 4:
+		var before: Vector3i = walker.tile
+		_dm.advance_turn()
+		moves += 1 if walker.tile != before else 0
+		if drawn:
+			await get_tree().create_timer(0.3).timeout
+	walker.free()
+	return moves
 
 
 ## Picks `id` in the HUD's menu, and checks how many turns passed.

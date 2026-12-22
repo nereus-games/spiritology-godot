@@ -75,6 +75,8 @@ var conduct := RivalConduct.new()
 var tile: Vector3i
 var _dungeon: _DungeonManager
 var _busy := false
+## The move being drawn, while [member _busy].
+var _move_tween: Tween
 
 ## The DEN of the group's WEAKEST member, never displayed — the figure every decision about
 ## damage on the map is taken on. Each member keeps its own DEN: falls eat into all of them,
@@ -177,7 +179,8 @@ func _acts_this_turn() -> bool:
 
 ## Played by the DungeonManager every turn, with the player's current tile.
 func take_turn(player_tile: Vector3i) -> void:
-	if _busy or _dungeon == null:
+	_finish_move()
+	if _busy or _dungeon == null or is_queued_for_deletion():
 		return
 	if await _pauses(player_tile):
 		return
@@ -435,10 +438,18 @@ func _random_dir() -> Vector3i:
 func _step_to(next: Vector3i) -> void:
 	tile = next
 	_busy = true
-	var tween := create_tween()
-	tween.tween_property(self, "global_position", _dungeon.tile_to_world(next), move_duration)
-	await tween.finished
+	_move_tween = create_tween()
+	var target: Vector3 = _dungeon.tile_to_world(next)
+	_move_tween.tween_property(self, "global_position", target, move_duration)
+	await _move_tween.finished
 	_busy = false
+
+
+## Ends at once the move still being drawn, with what arriving sets off: turns may follow one
+## another faster than it is drawn (a quarter turn, Meditate), and the rival plays every one.
+func _finish_move() -> void:
+	if _busy and _move_tween != null and _move_tween.is_valid():
+		_move_tween.custom_step(10.0)
 
 
 ## Instant relocation onto a tile (the teleport trap). Occupancy is handled by
@@ -628,11 +639,11 @@ func drop_to(target: Vector3i, levels: int, into_water := false) -> bool:
 	# the descent is ANIMATED: without that the rival vanishes off the plank and reappears below,
 	# and you never see that it fell.
 	_busy = true
-	var tween := create_tween()
-	tween.tween_property(self, "global_position", _dungeon.tile_to_world(target), 0.35)
+	_move_tween = create_tween()
+	_move_tween.tween_property(self, "global_position", _dungeon.tile_to_world(target), 0.35)
 	if dest != target:
-		tween.tween_callback(func() -> void: global_position = _dungeon.tile_to_world(dest))
-	tween.finished.connect(func() -> void: _busy = false)
+		_move_tween.tween_callback(func() -> void: global_position = _dungeon.tile_to_world(dest))
+	_move_tween.finished.connect(func() -> void: _busy = false)
 	if not apply_map_damage(_DungeonManager.fall_damage(levels)):
 		return false
 	_dungeon.notify_entered(dest, self)

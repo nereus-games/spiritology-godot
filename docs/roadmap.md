@@ -555,7 +555,13 @@ refresh crystal, a cracked wall, a bribe). Our reading of what is not an action:
 - answering a chest or a dieverting: the step onto it was the turn;
 - **Static Camouflage** takes its turn when the watch ends, since nothing moves during it;
 - **an object used from the Objects screen** closes the screen, and the turn passes on the map;
-- **on a narrow bridge** no action takes one: the bridge sets the turns there.
+
+**On a narrow bridge** the player can do nothing but keep their balance: the action menu is empty,
+and the Objects screen greys Use. The bridge sets the turns there.
+
+**An object that would do nothing is not used up**: a rune stone with both characters at full DEN,
+a tea drop without poison. In an encounter, a rune stone cannot be used on a character at full DEN,
+but can still be given to a rival.
 
 "In the Dark", built from the one-line description in the doc:
 

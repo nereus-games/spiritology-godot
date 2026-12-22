@@ -366,6 +366,10 @@ msgstr "Déjà utilisée pendant cette visite."
 msgid "UI_ABILITY_BUSY"
 msgstr "Termine d'abord ce que tu fais."
 
+# On a narrow bridge.
+msgid "UI_BUSY_BALANCING"
+msgstr "Garder l'équilibre demande toute ton attention."
+
 # --- Encyclopaedia notices on the exploration HUD --------------------------------------
 # %s = the species, %d = fragments formed, %d = the page's percentage.
 msgid "NOTICE_ENC_FRAGMENTS"
@@ -398,8 +402,9 @@ msgstr "non-poursuivi pendant %d cases"
 msgid "LOG_EXPL_POISON_CURED"
 msgstr "poison soigné"
 
-msgid "LOG_EXPL_DUO_HEALED"
-msgstr "duo soigné de %d DEN"
+# A character, then the DEN it got back; one per character, joined by commas.
+msgid "LOG_EXPL_HEALED"
+msgstr "%s +%d DEN"
 
 msgid "LOG_EXPL_DUO_ETH_RECOVERED"
 msgstr "duo récupère %d ETH"
@@ -2091,7 +2096,7 @@ msgid "OBJECT_NOTICE_NAME"
 msgstr "annonce"
 
 msgid "OBJECT_RUNE_STONE_DESC"
-msgstr "redonne Y DEN à une cible"
+msgstr "redonne %d DEN à une cible"
 
 msgid "OBJECT_RUNE_STONE_NAME"
 msgstr "pierre runique"
@@ -2430,6 +2435,12 @@ msgstr "%s ×%d"
 
 msgid "UI_OBJECTS_NOT_HERE"
 msgstr "Inutilisable en exploration."
+
+msgid "UI_OBJECTS_DEN_FULL"
+msgstr "Le duo est déjà au maximum de DEN."
+
+msgid "UI_OBJECTS_NO_POISON"
+msgstr "Personne n'est empoisonné."
 
 msgid "UI_OBJECTS_USE"
 msgstr "Utiliser"

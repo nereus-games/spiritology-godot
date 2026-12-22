@@ -33,6 +33,8 @@ func _run_all() -> void:
 	GameSession.add_object(&"rune_stone", 2)
 	GameSession.add_object(&"tea_drop", 1)
 	GameSession.add_object(&"notice", 1)
+	GameSession.set_den(MAIN, 40)
+	GameSession.set_den(GameSession.PartySlot.TEAMMATE, 95)
 	var messages: Array = []
 	dm.message_posted.connect(func(text): messages.append(text))
 
@@ -54,14 +56,17 @@ func _run_all() -> void:
 	)
 	var count := tr("UI_OBJECTS_COUNT") % [tr("OBJECT_RUNE_STONE_NAME"), 2]
 	_check(count in _texts(screen), "with its count")
+	var described := tr("OBJECT_RUNE_STONE_DESC") % BalanceData.current().object_heal_den
+	_check(described in _texts(screen), "and what it does, in figures (%s)" % described)
 	_check(screen.use_buttons[&"notice"].disabled, "an object exploration cannot use is greyed")
 	_check(tr("UI_OBJECTS_NOT_HERE") in _texts(screen), "and says why")
+	_check(screen.use_buttons[&"tea_drop"].disabled, "so is a tea drop without poison")
+	_check(tr("UI_OBJECTS_NO_POISON") in _texts(screen), "and says why")
 	_check(not screen.use_buttons[&"rune_stone"].disabled, "a usable one is not")
 
 	print("[using one]")
 	_check(screen.use_object(&"notice") == Objects.Outcome.FAILED, "a greyed one does nothing")
 	_check(GameSession.object_count(&"notice") == 1, "and is kept")
-	GameSession.set_den(MAIN, 40)
 	var turns: int = dm.turn_count
 	messages.clear()
 	var outcome: int = screen.use_object(&"rune_stone")
@@ -74,10 +79,9 @@ func _run_all() -> void:
 	)
 	_check(scene.process_mode == Node.PROCESS_MODE_INHERIT, "which runs again")
 	_check(dm.turn_count == turns + 1, "for the turn it takes")
-	_check(
-		messages.size() == 1 and messages[0].contains(tr("OBJECT_RUNE_STONE_NAME")),
-		"the map says what was used (%s)" % [messages]
-	)
+	_check(messages.size() == 1, "one message on the map (%s)" % [messages])
+	_check(messages[0].contains(tr("OBJECT_RUNE_STONE_NAME")), "it says what was used")
+	_check(messages[0].contains("+20") and messages[0].contains("+5"), "and the DEN really given")
 
 	print("[in the middle of a step, and on a narrow bridge]")
 	turns = dm.turn_count
@@ -89,14 +93,32 @@ func _run_all() -> void:
 	_check(dm.turn_count == turns + 2, "...and follows the step's own")
 	GameSession.add_object(&"rune_stone", 1)
 	turns = dm.turn_count
+	var stones: int = GameSession.object_count(&"rune_stone")
 	player.lock_input(&"bridge")
-	_reopen().use_object(&"rune_stone")
+	screen = _reopen()
+	_check(screen.use_buttons[&"rune_stone"].disabled, "on a narrow bridge, no object")
+	_check(tr("UI_BUSY_BALANCING") in _texts(screen), "and says why")
+	screen.use_object(&"rune_stone")
+	_check(GameSession.object_count(&"rune_stone") == stones, "none is spent")
+	if not TransitionManager.is_screen_open():
+		_finish()  # it was used after all: the screen the rest needs is gone
+		return
+	_check(dm.turn_count == turns, "and no turn passes")
 	player.unlock_input(&"bridge")
-	_check(dm.turn_count == turns, "on a narrow bridge, the bridge sets the turns")
+
+	print("[with nothing to heal]")
+	GameSession.set_den(MAIN, GameSession.MAX_DEN)
+	GameSession.set_den(GameSession.PartySlot.TEAMMATE, 95)
+	screen.refresh()
+	_check(not screen.use_buttons[&"rune_stone"].disabled, "one character hurt: usable")
+	GameSession.set_den(GameSession.PartySlot.TEAMMATE, GameSession.MAX_DEN)
+	screen.refresh()
+	_check(screen.use_buttons[&"rune_stone"].disabled, "both at full DEN: greyed")
+	_check(tr("UI_OBJECTS_DEN_FULL") in _texts(screen), "and says why")
 
 	print("[poison above PSY 40]")
-	screen = _reopen()
 	player.affliction.add_poison(3, 1)
+	screen.refresh()
 	GameSession.psy_score = 41
 	turns = dm.turn_count
 	messages.clear()

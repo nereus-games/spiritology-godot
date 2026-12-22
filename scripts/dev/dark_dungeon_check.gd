@@ -105,6 +105,7 @@ func _run_all() -> void:
 		if a.id == &"meditate":
 			a.callable.call()
 	_check(far.visible and heard.visible, "Meditate shows every rival")
+	_check(sight.reveal_moves_left == 2, "its own turn is not one of the 2 moves")
 	dm.advance_turn()
 	_check(far.visible, "still shown after the first move")
 	dm.advance_turn()

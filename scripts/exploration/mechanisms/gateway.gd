@@ -215,6 +215,12 @@ func on_turn(turn: int) -> void:
 		# one side or the other — and the pattern applies as-is.
 		_open = open_pattern[(turn + phase_offset) % open_pattern.size()]
 		_update_marker()
+	elif kind == Kind.MEDITATION and not _open and _meditations >= meditations_required:
+		# The last meditation was this turn's action. The gateway opens now, after the rivals have
+		# moved, and whatever they did: "the gate still opens on that turn".
+		_open = true
+		_update_gate_label()
+		_update_marker()
 	elif kind == Kind.MEDITATION and _streak_open and not _open:
 		# A turn has just elapsed: the streak only holds if the player has not left their spot —
 		# by walking, falling or being teleported — nor looked away.
@@ -269,14 +275,11 @@ func try_open_locked() -> bool:
 
 
 ## Counts one meditation in front of a meditation gateway, made from `from_tile` while looking
-## at `facing`. Opens the gateway on the Nth ([member meditations_required]) — provided the
-## meditations are CONSECUTIVE: moving between two resets the count (see [method on_turn]).
-## Returns `true` when the gateway ends up open.
-func meditate(from_tile := Vector3i.ZERO, facing := Vector3i.ZERO) -> bool:
-	if kind != Kind.MEDITATION:
-		return _open
-	if _open:
-		return true
+## at `facing`. The Nth ([member meditations_required]) opens it as the turn ends (see
+## [method on_turn]), provided the meditations are CONSECUTIVE: moving between two resets the count.
+func meditate(from_tile := Vector3i.ZERO, facing := Vector3i.ZERO) -> void:
+	if kind != Kind.MEDITATION or _open:
+		return
 	# Meditating from a different spot replaces the streak in progress rather than extending it.
 	if _streak_open and (from_tile != _streak_tile or facing != _streak_facing):
 		_meditations = 0
@@ -284,11 +287,7 @@ func meditate(from_tile := Vector3i.ZERO, facing := Vector3i.ZERO) -> bool:
 	_streak_facing = facing
 	_streak_open = true
 	_meditations += 1
-	if _meditations >= meditations_required:
-		_open = true
 	_update_gate_label()
-	_update_marker()
-	return _open
 
 
 ## A locked or meditation gateway keeps being open; a cycling one starts its pattern afresh.

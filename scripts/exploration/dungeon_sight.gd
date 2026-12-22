@@ -19,7 +19,8 @@
 ##   direction of the dungeon, not of the player, and is posted only when a rival becomes
 ##   audible, not on each turn it stays so;
 ## - Meditate's reveal lasts [member BalanceData.dark_reveal_moves] player moves, counted down by
-##   [method DungeonManager.advance_turn]; meditating again restarts the count;
+##   [method DungeonManager.advance_turn], the turn spent meditating not included; meditating
+##   again restarts the count;
 ## - a lit area stays lit: tiles in it are fully seen, and rivals standing on them too. It is kept
 ##   from one visit to the next (`dungeon_state.gd`).
 ##
@@ -34,6 +35,9 @@ var _lit: Dictionary = {}
 
 ## Player moves left during which Meditate's reveal holds.
 var reveal_moves_left := 0
+
+## Whether the reveal began this very turn, which then does not count.
+var _reveal_fresh := false
 
 ## The rivals that were audible at the last [method heard_message], so a cue is not repeated.
 var _was_heard: Dictionary = {}
@@ -142,11 +146,14 @@ func rival_heard(rival: Node) -> bool:
 ## Meditate: every rival is shown for [member BalanceData.dark_reveal_moves] moves.
 func reveal_rivals() -> void:
 	reveal_moves_left = BalanceData.current().dark_reveal_moves
+	_reveal_fresh = true
 
 
-## One player move has passed.
+## One player turn has passed.
 func on_move() -> void:
-	if reveal_moves_left > 0:
+	if _reveal_fresh:
+		_reveal_fresh = false
+	elif reveal_moves_left > 0:
 		reveal_moves_left -= 1
 
 

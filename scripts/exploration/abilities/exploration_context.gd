@@ -91,6 +91,18 @@ func reveal_rivals() -> void:
 		dungeon.reveal_rivals()
 
 
+## Whether the player is free to act: no step is under way.
+func can_act() -> bool:
+	return player == null or not player.has_method("is_at_rest") or player.is_at_rest()
+
+
+## The player has acted without moving: the turn passes. No step was taken, so the fog mantel, the
+## veil and the costume lose none of their moves.
+func pass_turn() -> void:
+	if dungeon != null and dungeon.has_method("advance_turn"):
+		dungeon.advance_turn()
+
+
 ## Cures the player's poison outright (a tea drop, or an anti-poison ability).
 func cure_poison() -> void:
 	if player != null:

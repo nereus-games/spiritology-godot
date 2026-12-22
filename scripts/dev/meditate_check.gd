@@ -41,7 +41,12 @@ func _run_all() -> void:
 	GameSession.set_eth(GameSession.PartySlot.MAIN, 10)
 	GameSession.set_eth(GameSession.PartySlot.TEAMMATE, 20)
 	var gain := BalanceData.current().meditate_eth
+	var turns: int = dm.turn_count
+	player.set_unpursued(5)
 	_pick(menu, &"meditate")
+	_check(dm.turn_count == turns + 1, "meditating takes a turn")
+	_check(player.unpursued_moves == 5, "...which is no move: the veil lasts as long")
+	player.unpursued_moves = 0
 	_check(
 		GameSession.get_eth(GameSession.PartySlot.MAIN) == 10 + gain,
 		"the main character recovers %d ETH" % gain
@@ -75,6 +80,22 @@ func _run_all() -> void:
 		_count(_menu(extra, dm, player), &"meditate") == 1,
 		"Meditate stays on offer once the gateway is open"
 	)
+
+	print("[Meditate while a step is under way]")
+	turns = dm.turn_count
+	player._busy = true
+	_pick(_menu(extra, dm, player), &"meditate")
+	player._busy = false
+	_check(dm.turn_count == turns, "nothing happens until the step is over")
+
+	print("[Meditate refused by poison]")
+	GameSession.psy_score = 45
+	player.affliction.add_poison(3, 1)
+	turns = dm.turn_count
+	_pick(_menu(extra, dm, player), &"meditate")
+	_check(dm.turn_count == turns, "a refused Meditate costs no turn")
+	player.affliction.cure_poison()
+	GameSession.psy_score = 0
 
 	print("[Meditate through the menu, which the HUD refreshes while the ids stay the same]")
 	var gate_menu := ActionMenu.new()

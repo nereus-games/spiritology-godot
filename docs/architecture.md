@@ -297,7 +297,7 @@ on the map, through `RivalSpawner`, as an ordinary group.
 
 What the player can see lives in `DungeonManager.sight` (`dungeon_sight.gd`), a model with no
 drawing of its own: darkness (the config flag, or PSY above 40), lit areas, which rivals are
-seen or heard, and Meditate's two-move reveal. `advance_turn` ends by asking it to hide or show
+seen or heard, and Meditate's two-move reveal (Meditate is a turn of its own, not counted). `advance_turn` ends by asking it to hide or show
 the rivals (`refresh_sight`) and post the cue for a newly audible one. The drawing is
 `dungeon_darkness.gd`, a node the renderer attaches: while the dungeon is dark it asks
 `tile_visible` for every mesh under the dungeon each frame and paints the unseen ones black, with

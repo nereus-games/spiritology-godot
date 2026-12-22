@@ -557,7 +557,8 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   moving to the north", posted when a rival becomes audible and not repeated while it stays so.
   The compass is the dungeon's (north is -z), not the player's facing.
 - **"Revealing them for 2 moves"**: Meditate shows every rival on the map, wherever it is,
-  for the next 2 moves (a turn, as everywhere: a step or a quarter turn). Meditating again
+  for the next 2 moves (a turn, as everywhere: a step or a quarter turn), not counting the turn
+  Meditate itself takes. Meditating again
   restarts the count. A refused Meditate (poison above 40) reveals nothing.
 - **A hidden rival still plays**, chases and starts encounters; walking into one unseen is an
   encounter like any other.

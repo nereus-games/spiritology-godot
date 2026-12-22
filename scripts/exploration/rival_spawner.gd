@@ -28,11 +28,15 @@ extends RefCounted
 
 const DuoLook := preload("res://scripts/moods/duo_look.gd")
 const Mood := preload("res://scripts/moods/mood.gd")
+const RivalConduct := preload("res://scripts/exploration/rival_conduct.gd")
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
 
 var config: DungeonConfig
 var rng := RandomNumberGenerator.new()
+## The special composition the last [method roll_composition] picked, null when it drew the group:
+## what [method spawn_group] takes the group's behaviour from.
+var composed: RivalGroupData = null
 var _dungeon
 
 
@@ -54,7 +58,7 @@ func populate() -> Array:
 		var members := _members_of(group)
 		if members.is_empty():
 			continue
-		spawned.append(spawn_group(members, _dungeon.tile_search.free_tile_near(group.tile)))
+		spawned.append(spawn_group(members, _dungeon.tile_search.free_tile_near(group.tile), group))
 	spawned.append_array(spawn_groups(config.initial_spawns))
 	return spawned
 
@@ -98,7 +102,7 @@ func spawn_groups(count: int) -> Array:
 		var group = null
 		if not free.is_empty():
 			var index := rng.randi_range(0, free.size() - 1)
-			group = spawn_group(members, free[index])
+			group = spawn_group(members, free[index], composed)
 			free.remove_at(index)
 		else:
 			group = _spawn_pushing(members, occupied)
@@ -119,7 +123,7 @@ func spawn_groups_near(origin: Vector3i, count: int, radius: int) -> Array:
 		var members := roll_composition()
 		if members.is_empty():
 			break
-		spawned.append(spawn_group(members, tile))
+		spawned.append(spawn_group(members, tile, composed))
 	return spawned
 
 
@@ -131,7 +135,7 @@ func _spawn_pushing(members: Array, occupied: Array[Vector3i]) -> Node:
 		var point := occupied[index]
 		var there: Node = _dungeon.occupant_at(point)
 		if there == null or _dungeon.tile_search.push_group_aside(there):
-			return spawn_group(members, point)
+			return spawn_group(members, point, composed)
 		occupied.remove_at(index)
 	return null
 
@@ -173,11 +177,13 @@ func roll_composition() -> Array:
 	var can_pick := not config.special_compositions.is_empty()
 	var draw := can_draw and (not can_pick or rng.randf() < config.random_composition_chance)
 	var members: Array = []
+	composed = null
 	if draw:
 		members = _draw_members()
 	elif can_pick:
 		var index := rng.randi_range(0, config.special_compositions.size() - 1)
-		members = _members_of(config.special_compositions[index])
+		composed = config.special_compositions[index]
+		members = _members_of(composed)
 	roll_forlorn(members)
 	return members
 
@@ -326,10 +332,13 @@ func roll_objects(species: StringName) -> Array[StringName]:
 	return out
 
 
-## Puts a group of `members` on `tile`. It registers itself with the dungeon once in the tree.
-func spawn_group(members: Array, tile: Vector3i) -> Node:
+## Puts a group of `members` on `tile`. It registers itself with the dungeon once in the tree. It
+## behaves as `placed` says, when level design set that, and as the dungeon does otherwise.
+func spawn_group(members: Array, tile: Vector3i, placed: RivalGroupData = null) -> Node:
 	var group = RIVAL_SCENE.instantiate()
 	group.members = members
+	var own := placed != null and placed.sets_behaviour
+	group.conduct = RivalConduct.of(placed if own else config)
 	for m in members:
 		DuoLook.show_to(m)
 	group.position = _dungeon.tile_to_world(tile)

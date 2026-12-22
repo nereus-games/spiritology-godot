@@ -323,6 +323,15 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   hinder. A rival afraid of an appearance is *fearful* as long as its drive is in the withdrawal
   range: read off the axes alone, -3 drive with a neutral listening would only be *cautious*. A
   mood outlasts the encounter, on the map and between visits.
+- **What rivals do on the map** (`rival_conduct.gd`). Ours, where the doc is silent: a lookout sees
+  the quarter it faces, and turns a quarter each turn (nothing shows the player which way it looks);
+  a woken sleeper stays awake and keeps to its area; what wakes it is the duo in sight within two
+  tiles, or a trap, a die or a lift within six; "if the duo stays" means within two tiles, still or
+  not; a group that flees or shadows never touches the duo, one that disregards it may walk into it;
+  only a pursuit follows the duo to another floor; a reaction the mood had overridden comes back
+  when the mood allows it again. The default reaction of a dungeon stays pursuit, as before, until
+  level design says otherwise, though an indifferent mood's own would be disregard. A group still
+  shows its first member's variety, which the doc's "no leader" calls into question.
 - **"Recently"** (Moral Elevation's mutual aid, Catatonia's damage) is this round or the
   previous one; **"this turn"** is until the ability user's next turn, as for every timed effect.
 - **Effort of Neutrality**: the teammate keeps its weakness until it has acted, and loses it from

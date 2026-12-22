@@ -156,6 +156,7 @@ A `DungeonConfig` says how rival groups appear, and every figure is per dungeon:
 | `group_size_*`, `member_max_den_*`, `member_max_eth_*` | the random draw's bounds |
 | `special_compositions` | `RivalGroupData`, picked when not drawn at random |
 | `fixed_groups` | `RivalGroupData` with a `tile`: tutorials, bosses, once on entry |
+| `activity` / `reaction` | what generated groups do before and after noticing the duo: wandering and pursuit by default |
 | `mood_listening` / `mood_drive` | the dungeon's mood, added to every rival's starting mood (a tense dungeon: listening -1) |
 | `coal_vetch_arrivals` | `CoalVetchArrival` — a `tile` and a `turn` of the visit: an agent arrives there then, and hunts the player. Empty, the Coal Vetch never comes |
 | `has_corruptible_agent` / `corruptible_agent_tile` | one agent who, for a price in objects that rises each time, delays every agent still to arrive |
@@ -165,8 +166,10 @@ A `DungeonConfig` says how rival groups appear, and every figure is per dungeon:
 | `decor_spots` | where a new examinable decor may stand on a later visit, in place of one that was examined; from the map's free tiles when empty |
 
 A `RivalGroupData` lists `RivalMemberData` — a species, a maximum DEN and ETH, and `aggressive` for a
-rival locked on hostile — as sub-resources of the dungeon file. It can impose its members' starting
-mood (`imposes_mood`, `mood_listening`, `mood_drive`). The integrity check refuses rules that cannot spawn;
+rival locked on hostile — as sub-resources of the dungeon file. With `sets_behaviour`, it has its
+own `activity` and `reaction` instead of the dungeon's, a `patrol` (tiles to walk between, looping or
+back and forth: a series of paths is a longer list) and an `area_radius`. It can impose its members'
+starting mood (`imposes_mood`, `mood_listening`, `mood_drive`). The integrity check refuses rules that cannot spawn;
 geometry_check, spawn tiles that are not floor.
 
 A dungeon that also has map files (`data/dungeons/<id>/`) leaves to them whatever its config
@@ -243,6 +246,8 @@ cost would *give* ETH back), never a particular balance.
 | `coal_vetch_catch_den` | 20 | nothing: the DEN an agent takes from each of the duo when it reaches them |
 | `mood_*` | see the file | rivals' moods: the axes, what shifts a starting mood, each event of an encounter (`mood_events`), the Talk factors. The doc's figures, all "to be tested" there |
 | `mood_offence_weight` / `mood_retreat_weight` / `rival_flee_score` | 2 / 2 / 0.6 | nothing: "hostile favours offensive Abilities, fearful favours Meditate or running away" has no figure |
+| `rival_approach_distance` / `rival_approach_rounds` | 2 / 2 | the doc's, "to be tested" there |
+| `rival_flight_distance` / `rival_shadow_distance` / `rival_area_radius` / `rival_wake_distance` / `mechanism_noise_radius` | 5 / 3 / 3 / 2 / 6 | nothing: the doc gives no distance |
 | `coal_vetch_agent_locked` | false | open: the doc says both that an agent's mood is locked on hostile and that it talks half as much as others |
 | `psy_destroy_bonus` | +20 % | "20 % more risk of losing damaged fragments" above PSY 20 |
 | `puzzle_destroy_chance` | 25 % | "X % risk of being destroyed", for an already damaged fragment |

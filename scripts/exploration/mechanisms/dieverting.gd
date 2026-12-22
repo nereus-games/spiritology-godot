@@ -216,6 +216,8 @@ func submit(who: Node, forced: int = -1) -> int:
 	var locked: bool = who.has_method("lock_input")
 	if locked:
 		who.lock_input(&"die")  # you do not walk off in the middle of a roll
+	if _dungeon != null:
+		_dungeon.make_noise(tile)
 	await _play_roll(outcome + 1, who)  # faces 1..6 are the 6 outcomes, in the design doc's order
 	_post_message("UI_DIEVERTING_ROLL", [outcome + 1, tr(MESSAGE_KEYS[outcome])])
 	await _settle_back()
@@ -314,7 +316,7 @@ func _spawn_rival_groups(who: Node) -> void:
 	for i in range(n):
 		var members: Array = spawner.roll_composition() if spawner != null else []
 		if not members.is_empty():
-			spawner.spawn_group(members, spots[i])
+			spawner.spawn_group(members, spots[i], spawner.composed)
 			continue
 		var rival = RIVAL_SCENE.instantiate()
 		rival.species_id = rival_pool[randi() % rival_pool.size()]

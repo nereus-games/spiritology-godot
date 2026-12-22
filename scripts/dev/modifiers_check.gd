@@ -217,7 +217,7 @@ func _check_active_listening() -> void:
 	_restore_dialogue(saved)
 	m.free()
 
-	# An ineffective Talk keeps earning nothing, though it spends the bonus.
+	# An ineffective Talk earns its own lower row, not an Examine's, though it spends the bonus.
 	m = _encounter()
 	saved = _force_dialogue(m, 0.0)
 	p0 = m.players[0]

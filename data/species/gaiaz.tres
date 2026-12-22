@@ -12,6 +12,5 @@ weakness_last = 2
 talker_chance = 0.35
 origin_abilities = Array[StringName]([&"prohibition", &"flow_state", &"self_demand"])
 also_used_abilities = Array[StringName]([&"call_of_the_void", &"effort_of_neutrality", &"homeostasis", &"spirit_searching"])
-encyclopaedia_abilities = Array[StringName]([&"flow_state", &"flow_state"])
 forlorn_ability = &"flow_state"
 loot = Array[StringName]([&"rune_stone"])

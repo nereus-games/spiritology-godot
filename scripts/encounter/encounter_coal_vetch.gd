@@ -65,9 +65,8 @@ static func appears(m, cause: StringName) -> String:
 
 
 ## A new agent, drawn with `rng`: an ordinary rival (never the Forlorn variant) of one of the
-## varieties in [member BalanceData.coal_vetch_agent_species], or, while that list is empty, of
-## one of the varieties among `rivals` (a PLACEHOLDER: the doc says only that a limited set of
-## varieties works for the Coal Vetch). Its DEN and ETH maximums are those of one of `rivals`,
+## varieties in [member BalanceData.coal_vetch_agent_species], or, were that list empty, of
+## one of the varieties among `rivals`. Its DEN and ETH maximums are those of one of `rivals`,
 ## at full, so that it is a rival of this dungeon; the species' own when there is none.
 static func make_agent(rivals: Array, rng: RandomNumberGenerator) -> EncounterIndividual:
 	var present: Array[EncounterIndividual] = []

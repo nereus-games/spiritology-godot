@@ -66,9 +66,10 @@ enum TurnPosition {
 enum IfpAction {
 	EXAMINE_DECOR,  ## examining decor or ground while exploring (capped at 15 per species)
 	EXAMINE_RIVAL,
-	TALK_RIVAL,  ## only earns anything if the dialogue is effective
+	TALK_RIVAL,  ## an effective dialogue; an ineffective one is TALK_INEFFECTIVE
 	DISSOLVE_RIVAL,
 	WEAKNESS_INFO,  ## Examine Weakness: one info fragment's worth on the other individual
+	TALK_INEFFECTIVE,  ## a dialogue accepted but not effective: fewer IFP
 }
 
 ## What an inventory object DOES — not how much of it, which is parametric on

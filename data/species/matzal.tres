@@ -11,6 +11,5 @@ weakness_last = 3
 talker_chance = 0.18
 origin_abilities = Array[StringName]([&"placebo_sprinkle", &"fake_news", &"perpetual_motion"])
 also_used_abilities = Array[StringName]([&"self_sabotage"])
-encyclopaedia_abilities = Array[StringName]([&"perpetual_motion", &"perpetual_motion"])
 forlorn_ability = &"perpetual_motion"
 loot = Array[StringName]([&"tea_drop"])

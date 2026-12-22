@@ -149,10 +149,6 @@ extends Resource
 @export var wave_psy_threshold: int = 30
 @export var wave_psy_extra_groups: int = 1
 
-## Above this PSY, what the player is told while balancing on a narrow bridge is muddled, as it is
-## under disarray. The value is a PLACEHOLDER: the designers have not decided it.
-@export var bridge_notice_psy_threshold: int = 20
-
 ## Examining decor above [member decor_psy_threshold] PSY has a [member decor_spawn_chance]
 ## chance (the doc: PSY 20, 45 %) of bringing 1 to [member decor_spawn_groups_max] groups within
 ## [member decor_spawn_radius] tiles. The doc says "one or more" and "nearby": the last two

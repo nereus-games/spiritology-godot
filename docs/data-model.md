@@ -241,7 +241,6 @@ cost would *give* ETH back), never a particular balance.
 | `wave_psy_threshold` / `_extra_groups` | 30 / +1 | the threshold is the doc's ("more Rival Spawning" above PSY 30); the extra groups are not given |
 | `forlorn_bonus_*` | +1 % / +1 % / +3 % / +3 % | the doc's modifiers to the Forlorn chance: main character, teammate of the rival's Spiricosm; its page complete; every other page complete |
 | `decor_psy_threshold` / `decor_spawn_chance` | 20 / 45 % | the figures the doc gives |
-| `bridge_notice_psy_threshold` | 20 | **placeholder**: above it, the sentence shown while balancing on a narrow bridge has its words mixed up |
 | `decor_spawn_groups_max` / `decor_spawn_radius` | 2 / 4 | "one or more groups nearby" |
 | `camouflage_unknown_chance` / `_litter_chance` | 15 % / 35 % | "X % chances (Y %" next to or on litter) of a group Static Camouflage shows including unknown species |
 | `coal_vetch_examine_threshold` / `coal_vetch_chance` | 2 / 5 % | the doc's X: one roll at the 2nd Examine of a rival, one at the duo's first Use Ability |

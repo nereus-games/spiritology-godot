@@ -147,7 +147,7 @@ func _check_pause_on_a_bridge() -> void:
 	player.lock_input(&"bridge")
 	var clear := tr("UI_BUSY_BALANCING")
 	var muddled := tr("UI_BUSY_BALANCING_MUDDLED")
-	var threshold: int = BalanceData.current().bridge_notice_psy_threshold
+	var threshold: int = BalanceData.current().psy_rung_2
 	GameSession.psy_score = threshold
 	var state := _pause_state()
 	_check(state[0] == clear, "on one, the pause says so (%s)" % state[0])

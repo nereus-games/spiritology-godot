@@ -93,13 +93,12 @@ func is_held_by(holder: StringName) -> bool:
 
 
 ## What the player is told while keeping their balance on a narrow bridge, as a translation key, or
-## "" off one. Above [member BalanceData.bridge_notice_psy_threshold] PSY, or disarrayed, the
-## same sentence comes out muddled.
+## "" off one. Above the second PSY rung ([method GameSession.psy_above]), or disarrayed, where
+## balancing is harder too, the same sentence comes out muddled.
 func balancing_notice() -> String:
 	if not is_held_by(&"bridge"):
 		return ""
-	var threshold := BalanceData.current().bridge_notice_psy_threshold
-	var muddled := GameSession.psy_score > threshold or affliction.has_disarray()
+	var muddled := GameSession.psy_above(2) or affliction.has_disarray()
 	return "UI_BUSY_BALANCING_MUDDLED" if muddled else "UI_BUSY_BALANCING"
 
 

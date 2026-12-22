@@ -559,7 +559,7 @@ refresh crystal, a cracked wall, a bribe). Our reading of what is not an action:
 **On a narrow bridge** the player can do nothing but keep their balance: the action menu is empty,
 the views (Objects, encyclopaedia, team, dungeon map) do not open, and the pause keeps only Resume,
 Settings and Leave, under a line saying that the player is balancing. Its words are mixed up
-above a PSY still to be decided (`bridge_notice_psy_threshold`, 20 for now) or when disarrayed.
+above PSY 20 or when disarrayed, where balancing is harder too.
 **Being tried out**: resuming gives no moment of respite, which is wanted; whether it plays well is
 to be seen. The bridge sets the turns there.
 

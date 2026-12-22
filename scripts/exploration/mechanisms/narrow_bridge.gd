@@ -96,6 +96,11 @@ func is_engaged() -> bool:
 	return _engaged
 
 
+## Drops the test under way: the crossing ended before this plank was done.
+func release() -> void:
+	_engaged = false
+
+
 func direction() -> Vector3i:
 	return _dir
 

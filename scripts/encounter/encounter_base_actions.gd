@@ -159,6 +159,9 @@ static func examine(
 		lines.append(CoalVetch.appears(m, m.VETCH_EXAMINES))
 	lines.append_array(Objects.reveal(m, individual, target))
 	m._emit_turn(individual, action, lines)
+	# After the turn is logged, so that the line about it comes under this Examine.
+	if examined_twice(m, target):
+		Moods.see_through(m, individual, [target])
 	examine_reaction(m, individual, target)
 
 
@@ -221,6 +224,13 @@ static func carry_out_examines(
 		)
 		if CoalVetch.count_examine(m, individual, target) and CoalVetch.may_appear(m, target):
 			m._note(CoalVetch.appears(m, m.VETCH_EXAMINES))
+		if examined_twice(m, target):
+			ctx.reached.append(target)  # seen through once the ability is logged
+
+
+## Whether the player characters have examined `target` at least twice in this encounter.
+static func examined_twice(m: EncounterManager, target: EncounterIndividual) -> bool:
+	return int(m._examine_counts.get(target, 0)) >= 2
 
 
 ## What the next-turn modifiers on a speaker make of a Talk's IFP. Active Listening is spent by

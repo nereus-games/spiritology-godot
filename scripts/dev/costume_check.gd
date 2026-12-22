@@ -260,6 +260,14 @@ func _check_unmasked() -> void:
 			_check(m.rivals[0].mood.listening <= -3, "...and it listens much less")
 			_check(m.rivals[1].mood.listening >= -1, "...the other rival does not mind")
 		m.free()
+	var told: EncounterManager = await _masked_encounter(examine, 0, 2)
+	var line := String(TranslationServer.translate("LOG_COSTUME_SEEN_THROUGH"))
+	var examined := String(TranslationServer.translate("LOG_EXAMINE")).get_slice("%s", 0)
+	var examines := 0
+	for l in told.encounter_log.slice(0, told.encounter_log.find(line)):
+		examines += 1 if examined in l else 0
+	_check(examines == 2, "it is told after the Examine that did it, not before (%d)" % examines)
+	told.free()
 	DuoLook.put_on(&"ravbak", 9, _dm)
 	var ui = ENCOUNTER.instantiate()
 	get_tree().root.add_child(ui)

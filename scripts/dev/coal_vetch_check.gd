@@ -239,6 +239,12 @@ func _check_agent_is_a_rival() -> void:
 	_balance.coal_vetch_chance = 1.0
 	_balance.coal_vetch_examine_threshold = 2
 	_balance.coal_vetch_talk_factor = 0.5
+	# As shipped, the list is the doc's; emptied, an agent is of a variety present.
+	_check(
+		_saved["coal_vetch_agent_species"].size() == 11,
+		"11 varieties work for the Coal Vetch (%s)" % [_saved["coal_vetch_agent_species"]]
+	)
+	_balance.coal_vetch_agent_species = [] as Array[StringName]
 	var m := _encounter()
 	var p0: EncounterIndividual = m.players[0]
 	m.rivals[0].max_den = 80

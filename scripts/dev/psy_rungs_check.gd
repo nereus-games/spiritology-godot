@@ -63,6 +63,22 @@ func _check_talk_ifp() -> void:
 	_check(GameSession.ifp_amount(talk, true, true) == 2, "Forlorn Talk yields 2 IFP at PSY 31")
 	GameSession.psy_score = 0
 	_check(GameSession.ifp_amount(talk, false) == 2, "ordinary Talk yields 2 IFP at PSY 0")
+	# A dialogue that was not effective still teaches something, but less: 1 / 1 / 0.
+	var failed: Array[int] = []
+	for psy in [0, 20, 31]:
+		GameSession.psy_score = psy
+		failed.append(GameSession.award_ifp(&"gelmi", talk, false, false))
+	_check(failed == [1, 1, 0], "an ineffective Talk yields 1, 1 then 0 IFP (%s)" % [failed])
+	var failed_forlorn: Array[int] = []
+	for psy in [0, 20, 31]:
+		GameSession.psy_score = psy
+		failed_forlorn.append(
+			GameSession.ifp_amount(GameEnums.IfpAction.TALK_INEFFECTIVE, true, true)
+		)
+	_check(
+		failed_forlorn == [2, 2, 1], "with a Forlorn rival, 2, 2 then 1 IFP (%s)" % [failed_forlorn]
+	)
+	GameSession.psy_score = 0
 
 
 func _check_rival_cooldown() -> void:

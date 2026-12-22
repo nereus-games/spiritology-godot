@@ -122,7 +122,9 @@ relation declared on the ability rows, and must be kept consistent by hand:
 
 `encyclopaedia_abilities` comes from the species page's *Abilities unlock* block, in
 unlock order: `1st:` at 15 fragments, `2nd:` at 30. `forlorn_ability` is that block's
-`Extreme:` entry. The data also lists these abilities among `origin_abilities`; in play they are
+`Extreme:` entry. The ability database's `Unlock` column (`1st`, `2nd`, `Forlorn`) says the same
+from the other side, and settles it where a species page repeats one ability in the three places
+(gaiaz, matzal: Forlorn only). The data also lists these abilities among `origin_abilities`; in play they are
 the species' *gated* ones, which a player character only has once the encyclopaedia has revealed
 them (see architecture.md), while a rival has them from the start.
 
@@ -229,10 +231,11 @@ cost would *give* ETH back), never a particular balance.
 | `coal_vetch_examine_threshold` / `coal_vetch_chance` | 2 / 5 % | the doc's X: one roll at the 2nd Examine of a rival, one at the duo's first Use Ability |
 | `coal_vetch_steal_appear_chance` / `_fail_chance` | 25 % / 50 % | Steal "has a risk" of an agent appearing; with one there, "50 % chance of failing" |
 | `coal_vetch_talk_factor` | 0.5 | an agent "talks 50 % less" than the others: a factor on its Talker chance |
-| `coal_vetch_agent_species` | empty | the varieties that work for the Coal Vetch, one drawn for each agent; empty: one of the varieties present (the doc does not list them yet) |
+| `coal_vetch_agent_species` | 11 varieties | those linked to The Coal Vetch in the doc's *Special Encounters*, one drawn for each agent; empty: one of the varieties present |
 | `coal_vetch_delay_turns` | 20 | nothing: how long a bribe holds the agents still to arrive |
 | `coal_vetch_bribe_base` / `_step` | 1 / 1 | nothing: the price in objects, and what each bribe adds to the next |
 | `coal_vetch_catch_den` | 20 | nothing: the DEN an agent takes from each of the duo when it reaches them |
+| `psy_destroy_bonus` | +20 % | "20 % more risk of losing damaged fragments" above PSY 20 |
 | `puzzle_destroy_chance` | 25 % | "X % risk of being destroyed", for an already damaged fragment |
 | `puzzle_stain_rate` / `puzzle_stain_max` | 0.02 per s / 0.85 | "slowly spreads to almost the whole fragment"; a comment asks for a surface per minute |
 

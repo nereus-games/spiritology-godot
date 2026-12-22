@@ -208,8 +208,8 @@ extends Resource
 @export_range(0.0, 0.99) var puzzle_stain_max: float = 0.85
 
 ## PSY above the second rung: "more risk of losing damaged fragments". Added to
-## [member puzzle_destroy_chance] (the sum is capped at 1). The doc gives no figure.
-@export_range(0.0, 1.0) var psy_destroy_bonus: float = 0.25
+## [member puzzle_destroy_chance] (the sum is capped at 1). The doc's 20 %, to be tested.
+@export_range(0.0, 1.0) var psy_destroy_bonus: float = 0.2
 ## PSY above the third rung: every time fragments are produced, this many wrong (parasitic)
 ## fragments come on top of the usual one per true fragment. The doc says "one more".
 @export var psy_extra_parasites: int = 1
@@ -234,8 +234,8 @@ extends Resource
 ## The agent is a rival individual of the encounter (2026-12-08), which talks
 ## [member coal_vetch_talk_factor] as much as the others: its Talker chance is cut by that share.
 ## Otherwise an ordinary rival (2026-12-11) of one of [member coal_vetch_agent_species], "a limited
-## set of rival species that can work for the Coal Vetch" that the doc does not list yet: while
-## it is empty, of one of the varieties present in the encounter.
+## set of rival species that can work for the Coal Vetch" listed in the doc's Special
+## Encounters; were it empty, of one of the varieties present in the encounter.
 ##
 ## 20 % was judged too high (2026-12-11): an agent is one more rival. Simulated on the lake's
 ## varieties (3000 encounters, 1 to 3 rivals of 50 DEN), the share of encounters with an agent

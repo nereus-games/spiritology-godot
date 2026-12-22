@@ -380,7 +380,7 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   `coal_vetch_chance` 5 % (placeholder; 20 % was too high: an agent halves the duo's wins), at most one agent. The agent is a rival individual
   (2026-12-08) that joins at the end of the turn order and plays from the next round; it is an ordinary
   rival (2026-12-11) of one of `coal_vetch_agent_species`, "a limited set of rival species that
-  can work for the Coal Vetch" not listed yet (empty: one of the varieties present), with that
+  can work for the Coal Vetch" (the 11 the doc's *Special Encounters* links to it), with that
   variety's abilities, page and IFP, the maximums of a rival present, and it goes back to no
   group. It talks half as much (`coal_vetch_talk_factor` on its Talker chance). Its own art is
   still to come.

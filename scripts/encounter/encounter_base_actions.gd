@@ -50,7 +50,7 @@ static func meditate(
 	m._emit_turn(individual, action, lines)
 
 
-## Talk: "initiate dialogue with rival". Earns IFP only if the dialogue is effective.
+## Talk: "initiate dialogue with rival". Earns IFP, fewer if the dialogue is not effective.
 static func talk(
 	m: EncounterManager, individual: EncounterIndividual, action: EncounterAction
 ) -> void:
@@ -193,9 +193,9 @@ static func carry_out_examines(
 
 
 ## What the next-turn modifiers on a speaker make of a Talk's IFP. Active Listening is spent by
-## the Talk it changes whether or not the dialogue worked; the yield is still earned only by an
-## effective one, so an ineffective Talk stays [constant GameEnums.IfpAction.TALK_RIVAL] and
-## gets nothing.
+## the Talk it changes whether or not the dialogue worked; only an effective one yields like an
+## Examine, so an ineffective Talk stays [constant GameEnums.IfpAction.TALK_RIVAL] and gets the
+## ineffective row ([method GameSession.award_ifp]).
 static func _talk_yield(
 	m: EncounterManager, individual: EncounterIndividual, effective: bool
 ) -> TalkYield:

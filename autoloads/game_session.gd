@@ -45,6 +45,12 @@ const IFP_TABLE := {
 		false: [2, 2, 1],
 		true: [4, 4, 2],
 	},
+	# Accepted, but not effective: "its reaction still teaches something".
+	GameEnums.IfpAction.TALK_INEFFECTIVE:
+	{
+		false: [1, 1, 0],
+		true: [2, 2, 1],
+	},
 	GameEnums.IfpAction.DISSOLVE_RIVAL:
 	{
 		false: [1, 2, 2],
@@ -446,7 +452,7 @@ func scale_amount(amount: int, factor: float) -> int:
 ## Awards the IFP for an action, and returns what was actually added.
 ##
 ## The single entry point, because it is where the doc's restrictions live:
-##   - an ineffective Talk earns nothing;
+##   - an ineffective Talk earns its own, lower row (a refused one is never announced);
 ##   - Forlorn falls back to the ordinary row while the main page is incomplete;
 ##   - `yield_factor` scales the table's amount, rounded as [method scale_amount] says (see
 ##     [signal EncounterManager.ifp_earned]);
@@ -465,9 +471,8 @@ func award_ifp(
 	dialogue_effective: bool = true,
 	yield_factor: float = 1.0
 ) -> int:
-	# An ineffective Talk earns nothing.
 	if action == GameEnums.IfpAction.TALK_RIVAL and not dialogue_effective:
-		return 0
+		action = GameEnums.IfpAction.TALK_INEFFECTIVE
 	var main_page_complete := encyclopaedia.is_complete(species_id)
 	var forlorn_page := is_forlorn and main_page_complete
 	var amount := ifp_amount(action, is_forlorn, main_page_complete)

@@ -219,7 +219,13 @@ func on_collision(rival, tile: Vector3i) -> void:
 		_dungeon.request_encounter(rival, true)
 
 
+## The crossing is over, however it ended. A plank still engaged is let go of: a rival that walks
+## into the player ends the crossing on a plank just stepped onto, which would otherwise take the
+## player back up from the ravine.
 func finish(player) -> void:
+	for m in _dungeon.get_children():
+		if m.has_method("is_engaged") and m.is_engaged():
+			m.release()
 	active = null
 	_crossing = false
 	_balance = null

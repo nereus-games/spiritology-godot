@@ -20,6 +20,7 @@ func _run_all() -> void:
 	await get_tree().process_frame
 	await _check_bridge_never_strands()
 	await _check_bridge_tile_is_a_move()
+	await _check_a_collision_lets_go_of_the_plank()
 	await _check_poison_on_the_contact_turn()
 	await _check_no_encounter_after_a_wipe()
 	await _check_spawns_avoid_safe_areas()
@@ -113,6 +114,30 @@ func _check_bridge_tile_is_a_move() -> void:
 		)
 	)
 	scene.bridge.finish(player)
+	await _teardown(ctx)
+
+
+func _check_a_collision_lets_go_of_the_plank() -> void:
+	print("[a rival walking into the player on a plank: both fall, and the plank lets go]")
+	var ctx := await _setup(&"bridge_rival")
+	var player = ctx.player
+	var rival: Node = ctx.dm.rivals()[0]
+	rival.members[0]["den"] = 1  # the fall devitalises it, so no encounter opens here
+	var plank := Vector3i(1, 2, 3)
+	player.teleport_to(plank)
+	player.last_step = Vector3i(0, 0, 1)
+	ctx.dm.notify_entered(plank, player)
+	await get_tree().process_frame
+	_check(player.is_held_by(&"bridge"), "the player is balancing")
+	ctx.dm.request_bridge_collision(rival, plank)
+	await get_tree().create_timer(0.6).timeout
+	var landing: Vector3i = ctx.dm.layout.fall_end(plank)
+	_check(player.tile == landing, "the player is down on %s (%s)" % [landing, player.tile])
+	_check(not player.is_held_by(&"bridge"), "and no longer balancing")
+	_check(
+		player.global_position.distance_to(ctx.dm.tile_to_world(landing)) < 0.05,
+		"drawn there too, not back up on the plank"
+	)
 	await _teardown(ctx)
 
 

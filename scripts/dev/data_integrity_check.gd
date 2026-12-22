@@ -270,7 +270,12 @@ func _check_balance() -> void:
 	for field in ["spawn_weight_common", "spawn_weight_normal"]:
 		if int(b.get(field)) < 1:
 			bad.append("%s = %s (must be >= 1)" % [field, b.get(field)])
-	for field in ["wave_psy_threshold", "wave_psy_extra_groups", "decor_psy_threshold"]:
+	for field in [
+		"wave_psy_threshold",
+		"wave_psy_extra_groups",
+		"decor_psy_threshold",
+		"bridge_notice_psy_threshold"
+	]:
 		if int(b.get(field)) < 0:
 			bad.append("%s = %s (must be >= 0)" % [field, b.get(field)])
 	if b.decor_spawn_groups_max < 1 or b.decor_spawn_radius < 1:

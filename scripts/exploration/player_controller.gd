@@ -92,6 +92,17 @@ func is_held_by(holder: StringName) -> bool:
 	return _input_locks.has(holder)
 
 
+## What the player is told while keeping their balance on a narrow bridge, as a translation key, or
+## "" off one. Above [member BalanceData.bridge_notice_psy_threshold] PSY, or disarrayed, the
+## same sentence comes out muddled.
+func balancing_notice() -> String:
+	if not is_held_by(&"bridge"):
+		return ""
+	var threshold := BalanceData.current().bridge_notice_psy_threshold
+	var muddled := GameSession.psy_score > threshold or affliction.has_disarray()
+	return "UI_BUSY_BALANCING_MUDDLED" if muddled else "UI_BUSY_BALANCING"
+
+
 ## Whether no move or turn is under way, and so a new action is allowed.
 func is_at_rest() -> bool:
 	return not _busy

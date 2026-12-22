@@ -94,8 +94,9 @@ func _run_all() -> void:
 	GameSession.add_object(&"rune_stone", 1)
 	turns = dm.turn_count
 	var stones: int = GameSession.object_count(&"rune_stone")
-	player.lock_input(&"bridge")
 	screen = _reopen()
+	player.lock_input(&"bridge")
+	screen.refresh()
 	_check(screen.use_buttons[&"rune_stone"].disabled, "on a narrow bridge, no object")
 	_check(tr("UI_BUSY_BALANCING") in _texts(screen), "and says why")
 	screen.use_object(&"rune_stone")

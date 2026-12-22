@@ -47,6 +47,7 @@ spawn_weight_common = 3
 spawn_weight_normal = 2
 wave_psy_threshold = 30
 wave_psy_extra_groups = 1
+bridge_notice_psy_threshold = 20
 decor_psy_threshold = 20
 decor_spawn_chance = 0.45
 decor_spawn_groups_max = 2

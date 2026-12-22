@@ -24,6 +24,7 @@ func _run_all() -> void:
 	SaveSystem.delete_save()
 	await _check_title()
 	await _check_pause()
+	await _check_pause_on_a_bridge()
 	await _check_leave_saves()
 	await _check_continue()
 	await _check_dev_run_never_saves()
@@ -130,6 +131,63 @@ func _check_pause() -> void:
 	await _settle()
 	_check(not TransitionManager.is_paused(), "then the pause is gone")
 	_check(_current_path() == "res://scenes/ui/title_screen.tscn", "and the title screen is back")
+
+
+## Balancing on a narrow bridge: the pause says so and keeps only what is the person's; the views'
+## own keys are refused, on the HUD banner. The sentence is muddled at a high PSY or disarrayed.
+func _check_pause_on_a_bridge() -> void:
+	print("— the pause menu, on a narrow bridge —")
+	var scene = EXPLORATION.instantiate()
+	await _make_current(scene)
+	var player = scene.get_node("Player")
+	var messages: Array = []
+	scene.get_node("DungeonManager").message_posted.connect(func(text): messages.append(text))
+	_check(_pause_state()[0] == "", "off a bridge, no notice")
+
+	player.lock_input(&"bridge")
+	var clear := tr("UI_BUSY_BALANCING")
+	var muddled := tr("UI_BUSY_BALANCING_MUDDLED")
+	var threshold: int = BalanceData.current().bridge_notice_psy_threshold
+	GameSession.psy_score = threshold
+	var state := _pause_state()
+	_check(state[0] == clear, "on one, the pause says so (%s)" % state[0])
+	_check(state[1] == [&"resume", &"settings", &"leave"], "and offers only %s" % [state[1]])
+	for view in ["open_encyclopaedia", "open_team", "open_map", "open_objects"]:
+		messages.clear()
+		_check(TransitionManager.call(view) == null, "%s: refused" % view)
+		_check(messages == [clear], "...and the map says why")
+	GameSession.psy_score = threshold + 1
+	_check(_pause_state()[0] == muddled, "muddled above PSY %d" % threshold)
+	GameSession.psy_score = 0
+	player.affliction.add_disarray(3)
+	_check(_pause_state()[0] == muddled, "muddled when disarrayed")
+
+	var menu = TransitionManager.open_pause()
+	menu.buttons[&"settings"].pressed.emit()
+	await get_tree().process_frame
+	_check(TransitionManager.is_screen_open(), "Settings still open")
+	TransitionManager._on_screen_closed()
+	_check(TransitionManager.is_paused(), "and go back to the pause")
+	TransitionManager.close_pause()
+
+	player.unlock_input(&"bridge")
+	_check(_pause_state()[1].size() == 7, "off the bridge, everything is back")
+	_check(TransitionManager.open_team() != null, "the views too")
+	TransitionManager.close_screen()
+	scene.queue_free()
+	await get_tree().process_frame
+
+
+## Opens the pause and closes it: its notice, or "", and the entries that can be chosen.
+func _pause_state() -> Array:
+	var menu = TransitionManager.open_pause()
+	var line = menu.find_child("Notice", true, false)
+	var ids: Array = []
+	for id in menu.buttons:
+		if not menu.buttons[id].disabled and not String(id).begins_with("leave_"):
+			ids.append(id)
+	TransitionManager.close_pause()
+	return [line.text if line != null else "", ids]
 
 
 func _check_leave_saves() -> void:

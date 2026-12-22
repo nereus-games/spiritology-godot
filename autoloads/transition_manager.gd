@@ -203,7 +203,7 @@ func open_encyclopaedia() -> Control:
 	var scene := get_tree().current_scene
 	if scene != null and scene.scene_file_path == ENCYCLOPAEDIA_SCENE:
 		return null
-	if not _can_open_screen():
+	if not _can_open_screen() or _balancing_forbids_views():
 		return null
 	return open_screen(load(ENCYCLOPAEDIA_SCENE).instantiate())
 
@@ -214,7 +214,7 @@ func close_encyclopaedia() -> void:
 
 ## The Objects screen, while exploring only: an encounter has its own Objects action.
 func open_objects() -> Control:
-	return open_screen(ObjectsScreen.new()) if _exploring() else null
+	return open_screen(ObjectsScreen.new()) if _may_view_map_screens() else null
 
 
 ## The Settings screen, over anything: the title screen, the map, an encounter.
@@ -224,18 +224,41 @@ func open_settings() -> Control:
 
 ## The team view, while exploring.
 func open_team() -> Control:
-	return open_screen(TeamScreen.new()) if _exploring() else null
+	return open_screen(TeamScreen.new()) if _may_view_map_screens() else null
 
 
 ## The full-screen dungeon map, while exploring.
 func open_map() -> Control:
-	return open_screen(DungeonMapScreen.new()) if _exploring() else null
+	return open_screen(DungeonMapScreen.new()) if _may_view_map_screens() else null
 
 
 ## Whether the duo is on the map, with no encounter over it.
 func _exploring() -> bool:
 	var scene := get_tree().current_scene
 	return scene != null and scene.has_node("DungeonManager") and _encounter == null
+
+
+## Whether the screens of the map (objects, team, dungeon map) may open.
+func _may_view_map_screens() -> bool:
+	return _exploring() and not _balancing_forbids_views()
+
+
+## What the player is told while keeping their balance on a narrow bridge, as a translation key,
+## or "" ([method PlayerController.balancing_notice]).
+func _balancing_notice() -> String:
+	var player := get_tree().current_scene.get_node_or_null("Player") if _exploring() else null
+	return player.balancing_notice() if player != null else ""
+
+
+## Someone keeping their balance looks at nothing else: true on a narrow bridge, where the HUD
+## banner says why. The pause and its settings stay: they are the person's, not the character's.
+func _balancing_forbids_views() -> bool:
+	var notice := _balancing_notice()
+	if notice == "":
+		return false
+	if _can_open_screen():
+		get_tree().current_scene.get_node("DungeonManager").post_message(tr(notice))
+	return true
 
 
 ## Nothing opens during a scene change, over another screen or over the pause menu, whose own
@@ -368,6 +391,7 @@ func open_pause() -> Control:
 			node.process_mode = Node.PROCESS_MODE_DISABLED
 	var menu: Control = PauseMenu.new()
 	menu.in_encounter = _encounter != null
+	menu.notice = _balancing_notice()
 	_pause = CanvasLayer.new()
 	_pause.layer = PAUSE_LAYER
 	get_tree().root.add_child(_pause)

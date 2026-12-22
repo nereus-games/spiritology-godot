@@ -45,6 +45,8 @@ signal ended(result: StringName)
 ## (`encounter_coal_vetch.gd`). `cause` is [constant VETCH_EXAMINES], [constant VETCH_ABILITY] or
 ## [constant VETCH_STEAL]. It happens at most once per encounter.
 signal agent_appeared(cause: StringName)
+## A rival saw through the costume: the player characters no longer wear it.
+signal costume_lost
 
 ## An individual left the encounter before its end. `reason` is [constant FLED] or
 ## [constant PACIFIED].
@@ -201,6 +203,9 @@ var _ability_rolled := false
 ## The rivals set to react to an Examine on their next turn, each to its examiner (see
 ## [method BaseActions.examine_reaction]).
 var _pending_reactions: Dictionary = {}
+## The species whose costume the player characters wear, "" without one. Set by whoever opens the
+## encounter; a rival of that species may see through it (`encounter_moods.gd`).
+var costume := &""
 ## The dissolved rivals the others have already felt the loss of (see `encounter_moods.gd`).
 var _mourned: Dictionary = {}
 ## The rivals a dialogue turned against a player character, each to that character: they attack it
@@ -876,6 +881,7 @@ func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) 
 	turn_taken.emit(individual, action, ctx.log_lines)
 	_flush_deflection_note(individual)
 	_announce_reactions(ctx.reactions_noted)
+	Moods.see_through(self, individual, action.targets + ctx.reached)
 	# A player character's Use Ability may call the Coal Vetch, while a rival is still standing to
 	# go on with: after the ability, so that the agent is no target of it.
 	if (

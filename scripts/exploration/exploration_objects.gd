@@ -61,7 +61,7 @@ static func _apply(data: ObjectData, ctx) -> bool:
 			ctx.avoid_pursuit(maxi(data.duration_moves, 1))
 			return true
 		GameEnums.ObjectEffect.DISGUISE:
-			ctx.avoid_pursuit(maxi(data.duration_moves, 1), data.species_id)
+			ctx.wear_costume(data.species_id, maxi(data.duration_moves, 1))
 			return true
 		_:
 			return false

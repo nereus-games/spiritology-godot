@@ -255,14 +255,18 @@ func is_player(who: Node) -> bool:
 	return who != null and who == _player
 
 
-## Whether the rivals should ignore the player — hidden or unchased through fog mantel,
-## torment veil, a costume. Consulted by rival detection.
+## Whether the rivals cannot see the player (fog mantel). Consulted by rival detection.
 func rivals_ignore_player() -> bool:
 	return (
 		is_instance_valid(_player)
 		and _player.has_method("is_hidden_from_rivals")
 		and _player.is_hidden_from_rivals()
 	)
+
+
+## Whether a torment veil keeps the rivals from pursuing the player or starting an encounter.
+func is_player_veiled() -> bool:
+	return _player != null and _player.has_method("is_veiled") and _player.is_veiled()
 
 
 func register_rival(rival: Node) -> void:

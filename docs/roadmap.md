@@ -49,7 +49,6 @@ encounter-side scripts are now explicit no-ops that say so.
   member weighs `camouflage_forlorn_weight` in the draw, and is shown as such), and so are the
   doc's unknown species, in groups that are not on the map, likelier next to litter (see
   *Decisions taken in code*). What is left: the doc's "rare colours", which no variety has
-  (section 5); the rule that it does not stack with a costume, which waits on the costume rethink
   (section 5); and the groups are shown as text, not as their sprites.
 
 Trick to Reveal now reaches the dungeon through a narrow handle the encounter is given
@@ -78,7 +77,7 @@ unblock.
   dialogue fits, a Talk is still settled by a proxy**, the species' `talker_chance`, which really
   describes how likely the *rival* is to open a conversation. Also waiting for the doc: every
   species' need, the chance X of pacifying the rest of a group, riddles and bargaining, the
-  provocation, a Coal Vetch agent's own lines, and what a costume changes.
+  provocation, and a Coal Vetch agent's own lines.
 - **Dungeon tooling** is built (see [dungeon-tooling.md](dungeon-tooling.md)): a text format for a
   dungeon (`data/dungeons/<slug>/floor_*.map` and `rules.cfg`), its parser, writer and validator
   (CI runs it), a loader that builds one into a playable dungeon, an importer from the designers'
@@ -251,8 +250,7 @@ pages the doc has not given yet.
   `decor_spawn_radius`; 2 and 4), and whether the spawn limit counts rival groups or
   individuals (groups, in `DungeonConfig.rival_limit`; the figures set so far, 12 on the lake
   and 2 in a dev dungeon, are ours).
-- The costume object, which has to be rethought: raising encounter odds and avoiding a second
-  species fits neither spawning nor pursuit (commented 2026-10-21).
+- Which costumes exist, and which species shuns which: Notion lists neither.
 - Species pages for *néarog* and *mazir*, listed in the doc's pools but absent from `data/`
   (`litter.gd`, `examinable_decor.gd`).
 
@@ -351,6 +349,11 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   when the mood allows it again. The default reaction of a dungeon stays pursuit, as before, until
   level design says otherwise, though an indifferent mood's own would be disregard. A group still
   shows its first member's variety, which the doc's "no leader" calls into question.
+- **Costume and torment veil** (`duo_look.gd`, `encounter_moods.gd`). Ours, where the doc is silent:
+  a second costume replaces the first; leaving the dungeon ends it; once it is off, a rival's mood
+  about it goes too, and only being seen through leaves a mark (-3 listening). Under a veil, a group
+  that would pursue, guard or approach carries on with its activity, and one that flees or shadows
+  still does. The veil no longer ends with an encounter: it lasts its moves.
 - **"Recently"** (Moral Elevation's mutual aid, Catatonia's damage) is this round or the
   previous one; **"this turn"** is until the ability user's next turn, as for every timed effect.
 - **Effort of Neutrality**: the teammate keeps its weakness until it has acted, and loses it from

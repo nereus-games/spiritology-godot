@@ -24,6 +24,7 @@ static func weigh(
 ) -> void:
 	if not (target is EncounterIndividual) or target.is_dissolved():
 		return
+	ctx.reached.append(target)
 	var focus_who: EncounterIndividual = focus if focus is EncounterIndividual else null
 	var anchor: EncounterIndividual = ctx.user if ctx.user is EncounterIndividual else null
 	target.add_action_weight(kind, bonus, anchor, turns, focus_who)

@@ -686,6 +686,8 @@ static func _behaviours(dm) -> Vector3i:
 		dm.layout.add_floor(Vector3i(4, 0, z + 1))
 		dm.layout.add_floor(Vector3i(7, 0, z + 1))
 	_place(dm, Trap, Vector3i(5, 0, 12), {"kind": Trap.Kind.POISON, "revealed": true})
+	GameSession.add_object(&"torment_veil", 2)
+	GameSession.add_object(&"ravbak_costume", 2)
 	return Vector3i(5, 0, 0)
 
 

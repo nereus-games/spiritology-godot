@@ -12,6 +12,7 @@ const ActionRules := preload("res://scripts/encounter/action_rules.gd")
 func set_weakness(
 	target, energy: GameEnums.Energy, turns := _EncounterIndividual.UNTIL_NEXT_TURN, anchor = null
 ) -> void:
+	reached.append(target)
 	if target is _EncounterIndividual:
 		if not target.override_weakness(energy, _anchor(anchor), turns):
 			note(_tr("LOG_WEAKNESS_LOCKED") % _name(target))
@@ -22,10 +23,12 @@ func set_weakness(
 
 
 func remove_weakness(target, turns := _EncounterIndividual.UNTIL_NEXT_TURN) -> void:
+	reached.append(target)
 	set_weakness(target, GameEnums.Energy.NONE, turns)
 
 
 func reset_weakness(target) -> void:
+	reached.append(target)
 	if target is _EncounterIndividual:
 		if target.weakness_locked:
 			note(_tr("LOG_WEAKNESS_LOCKED") % _name(target))
@@ -36,6 +39,7 @@ func reset_weakness(target) -> void:
 
 ## Trades two individuals' exposed weaknesses (Dark Gambit, Dark Caroussel).
 func swap_weakness(a, b) -> void:
+	reached.append_array([a, b])
 	if a is _EncounterIndividual and b is _EncounterIndividual:
 		if a.weakness_locked or b.weakness_locked:
 			note(_tr("LOG_WEAKNESS_LOCKED") % _name(a if a.weakness_locked else b))
@@ -50,11 +54,13 @@ func swap_weakness(a, b) -> void:
 
 
 func lock_weakness(target) -> void:
+	reached.append(target)
 	if target is _EncounterIndividual:
 		target.lock_weakness(_anchor(null))
 
 
 func hide_weakness(target, turns := _EncounterIndividual.UNTIL_NEXT_TURN) -> void:
+	reached.append(target)
 	if target is _EncounterIndividual:
 		target.hide_weakness(_anchor(null), turns)
 	note(_tr("LOG_WEAKNESS_HIDDEN") % _name(target))
@@ -64,6 +70,7 @@ func hide_weakness(target, turns := _EncounterIndividual.UNTIL_NEXT_TURN) -> voi
 
 
 func grant_immunity(target, energies: Array) -> void:
+	reached.append(target)
 	if target is _EncounterIndividual:
 		for e in energies:
 			target.add_immunity(e, _anchor(null))
@@ -75,6 +82,7 @@ func grant_immunity(target, energies: Array) -> void:
 
 ## Immune to everything EXCEPT this energy.
 func grant_immunity_except(target, energy: GameEnums.Energy) -> void:
+	reached.append(target)
 	if target is _EncounterIndividual:
 		target.set_immune_all_except(energy, _anchor(null))
 	note(_tr("LOG_IMMUNITY_EXCEPT") % [_name(target), _energy_name(energy)])
@@ -82,6 +90,7 @@ func grant_immunity_except(target, energy: GameEnums.Energy) -> void:
 
 ## Multiplies what one energy does to the target this turn.
 func set_energy_damage_factor(target, energy: GameEnums.Energy, factor: float) -> void:
+	reached.append(target)
 	if target is _EncounterIndividual:
 		target.scale_energy_damage(energy, factor, _anchor(null))
 	note(_tr("LOG_ENERGY_DAMAGE_FACTOR") % [_energy_name(energy), _name(target), factor])
@@ -90,6 +99,7 @@ func set_energy_damage_factor(target, energy: GameEnums.Energy, factor: float) -
 ## Multiplies ALL damage the target takes until the user's next turn — every energy, and
 ## none. [method modify_damage] is the one-hit version.
 func scale_all_damage(target, factor: float) -> void:
+	reached.append(target)
 	if target is _EncounterIndividual:
 		for e in _ENERGY_KEYS:
 			target.scale_energy_damage(e, factor, _anchor(null))
@@ -106,28 +116,33 @@ func last_of_team_in_order():
 
 
 func lock_den(target) -> void:
+	reached.append(target)
 	if target is _EncounterIndividual:
 		target.lock_den(_anchor(null))
 
 
 ## DEN can go neither down nor up (Isotropy).
 func freeze_den(target) -> void:
+	reached.append(target)
 	if target is _EncounterIndividual:
 		target.freeze_den(_anchor(null))
 
 
 func lock_eth(target) -> void:
+	reached.append(target)
 	if target is _EncounterIndividual:
 		target.lock_eth(_anchor(null))
 
 
 func grant_reflect(target) -> void:
+	reached.append(target)
 	if target is _EncounterIndividual:
 		target.set_reflect(_anchor(null))
 	note(_tr("LOG_REFLECT") % _name(target))
 
 
 func grant_full_immunity(target) -> void:
+	reached.append(target)
 	if target is _EncounterIndividual:
 		target.set_fully_immune(_anchor(null))
 	note(_tr("LOG_IMMUNITY_FULL") % _name(target))
@@ -185,6 +200,7 @@ func encounter_ability_ids(target) -> Array:
 
 
 func _put_rule(target, rule, lasting: ActionRules.Lasting, key := "") -> void:
+	reached.append(target)
 	_hindered(target)
 	match lasting:
 		ActionRules.Lasting.NEXT_TURN:
@@ -232,6 +248,7 @@ func abilities_of_key(energy: GameEnums.Energy) -> String:
 ## carries on without it. It leaves at the end of the turn, and not at all if it is dissolved
 ## by then.
 func flee(target) -> void:
+	reached.append(target)
 	note(_tr("LOG_FLEES") % _name(target))
 	if target is _EncounterIndividual and not departures.has(target):
 		departures.append(target)

@@ -1183,7 +1183,7 @@ msgid "SCENARIO_BEHAVIOURS_TITLE"
 msgstr "Rival behaviours: six rooms, six reactions"
 
 msgid "SCENARIO_BEHAVIOURS_DESC"
-msgstr "A corridor with three rooms on each side, one rival in each. Show yourself at the door, then move about. First pair: on the left, ravbak shadows you at three tiles and never touches you; on the right, kalilk walks its loop and does not care. Second pair: on the left, jézal keeps a lookout, turning on the spot; once it sees you it comes within two tiles, then up to you if you stay. On the right, podargolo flees. Last pair: on the left, skorpis is asleep: come within two tiles or spring the trap in the corridor to wake it, and it chases you, but only around its room. On the right, razél paces back and forth, and chases you anywhere. An encounter can change a mood, and with it what the rival does next: the debug view (F1) shows the mood under each rival."
+msgstr "A corridor with three rooms on each side, one rival in each. Show yourself at the door, then move about. First pair: on the right, ravbak shadows you at three tiles and never touches you; on the left, kalilk walks its loop and does not care. Second pair: on the right, jézal keeps a lookout, turning on the spot; once it sees you it comes within two tiles, then up to you if you stay. On the left, podargolo flees. Last pair: on the right, skorpis is asleep: come within two tiles or spring the trap in the corridor to wake it, and it chases you, but only around its room. On the left, razél paces back and forth, and chases you anywhere. Two torment veils and two ravbak costumes are in the inventory: under a veil, razél and skorpis stop chasing you. An encounter can change a mood, and with it what the rival does next: the debug view (F1) shows the mood under each rival."
 
 msgid "SCENARIO_WATER_TITLE"
 msgstr "Water: pond, plank, ledge & disarray"
@@ -2111,6 +2111,18 @@ msgstr "cures from the poison mechanism"
 msgid "OBJECT_TEA_DROP_NAME"
 msgstr "Tea drop"
 
+msgid "OBJECT_FOPIN_COSTUME_DESC"
+msgstr "both characters look like a fopin, until the next encounter ends at the latest; an ability used on a fopin, or a second Examine, gives them away"
+
+msgid "OBJECT_FOPIN_COSTUME_NAME"
+msgstr "Fopin costume"
+
+msgid "OBJECT_RAVBAK_COSTUME_DESC"
+msgstr "both characters look like a ravbak, until the next encounter ends at the latest; an ability used on a ravbak, or a second Examine, gives them away"
+
+msgid "OBJECT_RAVBAK_COSTUME_NAME"
+msgstr "Ravbak costume"
+
 msgid "OBJECT_TORMENT_VEIL_DESC"
 msgstr "rivals don’t pursue nor initiate encounters"
 
@@ -2531,6 +2543,24 @@ msgstr "wary"
 
 msgid "MOOD_HOSTILE"
 msgstr "hostile"
+
+# A costume put on in exploration: %d = the moves it lasts.
+msgid "LOG_EXPL_COSTUME"
+msgstr "costumed for %d moves"
+
+# %s = the variety whose costume it was.
+msgid "UI_COSTUME_WORN_OUT"
+msgstr "The %s costume is worn out."
+
+msgid "UI_VEIL_WORN_OUT"
+msgstr "The torment veil is worn out."
+
+msgid "LOG_COSTUME_SEEN_THROUGH"
+msgstr "The costume is seen through: the duo takes it off."
+
+# The Objects screen, after a costume's description. %s = the variety that shuns its look.
+msgid "UI_OBJECT_COSTUME_SHUNNED"
+msgstr "%s flees it"
 
 # --- Dialogues between rivals and player characters ---
 #

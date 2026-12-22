@@ -186,6 +186,8 @@ func take_turn(player_tile: Vector3i) -> void:
 
 	# Cross-floor chase. No cross-floor vision is needed: the rival SAW the player leave and
 	# remembers where it went.
+	if conduct.reaction_now(self) != GameEnums.RivalReaction.PURSUIT:
+		_level_pursuit = 0  # its mood has changed, or the player has put a veil on
 	var pursuing_level := _level_pursuit > 0
 	if pursuing_level:
 		_level_pursuit -= 1
@@ -297,7 +299,7 @@ func _update_memory(player_tile: Vector3i) -> void:
 ## nothing opaque in between (see [method _line_clear]). The design doc: "the line of sight is
 ## blocked by walls".
 func _can_see(player_tile: Vector3i) -> bool:
-	# The player is hidden (fog mantel, torment veil, a costume): undetectable.
+	# The player is hidden (fog mantel): undetectable.
 	if _dungeon != null and _dungeon.rivals_ignore_player():
 		return false
 	if player_tile.y != tile.y:
@@ -350,6 +352,16 @@ func is_chasing() -> bool:
 	if _level_pursuit > 0:
 		return true
 	return _has_target and conduct.reaction_now(self) in RivalConduct.TOUCHING
+
+
+## Whether a torment veil holds the group off.
+func is_held_off() -> bool:
+	return _dungeon != null and _dungeon.is_player_veiled()
+
+
+## Whether the duo wears the costume of one of its members' species.
+func takes_duo_for_kin() -> bool:
+	return members.any(func(m): return m.species_id == GameSession.costume)
 
 
 ## The step on the shortest way to `to`, stairs included, or ZERO when there is none.

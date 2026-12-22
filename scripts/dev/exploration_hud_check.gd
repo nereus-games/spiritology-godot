@@ -109,6 +109,8 @@ func _check_stack() -> void:
 	_check(GameSession.is_exploration_ability_used(&"fog_mantel"), "...and marks it spent")
 	_check(not stack.is_open(), "...and closes the stack")
 	_check(not w.ctx.log.is_empty(), "the effect ran (%s)" % [w.ctx.log])
+	_check(w.dungeon.messages.size() == 1, "...and the player is told (%s)" % [w.dungeon.messages])
+	w.dungeon.messages.clear()
 
 	print("[A spent ability stays listed, greyed]")
 	var spent_entry: Dictionary = stack.entries()[0]

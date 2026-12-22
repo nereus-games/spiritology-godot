@@ -6,6 +6,7 @@
 ## away lands a few tiles off.
 extends Node3D
 
+const DuoLook := preload("res://scripts/moods/duo_look.gd")
 const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
@@ -158,10 +159,11 @@ func _open_encounter(rival: Node, initiated_by_rival: bool) -> void:
 	if _leaving or not is_instance_valid(rival):
 		_pending_rival = null
 		return
-	# An encounter breaks any stealth the player had: fog mantel, torment veil, a costume.
+	# An encounter breaks the fog mantel. A torment veil lasts its moves, and a costume is worn
+	# until the encounter ends.
 	var pl := get_tree().get_first_node_in_group("player")
-	if pl != null and pl.has_method("clear_hidden"):
-		pl.clear_hidden()
+	if pl != null and pl.has_method("clear_invisibility"):
+		pl.clear_invisibility()
 	# The whole group comes into the encounter, each member with its map state: its maximums are
 	# LEVEL DESIGN, and damage taken while exploring — a fall — carries over.
 	var ids: Array = rival.encounter_species()
@@ -199,6 +201,10 @@ func _on_encounter_finished(result: StringName, rivals: Array) -> void:
 	# The group takes back what the encounter left of it, and is gone if that is nobody.
 	if group != null and not rivals.is_empty() and not group.take_encounter_report(rivals):
 		group = null
+	DuoLook.take_off(_dungeon)
+	for other in _dungeon.rivals():  # unmasked during the encounter, it was off already
+		for member in other.members:
+			DuoLook.show_to(member)
 	var balance := BalanceData.current()
 	if result == &"fled":
 		_run_away(group)

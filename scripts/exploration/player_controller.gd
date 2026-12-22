@@ -6,6 +6,7 @@
 ## [method DungeonManager.advance_turn].
 extends Node3D
 
+const DuoLook := preload("res://scripts/moods/duo_look.gd")
 const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
 
 const AfflictionState := preload("res://scripts/exploration/mechanisms/affliction_state.gd")
@@ -57,11 +58,9 @@ var affliction := AfflictionState.new()
 ## Invisibility (fog mantel): how many more tiles the rivals cannot see the player for. Cleared
 ## by an encounter OR by springing a trap.
 var invisible_moves := 0
-## Not-chased (torment veil, a costume): how many more tiles the rivals will not give chase
-## for. Cleared by an encounter, but NOT by a trap.
+## Torment veil: how many more moves the rivals neither pursue the player nor start an encounter
+## for. They still see it. Only the moves end it: the player may start an encounter meanwhile.
 var unpursued_moves := 0
-## The species the player looks like, when wearing a costume.
-var disguise_species := &""
 
 
 func _ready() -> void:
@@ -433,37 +432,35 @@ func set_invisible(tiles: int) -> void:
 	invisible_moves = maxi(invisible_moves, tiles)
 
 
-## Stops the rivals giving chase for `moves` moves (torment veil, a costume).
-func set_unpursued(moves: int, species: StringName = &"") -> void:
+## Keeps the rivals from pursuing or starting an encounter for `moves` moves (torment veil).
+func set_unpursued(moves: int) -> void:
 	unpursued_moves = maxi(unpursued_moves, moves)
-	if species != &"":
-		disguise_species = species
 
 
 func is_hidden_from_rivals() -> bool:
-	return invisible_moves > 0 or unpursued_moves > 0
+	return invisible_moves > 0
 
 
-## Clears invisibility only — the fog mantel rule, where a trap or an encounter breaks it.
+func is_veiled() -> bool:
+	return unpursued_moves > 0
+
+
+## The fog mantel rule, where a trap or an encounter breaks invisibility.
 func clear_invisibility() -> void:
 	invisible_moves = 0
 
 
-## Clears all stealth, on entering an encounter.
-func clear_hidden() -> void:
-	invisible_moves = 0
-	unpursued_moves = 0
-	disguise_species = &""
-
-
-## Counts the stealth states down by one move.
+## Counts the stealth states and the costume down by one move.
 func tick_hidden_on_move() -> void:
-	if invisible_moves > 0:
-		invisible_moves -= 1
+	invisible_moves = maxi(invisible_moves - 1, 0)
 	if unpursued_moves > 0:
 		unpursued_moves -= 1
-		if unpursued_moves == 0:
-			disguise_species = &""
+		if unpursued_moves == 0 and _dungeon != null:
+			_dungeon.post_message(tr("UI_VEIL_WORN_OUT"))
+	var worn_out := DuoLook.wear_out(_dungeon)
+	if worn_out != &"" and _dungeon != null:
+		var species: SpeciesData = GameData.species(worn_out)
+		_dungeon.post_message(tr("UI_COSTUME_WORN_OUT") % tr(species.name_key()))
 
 
 ## End of turn: applies the lingering afflictions. Poison takes DEN off BOTH characters, since

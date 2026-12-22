@@ -1186,7 +1186,7 @@ msgid "SCENARIO_BEHAVIOURS_TITLE"
 msgstr "Comportements des rivaux : six pièces, six réactions"
 
 msgid "SCENARIO_BEHAVIOURS_DESC"
-msgstr "Un couloir avec trois pièces de chaque côté, un rival dans chacune. Montre-toi à la porte, puis déplace-toi. Première paire : à gauche, ravbak te file à trois cases et ne te touche jamais ; à droite, kalilk fait sa ronde et ne s'occupe pas de toi. Deuxième paire : à gauche, jézal est en vigie et tourne sur place ; dès qu'il te voit, il vient à deux cases, puis jusqu'à toi si tu restes. À droite, podargolo fuit. Dernière paire : à gauche, skorpis dort : approche à deux cases ou déclenche le piège du couloir pour le réveiller, et il te poursuit, mais seulement autour de sa pièce. À droite, razél fait les cent pas, et te poursuit partout. Une rencontre peut changer une humeur, et donc la suite : la vue debug (F1) montre l'humeur sous chaque rival."
+msgstr "Un couloir avec trois pièces de chaque côté, un rival dans chacune. Montre-toi à la porte, puis déplace-toi. Première paire : à droite, ravbak te file à trois cases et ne te touche jamais ; à gauche, kalilk fait sa ronde et ne s'occupe pas de toi. Deuxième paire : à droite, jézal est en vigie et tourne sur place ; dès qu'il te voit, il vient à deux cases, puis jusqu'à toi si tu restes. À gauche, podargolo fuit. Dernière paire : à droite, skorpis dort : approche à deux cases ou déclenche le piège du couloir pour le réveiller, et il te poursuit, mais seulement autour de sa pièce. À gauche, razél fait les cent pas, et te poursuit partout. L'inventaire contient deux voiles de tourmente et deux déguisements de ravbak : sous un voile, razél et skorpis cessent de te poursuivre. Une rencontre peut changer une humeur, et donc la suite : la vue debug (F1) montre l'humeur sous chaque rival."
 
 msgid "SCENARIO_WATER_TITLE"
 msgstr "Eau : mare, planche, corniche et disarray"
@@ -2114,6 +2114,18 @@ msgstr "soigne l’empoisonnement causé par un mécanisme"
 msgid "OBJECT_TEA_DROP_NAME"
 msgstr "goutte de thé"
 
+msgid "OBJECT_FOPIN_COSTUME_DESC"
+msgstr "les deux personnages ressemblent à un fopin, au plus tard jusqu’à la fin de la prochaine rencontre ; une capacité utilisée sur un fopin, ou un second Examiner, les trahit"
+
+msgid "OBJECT_FOPIN_COSTUME_NAME"
+msgstr "déguisement de fopin"
+
+msgid "OBJECT_RAVBAK_COSTUME_DESC"
+msgstr "les deux personnages ressemblent à un ravbak, au plus tard jusqu’à la fin de la prochaine rencontre ; une capacité utilisée sur un ravbak, ou un second Examiner, les trahit"
+
+msgid "OBJECT_RAVBAK_COSTUME_NAME"
+msgstr "déguisement de ravbak"
+
 msgid "OBJECT_TORMENT_VEIL_DESC"
 msgstr "les rivaux ne poursuivent plus ni n’engagent de rencontre"
 
@@ -2534,6 +2546,24 @@ msgstr "méfiante"
 
 msgid "MOOD_HOSTILE"
 msgstr "hostile"
+
+# A costume put on in exploration: %d = the moves it lasts.
+msgid "LOG_EXPL_COSTUME"
+msgstr "déguisé pendant %d déplacements"
+
+# %s = the variety whose costume it was.
+msgid "UI_COSTUME_WORN_OUT"
+msgstr "Le déguisement de %s ne tient plus."
+
+msgid "UI_VEIL_WORN_OUT"
+msgstr "Le voile de tourmente ne fait plus effet."
+
+msgid "LOG_COSTUME_SEEN_THROUGH"
+msgstr "Le déguisement est percé à jour : le duo le retire."
+
+# The Objects screen, after a costume's description. %s = the variety that shuns its look.
+msgid "UI_OBJECT_COSTUME_SHUNNED"
+msgstr "%s le fuit"
 
 # --- Dialogues between rivals and player characters ---
 #

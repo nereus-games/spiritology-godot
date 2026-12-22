@@ -9,10 +9,9 @@
 ## inferred from the prose — the table is in docs/data-model.md. The same slugs appear as
 ## species loot.
 ##
-## "costume" is deliberately absent. The doc says the costume name indicates which
-## spirimonster ("e.g. fopin costume"), so there is one per species, and the species it
-## avoids is "specified in object description" — which nothing enumerates. Guessing would
-## be worse than the gap.
+## A costume is one object per species, the doc's "its name indicates which spirimonster". The
+## species that flees it is not written here: it is [member SpeciesData.shunned_by] of the species
+## it looks like, and the Objects screen says it.
 class_name ObjectData
 extends Resource
 
@@ -23,8 +22,7 @@ extends Resource
 ## Which of the parametric fields below matter.
 @export var effect: GameEnums.ObjectEffect = GameEnums.ObjectEffect.NONE
 
-## How much, read according to [member effect]: DEN granted for HEAL_DEN, increased
-## encounter probability for DISGUISE.
+## How much, read according to [member effect]: DEN granted for HEAL_DEN.
 ## TODO: the doc writes these as "X %" and "Y DEN" — placeholders, not figures. 0 means
 ## "not stated", and consumers fall back to `data/balance.tres`.
 @export var magnitude: int = 0
@@ -35,10 +33,6 @@ extends Resource
 
 ## The species an effect targets. For a costume, the one whose appearance is taken.
 @export var species_id: StringName
-
-## A second species, where the effect needs one. For a costume, the species that wearing
-## it avoids entirely.
-@export var secondary_species_id: StringName
 
 
 ## Translation key of the displayed name: OBJECT_<ID>_NAME.

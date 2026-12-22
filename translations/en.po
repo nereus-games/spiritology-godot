@@ -1048,6 +1048,15 @@ msgstr "%s: not a floor tile"
 msgid "UI_DEV_ISSUE_SPAWN_IN_SAFE_AREA"
 msgstr "%s: inside a safe area"
 
+msgid "UI_DEV_ISSUE_MOOD_REACTION"
+msgstr "a placed group's mood (%s) does not go with its reaction (%s)"
+
+msgid "UI_DEV_ISSUE_PATROL_NO_PATH"
+msgstr "a patrol with no path: it needs two tiles at least"
+
+msgid "UI_DEV_ISSUE_PATROL_NOT_FLOOR"
+msgstr "a patrol goes through %s, which is not a floor tile"
+
 msgid "UI_DEV_ISSUE_EXIT_UNREACHABLE"
 msgstr "an exit that cannot be reached from the entrance"
 
@@ -1170,11 +1179,20 @@ msgstr "Rival groups: spawns, flight, the way back"
 msgid "SCENARIO_RIVALS_DESC"
 msgstr "A lone rival waits near the entrance, two groups appear on spawn points as you arrive, and another one every 12 turns. A group is drawn at random 70 % of the time (1 to 3 of any variety — or only the one picked under “Rivals” on the selection screen, which lists its abilities), otherwise it is a pack of three ravbak or a lone skorpis. In an encounter, use a smoke bomb to run away: you land 3 to 5 steps off, with the group still where it was. If only one character runs, the other carries on. In the debug view, F2 pacifies the rivals. Whatever the outcome, a group still on the map keeps the damage it took, and rests a few turns. Two things are hidden at the far end, a chest and a trap: with érzélak in the duo, an encounter ended on an effective Talk reveals the closest one on the map."
 
+msgid "SCENARIO_BEHAVIOURS_TITLE"
+msgstr "Rival behaviours: six rooms, six reactions"
+
+msgid "SCENARIO_BEHAVIOURS_DESC"
+msgstr "A corridor with three rooms on each side, one rival in each. Show yourself at the door, then move about. First pair: on the left, ravbak shadows you at three tiles and never touches you; on the right, kalilk walks its loop and does not care. Second pair: on the left, jézal keeps a lookout, turning on the spot; once it sees you it comes within two tiles, then up to you if you stay. On the right, podargolo flees. Last pair: on the left, skorpis is asleep: come within two tiles or spring the trap in the corridor to wake it, and it chases you, but only around its room. On the right, razél paces back and forth, and chases you anywhere. An encounter can change a mood, and with it what the rival does next: the debug view (F1) shows the mood under each rival."
+
 msgid "SCENARIO_WATER_TITLE"
 msgstr "Water: pond, plank, ledge & disarray"
 
 msgid "SCENARIO_WATER_DESC"
 msgstr "Nobody walks into water on purpose: step towards the blue pond in front of you and nothing happens, with no fall and no damage. You only fall in, and you then come back up on the emerge tile near the start, with the damage of the fall and nothing more. TRY THREE WAYS IN. (1) The PLANK across the channel at the back: it lies at the level of the water, so a fall off it costs nothing. (2) The LEDGE: take the two flights of stairs on the right up to the platform, then step off its north edge. Over most of the platform that edge overhangs the pond (10 DEN, and you come back up near the start); at its east end it overhangs plain floor (the same 10 DEN, and you stay down there). (3) DISARRAY: walk onto the revealed trap just before the pond's east shore, then walk along the water; a deflected step into it makes you fall in (a fall of height 0: no damage)."
+
+msgid "DUNGEON_DEV_BEHAVIOURS_NAME"
+msgstr "Rival behaviours (test)"
 
 msgid "DUNGEON_DEV_RIVALS_NAME"
 msgstr "Rival test room"

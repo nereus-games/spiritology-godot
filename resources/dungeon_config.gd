@@ -33,6 +33,11 @@ extends Resource
 @export_range(-4, 4) var mood_listening: int = 0
 @export_range(-4, 4) var mood_drive: int = 0
 
+## What the groups generated here do, before and after noticing the duo. A placed group can have its
+## own ([member RivalGroupData.sets_behaviour]); a mood can override the reaction.
+@export var activity := GameEnums.RivalActivity.WANDERING
+@export var reaction := GameEnums.RivalReaction.PURSUIT
+
 ## Ambient music, loaded with the rest of the dungeon's assets.
 @export_file("*.ogg", "*.wav") var ambient_music: String = ""
 

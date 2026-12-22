@@ -332,6 +332,21 @@ extends Resource
 ## Small talk is "resolved on the rival's mood": it goes well from this listening up. PLACEHOLDER.
 @export var dialogue_small_talk_listening: int = 0
 
+@export_group("Rivals on the map")
+
+## The doc's "within 2 tiles", then "into contact if the duo stays 2 rounds" (an approach). Both
+## are marked there as still to be tested.
+@export var rival_approach_distance: int = 2
+@export var rival_approach_rounds: int = 2
+## The distances the doc leaves open: PLACEHOLDERS. How far a fleeing group keeps, how far behind a
+## shadowing one follows, the area of a sedentary or guarding one, how near one may come to a
+## sleeper before it wakes, and how far a mechanism is heard.
+@export var rival_flight_distance: int = 5
+@export var rival_shadow_distance: int = 3
+@export var rival_area_radius: int = 3
+@export var rival_wake_distance: int = 2
+@export var mechanism_noise_radius: int = 6
+
 const PATH := "res://data/balance.tres"
 
 static var _current: BalanceData

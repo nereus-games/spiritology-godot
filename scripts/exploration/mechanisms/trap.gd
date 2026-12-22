@@ -50,6 +50,8 @@ var _active := true
 func on_enter(who: Node) -> void:
 	if not _active:
 		return
+	if _dungeon != null:
+		_dungeon.make_noise(tile)
 	_trigger(who)
 	_active = false  # disarmed once sprung, but still visible, greyed out
 	revealed = true  # the player has seen the trap, and its kind

@@ -259,6 +259,16 @@ agent is a mechanism (`mechanisms/corruptible_agent.gd`) that asks the director 
 Drawing is separate: `DungeonRenderer` turns the grid into meshes and reads the dungeon only
 through its public API, so anything the drawing needs, the model has to name.
 
+**What a rival group does** is decided by its conduct (`rival_conduct.gd`, held by
+`rival_behavior.gd`): an activity until it notices the duo (wandering, sedentary, patrol, lookout,
+sleeper), a reaction once it has (pursuit, disregard, approach, flight, guard, shadowing). Level
+design sets both, on the dungeon or on a placed group. The conduct only says which way to step and
+whether contact would open an encounter; the rival does the walking, so bridges, gates, stairs and
+disarray stay in one place. The group's mood, the average of its members', is read each turn, and
+overrides a reaction it does not go with (`scripts/moods/reactions.gd`, the doc's table). The
+dungeon validator and `data_integrity_check` refuse such a pair on a placed group. The Coal Vetch's
+agents on the map extend the rival and ignore all of this.
+
 ## The seam between the two
 
 **A silhouette on the map is a GROUP, not an individual.** `RivalBehavior` carries its

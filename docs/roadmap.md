@@ -737,6 +737,10 @@ many were written by Claude while building the mechanics, and should not ship so
 That means both `.po` files (messages, menus, refusals, log lines, descriptions), in each language
 for itself rather than as a translation of the other. Not started.
 
+One rule already: **"narrow bridge" is our word, not the player's**. The same mechanism may look
+like a bridge, a beam or a log, from one dungeon to the next or within one, so no text shown to the
+player names it.
+
 ## Cosmetic
 
 In a dead end, the dieverting's airborne die clips into the opposite wall. Revisit with the

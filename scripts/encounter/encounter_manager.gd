@@ -73,6 +73,10 @@ signal object_consumed(object_id: StringName)
 ## inventory, as it removes a consumed one.
 signal object_obtained(object_id: StringName)
 
+## Belittling the teammate in a dialogue: the PSY score goes up by `amount`. The UI relays it, as it
+## does [signal ifp_earned].
+signal psy_raised(amount: int)
+
 ## Turns an object slug into [ObjectData]. Injected by the UI, again so that the manager
 ## needs no autoload.
 var object_provider: Callable = Callable()
@@ -95,6 +99,14 @@ var map_reveal: Callable = Callable()
 ## run reproducible. A rival never plays it, whatever is set here. See `qte.gd`.
 var qte_runner: Callable = Callable()
 
+## The [DialogueData] written for a species, by its slug. Injected like [member object_provider].
+var dialogue_provider: Callable = Callable()
+
+## Shows one moment of a dialogue (`dialogue_step.gd`) and returns what the player answered: the
+## rank of an option, or 1 / 0 for a trial. A coroutine. Injected like [member qte_runner]; invalid,
+## there is nobody to answer, and a Talk is settled on a chance (`encounter_dialogues.gd`).
+var dialogue_runner: Callable = Callable()
+
 ## Whether the LAST Talk of the encounter was effective. False until one is resolved.
 var last_talk_effective := false
 
@@ -108,8 +120,7 @@ const VETCH_STEAL := &"steal"
 
 ## Why an individual left: it ran away (Run Away, a smoke bomb, Ghosting)...
 const FLED := &"fled"
-## ...or it was talked out of the encounter. Nothing decides that yet — the dialogue system
-## does not exist — but the way out is built: see [method pacify].
+## ...or it was talked out of the encounter, satisfied: see [method pacify].
 const PACIFIED := &"pacified"
 
 ## Resolves a talent to its script. Reached by preload rather than by name: neither
@@ -123,6 +134,7 @@ const Afflictions := preload("res://scripts/encounter/encounter_afflictions.gd")
 const Objects := preload("res://scripts/encounter/encounter_objects.gd")
 const CoalVetch := preload("res://scripts/encounter/encounter_coal_vetch.gd")
 const BaseActions := preload("res://scripts/encounter/encounter_base_actions.gd")
+const Dialogues := preload("res://scripts/encounter/encounter_dialogues.gd")
 const Departures := preload("res://scripts/encounter/encounter_departures.gd")
 const Moods := preload("res://scripts/encounter/encounter_moods.gd")
 const Recurring := preload("res://scripts/encounter/encounter_recurring.gd")
@@ -191,6 +203,10 @@ var _ability_rolled := false
 var _pending_reactions: Dictionary = {}
 ## The dissolved rivals the others have already felt the loss of (see `encounter_moods.gd`).
 var _mourned: Dictionary = {}
+## The rivals a dialogue turned against a player character, each to that character: they attack it
+## on their next turn. And what each rival asked for in vain. See `encounter_dialogues.gd`.
+var _angered: Dictionary = {}
+var _requests: Dictionary = {}
 ## The line announcing that disarray swapped the action being resolved, until its turn is out.
 var _deflection_note := ""
 
@@ -200,6 +216,8 @@ var _vetch_rng := RandomNumberGenerator.new()
 ## The dice of a rival's reaction to being examined, kept apart for the same reason (see
 ## [method BaseActions.examine_reaction]).
 var _reaction_rng := RandomNumberGenerator.new()
+## The dialogues' dice, apart for the same reason.
+var _dialogue_rng := RandomNumberGenerator.new()
 
 
 ## Prepares the encounter. Resets the agents, so set any [UiAgent] AFTER calling this.
@@ -220,9 +238,12 @@ func setup(
 	_ability_rolled = false
 	_pending_reactions.clear()
 	_mourned.clear()
+	_angered.clear()
+	_requests.clear()
 	_deflection_note = ""
 	_vetch_rng.seed = seed ^ 0xC0A1
 	_reaction_rng.seed = seed ^ 0xE7A3
+	_dialogue_rng.seed = seed ^ 0xD1A6
 	_agents.clear()
 	EncounterIndividual.tag_namesakes(all_players + all_rivals)
 	timeline = EncounterTimeline.new()
@@ -564,6 +585,8 @@ func _release_individuals() -> void:
 		participant.release_cross_references()
 	_pending_reactions.clear()
 	_mourned.clear()
+	_angered.clear()
+	_requests.clear()
 
 
 func _begin_round() -> void:
@@ -599,8 +622,11 @@ func _take_turn(individual: EncounterIndividual) -> void:
 		_pending_reactions.erase(individual)
 		_note(_tr("LOG_TALK_FORCED") % individual.display_name())
 	else:
-		# A rival examined since its last turn may react now, in place of what it would choose.
-		action = BaseActions.reaction_action(self, individual)
+		# A rival that a dialogue angered attacks now; one examined since its last turn may react.
+		# Either takes the place of what it would choose.
+		action = Dialogues.attack_action(self, individual)
+		if action == null:
+			action = BaseActions.reaction_action(self, individual)
 	if not forced and action == null:
 		# The agent may be synchronous or a coroutine; `await` covers both.
 		@warning_ignore("redundant_await")
@@ -671,7 +697,7 @@ func _resolve_action(individual: EncounterIndividual, action: EncounterAction) -
 		EncounterAction.Kind.MEDITATE:
 			BaseActions.meditate(self, individual, action)
 		EncounterAction.Kind.TALK:
-			BaseActions.talk(self, individual, action)
+			await BaseActions.talk(self, individual, action)
 		EncounterAction.Kind.EXAMINE:
 			BaseActions.examine(self, individual, action)
 		EncounterAction.Kind.USE_OBJECT:
@@ -735,11 +761,12 @@ func withdraw(individual: EncounterIndividual, reason: StringName) -> void:
 
 ## The way out through dialogue: the individual leaves the encounter without being dissolved.
 ##
-## The entry point the dialogue system will call once it exists. Nothing in the game decides
-## that a rival is pacified yet — the design doc gives no rule, and none is invented here. The
-## encounter UI has a debug key that calls this, so that the route can be walked end to end.
+## What a satisfied rival does (`encounter_dialogues.gd`), and what the encounter UI's debug key
+## makes them all do. It may take others of its species along.
 func pacify(individual: EncounterIndividual) -> void:
 	withdraw(individual, PACIFIED)
+	if individual != null and individual.departure == PACIFIED:
+		Dialogues.spread_peace(self, individual)
 
 
 ## How each rival came out of the encounter, in the order [method setup] received them. This

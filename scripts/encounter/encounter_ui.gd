@@ -27,6 +27,8 @@ signal finished(result: StringName, rivals: Array)
 const TimelineEntry := preload("res://scripts/ui/encounter_timeline_entry.gd")
 const MenuPanel := preload("res://scripts/ui/encounter_menu_panel.gd")
 const QteOverlay := preload("res://scripts/ui/encounter_qte_overlay.gd")
+const DialogueView := preload("res://scripts/ui/encounter_dialogue_view.gd")
+const DialogueStep := preload("res://scripts/encounter/dialogue_step.gd")
 const Qte := preload("res://scripts/encounter/qte.gd")
 const Mood := preload("res://scripts/moods/mood.gd")
 const Layout := preload("res://scripts/ui/encounter_layout.gd")
@@ -64,6 +66,8 @@ var _debug_view: bool = DevKeys.enabled()
 var _menu: MenuPanel
 ## What the menu offers and how a choice becomes an action; see `encounter_action_menu.gd`.
 var _actions
+## What a rival is saying, above the bottom panel's lists.
+var _dialogue: DialogueView
 
 var _result := &""
 var _rival_report: Array = []
@@ -97,6 +101,9 @@ var map_reveal: Callable = Callable()
 func _ready() -> void:
 	_menu = MenuPanel.new(_prompt, _description, _action_bar, _options)
 	_actions = ActionMenu.new(self, _menu)
+	_dialogue = DialogueView.new(_menu)
+	$Root/Bottom.add_child(_dialogue)
+	$Root/Bottom.move_child(_dialogue, 0)
 	# The bottom panel grows upwards with its lists, and the player's log has to stay above it.
 	$Root/Bottom.item_rect_changed.connect(_lay_out)
 
@@ -184,6 +191,9 @@ func begin(
 	_manager.object_provider = func(id: StringName) -> ObjectData: return GameData.object(id)
 	_manager.map_reveal = map_reveal
 	_manager.qte_runner = _play_qte
+	_manager.dialogue_provider = GameData.dialogues_for
+	_manager.dialogue_runner = _play_dialogue
+	_manager.psy_raised.connect(func(amount: int) -> void: GameSession.psy_score += amount)
 	# What the session holds, for the abilities that pay with an object (Altruism): a copy, so
 	# nothing in the encounter can change the inventory other than through object_consumed.
 	_manager.inventory_view = func() -> Dictionary: return GameSession.inventory.duplicate()
@@ -472,7 +482,20 @@ func _clear_highlight() -> void:
 func _play_qte(individual: EncounterIndividual) -> bool:
 	var overlay := QteOverlay.new()
 	$Root.add_child(overlay)
-	return await overlay.play(Qte.from_balance(), individual.display_name())
+	return await overlay.play(Qte.from_balance(), tr("UI_QTE_PROMPT") % individual.display_name())
+
+
+## One moment of a dialogue, on screen until the player has answered. A trial is the one quick-time
+## event there is.
+func _play_dialogue(step: DialogueStep) -> int:
+	_highlight_target(step.rival)
+	if step.kind != DialogueStep.Kind.TRIAL:
+		return await _dialogue.play(step, _debug_view)
+	_dialogue.close()
+	var overlay := QteOverlay.new()
+	$Root.add_child(overlay)
+	var prompt := tr("UI_DIALOGUE_TRIAL") % step.rival.display_name()
+	return 1 if await overlay.play(step.qte, prompt) else 0
 
 
 func _submit(action: EncounterAction) -> void:
@@ -486,6 +509,9 @@ func _on_turn_taken(
 	# One readable header per turn, with the effects indented under it. An ability like
 	# Opening up Closing produces several — damage, damage, flee — and this way they read
 	# as ONE action instead of a stack of identically prefixed lines.
+	if _dialogue.visible:
+		_dialogue.close()
+		_clear_highlight()
 	_append("[b]%s[/b] — %s" % [individual.display_name(), _action_verb(individual, action)])
 	for l in lines:
 		_append("    [color=#b9b9c4]%s[/color]" % l)
@@ -676,9 +702,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Debug view, F2: every rival still here is pacified, and the acting character passes.
 ##
-## The dialogue system that should decide this does not exist; this key is how the way out it
-## will use — [method EncounterManager.pacify] — gets walked from start to finish in the
-## meantime, all the way back to the map. Only while a character is choosing: that is when the
+## Few dialogues are written: this key is how the way out a satisfied rival takes,
+## [method EncounterManager.pacify], gets walked from start to finish with any variety, all the way
+## back to the map. Only while a character is choosing: that is when the
 ## loop is suspended, so nothing is resolving underneath.
 func _debug_pacify_rivals() -> void:
 	if _acting_individual == null:

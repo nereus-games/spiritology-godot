@@ -1,6 +1,6 @@
-## The screen of Slick Merchant's Run Away quick-time event: a bar with a zone, a sweeping marker,
-## and a prompt. Minimal on purpose; the rules are in `qte.gd` and this only keeps the clock and
-## draws.
+## The screen of a quick-time event, behind Slick Merchant's Run Away or a dialogue's trial: a bar
+## with a zone, a sweeping marker, and a prompt. Minimal on purpose; the rules are in `qte.gd` and
+## this only keeps the clock and draws.
 ##
 ## [method play] is a coroutine returning whether the attempt succeeded. Accept (or a click) is the
 ## press. The first frame is not armed yet: the key that chose Run Away in the menu may still be
@@ -35,13 +35,13 @@ func _init() -> void:
 	set_process(false)
 
 
-## Plays `qte` for `who`'s Run Away. The overlay frees itself afterwards.
-func play(qte, who_name: String) -> bool:
+## Plays `qte` under `prompt`. The overlay frees itself afterwards.
+func play(qte, prompt: String) -> bool:
 	_qte = qte
 	_elapsed = 0.0
 	_armed = false
 	_verdict = ""
-	_prompt.text = tr("UI_QTE_PROMPT") % who_name
+	_prompt.text = prompt
 	_prompt.position = Vector2(0.0, size.y * 0.5 - BAR_SIZE.y - 48.0)
 	_prompt.size = Vector2(size.x, 32.0)
 	_running = true

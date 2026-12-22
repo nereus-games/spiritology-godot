@@ -37,6 +37,11 @@ extends Resource
 ## or wearing its costume. Empty in the doc for every species so far.
 @export var shunned_by: StringName
 
+## What the species needs from a dialogue: the empathy it responds to best, and the one or two
+## objects it may ask for. Empty in the doc for every species so far.
+@export var need: GameEnums.Empathy = GameEnums.Empathy.NONE
+@export var need_objects: Array[StringName] = []
+
 ## Whether the species can join the duo as a teammate.
 @export var can_join: bool = false
 

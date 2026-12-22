@@ -8,6 +8,7 @@ extends RefCounted
 const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 
+const Dialogues := preload("res://scripts/encounter/encounter_dialogues.gd")
 const CoalVetch := preload("res://scripts/encounter/encounter_coal_vetch.gd")
 
 
@@ -77,7 +78,15 @@ static func resolve_use(m, individual: EncounterIndividual, action: EncounterAct
 					% [m.tr(obj.name_key()), target.display_name()]
 				)
 			)
+	# What it asked for in a dialogue, given after all.
+	var satisfied: bool = (
+		given and individual.is_player and Dialogues.still_wants(m, target, action.object_id)
+	)
+	if satisfied:
+		lines.append(m._tr("LOG_DIALOGUE_SATISFIED") % target.display_name())
 	m._emit_turn(individual, action, lines)
+	if satisfied:
+		m.pacify(target)
 
 
 ## Steal, from granop's talent: "takes an object from the target, but has a risk of a

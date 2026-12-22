@@ -23,6 +23,7 @@ Run after **any** edit under `data/` or `translations/`:
 | `data/species/<slug>.tres` | `SpeciesData` | 36 |
 | `data/abilities/<slug>.tres` | `AbilityData` **and** `TalentData` | 111 + 10 |
 | `data/objects/<slug>.tres` | `ObjectData` | 6 |
+| `data/dialogues/<slug>.tres` | `DialogueData` | 3 |
 | `data/dungeons/<slug>.tres` | `DungeonConfig` | 7, all for test scenarios; three of them (`dev_world_*`) make up the world map |
 | `data/scenarios/<slug>.tres` | `ScenarioData` | 21 (the dev test scenarios) |
 
@@ -60,6 +61,7 @@ uppercases and folds accents to ASCII — `mastél` → `SPECIES_MASTEL_NAME`.
 | `AbilityData` | `ABILITY_<ID>_NAME`, `ABILITY_<ID>_DESC` |
 | `TalentData` | `TALENT_<ID>_NAME`, `TALENT_<ID>_DESC` |
 | `ObjectData` | `OBJECT_<ID>_NAME`, `OBJECT_<ID>_DESC` |
+| `DialogueData` | `DIALOGUE_<ID>_LINE`, then by format: `_INEFFECTIVE` (request), `_EFFECTIVE` and `_INEFFECTIVE` (trial, small talk), `_ANSWER_<n>` and `_REACTION_<n>` from 1 (confidence, multiple choice) |
 | `DungeonConfig` | `DUNGEON_<ID>_NAME` |
 | `ScenarioData` | `SCENARIO_<ID>_TITLE`, `SCENARIO_<ID>_DESC` |
 
@@ -131,6 +133,9 @@ them (see architecture.md), while a rival has them from the start.
 `default_listening` / `default_drive` are the species' *Default Mood*, and `shunned_by` its *Shunned
 by* (the one species that flees its appearance). Notion has the columns and leaves them empty for
 every species: until they are filled, every rival starts indifferent and nobody is shunned.
+
+`need` and `need_objects` are what the species needs from a dialogue: the empathy it responds to best
+and the one or two objects it may ask for. Nothing in Notion fills them yet.
 
 `loot` is the `Potential Loot` multi-select, slugified — the same slugs as `data/objects/`.
 
@@ -246,6 +251,11 @@ cost would *give* ETH back), never a particular balance.
 | `coal_vetch_catch_den` | 20 | nothing: the DEN an agent takes from each of the duo when it reaches them |
 | `mood_*` | see the file | rivals' moods: the axes, what shifts a starting mood, each event of an encounter (`mood_events`), the Talk factors. The doc's figures, all "to be tested" there |
 | `mood_offence_weight` / `mood_retreat_weight` / `rival_flee_score` | 2 / 2 / 0.6 | nothing: "hostile favours offensive Abilities, fearful favours Meditate or running away" has no figure |
+| `dialogue_refusal_drive` | -3 | the doc's, "to be tested": a fearful rival refuses from there down |
+| `dialogue_gift_chance` | 20 % | "the occasional object" after an effective dialogue |
+| `dialogue_pacify_group_chance` | 0 | "X % chance" for the others of the species: off until X has a figure |
+| `dialogue_belittling_psy` | 1 | the doc's PSY +1 |
+| `dialogue_second_chances` / `dialogue_trial_ease` / `dialogue_small_talk_listening` | 1 / 0.1 / 0 | "the more open, the easier", and small talk "resolved on the rival's mood": no figure |
 | `rival_approach_distance` / `rival_approach_rounds` | 2 / 2 | the doc's, "to be tested" there |
 | `rival_flight_distance` / `rival_shadow_distance` / `rival_area_radius` / `rival_wake_distance` / `mechanism_noise_radius` | 5 / 3 / 3 / 2 / 6 | nothing: the doc gives no distance |
 | `coal_vetch_agent_locked` | false | open: the doc says both that an agent's mood is locked on hostile and that it talks half as much as others |
@@ -255,6 +265,16 @@ cost would *give* ETH back), never a particular balance.
 
 `ObjectData.magnitude` stays `0`, meaning "not stated by Notion"; consumers fall back to
 the balance value above.
+
+## Dialogues
+
+One `.tres` per page of Notion's *Encounter Dialogues*. `format` is its format, `species` the varieties
+that say it (empty: nobody does yet), `objects` what a request asks for, `attacks` its "(then
+attacks)". For a confidence or a multiple choice, `answers` gives the tone of each answer in the order
+of its keys (pleasing, neutral, provocative; the player sees them shuffled and unlabelled),
+`about_teammate` keeps it for a duo and `belittling_answer` is the rank, from 0, of the answer that
+costs PSY. `special_encounter` keeps a dialogue out of ordinary encounters. A page with a text
+missing is not carried over: the integrity check wants every key its format needs.
 
 ## Updating after a change in Notion
 

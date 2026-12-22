@@ -2534,3 +2534,96 @@ msgstr "méfiante"
 
 msgid "MOOD_HOSTILE"
 msgstr "hostile"
+
+# --- Dialogues between rivals and player characters ---
+#
+# DIALOGUE_<ID>_LINE is what the rival says first; _INEFFECTIVE what it says when it does not get what
+# it asked for. The text is the design doc's (Encounter Dialogues). In French the drafts are Claude's
+# there too, still to be checked.
+
+msgid "DIALOGUE_FORGOTTEN_JOB_LINE"
+msgstr "Je suis en route pour le travail. Mais quel travail, au fait … bizarrement, je ne m'en souviens pas."
+
+msgid "DIALOGUE_FORGOTTEN_JOB_INEFFECTIVE"
+msgstr "C'est presque comme si … et puis …"
+
+# The doc leaves two wordings open, "pronto / now"; this is the first.
+msgid "DIALOGUE_NEW_QUEST_LINE"
+msgstr "J'ai terminé ma dernière quête. Il me faut une nouvelle quête, et vite !"
+
+msgid "DIALOGUE_NEW_QUEST_INEFFECTIVE"
+msgstr "Comment être pleinement là sans quête ?"
+
+msgid "DIALOGUE_NOTHING_TO_EAT_LINE"
+msgstr "Laisse-moi te dire … les donjons ne sont plus ce qu'ils étaient. En plus, il n'y a rien à manger ici."
+
+msgid "DIALOGUE_NOTHING_TO_EAT_INEFFECTIVE"
+msgstr "De toute façon, je ne peux pas sortir d'ici. C'est l'histoire que j'ai choisi de me raconter."
+
+# Who speaks, and to whom: the rival, then the player character.
+msgid "UI_DIALOGUE_WHO"
+msgstr "%s, à %s"
+
+# Above the answers. %s = the player character that answers.
+msgid "UI_DIALOGUE_ANSWER"
+msgstr "Que répond %s ?"
+
+# Once a line has been read.
+msgid "UI_DIALOGUE_CONTINUE"
+msgstr "Continuer"
+
+# Answers to a request. %s = the object.
+msgid "UI_DIALOGUE_GIVE"
+msgstr "Donner : %s"
+
+msgid "UI_DIALOGUE_GIVE_NOTHING"
+msgstr "Ne rien donner"
+
+# An open rival makes itself clear. The rival, then the objects.
+msgid "UI_DIALOGUE_WANTS"
+msgstr "%s aimerait : %s"
+
+# A dialogue's mini-game. %s = the rival.
+msgid "UI_DIALOGUE_TRIAL"
+msgstr "%s te met à l'épreuve : appuie sur Valider quand le repère est dans la zone verte !"
+
+# The format of a dialogue, in the debug view.
+msgid "UI_DIALOGUE_FORMAT_CONFIDENCE"
+msgstr "confidence"
+
+msgid "UI_DIALOGUE_FORMAT_MULTIPLE_CHOICE"
+msgstr "choix multiple"
+
+msgid "UI_DIALOGUE_FORMAT_TRIAL"
+msgstr "épreuve"
+
+msgid "UI_DIALOGUE_FORMAT_REQUEST"
+msgstr "demande"
+
+msgid "UI_DIALOGUE_FORMAT_SMALL_TALK"
+msgstr "bavardage"
+
+# What was said in a dialogue: who, then the words.
+msgid "LOG_DIALOGUE_SAID"
+msgstr "%s : « %s »"
+
+# The player character, the object, the rival.
+msgid "LOG_DIALOGUE_GIVEN"
+msgstr "%s donne %s à %s."
+
+msgid "LOG_DIALOGUE_REFUSED"
+msgstr "%s refuse de parler."
+
+msgid "LOG_DIALOGUE_SATISFIED"
+msgstr "%s a ce qu'il lui fallait, et quitte la rencontre."
+
+msgid "LOG_DIALOGUE_BACKFIRED"
+msgstr "%s devient hostile."
+
+# The rival, then the player character it goes for.
+msgid "LOG_DIALOGUE_ATTACK"
+msgstr "%s s'en prend à %s."
+
+# The rival, then the object.
+msgid "LOG_DIALOGUE_GIFT"
+msgstr "%s offre : %s."

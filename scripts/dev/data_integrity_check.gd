@@ -21,6 +21,7 @@ const Parser := preload("res://scripts/dungeon/dungeon_map_parser.gd")
 const SPECIES_DIR := "res://data/species/"
 const ABILITIES_DIR := "res://data/abilities/"
 const OBJECTS_DIR := "res://data/objects/"
+const DIALOGUES_DIR := "res://data/dialogues/"
 const DUNGEONS_DIR := "res://data/dungeons/"
 const SCENARIOS_DIR := "res://data/scenarios/"
 const SPRITE_DIR := "res://assets/sprites/spirimonsters/"
@@ -30,7 +31,9 @@ const PO_FR := "res://translations/fr.po"
 
 ## Key prefixes backed by data: each must have its .tres, and the other way round. UI_* keys are
 ## written by hand and out of scope.
-const DATA_PREFIXES := ["SPECIES_", "ABILITY_", "TALENT_", "OBJECT_", "DUNGEON_", "SCENARIO_"]
+const DATA_PREFIXES := [
+	"SPECIES_", "ABILITY_", "TALENT_", "OBJECT_", "DUNGEON_", "SCENARIO_", "DIALOGUE_"
+]
 
 ## Code constants holding species slugs whose NAME does not say so. The sweep only picks up
 ## constants with "SPECIES" in the name — hence the name of THIS one, which has to escape it so
@@ -44,6 +47,7 @@ var _species: Dictionary = {}  ## id -> SpeciesData
 var _abilities: Dictionary = {}  ## id -> AbilityData
 var _talents: Dictionary = {}  ## id -> TalentData
 var _objects: Dictionary = {}  ## id -> ObjectData
+var _dialogues: Dictionary = {}  ## id -> DialogueData
 var _dungeons: Dictionary = {}  ## id -> DungeonConfig
 var _scenarios: Dictionary = {}  ## id -> ScenarioData (the exploration test scenarios)
 
@@ -69,6 +73,7 @@ func _run_all() -> void:
 	_check_balance()
 	_check_rival_spawns()
 	_check_cross_refs()
+	_check_dialogues()
 	_check_code_species_refs()
 	_check_translations()
 	_check_sprites()
@@ -86,7 +91,9 @@ func _check_loading() -> void:
 	var untyped: Array = []
 	var mismatched: Array = []
 	var total := 0
-	for dir_path in [SPECIES_DIR, ABILITIES_DIR, OBJECTS_DIR, DUNGEONS_DIR, SCENARIOS_DIR]:
+	for dir_path in [
+		SPECIES_DIR, ABILITIES_DIR, OBJECTS_DIR, DIALOGUES_DIR, DUNGEONS_DIR, SCENARIOS_DIR
+	]:
 		for file_name in _tres_files(dir_path):
 			total += 1
 			var path: String = dir_path + file_name
@@ -156,6 +163,8 @@ func _registry_for(res: Resource):
 		return _abilities
 	if res is ObjectData:
 		return _objects
+	if res is DialogueData:
+		return _dialogues
 	if res is DungeonConfig:
 		return _dungeons
 	if res is ScenarioData:
@@ -174,6 +183,7 @@ func _check_enums() -> void:
 	for id in _species:
 		var sp: SpeciesData = _species[id]
 		_expect_enum(bad, id, "spiricosm", sp.spiricosm, GameEnums.Spiricosm)
+		_expect_enum(bad, id, "need", sp.need, GameEnums.Empathy)
 		for field in ["weakness_first", "weakness_middle", "weakness_last"]:
 			_expect_enum(bad, id, field, sp.get(field), GameEnums.Energy)
 		if sp.talker_chance < 0.0 or sp.talker_chance > 1.0:
@@ -185,6 +195,10 @@ func _check_enums() -> void:
 		_expect_enum(bad, id, "cost", ab.cost, GameEnums.Cost)
 	for id in _objects:
 		_expect_enum(bad, id, "effect", _objects[id].effect, GameEnums.ObjectEffect)
+	for id in _dialogues:
+		_expect_enum(bad, id, "format", _dialogues[id].format, GameEnums.DialogueFormat)
+		for tone in _dialogues[id].answers:
+			_expect_enum(bad, id, "answers", tone, DialogueData.Tone)
 	_check_empty(bad, "every enum value is within range")
 
 
@@ -276,7 +290,9 @@ func _check_balance() -> void:
 		"coal_vetch_talk_factor",
 		"examine_reaction_chance",
 		"flee_withdraw_chance",
-		"psy_talker_malus"
+		"psy_talker_malus",
+		"dialogue_gift_chance",
+		"dialogue_pacify_group_chance"
 	]:
 		if not (0.0 <= float(b.get(field)) and float(b.get(field)) <= 1.0):
 			bad.append("%s = %s (must be 0..1)" % [field, b.get(field)])
@@ -291,9 +307,16 @@ func _check_balance() -> void:
 	]:
 		if int(b.get(field)) < 1:
 			bad.append("%s = %s (must be >= 1)" % [field, b.get(field)])
-	for field in ["coal_vetch_bribe_step", "coal_vetch_catch_den"]:
+	for field in [
+		"coal_vetch_bribe_step",
+		"coal_vetch_catch_den",
+		"dialogue_belittling_psy",
+		"dialogue_second_chances"
+	]:
 		if int(b.get(field)) < 0:
 			bad.append("%s = %s (must be >= 0)" % [field, b.get(field)])
+	if b.dialogue_trial_ease < 0.0:
+		bad.append("dialogue_trial_ease = %s (must be >= 0)" % b.dialogue_trial_ease)
 	bad.append_array(_mood_faults(b))
 	_check_empty(bad, "the balance values stay playable")
 
@@ -424,6 +447,9 @@ func _check_cross_refs() -> void:
 			dead.append("%s.forlorn_ability → %s" % [id, sp.forlorn_ability])
 		if sp.shunned_by != &"" and not _species.has(sp.shunned_by):
 			dead.append("%s.shunned_by → %s" % [id, sp.shunned_by])
+		for oid in sp.need_objects:
+			if not _objects.has(oid):
+				dead.append("%s.need_objects → %s" % [id, oid])
 		for oid in sp.loot:
 			if not _objects.has(oid):
 				dead.append("%s.loot → %s" % [id, oid])
@@ -441,6 +467,13 @@ func _check_cross_refs() -> void:
 			var sid = ob.get(field)
 			if sid != &"" and not _species.has(sid):
 				dead.append("%s.%s → %s" % [id, field, sid])
+	for id in _dialogues:
+		for sid in _dialogues[id].species:
+			if not _species.has(sid):
+				dead.append("%s.species → %s" % [id, sid])
+		for oid in _dialogues[id].objects:
+			if not _objects.has(oid):
+				dead.append("%s.objects → %s" % [id, oid])
 	for id in _dungeons:
 		var dg: DungeonConfig = _dungeons[id]
 		for sid in dg.possible_species:
@@ -526,6 +559,38 @@ func _gd_files(dir_path: String) -> Array:
 
 
 # --------------------------------------------------------------------------
+# Dialogues: what a format needs to be played
+# --------------------------------------------------------------------------
+
+
+func _check_dialogues() -> void:
+	print("— dialogues —")
+	var bad: Array = []
+	var waiting: Array = []
+	for id in _dialogues:
+		var d: DialogueData = _dialogues[id]
+		if d.species.is_empty():
+			waiting.append(id)
+		if d.is_question():
+			if d.answers.size() < 2 or d.answers.size() > 3:
+				bad.append("%s: %d answers (2 or 3)" % [id, d.answers.size()])
+			if not d.answers.has(DialogueData.Tone.PLEASING):
+				bad.append("%s: no pleasing answer, it cannot be won" % id)
+		elif not d.answers.is_empty():
+			bad.append("%s: answers, but its format asks no question" % id)
+		if d.belittling_answer >= d.answers.size():
+			bad.append("%s: belittling_answer %d is no answer" % [id, d.belittling_answer])
+		if d.belittling_answer >= 0 and not d.about_teammate:
+			bad.append("%s: belittles a teammate it is not about" % id)
+		var request := d.format == GameEnums.DialogueFormat.REQUEST
+		if not request and (d.attacks or not d.objects.is_empty()):
+			bad.append("%s: objects or attacks, but it is no request" % id)
+	_check_empty(bad, "every dialogue has what its format needs")
+	# A count, not a failure: the doc has yet to say who says them.
+	print("  ·    %d dialogues, %d linked to no species yet" % [_dialogues.size(), waiting.size()])
+
+
+# --------------------------------------------------------------------------
 # Translations: a missing key breaks nothing, it just displays its own name
 # --------------------------------------------------------------------------
 
@@ -565,13 +630,21 @@ func _check_translations() -> void:
 			for po in [["en", en], ["fr", fr]]:
 				if not po[1]["keys"].has(key):
 					missing.append("%s (%s)" % [key, po[0]])
-	_check_empty(missing, "every piece of data has its name translated in en and fr")
+	for id in _dialogues:
+		for key in _dialogues[id].text_keys():
+			for po in [["en", en], ["fr", fr]]:
+				if not po[1]["keys"].has(key):
+					missing.append("%s (%s)" % [key, po[0]])
+	_check_empty(missing, "every piece of data has its text translated in en and fr")
 
 	# The converse: an orphaned data key outlives the data it belonged to and stays invisible.
 	# With no idempotent generator to rewrite the .po files, this is the only way to see it.
 	var expected := {}
 	for key in map_names:
 		expected[key] = true
+	for id in _dialogues:
+		for key in _dialogues[id].text_keys():
+			expected[key] = true
 	for registry in [_species, _abilities, _talents, _objects, _dungeons, _scenarios]:
 		for id in registry:
 			var res = registry[id]

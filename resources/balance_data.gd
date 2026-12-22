@@ -310,6 +310,28 @@ extends Resource
 ## question is open there, and the game keeps the second until it is settled.
 @export var coal_vetch_agent_locked := false
 
+@export_group("Dialogues")
+
+## Dialogues with rivals (design doc, "Dialogues"; `scripts/encounter/encounter_dialogues.gd`).
+##
+## A fearful rival refuses once its drive is this low. The doc's, still to be tested there.
+@export var dialogue_refusal_drive: int = -3
+## The chance a rival gives one of the objects it carries after an effective dialogue. The doc says
+## "occasionally": PLACEHOLDER.
+@export var dialogue_gift_chance: float = 0.2
+## "When a rival is pacified, each other individual of the same species in its group has X % chance
+## of being pacified as well." X has no figure in the doc: 0, the rule is off until it has one.
+@export var dialogue_pacify_group_chance: float = 0.0
+## The PSY that belittling one's teammate costs.
+@export var dialogue_belittling_psy: int = 1
+## "The more open, the easier", without figures: PLACEHOLDERS. How many neutral answers an open
+## rival lets pass before it settles on one, and by how much each point of listening slows and
+## widens a trial.
+@export var dialogue_second_chances: int = 1
+@export var dialogue_trial_ease: float = 0.1
+## Small talk is "resolved on the rival's mood": it goes well from this listening up. PLACEHOLDER.
+@export var dialogue_small_talk_listening: int = 0
+
 @export_group("Rivals on the map")
 
 ## The doc's "within 2 tiles", then "into contact if the duo stays 2 rounds" (an approach). Both

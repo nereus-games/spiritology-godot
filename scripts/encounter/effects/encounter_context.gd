@@ -150,9 +150,12 @@ func _converted_to_eth(victim, amount: int) -> bool:
 
 func drain_eth(target, amount: int) -> void:
 	if target is EncounterIndividual:
+		var before: int = target.eth
 		target.drain_eth(amount)
 		if user is EncounterIndividual and user != target:
 			target.last_damager = user
+		if target.eth < before:
+			_hindered(target)
 	note(_tr("LOG_ETH_DRAINED") % [_name(target), amount])
 
 
@@ -220,6 +223,7 @@ func change_weakness(target, turns := EncounterIndividual.UNTIL_NEXT_TURN) -> vo
 		if not target.override_weakness(energy, _anchor(null), turns):
 			note(_tr("LOG_WEAKNESS_LOCKED") % _name(target))
 			return
+		_hindered(target)
 	note(_tr("LOG_WEAKNESS_CHANGED") % _name(target))
 
 
@@ -243,6 +247,8 @@ func redirect_next_damage(from_target, to_target) -> void:
 func limit_actions(target, amount: int) -> void:
 	if target is EncounterIndividual:
 		ActionRules.lose(target, amount)
+		if amount > 0:
+			_hindered(target)
 	if amount == 1:
 		note(_tr("LOG_ACTION_LOST") % _name(target))
 	else:
@@ -308,11 +314,17 @@ func _hurt(victim, attacker, amount: int) -> void:
 	var before: int = victim.den
 	victim.apply_damage(amount)
 	history.record_hurt(victim, attacker, before - victim.den)
+	if victim.den < before and _against(attacker, victim):
+		attacker.feel(&"deals_damage")
+		_upset_group_of(victim)
 
 
 ## The user's recovery of `target` was help, if it was someone else's and gained anything.
 func _helped(target, kind: EncounterHistory.AidKind, gained: int) -> void:
 	history.record_aid(user, target, kind, gained)
+	# The doc leaves the sympathetic abilities to be listed, "healing included": so far, helping.
+	if gained > 0 and _against(user, target):
+		target.feel(&"sympathetic_ability")
 
 
 # --- Next-turn modifiers ---

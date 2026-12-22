@@ -12,3 +12,9 @@ extends Resource
 
 ## Where a fixed group appears. Ignored for a special composition.
 @export var tile: Vector3i = Vector3i.ZERO
+
+## Whether level design sets the starting mood of the group's members, instead of their species'
+## default and what the dungeon and PSY make of it. An aggressive member keeps its own.
+@export var imposes_mood := false
+@export_range(-4, 4) var mood_listening: int = 0
+@export_range(-4, 4) var mood_drive: int = 0

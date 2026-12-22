@@ -9,6 +9,8 @@
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
 
+const Mood := preload("res://scripts/moods/mood.gd")
+
 var species_id: StringName
 var max_den: int
 var den: int
@@ -22,6 +24,9 @@ var objects: Array[StringName] = []
 var objects_known := false
 ## Whether it is its species' Forlorn variant. Set once, when the group is composed.
 var forlorn := false
+## Its mood, on the map as in its encounters. The spawner gives it the dungeon's; until then, its
+## species' default.
+var mood: Mood = null
 
 
 func _init(p_species_id: StringName = &"", p_max_den: int = 0, p_max_eth: int = 0) -> void:
@@ -30,6 +35,12 @@ func _init(p_species_id: StringName = &"", p_max_den: int = 0, p_max_eth: int = 
 	den = p_max_den
 	max_eth = p_max_eth
 	eth = p_max_eth
+	mood = Mood.starting(species())
+
+
+func species() -> SpeciesData:
+	var path := Mood.SPECIES_PATH % species_id
+	return load(path) as SpeciesData if ResourceLoader.exists(path) else null
 
 
 ## Turns this individual into its species' Forlorn variant: its maximums grow by the Forlorn
@@ -52,7 +63,7 @@ func is_dissolved() -> bool:
 ## The state an encounter starts this individual from — the `rival_states` entry
 ## [method TransitionManager.open_encounter] takes.
 func encounter_state() -> Dictionary:
-	var state := {"den": den, "max_den": max_den, "eth": eth, "max_eth": max_eth}
+	var state := {"den": den, "max_den": max_den, "eth": eth, "max_eth": max_eth, "mood": mood}
 	if forlorn:
 		state["forlorn"] = true
 	if not objects.is_empty():

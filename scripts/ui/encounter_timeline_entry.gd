@@ -69,6 +69,7 @@ var _den_label: Label
 var _eth_label: Label
 var _weakness_icon: TextureRect
 var _weight_label: Label
+var _mood_label: Label
 var _slide: Tween
 
 
@@ -129,6 +130,11 @@ func _init() -> void:
 	_weight_label.add_theme_color_override("font_color", COLOR_WEIGHT)
 	_body.add_child(_weight_label)
 
+	_mood_label = Label.new()
+	_mood_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_mood_label.add_theme_font_size_override("font_size", 11)
+	_body.add_child(_mood_label)
+
 
 func _make_pill(color: Color) -> Label:
 	var l := Label.new()
@@ -164,6 +170,8 @@ func setup(
 ) -> void:
 	_fill(individual, known, active, weakness, named, hide_den)
 	_weight_label.text = weight_text(individual)
+	_mood_label.visible = named
+	_mood_label.text = mood_text(individual) if named else ""
 	# The cell takes the room its body needs; the body sits at its top left unless sliding.
 	custom_minimum_size = _body.get_combined_minimum_size()
 	_body.size = custom_minimum_size
@@ -199,6 +207,22 @@ static func weight_text(individual: EncounterIndividual) -> String:
 			)
 		)
 	return " ".join(parts)
+
+
+## DEV: a rival's mood and its two axes, listening then drive, for the debug view alone: players
+## never see the axes, and learn the adjective only from an ability that would reveal it.
+static func mood_text(individual: EncounterIndividual) -> String:
+	if individual.mood == null:
+		return ""
+	return (
+		"%s %+d/%+d%s"
+		% [
+			TranslationServer.translate(individual.mood.key_of(individual.mood.adjective())),
+			individual.mood.listening,
+			individual.mood.drive,
+			"*" if individual.mood.locked else ""
+		]
+	)
 
 
 ## Plays the cell's move to its new place: its body starts `dx` pixels off (where it stood in

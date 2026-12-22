@@ -99,6 +99,9 @@ func _check_group(ctx: Dictionary) -> void:
 		"the encounter gets every member, in order"
 	)
 	var states: Array = g.encounter_states()
+	_check(states[1].mood == g.members[1].mood, "each with its own mood, the very one of the map")
+	for state in states:
+		state.erase("mood")
 	_check(
 		states[1] == {"den": 30, "max_den": 30, "eth": 20, "max_eth": 20},
 		"each with its own DEN and ETH (%s)" % [states[1]]

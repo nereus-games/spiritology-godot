@@ -316,6 +316,13 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   or protects scores a flat 0.6; the ability played last turn ×0.5; Meditate 0.2 plus the
   missing share of ETH. Every figure is in `data/balance.tres`
   (`rival_*`). Player characters played headless keep the old first-ability rule.
+- **Moods** (`scripts/moods/mood.gd`, `mood_*` in `balance.tres`). Ours, where the doc is silent:
+  a "condition" that closes a rival is an action lost or forbidden, or a weakness changed, by a
+  player character's ability; the "sympathetic abilities" still to be listed are, so far, whatever
+  gives a rival DEN or ETH back; a member that "suffers" is one the player characters hurt, drain or
+  hinder. A rival afraid of an appearance is *fearful* as long as its drive is in the withdrawal
+  range: read off the axes alone, -3 drive with a neutral listening would only be *cautious*. A
+  mood outlasts the encounter, on the map and between visits.
 - **"Recently"** (Moral Elevation's mutual aid, Catatonia's damage) is this round or the
   previous one; **"this turn"** is until the ability user's next turn, as for every timed effect.
 - **Effort of Neutrality**: the teammate keeps its weakness until it has acted, and loses it from

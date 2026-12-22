@@ -28,6 +28,7 @@ const TimelineEntry := preload("res://scripts/ui/encounter_timeline_entry.gd")
 const MenuPanel := preload("res://scripts/ui/encounter_menu_panel.gd")
 const QteOverlay := preload("res://scripts/ui/encounter_qte_overlay.gd")
 const Qte := preload("res://scripts/encounter/qte.gd")
+const Mood := preload("res://scripts/moods/mood.gd")
 const Layout := preload("res://scripts/ui/encounter_layout.gd")
 const DevKeys := preload("res://scripts/ui/dev_keys.gd")
 const ActionMenu := preload("res://scripts/ui/encounter_action_menu.gd")
@@ -153,6 +154,13 @@ func begin(
 			individual.max_eth = map_max_eth
 			individual.eth = map_max_eth
 		individual.affliction = state.get("affliction", null)
+		if state.get("mood") != null:
+			individual.mood = state["mood"]
+		else:
+			individual.mood = Mood.starting(
+				individual.species, Vector2i.ZERO, GameSession.psy_score
+			)
+			individual.mood.see(individual.species, player_ids)
 		for object_id in state.get("objects", []):
 			individual.carried_objects.append(StringName(object_id))
 		individual.objects_known = bool(state.get("objects_known", false))

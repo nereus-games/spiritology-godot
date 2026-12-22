@@ -2484,3 +2484,32 @@ msgstr "Dungeon map"
 # %d = the storey the duo is on.
 msgid "UI_MAP_FLOOR"
 msgstr "Floor %d"
+
+# A rival's mood, as an adjective. In French it agrees with "humeur", feminine. Shown in the
+# encounter's debug view only, until an ability reveals it.
+msgid "MOOD_SHY"
+msgstr "shy"
+
+msgid "MOOD_SERENE"
+msgstr "serene"
+
+msgid "MOOD_CURIOUS"
+msgstr "curious"
+
+msgid "MOOD_CAUTIOUS"
+msgstr "cautious"
+
+msgid "MOOD_INDIFFERENT"
+msgstr "indifferent"
+
+msgid "MOOD_CONCERNED"
+msgstr "concerned"
+
+msgid "MOOD_FEARFUL"
+msgstr "fearful"
+
+msgid "MOOD_WARY"
+msgstr "wary"
+
+msgid "MOOD_HOSTILE"
+msgstr "hostile"

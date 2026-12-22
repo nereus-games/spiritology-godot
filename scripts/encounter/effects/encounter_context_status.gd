@@ -16,6 +16,8 @@ func set_weakness(
 		if not target.override_weakness(energy, _anchor(anchor), turns):
 			note(_tr("LOG_WEAKNESS_LOCKED") % _name(target))
 			return
+		if energy != GameEnums.Energy.NONE:
+			_hindered(target)
 	note(_tr("LOG_WEAKNESS_SET") % [_name(target), _energy_name(energy)])
 
 
@@ -42,6 +44,8 @@ func swap_weakness(a, b) -> void:
 		var wb := weakness_of(b)
 		a.override_weakness(wb, _anchor(null))
 		b.override_weakness(wa, _anchor(null))
+		_hindered(a)
+		_hindered(b)
 	note(_tr("LOG_WEAKNESS_SWAPPED") % [_name(a), _name(b)])
 
 
@@ -181,6 +185,7 @@ func encounter_ability_ids(target) -> Array:
 
 
 func _put_rule(target, rule, lasting: ActionRules.Lasting, key := "") -> void:
+	_hindered(target)
 	match lasting:
 		ActionRules.Lasting.NEXT_TURN:
 			# Two of its own turns: the one that begins next is the turn it is restricted in,
@@ -230,3 +235,31 @@ func flee(target) -> void:
 	note(_tr("LOG_FLEES") % _name(target))
 	if target is _EncounterIndividual and not departures.has(target):
 		departures.append(target)
+
+
+# --- Moods: what the other side does to a rival ---
+
+
+## Whether `actor` and `target` are on opposite sides: only what comes from the player characters
+## counts against a rival's listening, and only hurting them raises its drive.
+func _against(actor, target) -> bool:
+	return (
+		actor is _EncounterIndividual
+		and target is _EncounterIndividual
+		and actor.is_player != target.is_player
+	)
+
+
+## The user made `target` lose ETH or suffer a condition: an action lost or forbidden, a weakness
+## changed. The doc does not list the conditions; these are the ones an ability can inflict.
+func _hindered(target) -> void:
+	if _against(user, target):
+		target.feel(&"hindered")
+		_upset_group_of(target)
+
+
+## "A member of its group suffers": the others on `victim`'s side feel it.
+func _upset_group_of(victim) -> void:
+	for other in all_individuals:
+		if other != victim and other.is_player == victim.is_player:
+			other.feel(&"member_suffers")

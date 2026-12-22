@@ -12,3 +12,6 @@ extends Resource
 
 @export var max_den: int = 50
 @export var max_eth: int = 50
+
+## An aggressive rival: hostile from the start, and its mood never moves.
+@export var aggressive := false

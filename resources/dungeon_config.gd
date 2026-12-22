@@ -28,6 +28,11 @@ extends Resource
 ## [DungeonSight]. A PSY above the fourth rung makes any dungeon dark, whatever this says.
 @export var dark := false
 
+## The dungeon's mood, added to the starting mood of every rival that spawns here: a tense dungeon
+## gives listening -1. See `scripts/moods/mood.gd`.
+@export_range(-4, 4) var mood_listening: int = 0
+@export_range(-4, 4) var mood_drive: int = 0
+
 ## Ambient music, loaded with the rest of the dungeon's assets.
 @export_file("*.ogg", "*.wav") var ambient_music: String = ""
 

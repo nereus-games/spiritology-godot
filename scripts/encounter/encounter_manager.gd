@@ -123,6 +123,7 @@ const Afflictions := preload("res://scripts/encounter/encounter_afflictions.gd")
 const Objects := preload("res://scripts/encounter/encounter_objects.gd")
 const CoalVetch := preload("res://scripts/encounter/encounter_coal_vetch.gd")
 const BaseActions := preload("res://scripts/encounter/encounter_base_actions.gd")
+const Moods := preload("res://scripts/encounter/encounter_moods.gd")
 
 ## The individuals still IN the encounter, dissolved ones included. One who leaves is taken out
 ## of these lists and out of the turn order, so that no targeting rule, no talent and no
@@ -186,6 +187,8 @@ var _ability_rolled := false
 ## The rivals set to react to an Examine on their next turn, each to its examiner (see
 ## [method BaseActions.examine_reaction]).
 var _pending_reactions: Dictionary = {}
+## The dissolved rivals the others have already felt the loss of (see `encounter_moods.gd`).
+var _mourned: Dictionary = {}
 ## The line announcing that disarray swapped the action being resolved, until its turn is out.
 var _deflection_note := ""
 
@@ -214,6 +217,7 @@ func setup(
 	_examine_counts.clear()
 	_ability_rolled = false
 	_pending_reactions.clear()
+	_mourned.clear()
 	_deflection_note = ""
 	_vetch_rng.seed = seed ^ 0xC0A1
 	_reaction_rng.seed = seed ^ 0xE7A3
@@ -501,6 +505,7 @@ func start(max_rounds: int = 30) -> void:
 ## Runs the encounter to its end. A coroutine: it suspends on turns driven by a [UiAgent],
 ## and never suspends at all when every agent is automatic.
 func run(max_rounds: int = 30) -> StringName:
+	Moods.begin(self)
 	for t in _talents:
 		t.on_encounter_start(self)
 	for _r in max_rounds:
@@ -513,11 +518,13 @@ func run(max_rounds: int = 30) -> StringName:
 			if individual.is_dissolved():
 				continue
 			await _take_turn(individual)
+			Moods.note_fallen(self)
 			var res := _check_end()
 			if res != &"":
 				return _finish(res)
 		# Poison runs on rounds, like it runs on map turns: after everyone has played.
 		if Afflictions.tick(self):
+			Moods.note_fallen(self)
 			var poisoned_res := _check_end()
 			if poisoned_res != &"":
 				return _finish(poisoned_res)
@@ -554,6 +561,7 @@ func _release_individuals() -> void:
 	for participant in all_players + all_rivals:
 		participant.release_cross_references()
 	_pending_reactions.clear()
+	_mourned.clear()
 
 
 func _begin_round() -> void:
@@ -561,6 +569,9 @@ func _begin_round() -> void:
 	# whatever the player has scrolled to.
 	round_number += 1
 	history.begin_round(round_number)
+	if round_number > 1:  # what the start of the encounter did counts as the first round's
+		for r in all_rivals:
+			r.forget_felt()
 	# One random energy for the whole round, shared by every Random/Variable ability.
 	_round_energy = _random_energy()
 
@@ -747,6 +758,8 @@ func withdraw(individual: EncounterIndividual, reason: StringName) -> void:
 	# It will have no next turn, so what was waiting for one ends now.
 	for participant in all_players + all_rivals:
 		participant.expire_anchored_to(individual)
+	if not individual.is_player and reason == FLED:
+		Moods.lost(self, individual)
 	departed.emit(individual, reason)
 
 

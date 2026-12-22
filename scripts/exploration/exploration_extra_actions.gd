@@ -59,7 +59,7 @@ func build(gateway_meditation = null) -> Array:
 	if stack.has_abilities():
 		actions.append(
 			ExplorationAction.new(
-				&"abilities", "UI_ACTION_ABILITIES", Callable(self, "_open_stack")
+				&"abilities", "UI_ACTION_ABILITIES", Callable(self, "_open_stack"), false
 			)
 		)
 	# Inventory objects usable during exploration.
@@ -80,16 +80,15 @@ func _open_stack() -> void:
 
 ## Meditate: the duo recovers [member BalanceData.meditate_eth] ETH each, the rivals are shown for
 ## a few moves in a dark dungeon and, when facing a meditation gateway, the meditation counts
-## towards opening it. Then a turn passes, as after a step; a refused Meditate costs none.
-func _run_meditate(gateway_meditation) -> void:
-	# The menu takes keys while a step is under way: one turn at a time.
-	if not _ctx.can_act() or _refused():
-		return
+## towards opening it. False when it is refused.
+func _run_meditate(gateway_meditation) -> bool:
+	if _refused():
+		return false
 	_ctx.recover_duo_eth(BalanceData.current().meditate_eth)
 	_ctx.reveal_rivals()
 	if gateway_meditation != null and gateway_meditation.callable.is_valid():
 		gateway_meditation.callable.call()
-	_ctx.pass_turn()
+	return true
 
 
 ## PSY rung 4: poison forbids Meditate and objects. The entries stay on the menu, and trying one
@@ -101,5 +100,5 @@ func _refused() -> bool:
 	return true
 
 
-func _run_object(object_id: StringName) -> void:
-	Objects.try_use(object_id, _ctx)
+func _run_object(object_id: StringName) -> bool:
+	return Objects.try_use(object_id, _ctx) == Objects.Outcome.USED

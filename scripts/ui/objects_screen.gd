@@ -6,6 +6,9 @@
 ## warning). Under that refusal the screen is shut like the other views ([member poison_gated]):
 ## the doc forbids using objects, and the screen only exists to use them. An object exploration
 ## cannot use is listed with Use greyed, and why.
+## Using an object is an action, and takes a turn: the screen closes, the pause it came from with
+## it, and the turn passes on the map, which says what the object did.
+##
 ## Every effect usable in exploration works on the duo as a whole (cure the poison, heal both,
 ## avoid pursuit), so Use asks for no character.
 ##
@@ -126,8 +129,9 @@ func _first_enabled() -> Button:
 	return null
 
 
-## Uses one `object_id`, through the same rules as the action menu, says what happened and lists
-## the inventory again. Returns the outcome ([enum Objects.Outcome]).
+## Uses one `object_id`, through the same rules as the action menu, and goes back to the map for
+## the turn it takes. Not used, the screen stays and says why. Returns the outcome
+## ([enum Objects.Outcome]).
 func use_object(object_id: StringName) -> int:
 	if reason_unusable(object_id) != "":
 		return Objects.Outcome.FAILED
@@ -140,10 +144,20 @@ func use_object(object_id: StringName) -> int:
 		Objects.Outcome.USED:
 			var effect: String = context.log.back() if context.log.size() > log_size else ""
 			_status_text = tr("UI_OBJECTS_USED") % [tr(data.name_key()), effect]
+			_back_to_the_map()
+			return outcome
 		_:
 			_status_text = tr("UI_OBJECTS_FAILED")
 	refresh()
 	return outcome
+
+
+## The map first, and only then the turn: a rival may open an encounter during it.
+func _back_to_the_map() -> void:
+	TransitionManager.close_screen()
+	if context.dungeon != null:
+		context.dungeon.post_message(_status_text)
+	context.pass_turn()
 
 
 func status_text() -> String:

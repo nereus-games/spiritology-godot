@@ -12,7 +12,9 @@
 ##   running (the watch's own choice is all there is while it lasts);
 ## - selecting a spent ability still opens its submenu, where USE is greyed and the cursor starts
 ##   on CANCEL; trying to USE it anyway posts the reason;
-## - using an ability closes the whole stack; CANCEL goes back one level, to the stack.
+## - using an ability closes the whole stack; CANCEL goes back one level, to the stack;
+## - using an ability takes a turn, like any action; Static Camouflage's passes when its watch ends
+##   ([Scouting]).
 ##
 ## No `class_name` (the CLI class-cache trap): preloaded. References the GameSession autoload.
 extends RefCounted
@@ -154,10 +156,14 @@ func _use_selected() -> bool:
 	if reason != "":
 		_post(reason)
 		return false
+	if _ctx != null and not _ctx.can_act():
+		return false  # a step is under way
 	var used: bool = Catalog.script_for(id).use(_ctx)
 	if used:
 		GameSession.mark_exploration_ability_used(id)
 	close()
+	if used and not _ctx.dungeon.scouting.active:
+		_ctx.pass_turn()
 	return used
 
 

@@ -1,12 +1,13 @@
 ## The exploration contextual action menu (element 3 of the HUD, per the design doc's "User
 ## Interface").
 ##
-## Shows the [ExplorationAction]s available to the player, supplied by
-## [method DungeonManager.actions_for]: Dig, Recycle, Examine, Meditate, open a gateway, refresh,
-## cross a cracked wall. Keyboard navigation: cycle the selection, then confirm; confirming
-## invokes the selected action's `callable`. Not modal — movement stays possible — and
-## deliberately built IN CODE and minimal. The final look (round icons, the USE/CANCEL submenu,
-## alignment on the preselected icon) will be worked out in the engine.
+## Shows the [ExplorationAction]s available to the player, supplied by [method
+## DungeonManager.actions_for]: Dig, Recycle, Examine, Meditate, open a gateway, refresh, cross a
+## cracked wall. Keyboard navigation: cycle the selection, then confirm; confirming runs the
+## selected action (`ExplorationAction.perform`, which also lets its turn pass). Not modal —
+## movement stays possible — and deliberately built IN CODE and minimal. The final look (round
+## icons, the USE/CANCEL submenu, alignment on the preselected icon) will be worked out in the
+## engine.
 ##
 ## No `class_name` (the CLI class-cache trap): referenced by `preload`.
 extends Control
@@ -14,8 +15,13 @@ extends Control
 ## Emitted when the player confirms an action, after its callable has been invoked.
 signal action_confirmed(id: StringName)
 
+const ExplorationAction := preload("res://scripts/exploration/exploration_action.gd")
+
 const SELECTED_COLOR := Color(1.0, 0.9, 0.4)
 const NORMAL_COLOR := Color(0.9, 0.75, 0.75)
+
+## The [ExplorationContext] the actions' turns pass through. Set by the HUD.
+var context
 
 var _actions: Array = []
 var _selected := 0
@@ -73,14 +79,13 @@ func cycle(step: int) -> void:
 	_update_highlight()
 
 
-## Confirms the selected action: invokes its callable and emits [signal action_confirmed].
+## Confirms the selected action: runs it and emits [signal action_confirmed].
 ## Returns false when no action is available.
 func confirm() -> bool:
 	if _actions.is_empty():
 		return false
 	var action = _actions[_selected]
-	if action.callable.is_valid():
-		action.callable.call()
+	ExplorationAction.perform(action, context)
 	action_confirmed.emit(action.id)
 	return true
 

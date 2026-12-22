@@ -99,8 +99,8 @@ func can_act() -> bool:
 ## The player has acted without moving: the turn passes. No step was taken, so the fog mantel, the
 ## veil and the costume lose none of their moves.
 func pass_turn() -> void:
-	if dungeon != null and dungeon.has_method("advance_turn"):
-		dungeon.advance_turn()
+	if is_instance_valid(dungeon) and dungeon.has_method("pass_turn"):
+		dungeon.pass_turn()
 
 
 ## Cures the player's poison outright (a tea drop, or an anti-poison ability).

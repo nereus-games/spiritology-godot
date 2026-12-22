@@ -80,6 +80,9 @@ signal message_posted(text: String)
 
 var turn_count := 0
 
+## An action's turn waiting for the step under way to end, see [method pass_turn].
+var _turn_owed := false
+
 ## What level design lays down and the game does not change — floor, holes, pits, the walls
 ## the grid implies, entrance and exits. A member for the same reason.
 var layout = DungeonLayout.new(self)
@@ -308,6 +311,21 @@ func advance_turn() -> void:
 	var heard: String = sight.heard_message()
 	if heard != "":
 		post_message(heard)
+	if _turn_owed:
+		_turn_owed = false
+		advance_turn()
+
+
+## The turn of an action other than a move. During a step (an object used from the pause menu,
+## opened in the middle of one) it waits for the step's own turn, and follows it. On a narrow
+## bridge none passes: "turns here are not defined by player interaction, but by bridge length".
+func pass_turn() -> void:
+	if _player != null and _player.has_method("is_held_by") and _player.is_held_by(&"bridge"):
+		return
+	if _player != null and _player.has_method("is_at_rest") and not _player.is_at_rest():
+		_turn_owed = true
+		return
+	advance_turn()
 
 
 ## Shows or hides every rival according to [member sight]. A hidden rival keeps playing; it is

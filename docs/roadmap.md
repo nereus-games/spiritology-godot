@@ -546,6 +546,17 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   A `no_teleport` zone is respected by every random teleport (`TileSearch.forbid_teleport_to`),
   rivals included, but not by a teleport gate's fixed arrival tile, which the validator refuses.
 
+**Every action on the map takes a turn**, like a step (`ExplorationAction.perform`): Meditate, an
+object, an exploration ability, and the contextual ones (Dig, Recycle, Examine, a locked gate, a
+refresh crystal, a cracked wall, a bribe). Our reading of what is not an action:
+
+- what comes to nothing: refused by poison, too dear, no group to watch;
+- menus and screens, and leaving by an exit;
+- answering a chest or a dieverting: the step onto it was the turn;
+- **Static Camouflage** takes its turn when the watch ends, since nothing moves during it;
+- **an object used from the Objects screen** closes the screen, and the turn passes on the map;
+- **on a narrow bridge** no action takes one: the bridge sets the turns there.
+
 "In the Dark", built from the one-line description in the doc:
 
 - **The mini-map** shows only the tiles in sight and the lit ones: nothing is remembered once

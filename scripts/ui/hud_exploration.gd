@@ -233,7 +233,9 @@ func _process(delta: float) -> void:
 ## callables stay valid as long as the menu shows them.
 func _refresh_actions() -> void:
 	if _extra_actions == null:
-		_extra_actions = ExplorationExtraActions.new(ExplorationContext.new(_dungeon, _player))
+		var context := ExplorationContext.new(_dungeon, _player)
+		_extra_actions = ExplorationExtraActions.new(context)
+		_action_menu.context = context
 		_stack_view.bind(_extra_actions.stack)
 	# Static Camouflage's watch: its choice is all there is, abilities and objects included.
 	if _dungeon.scouting.active:
@@ -248,18 +250,26 @@ func _refresh_actions() -> void:
 	if _dungeon.layout.is_exit(_player.tile):
 		actions.append(
 			ExplorationAction.new(
-				&"leave", "UI_ACTION_LEAVE", Callable(_dungeon, "request_exit").bind(_player.tile)
+				&"leave",
+				"UI_ACTION_LEAVE",
+				Callable(_dungeon, "request_exit").bind(_player.tile),
+				false
 			)
 		)
 	if GameSession.has_key_item(GameSession.KEY_ITEM_ENCYCLOPAEDIA):
 		actions.append(
 			ExplorationAction.new(
-				&"encyclopaedia", "UI_ACTION_ENCYCLOPAEDIA", Callable(self, "_open_encyclopaedia")
+				&"encyclopaedia",
+				"UI_ACTION_ENCYCLOPAEDIA",
+				Callable(self, "_open_encyclopaedia"),
+				false
 			)
 		)
 	# The MENU entry is always there: the pause menu, as Escape opens it.
 	actions.append(
-		ExplorationAction.new(&"menu", "UI_ACTION_MENU", Callable(TransitionManager, "open_pause"))
+		ExplorationAction.new(
+			&"menu", "UI_ACTION_MENU", Callable(TransitionManager, "open_pause"), false
+		)
 	)
 	_action_menu.set_actions(actions)
 

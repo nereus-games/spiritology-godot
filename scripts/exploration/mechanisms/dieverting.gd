@@ -165,7 +165,7 @@ func on_enter(who: Node) -> void:
 
 
 ## What is offered while the choice is pending: destroy it, at the cost of an object, or
-## submit.
+## submit. An answer, not an action: the step onto the die was the turn.
 func on_tile_actions(who: Node) -> Array:
 	if not _active or not _pending:
 		return []
@@ -175,12 +175,16 @@ func on_tile_actions(who: Node) -> Array:
 			ExplorationAction.new(
 				&"destroy_dieverting",
 				"UI_ACTION_DESTROY_DIEVERTING",
-				Callable(self, "destroy").bind(who)
+				Callable(self, "destroy").bind(who),
+				false
 			)
 		)
 	actions.append(
 		ExplorationAction.new(
-			&"submit_dieverting", "UI_ACTION_SUBMIT_DIEVERTING", Callable(self, "submit").bind(who)
+			&"submit_dieverting",
+			"UI_ACTION_SUBMIT_DIEVERTING",
+			Callable(self, "submit").bind(who),
+			false
 		)
 	)
 	return actions

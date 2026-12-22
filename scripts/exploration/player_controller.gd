@@ -87,6 +87,11 @@ func unlock_input(holder: StringName) -> void:
 	_input_locks.erase(holder)
 
 
+## Whether `holder` is holding the player still.
+func is_held_by(holder: StringName) -> bool:
+	return _input_locks.has(holder)
+
+
 ## Whether no move or turn is under way, and so a new action is allowed.
 func is_at_rest() -> bool:
 	return not _busy

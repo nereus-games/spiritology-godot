@@ -13,7 +13,9 @@
 ##   (below) or a random draw among the groups on the map, none twice. A place that gets neither
 ##   is dropped: fewer than the draw when the map holds too few, none at all when there is nothing
 ##   to show;
-## - the watch costs no turn: nothing on the map moves while the player picks;
+## - the watch takes one turn, as using any ability does, once it ends: nothing on the map moves
+##   while the player picks. Taking a group on ends it too, and the turn is resolved before the
+##   encounter opens;
 ## - the player cannot move for the watch (the transformation is immobile).
 ##
 ## - a group holding a Forlorn member is [member BalanceData.camouflage_forlorn_weight] times as
@@ -268,14 +270,16 @@ func engage() -> void:
 		_dungeon.request_encounter(group, false)
 
 
-## Keeps waiting: the next group is shown, or the watch ends when that was the last.
-func wait() -> void:
+## Keeps waiting: the next group is shown, or the watch ends when that was the last. Returns
+## whether it ended.
+func wait() -> bool:
 	if not active:
-		return
+		return false
 	_shown += 1
 	if _shown > _queue.size():
 		end()
 		_dungeon.post_message(TranslationServer.translate("UI_SCOUT_NONE_LEFT"))
+	return not active
 
 
 ## Ends the watch and lets the player move again.

@@ -104,7 +104,8 @@ func on_enter(who: Node) -> void:
 
 
 ## What is offered while the "Reveal Traps" choice is pending: teleport or not, with loot either
-## way, and more of it if you accept.
+## way, and more of it if you accept. An answer, not an action: the step onto the chest was the
+## turn.
 func on_tile_actions(who: Node) -> Array:
 	if _opened or not _pending:
 		return []
@@ -112,12 +113,14 @@ func on_tile_actions(who: Node) -> Array:
 		ExplorationAction.new(
 			&"chest_teleport",
 			"UI_ACTION_CHEST_TELEPORT",
-			Callable(self, "accept_teleport").bind(who)
+			Callable(self, "accept_teleport").bind(who),
+			false
 		),
 		ExplorationAction.new(
 			&"chest_decline",
 			"UI_ACTION_CHEST_DECLINE",
-			Callable(self, "decline_teleport").bind(who)
+			Callable(self, "decline_teleport").bind(who),
+			false
 		),
 	]
 

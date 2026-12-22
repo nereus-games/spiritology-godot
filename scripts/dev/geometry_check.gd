@@ -484,13 +484,17 @@ func _check_meditation_streak(dm, _player) -> void:
 	var toward := Vector3i(0, 0, 1)
 	var gate = dm.edge_mechanisms_between(ma, ma + toward)[0]
 	# The player is elsewhere during this test, which is precisely what should break the streak.
-	_check(not gate.meditate(ma, toward), "1st meditation: gateway still closed")
-	_check(not gate.meditate(ma, toward), "2nd meditation: gateway still closed")
+	gate.meditate(ma, toward)
+	gate.meditate(ma, toward)
 	gate.on_turn(1)  # a turn elapses with the player off their spot, breaking the streak
-	_check(not gate.is_open(), "streak broken: the gateway does not open")
-	_check(not gate.meditate(ma, toward), "after the break, back to 1/3")
-	_check(not gate.meditate(ma, toward), "2/3")
-	_check(gate.meditate(ma, toward), "3 consecutive meditations: gateway open")
+	gate.meditate(ma, toward)
+	gate.on_turn(2)
+	_check(not gate.is_open(), "streak broken: a 3rd meditation does not open the gateway")
+	for i in 3:
+		gate.meditate(ma, toward)
+	_check(not gate.is_open(), "3 consecutive meditations: still closed while the rivals play")
+	gate.on_turn(3)
+	_check(gate.is_open(), "...and open as the turn ends, wherever the player now is")
 	# The edge is clear. The tile beyond carries a heap, an obstacle, so THAT is what blocks now,
 	# not the gateway.
 	_check(not dm.is_edge_blocked(ma, ma + toward), "meditation gateway open: edge cleared")

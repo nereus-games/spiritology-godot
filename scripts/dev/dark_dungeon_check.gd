@@ -10,6 +10,7 @@ const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
 const ExtraActions := preload("res://scripts/exploration/exploration_extra_actions.gd")
+const ExplorationAction := preload("res://scripts/exploration/exploration_action.gd")
 const ExplorationContext := preload("res://scripts/exploration/abilities/exploration_context.gd")
 const DungeonSight := preload("res://scripts/exploration/dungeon_sight.gd")
 
@@ -100,11 +101,13 @@ func _run_all() -> void:
 	print("[Meditate]")
 	var balance := BalanceData.current()
 	_check(balance.dark_reveal_moves == 2, "the reveal lasts 2 moves")
-	var extra = ExtraActions.new(ExplorationContext.new(dm, player))
+	var ctx := ExplorationContext.new(dm, player)
+	var extra = ExtraActions.new(ctx)
 	for a in extra.combine(dm.actions_for(player.tile, player.facing_delta(), player)):
 		if a.id == &"meditate":
-			a.callable.call()
+			ExplorationAction.perform(a, ctx)
 	_check(far.visible and heard.visible, "Meditate shows every rival")
+	_check(sight.reveal_moves_left == 2, "its own turn is not one of the 2 moves")
 	dm.advance_turn()
 	_check(far.visible, "still shown after the first move")
 	dm.advance_turn()

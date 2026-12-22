@@ -59,22 +59,51 @@ func _run_all() -> void:
 	_check(not screen.use_buttons[&"rune_stone"].disabled, "a usable one is not")
 
 	print("[using one]")
+	_check(screen.use_object(&"notice") == Objects.Outcome.FAILED, "a greyed one does nothing")
+	_check(GameSession.object_count(&"notice") == 1, "and is kept")
 	GameSession.set_den(MAIN, 40)
+	var turns: int = dm.turn_count
+	messages.clear()
 	var outcome: int = screen.use_object(&"rune_stone")
 	_check(outcome == Objects.Outcome.USED, "a rune stone is used")
 	_check(GameSession.get_den(MAIN) > 40, "and heals the duo")
 	_check(GameSession.object_count(&"rune_stone") == 1, "one is spent")
-	_check(screen.status_text().contains(tr("OBJECT_RUNE_STONE_NAME")), "the screen says so")
-	_check(screen.use_object(&"notice") == Objects.Outcome.FAILED, "a greyed one does nothing")
-	_check(GameSession.object_count(&"notice") == 1, "and is kept")
+	_check(
+		not TransitionManager.is_screen_open() and not TransitionManager.is_paused(),
+		"back on the map, not on the pause"
+	)
+	_check(scene.process_mode == Node.PROCESS_MODE_INHERIT, "which runs again")
+	_check(dm.turn_count == turns + 1, "for the turn it takes")
+	_check(
+		messages.size() == 1 and messages[0].contains(tr("OBJECT_RUNE_STONE_NAME")),
+		"the map says what was used (%s)" % [messages]
+	)
+
+	print("[in the middle of a step, and on a narrow bridge]")
+	turns = dm.turn_count
+	player._busy = true
+	_reopen().use_object(&"rune_stone")
+	_check(dm.turn_count == turns, "during a step, the turn waits")
+	player._busy = false
+	dm.advance_turn()  # the step's own
+	_check(dm.turn_count == turns + 2, "...and follows the step's own")
+	GameSession.add_object(&"rune_stone", 1)
+	turns = dm.turn_count
+	player.lock_input(&"bridge")
+	_reopen().use_object(&"rune_stone")
+	player.unlock_input(&"bridge")
+	_check(dm.turn_count == turns, "on a narrow bridge, the bridge sets the turns")
 
 	print("[poison above PSY 40]")
+	screen = _reopen()
 	player.affliction.add_poison(3, 1)
 	GameSession.psy_score = 41
+	turns = dm.turn_count
 	messages.clear()
 	outcome = screen.use_object(&"tea_drop")
 	var warning := tr("UI_PSY_POISON_FORBIDS")
 	_check(outcome == Objects.Outcome.REFUSED, "PSY 41, poisoned: refused")
+	_check(dm.turn_count == turns and TransitionManager.is_screen_open(), "no turn, no closing")
 	_check(GameSession.object_count(&"tea_drop") == 1, "nothing is spent")
 	_check(screen.status_text() == warning, "the screen shows the warning")
 	_check(messages == [warning], "and the dungeon posts it, as from the action menu")
@@ -91,6 +120,7 @@ func _run_all() -> void:
 	_check(outcome == Objects.Outcome.USED, "PSY 40: the tea drop is used")
 	_check(not player.affliction.has_poison(), "and cures the poison")
 	_check(not GameSession.has_object(&"tea_drop"), "the last one is gone")
+	screen = _reopen()
 	_check(not screen.use_buttons.has(&"tea_drop"), "and off the list")
 
 	print("[closing]")
@@ -108,6 +138,12 @@ func _run_all() -> void:
 	GameSession.inventory.clear()
 	GameSession.psy_score = 0
 	_finish()
+
+
+## The Objects screen again, from the pause.
+func _reopen():
+	TransitionManager.open_pause().buttons[&"objects"].pressed.emit()
+	return TransitionManager._screen_layer.get_child(0)
 
 
 func _cancel() -> InputEventAction:

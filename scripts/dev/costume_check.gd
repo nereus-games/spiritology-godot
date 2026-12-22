@@ -23,6 +23,7 @@ var _scene
 var _dm
 var _player
 var _encounters := 0
+var _told := ""  ## the last message on the HUD banner
 
 
 ## Plays queued actions, then passes.
@@ -70,6 +71,7 @@ func _set_up() -> void:
 	for link in _dm.encounter_requested.get_connections():
 		_dm.encounter_requested.disconnect(link.callable)
 	_dm.encounter_requested.connect(func(_r, _by) -> void: _encounters += 1)
+	_dm.message_posted.connect(func(text: String) -> void: _told = text)
 
 
 func _group(at: Vector3i, species: StringName, reaction: int, mood := Mood.new()) -> Node:
@@ -103,6 +105,7 @@ func _check_putting_on() -> void:
 	_check(_use(&"ravbak_costume"), "it can be used in exploration")
 	_check(GameSession.object_count(&"ravbak_costume") == 0, "...and is used up")
 	_check(GameSession.costume_moves == 15, "15 moves (%d)" % GameSession.costume_moves)
+	_check(_told.contains("15"), "the player is told, and for how long (%s)" % _told)
 	_check(DuoLook.appearances() == [&"ravbak"], "the duo looks like that species, and no other")
 	_check(mood.listening == 2, "a ravbak on the map opens up at once")
 	_check(g.conduct.reaction_now(g) == GameEnums.RivalReaction.DISREGARD, "...and stops chasing")
@@ -159,6 +162,7 @@ func _check_veil() -> void:
 		_player.unpursued_moves = 0
 		_use(&"torment_veil")
 		_check(_player.unpursued_moves == 15, "15 moves")
+		_check(_told.contains("15"), "...which the player is told (%s)" % _told)
 		for i in 6:
 			await g.take_turn(duo)
 		_check(g.tile == Vector3i(5, 0, 5), "%s: it stays at its post" % reaction)
@@ -169,6 +173,12 @@ func _check_veil() -> void:
 		for i in 8:
 			await g.take_turn(duo)
 		_check(_encounters > 0, "...until the veil is gone")
+	_player.set_unpursued(2)
+	_told = ""
+	_player.tick_hidden_on_move()
+	_check(_told == "", "nothing to say while it lasts")
+	_player.tick_hidden_on_move()
+	_check(_told == tr("UI_VEIL_WORN_OUT"), "the player is told when it is worn out (%s)" % _told)
 	# One that pays the duo no heed may still walk into it, but not under a veil.
 	var idle = await _group(Vector3i(5, 0, 5), &"ravbak", GameEnums.RivalReaction.DISREGARD)
 	_check(idle.conduct.may_touch(idle, true), "a group walking about may bump into the duo")
@@ -204,7 +214,8 @@ func _check_encounter_end() -> void:
 
 
 ## An encounter with a ravbak and a kalilk, the duo in ravbak costumes, the main character playing
-## `kind` on the rival `on`, `times` times. Returns the manager.
+## `kind` on the rival `on`, `times` times, or an ability that is aimed at no one when `on` is -1.
+## Returns the manager.
 func _masked_encounter(kind: int, on: int, times: int) -> EncounterManager:
 	var ps: Array = [&"skorpis", &"jezal"].map(
 		func(id): return EncounterManager.make_individual(id, true)
@@ -221,7 +232,9 @@ func _masked_encounter(kind: int, on: int, times: int) -> EncounterManager:
 	for f in ps + rs:
 		m.set_agent(f, Player.new())
 	var action := EncounterAction.of_kind(kind, [rs[on]])
-	if kind == EncounterAction.Kind.ABILITY:
+	if on == -1:
+		action = EncounterAction.use_ability(GameData.ability(&"hyping_up"), [])
+	elif kind == EncounterAction.Kind.ABILITY:
 		action = EncounterAction.use_ability(m.encounter_abilities(ps[0])[0], [rs[on]])
 	for i in times:
 		m.agent_for(ps[0]).queued.append(action)
@@ -238,6 +251,7 @@ func _check_unmasked() -> void:
 		["one Examine", examine, 0, 1, false],
 		["two Examines", examine, 0, 2, true],
 		["an ability on one of its own", ability, 0, 1, true],
+		["an ability that picks its own targets", ability, -1, 1, true],
 	]
 	for c in cases:
 		var m: EncounterManager = await _masked_encounter(c[1], c[2], c[3])

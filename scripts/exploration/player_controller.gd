@@ -453,7 +453,10 @@ func clear_invisibility() -> void:
 ## Counts the stealth states and the costume down by one move.
 func tick_hidden_on_move() -> void:
 	invisible_moves = maxi(invisible_moves - 1, 0)
-	unpursued_moves = maxi(unpursued_moves - 1, 0)
+	if unpursued_moves > 0:
+		unpursued_moves -= 1
+		if unpursued_moves == 0 and _dungeon != null:
+			_dungeon.post_message(tr("UI_VEIL_WORN_OUT"))
 	var worn_out := DuoLook.wear_out(_dungeon)
 	if worn_out != &"" and _dungeon != null:
 		var species: SpeciesData = GameData.species(worn_out)

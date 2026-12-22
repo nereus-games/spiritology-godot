@@ -27,6 +27,7 @@ func deal_damage(target, base_amount: int) -> void:
 	var victim = target
 	if victim is EncounterIndividual:
 		victim = victim.take_redirection()
+	reached.append(victim)
 	if victim is EncounterIndividual and victim.is_immune_to(_effective_energy()):
 		note(_tr("LOG_IMMUNE") % _name(victim))
 		return
@@ -149,6 +150,7 @@ func _converted_to_eth(victim, amount: int) -> bool:
 
 
 func drain_eth(target, amount: int) -> void:
+	reached.append(target)
 	if target is EncounterIndividual:
 		var before: int = target.eth
 		target.drain_eth(amount)
@@ -201,6 +203,7 @@ func destroy_object(only_name := false) -> StringName:
 
 
 func recover_den(target, amount: int) -> void:
+	reached.append(target)
 	if target is EncounterIndividual:
 		var before: int = target.den
 		target.recover_den(amount)
@@ -209,6 +212,7 @@ func recover_den(target, amount: int) -> void:
 
 
 func recover_eth(target, amount: int) -> void:
+	reached.append(target)
 	if target is EncounterIndividual:
 		var before: int = target.eth
 		target.recover_eth(amount)
@@ -218,6 +222,7 @@ func recover_eth(target, amount: int) -> void:
 
 ## Swaps the target's exposed weakness for another, at random — never the same one.
 func change_weakness(target, turns := EncounterIndividual.UNTIL_NEXT_TURN) -> void:
+	reached.append(target)
 	if target is EncounterIndividual:
 		var energy := _random_energy_other_than(weakness_of(target))
 		if not target.override_weakness(energy, _anchor(null), turns):
@@ -229,6 +234,7 @@ func change_weakness(target, turns := EncounterIndividual.UNTIL_NEXT_TURN) -> vo
 
 ## Multiplies the target's next incoming damage; 0 is immunity.
 func modify_damage(target, factor: float) -> void:
+	reached.append(target)
 	if target is EncounterIndividual:
 		target.next_damage_factor = factor
 	note(_tr("LOG_NEXT_DAMAGE_FACTOR") % [_name(target), factor])
@@ -245,6 +251,7 @@ func redirect_next_damage(from_target, to_target) -> void:
 ## "loses a random action on its next turn" (Hypnotize), "one of its actions, drawn at random, is
 ## unavailable next turn" (Bystander Effect).
 func limit_actions(target, amount: int) -> void:
+	reached.append(target)
 	if target is EncounterIndividual:
 		ActionRules.lose(target, amount)
 		if amount > 0:
@@ -258,6 +265,7 @@ func limit_actions(target, amount: int) -> void:
 ## Gives the target back `amount` lost actions; [constant ALL_ACTIONS] also lifts every
 ## restriction and ban on it (Placebo Sprinkle's "all their actions and abilities back").
 func recover_actions(target, amount: int) -> void:
+	reached.append(target)
 	var regained := 0
 	if target is EncounterIndividual:
 		regained = ActionRules.regain(target, amount, amount >= ALL_ACTIONS)
@@ -274,6 +282,7 @@ func recover_actions(target, amount: int) -> void:
 ## The target's next action is a Talk, aimed at the user — the one who opened the dialogue —
 ## whenever the target may talk to it; see `action_rules.gd`.
 func force_talk(target) -> void:
+	reached.append(target)
 	if target is EncounterIndividual:
 		ActionRules.force_talk(target, user if user is EncounterIndividual else null)
 	note(_tr("LOG_FORCED_TO_TALK") % [_name(target), _name(user)])
@@ -287,6 +296,7 @@ func change_turn_order(_payload: Dictionary = {}) -> void:
 
 ## Sends the target to the back of next turn's order.
 func move_to_last(target) -> void:
+	reached.append(target)
 	if timeline:
 		timeline.request_move_last(target)
 	note(_tr("LOG_MOVED_LAST") % _name(target))
@@ -294,6 +304,7 @@ func move_to_last(target) -> void:
 
 ## Brings the target to the front of next turn's order.
 func move_to_first(target) -> void:
+	reached.append(target)
 	if timeline:
 		timeline.request_move_first(target)
 	note(_tr("LOG_MOVED_FIRST") % _name(target))

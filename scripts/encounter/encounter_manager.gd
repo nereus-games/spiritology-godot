@@ -881,7 +881,7 @@ func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) 
 	turn_taken.emit(individual, action, ctx.log_lines)
 	_flush_deflection_note(individual)
 	_announce_reactions(ctx.reactions_noted)
-	Moods.see_through(self, individual, action.targets)
+	Moods.see_through(self, individual, action.targets + ctx.reached)
 	# A player character's Use Ability may call the Coal Vetch, while a rival is still standing to
 	# go on with: after the ability, so that the agent is no target of it.
 	if (

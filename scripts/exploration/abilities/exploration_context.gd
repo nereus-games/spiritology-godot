@@ -37,6 +37,14 @@ func _note(key: String, args = null) -> void:
 	log.append(line if args == null else line % args)
 
 
+## The same, told to the player on the HUD banner too: for what lasts, and shows nowhere else.
+func _announce(key: String, args = null) -> void:
+	_note(key, args)
+	if dungeon != null and dungeon.has_method("post_message"):
+		var line: String = log.back()
+		dungeon.post_message(line.left(1).to_upper() + line.substr(1))
+
+
 # --------------------------------------------------------------------------
 # Effect primitives
 # --------------------------------------------------------------------------
@@ -47,20 +55,20 @@ func _note(key: String, args = null) -> void:
 func hide_from_rivals(tiles: int) -> void:
 	if player != null and player.has_method("set_invisible"):
 		player.set_invisible(tiles)
-	_note("LOG_EXPL_INVISIBLE", tiles)
+	_announce("LOG_EXPL_INVISIBLE", tiles)
 
 
 ## Keeps the rivals from pursuing the player for `moves` moves (torment veil).
 func avoid_pursuit(moves: int) -> void:
 	if player != null and player.has_method("set_unpursued"):
 		player.set_unpursued(moves)
-	_note("LOG_EXPL_UNPURSUED", moves)
+	_announce("LOG_EXPL_UNPURSUED", moves)
 
 
 ## Both characters put on the costume of `species` for `moves` moves.
 func wear_costume(species: StringName, moves: int) -> void:
 	DuoLook.put_on(species, moves, dungeon)
-	_note("LOG_EXPL_COSTUME", moves)
+	_announce("LOG_EXPL_COSTUME", moves)
 
 
 ## PSY rung 4: poison forbids Meditate and objects. True when that applies right now.

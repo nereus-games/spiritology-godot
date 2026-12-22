@@ -29,6 +29,9 @@ signal ui_requested(kind: StringName, data: Dictionary)
 var ability: AbilityData
 var user  ## The EncounterIndividual using the ability
 var targets: Array = []  ## The EncounterIndividuals it is aimed at
+## Everyone the effect acted on, aimed at or not: an ability that picks its own targets has no
+## [member targets]. May hold the same one several times.
+var reached: Array = []
 var all_individuals: Array = []  ## Everyone, for the encounter-wide effects (Tumult)
 var timeline: _EncounterTimeline
 var rng: RandomNumberGenerator

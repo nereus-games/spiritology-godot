@@ -1051,6 +1051,15 @@ msgstr "%s : pas une case de sol"
 msgid "UI_DEV_ISSUE_SPAWN_IN_SAFE_AREA"
 msgstr "%s : dans une zone sûre"
 
+msgid "UI_DEV_ISSUE_MOOD_REACTION"
+msgstr "l'humeur d'un groupe placé (%s) ne va pas avec sa réaction (%s)"
+
+msgid "UI_DEV_ISSUE_PATROL_NO_PATH"
+msgstr "une patrouille sans trajet : il lui faut au moins deux cases"
+
+msgid "UI_DEV_ISSUE_PATROL_NOT_FLOOR"
+msgstr "une patrouille passe par %s, qui n'est pas une case de sol"
+
 msgid "UI_DEV_ISSUE_EXIT_UNREACHABLE"
 msgstr "une sortie inaccessible depuis l'entrée"
 
@@ -1173,11 +1182,20 @@ msgstr "Groupes de rivaux : apparitions, fuite, retour"
 msgid "SCENARIO_RIVALS_DESC"
 msgstr "Un rival seul attend près de l'entrée, deux groupes apparaissent sur des points d'apparition à ton arrivée, puis un autre tous les 12 tours. Un groupe est tiré au hasard 70 % du temps (1 à 3 de n'importe quelle variété — ou seulement celle choisie sous « Rivaux » sur l'écran de sélection, qui liste ses capacités), sinon c'est une meute de trois ravbak ou un skorpis seul. En rencontre, utilise une bombe fumigène pour fuir : tu atterris à 3 à 5 pas, et le groupe est toujours là où il était. Si un seul personnage fuit, l'autre continue. En vue de debug, F2 apaise les rivaux. Quelle que soit l'issue, un groupe resté sur la carte garde les dégâts subis, et se repose quelques tours. Deux choses sont cachées au fond, un coffre et un piège : avec érzélak dans le duo, une rencontre finie sur un Talk efficace révèle la plus proche sur la carte."
 
+msgid "SCENARIO_BEHAVIOURS_TITLE"
+msgstr "Comportements des rivaux : six pièces, six réactions"
+
+msgid "SCENARIO_BEHAVIOURS_DESC"
+msgstr "Un couloir avec trois pièces de chaque côté, un rival dans chacune. Montre-toi à la porte, puis déplace-toi. Première paire : à gauche, ravbak te file à trois cases et ne te touche jamais ; à droite, kalilk fait sa ronde et ne s'occupe pas de toi. Deuxième paire : à gauche, jézal est en vigie et tourne sur place ; dès qu'il te voit, il vient à deux cases, puis jusqu'à toi si tu restes. À droite, podargolo fuit. Dernière paire : à gauche, skorpis dort : approche à deux cases ou déclenche le piège du couloir pour le réveiller, et il te poursuit, mais seulement autour de sa pièce. À droite, razél fait les cent pas, et te poursuit partout. Une rencontre peut changer une humeur, et donc la suite : la vue debug (F1) montre l'humeur sous chaque rival."
+
 msgid "SCENARIO_WATER_TITLE"
 msgstr "Eau : mare, planche, corniche et disarray"
 
 msgid "SCENARIO_WATER_DESC"
 msgstr "Personne n'entre dans l'eau volontairement : avancer vers la mare bleue, droit devant, ne mène à rien, sans chute ni dégâts. On ne fait que tomber dedans, puis on remonte sur la case de sortie près du départ, avec les dégâts de la chute et rien de plus. TROIS FAÇONS DE TOMBER À ESSAYER. (1) La PLANCHE qui franchit le canal au fond : elle est posée au niveau de l'eau, donc une chute n'y coûte rien. (2) La CORNICHE : monter les deux volées d'escaliers de droite jusqu'à la plateforme, puis passer par-dessus son bord nord. Sur presque toute la plateforme ce bord surplombe la mare (10 DEN, et remontée près du départ) ; à son extrémité est il surplombe le sol ordinaire (les mêmes 10 DEN, et on reste en bas). (3) Le DISARRAY : marcher sur le piège révélé juste avant la rive est de la mare, puis longer l'eau ; un pas dévié vers elle fait tomber dedans (une chute de hauteur 0 : aucun dégât)."
+
+msgid "DUNGEON_DEV_BEHAVIOURS_NAME"
+msgstr "Comportements des rivaux (test)"
 
 msgid "DUNGEON_DEV_RIVALS_NAME"
 msgstr "Salle de test des rivaux"

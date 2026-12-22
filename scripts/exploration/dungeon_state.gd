@@ -26,6 +26,7 @@ extends RefCounted
 
 const DuoLook := preload("res://scripts/moods/duo_look.gd")
 const Mood := preload("res://scripts/moods/mood.gd")
+const RivalConduct := preload("res://scripts/exploration/rival_conduct.gd")
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 const Chest := preload("res://scripts/exploration/mechanisms/chest.gd")
 const ExaminableDecor := preload("res://scripts/exploration/mechanisms/examinable_decor.gd")
@@ -221,7 +222,12 @@ static func _pack_group(rival) -> Dictionary:
 				}
 			)
 		)
-	return {"tile": _pack(rival.tile), "fall_chance": rival.bridge_fall_chance, "members": members}
+	return {
+		"tile": _pack(rival.tile),
+		"fall_chance": rival.bridge_fall_chance,
+		"members": members,
+		"conduct": rival.conduct.pack(),
+	}
 
 
 static func _restore_group(dm, entry: Dictionary, entrance: Vector3i) -> void:
@@ -248,6 +254,8 @@ static func _restore_group(dm, entry: Dictionary, entrance: Vector3i) -> void:
 	var group = RIVAL_SCENE.instantiate()
 	group.members = members
 	group.bridge_fall_chance = float(entry.fall_chance)
+	if entry.has("conduct"):  # absent from a save made before the behaviours
+		group.conduct = RivalConduct.unpack(entry.conduct)
 	group.position = dm.tile_to_world(dm.tile_search.free_tile_near(tile))
 	dm.add_child(group)
 

@@ -195,6 +195,8 @@ static func build(id: StringName, dm, keep_session := false) -> Vector3i:
 			return _abilities(dm)
 		&"rivals":
 			return _rivals(dm)
+		&"behaviours":
+			return _behaviours(dm)
 		&"water":
 			return _water(dm)
 		&"dark":
@@ -671,6 +673,20 @@ static func _rivals(dm) -> Vector3i:
 	_place(dm, Chest, Vector3i(0, 0, 12))
 	_place(dm, Trap, Vector3i(8, 0, 12), {"kind": Trap.Kind.POISON})
 	return Vector3i(4, 0, 0)
+
+
+## What rivals do on the map (`data/dungeons/dev_behaviours.tres`): a corridor with three rooms on
+## each side, one group in each, with a reaction and an activity of its own. The walls keep one room
+## from noticing what happens in the next. A trap in the corridor is within earshot of the sleeper.
+static func _behaviours(dm) -> Vector3i:
+	_floor_rect(dm, 5, 0, 2, 20)
+	for z in [2, 8, 14]:
+		_floor_rect(dm, 0, z, 4, 4)
+		_floor_rect(dm, 8, z, 4, 4)
+		dm.layout.add_floor(Vector3i(4, 0, z + 1))
+		dm.layout.add_floor(Vector3i(7, 0, z + 1))
+	_place(dm, Trap, Vector3i(5, 0, 12), {"kind": Trap.Kind.POISON, "revealed": true})
+	return Vector3i(5, 0, 0)
 
 
 ## Water, and the three ways into it. Nobody walks into water on purpose; you fall in, and come

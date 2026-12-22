@@ -1,0 +1,114 @@
+[gd_resource type="Resource" script_class="DungeonConfig" format=3]
+
+[ext_resource type="Script" path="res://resources/dungeon_config.gd" id="1_dungeon"]
+[ext_resource type="Script" path="res://resources/rival_group_data.gd" id="2_group"]
+[ext_resource type="Script" path="res://resources/rival_member_data.gd" id="3_member"]
+
+; The "behaviours" test scenario: one placed group per reaction, in a mood that goes with it.
+[sub_resource type="Resource" id="Member_shadowing"]
+script = ExtResource("3_member")
+species_id = &"ravbak"
+max_den = 50
+max_eth = 40
+
+[sub_resource type="Resource" id="Group_shadowing"]
+script = ExtResource("2_group")
+members = Array[ExtResource("3_member")]([SubResource("Member_shadowing")])
+tile = Vector3i(1, 0, 4)
+imposes_mood = true
+mood_listening = 2
+mood_drive = -2
+sets_behaviour = true
+activity = 1
+reaction = 5
+
+[sub_resource type="Resource" id="Member_disregard"]
+script = ExtResource("3_member")
+species_id = &"kalilk"
+max_den = 50
+max_eth = 40
+
+[sub_resource type="Resource" id="Group_disregard"]
+script = ExtResource("2_group")
+members = Array[ExtResource("3_member")]([SubResource("Member_disregard")])
+tile = Vector3i(8, 0, 2)
+imposes_mood = true
+mood_listening = 2
+mood_drive = 0
+sets_behaviour = true
+activity = 2
+reaction = 1
+patrol = Array[Vector3i]([Vector3i(8, 0, 2), Vector3i(11, 0, 2), Vector3i(11, 0, 5), Vector3i(8, 0, 5)])
+
+[sub_resource type="Resource" id="Member_approach"]
+script = ExtResource("3_member")
+species_id = &"jezal"
+max_den = 50
+max_eth = 40
+
+[sub_resource type="Resource" id="Group_approach"]
+script = ExtResource("2_group")
+members = Array[ExtResource("3_member")]([SubResource("Member_approach")])
+tile = Vector3i(1, 0, 10)
+imposes_mood = true
+mood_listening = 2
+mood_drive = 2
+sets_behaviour = true
+activity = 3
+reaction = 2
+
+[sub_resource type="Resource" id="Member_flight"]
+script = ExtResource("3_member")
+species_id = &"podargolo"
+max_den = 50
+max_eth = 40
+
+[sub_resource type="Resource" id="Group_flight"]
+script = ExtResource("2_group")
+members = Array[ExtResource("3_member")]([SubResource("Member_flight")])
+tile = Vector3i(10, 0, 10)
+imposes_mood = true
+mood_listening = -2
+mood_drive = -2
+sets_behaviour = true
+activity = 1
+reaction = 3
+
+[sub_resource type="Resource" id="Member_guard"]
+script = ExtResource("3_member")
+species_id = &"skorpis"
+max_den = 50
+max_eth = 40
+
+[sub_resource type="Resource" id="Group_guard"]
+script = ExtResource("2_group")
+members = Array[ExtResource("3_member")]([SubResource("Member_guard")])
+tile = Vector3i(1, 0, 16)
+imposes_mood = true
+mood_listening = -2
+mood_drive = 0
+sets_behaviour = true
+activity = 4
+reaction = 4
+
+[sub_resource type="Resource" id="Member_pursuit"]
+script = ExtResource("3_member")
+species_id = &"razel"
+max_den = 50
+max_eth = 40
+aggressive = true
+
+[sub_resource type="Resource" id="Group_pursuit"]
+script = ExtResource("2_group")
+members = Array[ExtResource("3_member")]([SubResource("Member_pursuit")])
+tile = Vector3i(9, 0, 17)
+sets_behaviour = true
+activity = 2
+reaction = 0
+patrol = Array[Vector3i]([Vector3i(8, 0, 17), Vector3i(11, 0, 17), Vector3i(11, 0, 14)])
+patrol_loops = false
+
+[resource]
+script = ExtResource("1_dungeon")
+id = &"dev_behaviours"
+fixed_groups = Array[ExtResource("2_group")]([SubResource("Group_shadowing"), SubResource("Group_disregard"), SubResource("Group_approach"), SubResource("Group_flight"), SubResource("Group_guard"), SubResource("Group_pursuit")])

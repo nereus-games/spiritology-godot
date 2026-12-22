@@ -4,15 +4,17 @@
 ## [member members], each with its own variety, DEN and ETH. On the map the group moves and
 ## decides as one.
 ##
-## Behaviour ported from the prototype onto the logical grid: chases the player while it is
-## in sight, remembers its last known position for a few turns, and otherwise wanders. Moving
-## onto the player's tile (or the other way round) starts an encounter. Turns arrive through
-## [method take_turn], called by the [DungeonManager].
+## It notices the player while it is in sight and remembers its last known position for a few
+## turns. What it does then, and what it does otherwise, is its [member conduct]: chase and wander
+## by default, or what level design and its mood make of it. Moving onto the player's tile (or the
+## other way round) starts an encounter. Turns arrive through [method take_turn], called by the
+## [DungeonManager].
 extends Node3D
 
 const _DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
 
 const AfflictionState := preload("res://scripts/exploration/mechanisms/affliction_state.gd")
+const RivalConduct := preload("res://scripts/exploration/rival_conduct.gd")
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 const Gateway := preload("res://scripts/exploration/mechanisms/gateway.gd")
 
@@ -21,6 +23,10 @@ const Gateway := preload("res://scripts/exploration/mechanisms/gateway.gd")
 ## [member species_id], [member max_den] and [member max_eth] — the shorthand for placing one
 ## lone rival by hand.
 var members: Array = []
+
+## What the group is up to, `rival_conduct.gd`. Set BEFORE the rival enters the tree, or left as it
+## is: it wanders, and chases the player on sight.
+var conduct := RivalConduct.new()
 
 ## The variety of a lone rival. Once the group exists, the variety of its first member.
 @export var species_id := &"ravbak"
@@ -123,6 +129,7 @@ func _ready() -> void:
 		return
 	tile = _dungeon.world_to_tile(global_position)
 	global_position = _dungeon.tile_to_world(tile)
+	conduct.settle(tile)
 	_dungeon.register_rival(self)
 
 
@@ -193,10 +200,24 @@ func take_turn(player_tile: Vector3i) -> void:
 	if not pursuing_level:
 		_update_memory(player_tile)
 
-	var delta := _chase_dir(_target_tile) if _has_target else _random_dir()
+	var noticed := _has_target
+	# On its way to the stairs that lead to the player, it goes straight for them.
+	var delta := (
+		_chase_dir(_target_tile)
+		if pursuing_level and noticed
+		else conduct.next_step(self, noticed, _target_tile)
+	)
 	# Disarray: a share of the rival's moves is deflected at random.
-	if affliction.consume_move():
+	if delta != Vector3i.ZERO and affliction.consume_move():
 		delta = _random_dir()
+	var next := tile + delta
+	if next == tile or (next == player_tile and not conduct.may_touch(self, noticed)):
+		return
+	await _move_by(delta, player_tile)
+
+
+## Tries the step `delta`, whatever stands there: a gate, stairs, a plank, the player.
+func _move_by(delta: Vector3i, player_tile: Vector3i) -> void:
 	var next := tile + delta
 
 	# A teleport gate, a closed gateway or a safe area in the way: no step, and no contact.
@@ -260,6 +281,8 @@ func _take_gate(next: Vector3i) -> void:
 
 
 func _update_memory(player_tile: Vector3i) -> void:
+	if conduct.is_asleep() and not _woken_by(player_tile):
+		return
 	if _can_see(player_tile):
 		_target_tile = player_tile
 		_has_target = true
@@ -280,9 +303,29 @@ func _can_see(player_tile: Vector3i) -> bool:
 	if player_tile.y != tile.y:
 		return false
 	var d: Vector3i = (player_tile - tile).abs()
-	if d.x + d.z > vision_range:
+	if d.x + d.z > vision_range or not _looks_at(player_tile):
 		return false
 	return _line_clear(player_tile)
+
+
+## Whether the rival is turned towards `at`: a lookout sees the quarter it faces, until it has
+## noticed the duo.
+func _looks_at(at: Vector3i) -> bool:
+	return _has_target or conduct.looks_at(tile, at)
+
+
+## Whether the player at `player_tile` wakes this sleeper: near enough, and not hidden.
+func _woken_by(player_tile: Vector3i) -> bool:
+	if flat_distance(tile, player_tile) > BalanceData.current().rival_wake_distance:
+		return false
+	conduct.awake = _can_see(player_tile)
+	return conduct.awake
+
+
+## A mechanism made a noise at `from`: a sleeper within earshot wakes.
+func hear_noise(from: Vector3i) -> void:
+	if flat_distance(tile, from) <= BalanceData.current().mechanism_noise_radius:
+		conduct.awake = true
 
 
 ## DEV: the tiles this rival can see right now — on its storey, within [member vision_range],
@@ -291,20 +334,38 @@ func _can_see(player_tile: Vector3i) -> bool:
 ## rival-vision debug view.
 func seen_tiles() -> Array[Vector3i]:
 	var out: Array[Vector3i] = []
-	if _dungeon == null:
+	if _dungeon == null or conduct.is_asleep():
 		return out
 	for t in _dungeon.layout.floor_tiles():
 		if t.y != tile.y or t == tile:
 			continue
 		var d: Vector3i = (t - tile).abs()
-		if d.x + d.z <= vision_range and _line_clear(t):
+		if d.x + d.z <= vision_range and _looks_at(t) and _line_clear(t):
 			out.append(t)
 	return out
 
 
 ## DEV: whether the rival is after the player — in sight, or remembered for a few turns.
 func is_chasing() -> bool:
-	return _has_target or _level_pursuit > 0
+	if _level_pursuit > 0:
+		return true
+	return _has_target and conduct.reaction_now(self) in RivalConduct.TOUCHING
+
+
+## The step on the shortest way to `to`, stairs included, or ZERO when there is none.
+func dir_to(to: Vector3i) -> Vector3i:
+	var path: Array[Vector3i] = _dungeon.tile_search.shortest_path(tile, to, true)
+	if path.size() < 2:
+		return Vector3i.ZERO
+	var delta := path[1] - tile
+	if delta.y == 0 and absi(delta.x) + absi(delta.z) == 1:
+		return delta
+	# Not a neighbour: a staircase from here leads there, and is stepped into along its axis.
+	for d in _dungeon.layout.NEIGHBOURS:
+		var stairs := _dungeon.stairs_at(tile + d)
+		if stairs != null and stairs.face_dir == d and stairs.level_link_to() == path[1]:
+			return d
+	return Vector3i.ZERO
 
 
 ## Walks the tiles from the rival to `to_tile`, one axis-aligned step at a time along the straight
@@ -384,6 +445,8 @@ func teleport_to(to_tile: Vector3i) -> void:
 ## rival remembers WHERE it went and chases by its own means (see [method _pursue_level]). No
 ## cross-floor vision is needed: what is seen is the DEPARTURE.
 func witness_player_level_change(from_tile: Vector3i, to_tile: Vector3i) -> void:
+	if conduct.reaction_now(self) != GameEnums.RivalReaction.PURSUIT or conduct.is_asleep():
+		return  # only a chase goes that far
 	if not _can_see(from_tile):
 		return
 	_level_target = to_tile
@@ -506,7 +569,8 @@ func _use_level_link(link) -> bool:
 	if not _dungeon.is_floor(dest) or _dungeon.occupant_at(dest) != null:
 		return false
 	if dest == _dungeon.player_tile():
-		_dungeon.request_encounter(self, true)
+		if conduct.may_touch(self, _has_target):
+			_dungeon.request_encounter(self, true)
 		return true
 	_dungeon.release(tile)
 	_dungeon.reserve(dest, self)
@@ -627,6 +691,7 @@ func take_encounter_report(report: Array) -> bool:
 		var entry: Dictionary = report[i]
 		var member = members[i]
 		member.take_encounter_state(entry)
+		conduct.awake = true  # nobody sleeps through an encounter
 		if entry.get("outcome", &"") in [&"dissolved", &"pacified"]:
 			member.den = 0
 	return _drop_dissolved()
@@ -675,18 +740,29 @@ func _pauses(player_tile: Vector3i) -> bool:
 	return false
 
 
-## One step that takes the group farther from `player_tile` (Manhattan distance on its floor),
-## the larger gain first, or none when every way out brings it closer or is barred. Never onto the
+func _step_away_from(player_tile: Vector3i) -> void:
+	var dir := dir_away_from(player_tile)
+	if dir == Vector3i.ZERO:
+		return
+	var next := tile + dir
+	if _dungeon.move_occupant(tile, next, self):
+		await _step_to(next)
+		if _dungeon == null:
+			return
+		_dungeon.notify_entered(next, self)
+
+
+## The step that takes the group farther from `player_tile` (Manhattan distance on its floor), the
+## larger gain first, or ZERO when every way out brings it closer or is barred. Never onto the
 ## player, a plank, stairs, a teleport gate or into a safe area: walking away should not look like
 ## anything else.
-func _step_away_from(player_tile: Vector3i) -> void:
-	var here := _flat_distance(tile, player_tile)
+func dir_away_from(player_tile: Vector3i) -> Vector3i:
+	var here := flat_distance(tile, player_tile)
 	var best := Vector3i.ZERO
 	var best_gain := 0
-	var dirs := [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]
-	for d in dirs:
+	for d in _dungeon.layout.NEIGHBOURS:
 		var next: Vector3i = tile + d
-		var gain := _flat_distance(next, player_tile) - here
+		var gain := flat_distance(next, player_tile) - here
 		if gain <= best_gain or next == player_tile:
 			continue
 		if _dungeon.is_narrow_bridge(next) or _dungeon.stairs_at(next) != null:
@@ -697,17 +773,10 @@ func _step_away_from(player_tile: Vector3i) -> void:
 			continue
 		best = d
 		best_gain = gain
-	if best == Vector3i.ZERO:
-		return
-	var next := tile + best
-	if _dungeon.move_occupant(tile, next, self):
-		await _step_to(next)
-		if _dungeon == null:
-			return
-		_dungeon.notify_entered(next, self)
+	return best
 
 
-static func _flat_distance(a: Vector3i, b: Vector3i) -> int:
+static func flat_distance(a: Vector3i, b: Vector3i) -> int:
 	if a.y != b.y:
 		return 1 << 20
 	return absi(a.x - b.x) + absi(a.z - b.z)

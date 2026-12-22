@@ -98,6 +98,7 @@ func ride(who: Node, pass_on := true) -> Vector3i:
 	if not _dungeon.is_floor(dest):
 		push_warning("[Elevator] %s -> %s: the destination is not floor." % [tile, dest])
 		return tile
+	_dungeon.make_noise(tile)
 	# No rival is ever carried into a safe area. Rivals do not step onto such a platform in the
 	# first place (see SafeAreas.rival_may_enter); this is the backstop.
 	if who != null and not _dungeon.is_player(who) and _dungeon.safe_areas.has(dest):

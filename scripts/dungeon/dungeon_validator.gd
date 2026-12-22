@@ -18,6 +18,7 @@ extends RefCounted
 const Kinds := preload("res://scripts/dungeon/dungeon_kinds.gd")
 const Writer := preload("res://scripts/dungeon/dungeon_map_writer.gd")
 
+const Reactions := preload("res://scripts/moods/reactions.gd")
 const DungeonLayout := preload("res://scripts/exploration/dungeon_layout.gd")
 const SafeAreas := preload("res://scripts/exploration/safe_areas.gd")
 const Gateway := preload("res://scripts/exploration/mechanisms/gateway.gd")
@@ -77,6 +78,9 @@ const MESSAGES := {
 	"SAFE_LEDGE": "a safe tile has an unrailed ledge towards %s",
 	"SPAWN_NOT_FLOOR": "%s: not a floor tile",
 	"SPAWN_IN_SAFE_AREA": "%s: inside a safe area",
+	"MOOD_REACTION": "a placed group's mood (%s) does not go with its reaction (%s)",
+	"PATROL_NO_PATH": "a patrol with no path: it needs two tiles at least",
+	"PATROL_NOT_FLOOR": "a patrol goes through %s, which is not a floor tile",
 	"EXIT_UNREACHABLE": "an exit that cannot be reached from the entrance",
 	"UNREACHABLE": "%d floor tile(s) cannot be reached from the entrance (from %s)",
 	"LIFT_LINKED_SAFE": "a linked lift moves the platform at %s, which serves a safe area",
@@ -630,6 +634,14 @@ func _check_config() -> void:
 			_add("error", "SPAWN_NOT_FLOOR", point, [_tile_label(point)])
 		elif safe.has(point):
 			_add("error", "SPAWN_IN_SAFE_AREA", point, [_tile_label(point)])
+	for fault in Reactions.faults(_config):
+		_add("error", fault[0], fault[1], fault[2])
+	for group in _config.special_compositions + _config.fixed_groups:
+		if group == null or not group.sets_behaviour:
+			continue
+		for point in group.patrol:
+			if not _plan.is_floor(point):
+				_add("error", "PATROL_NOT_FLOOR", point, [_tile_label(point)])
 
 
 # --------------------------------------------------------------------------

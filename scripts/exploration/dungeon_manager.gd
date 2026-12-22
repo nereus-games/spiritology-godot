@@ -469,6 +469,13 @@ func notify_level_change(who: Node, from_tile: Vector3i, to_tile: Vector3i) -> v
 			rival.witness_player_level_change(from_tile, to_tile)
 
 
+## A mechanism made a noise at `tile` — a trap that springs, a die that rolls, a lift: the rivals
+## within earshot hear it, which wakes the sleepers.
+func make_noise(tile: Vector3i) -> void:
+	for rival in rivals():
+		rival.hear_noise(tile)
+
+
 ## Whether the tile is a narrow bridge, recognised by a mechanism exposing the balance test.
 func is_narrow_bridge(tile: Vector3i) -> bool:
 	for m in mechanisms_at(tile):

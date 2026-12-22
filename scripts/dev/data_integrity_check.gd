@@ -15,6 +15,7 @@
 ## be produced stops signalling regressions.
 extends "res://scripts/dev/check_harness.gd"
 
+const Reactions := preload("res://scripts/moods/reactions.gd")
 const Parser := preload("res://scripts/dungeon/dungeon_map_parser.gd")
 
 const SPECIES_DIR := "res://data/species/"
@@ -449,6 +450,11 @@ func _check_cross_refs() -> void:
 			if not _species.has(sid):
 				dead.append("%s rival group member → %s" % [id, sid])
 	_check_empty(dead, "no dead reference between data")
+	var clashes: Array = []
+	for id in _dungeons:
+		for fault in Reactions.faults(_dungeons[id]):
+			clashes.append("%s: %s %s" % [id, fault[0], fault[2]])
+	_check_empty(clashes, "every rival group's mood goes with its reaction")
 
 	# The 1:1 talent-to-species relation: every talent is carried, every carrier is acknowledged.
 	var unowned: Array = []

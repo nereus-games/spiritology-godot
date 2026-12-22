@@ -87,6 +87,26 @@ enum ObjectEffect {
 	AVOID_PURSUIT,  ## Torment veil: rivals neither pursue nor start encounters
 }
 
+## What a rival group does on the map until it notices the duo.
+## Source: design doc, Moods + Behaviours / Exploration Behaviour.
+enum RivalActivity {
+	WANDERING,  ## moves at random
+	SEDENTARY,  ## keeps within its area
+	PATROL,  ## walks a path
+	LOOKOUT,  ## stands still, and turns to look around
+	SLEEPER,  ## still until woken
+}
+
+## What it does once it has. Same source.
+enum RivalReaction {
+	PURSUIT,  ## chases the main character
+	DISREGARD,  ## carries on with its activity
+	APPROACH,  ## comes near, then into contact if the duo stays
+	FLIGHT,  ## keeps its distance
+	GUARD,  ## pursues within its area only, then goes back
+	SHADOWING,  ## follows at a distance, without ever starting an encounter
+}
+
 
 ## Turns a slug into a translation-key token: uppercase, accents folded to ASCII.
 ##

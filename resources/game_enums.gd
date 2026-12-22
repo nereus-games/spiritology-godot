@@ -72,6 +72,18 @@ enum IfpAction {
 	TALK_INEFFECTIVE,  ## a dialogue accepted but not effective: fewer IFP
 }
 
+## How a dialogue with a rival is played (design doc, "Dialogues").
+enum DialogueFormat {
+	CONFIDENCE,  ## a personal question to answer
+	MULTIPLE_CHOICE,  ## 2 or 3 answers to think over
+	TRIAL,  ## a mini-game
+	REQUEST,  ## an object to give
+	SMALL_TALK,  ## nothing asked of the player
+}
+
+## The empathy a species responds to best: its need.
+enum Empathy { NONE, AFFECTIS, COGNITIS, SOMATIS }
+
 ## What an inventory object DOES — not how much of it, which is parametric on
 ## [ObjectData]. Every object is consumable and stackable.
 ## Source: design doc, Game Design / Objects + Inventory.

@@ -70,11 +70,15 @@ unblock.
   `DungeonConfig` with `on_world_map`. (`title_screen.gd`, `pause_menu.gd`) The dev scenario picker stays reachable from the title screen in a debug
   build only, like F1 to F4 (`dev_keys.gd`); `scenario_catalog.gd` still lives in `scripts/dev/`
   although exploration builds test scenarios from it, which keeps `scripts/dev/` out of no export.
-- **Dialogue.** Whether a Talk is "effective" is decided by a proxy — the species'
-  `talker_chance`, which really describes how likely the *rival* is to open a conversation. The
-  doc conditions Talk's rewards on an effective dialogue without giving the rule, and its drafts
-  make it depend on objects given to the rival. Everything built on Talk is provisional,
-  including pacifying a rival as a way out of an encounter. (`encounter_manager.gd`, Talk)
+- **Dialogue.** The formats, the outcomes and the screen are there (`encounter_dialogues.gd`); the
+  text is not. The doc's Encounter Dialogues database holds three that can be played: *forgotten
+  job* (basipik, a species picked at random there), *new quest* and *nothing to eat*, both linked to
+  no species, so nobody says them, and the second names no object. *Lost something*, *unexplained
+  suffering* and *friend or foe* are incomplete there and are not in the data. **When no written
+  dialogue fits, a Talk is still settled by a proxy**, the species' `talker_chance`, which really
+  describes how likely the *rival* is to open a conversation. Also waiting for the doc: every
+  species' need, the chance X of pacifying the rest of a group, riddles and bargaining, the
+  provocation, a Coal Vetch agent's own lines, and what a costume changes.
 - **Dungeon tooling** is built (see [dungeon-tooling.md](dungeon-tooling.md)): a text format for a
   dungeon (`data/dungeons/<slug>/floor_*.map` and `rules.cfg`), its parser, writer and validator
   (CI runs it), a loader that builds one into a playable dungeon, an importer from the designers'
@@ -323,6 +327,21 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   hinder. A rival afraid of an appearance is *fearful* as long as its drive is in the withdrawal
   range: read off the axes alone, -3 drive with a neutral listening would only be *cautious*. A
   mood outlasts the encounter, on the map and between visits.
+- **Dialogues** (`encounter_dialogues.gd`, `dialogue_*` in `balance.tres`). Ours, where the doc is
+  silent:
+  - a refusal costs the turn; only a player's Talk can be refused, a rival that opens one having
+    decided to;
+  - a neutral answer is ineffective, but an open rival lets one pass and asks again;
+  - an open rival names the object it would like and only that is offered; any other leaves the
+    player to look through the inventory. A wrong object is not taken. What was asked for still
+    satisfies the rival when given later in the encounter;
+  - small talk goes well from a neutral listening up; a trial is the quick-time event of Run Away,
+    slower and wider the more open the rival;
+  - "turns hostile" is taken at its word: -3 / +2 alone would leave an open rival short of it, so
+    its mood is brought to the nearest hostile one;
+  - a dialogue teaches the player about the rival whoever opened it; a Talk settled on the proxy
+    still does only when the player opened it;
+  - the occasional object is one of those the rival carries.
 - **"Recently"** (Moral Elevation's mutual aid, Catatonia's damage) is this round or the
   previous one; **"this turn"** is until the ability user's next turn, as for every timed effect.
 - **Effort of Neutrality**: the teammate keeps its weakness until it has acted, and loses it from

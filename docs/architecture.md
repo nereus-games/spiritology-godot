@@ -140,6 +140,15 @@ More pieces let the other abilities say what the doc says:
   `EncounterContext` what an ability does, `encounter_moods.gd` the rest. The mood multiplies a
   rival's chance of opening a dialogue, and weights its other choices (`RivalTactics.mood_weight`).
   Players never see it; the debug view writes it under each rival's cell.
+- **Dialogues** (`encounter_dialogues.gd`, data in `data/dialogues/`). Talk is a coroutine: the
+  dialogue is held within the turn of whoever opened it, and a player character answers. The format
+  is determined (`formats`: the mood's, the one that meets the species' need first, a trial first
+  for an appearance the rival shuns); only the content is drawn, on `_dialogue_rng`. The manager
+  knows neither the data nor the screen: `dialogue_provider` gives the dialogues written for a
+  species and `dialogue_runner` shows one step (`dialogue_step.gd`) and returns the answer, as
+  `qte_runner` does. Without either, or with nothing written that fits, `choose` says null and the
+  Talk is settled on the Talker chance, with the same draw as before. A step never says how an answer
+  will be taken. `look_of` is the one place that says what a player character looks like.
 - **Next-turn modifiers.** A free ability, a Talk that yields as much as an Examine, damage that
   steps up a tier, a Talk that yields less, a Meditate that is stronger (Catatonia). `ifp_earned` carries a fifth argument,
   `yield_factor`, which `GameSession.award_ifp` applies with `scale_amount`: up when the factor is
@@ -289,8 +298,8 @@ An encounter no longer ends only when a side is dissolved. An individual can **l
 `EncounterManager.withdraw` takes it out of its side and of the turn order, so no targeting
 rule, talent or ability has to know about departures. Whatever the way out — Run Away, a
 smoke bomb, Ghosting, Opening up Closing — one individual leaves, and its side carries on
-without it. `pacify` is the way out the
-dialogue system will use — nothing calls it in play yet, the debug view's F2 does. The
+without it. `pacify` is the way out of a rival a dialogue satisfied (`Dialogues.settle`), or
+that is given afterwards what it asked for; the debug view's F2 calls it too. The
 outcomes follow: `victory` (every rival dissolved, the only one the FDE counter rewards),
 `defeat`, `fled`, `pacified`, `rivals_fled`, `timeout`.
 

@@ -12,6 +12,7 @@ const EncounterIndividual := preload("res://scripts/encounter/encounter_individu
 const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
 
 const CoalVetch := preload("res://scripts/encounter/encounter_coal_vetch.gd")
+const Dialogues := preload("res://scripts/encounter/encounter_dialogues.gd")
 const Moods := preload("res://scripts/encounter/encounter_moods.gd")
 const Objects := preload("res://scripts/encounter/encounter_objects.gd")
 const Recurring := preload("res://scripts/encounter/encounter_recurring.gd")
@@ -54,6 +55,10 @@ static func meditate(
 
 
 ## Talk: "initiate dialogue with rival". Earns IFP, fewer if the dialogue is not effective.
+##
+## A rival may refuse the player's. Otherwise the two have one of the dialogues written for the
+## rival, within this turn, whichever of them opened it: hence the coroutine. When none can be
+## played ([method Dialogues.choose]) the Talk is settled on a chance, at once.
 static func talk(
 	m: EncounterManager, individual: EncounterIndividual, action: EncounterAction
 ) -> void:
@@ -61,25 +66,45 @@ static func talk(
 	if target == null:
 		m._emit_turn(individual, action, [m._tr("LOG_TALK_NO_TARGET")])
 		return
-	var effective := m.rng.randf() < talk_chance(m, individual, target)
 	# Only a dialogue with the other side is one: talking to one's teammate (Serene Waves)
 	# reveals nothing on the map and earns no IFP on a species already in the duo.
 	var with_opponent := target.is_player != individual.is_player
-	m.last_talk_effective = effective and with_opponent
+	var rival := target if individual.is_player else individual
+	var exchange: Dialogues.Exchange = null
 	if with_opponent:
-		Moods.talked(target if individual.is_player else individual, effective)
-	var talk_yield := _talk_yield(m, individual, effective)
-	# Only a player's Talk earns IFP; a rival talking to a player character earns none.
-	if individual.is_player and with_opponent:
+		if individual.is_player and Dialogues.refuses(rival):
+			Dialogues.refuse(m, individual, action, rival)
+			return
+		var character := individual if individual.is_player else target
+		var dialogue := Dialogues.choose(m, rival, character)
+		if dialogue != null:
+			exchange = await Dialogues.hold(m, dialogue, rival, character)
+	var effective := false
+	if exchange != null:
+		effective = exchange.is_effective()
+	else:
+		effective = m.rng.randf() < talk_chance(m, individual, target)
+		if with_opponent:
+			Moods.talked(rival, effective)
+	m.last_talk_effective = effective and with_opponent
+	# What modifies a Talk's yield is on a player character that opens one.
+	var talk_yield := TalkYield.new()
+	if individual.is_player:
+		talk_yield = _talk_yield(m, individual, effective)
+	# A dialogue teaches the player about the rival whoever opened it; a Talk settled on a chance
+	# only when it is the player's, there being nothing to hear in a rival's.
+	if with_opponent and (individual.is_player or exchange != null):
 		m.ifp_earned.emit(
-			target.species_id(),
+			rival.species_id(),
 			talk_yield.ifp_action,
-			target.is_forlorn,
+			rival.is_forlorn,
 			effective,
 			talk_yield.factor
 		)
 	var verdict := m._tr("LOG_DIALOGUE_EFFECTIVE" if effective else "LOG_DIALOGUE_INEFFECTIVE")
 	var lines: Array = [m._tr("LOG_TALK") % [target.display_name(), verdict]]
+	if exchange != null:
+		lines = exchange.lines + lines
 	lines.append_array(talk_yield.lines)
 	m._emit_turn(individual, action, lines)
 	# Talents that react to a resolved Talk: Serene Waves heals the teammate, Slick Merchant
@@ -88,15 +113,16 @@ static func talk(
 	for t in m._talents:
 		if speaker_team.has(t.owner):
 			t.on_talk_resolved(m, individual, target, effective)
+	if exchange != null:
+		Dialogues.settle(m, exchange, rival)
 
 
-## The chance that a Talk from `individual` to `target` is effective.
+## The chance that a Talk from `individual` to `target` is effective, when no dialogue is written
+## that the two could have.
 ##
-## Whether a dialogue "works" is an admitted PLACEHOLDER. The doc conditions Talk's reward on an
-## effective dialogue without ever giving the rule, and its dialogue drafts make it depend on
-## objects given to the rival — which does not exist. So it falls back on the species'
-## talker_chance, which actually describes how likely the RIVAL is to open a conversation. A
-## proxy, not the rule. See docs/roadmap.md.
+## A PLACEHOLDER for the dialogues still to be written: the species' talker_chance, which actually
+## describes how likely the RIVAL is to open a conversation. A proxy, not the rule. See
+## docs/roadmap.md.
 static func talk_chance(
 	m: EncounterManager, individual: EncounterIndividual, target: EncounterIndividual
 ) -> float:

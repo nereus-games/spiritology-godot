@@ -112,6 +112,12 @@ func shift(by: Vector2i) -> void:
 	_base.y = _clamped(drive + by.y) - _seen.y
 
 
+## A dialogue backfired: whatever the individual felt, it is hostile now, by as little as it takes.
+func turn_hostile() -> void:
+	var edge := BalanceData.current().mood_range_from
+	shift(Vector2i(mini(-edge - listening, 0), maxi(edge - drive, 0)))
+
+
 func adjective() -> Adjective:
 	# "An appearance the individual shuns gives drive -3 (i.e. fearful)": the fear shows whatever
 	# its listening, for as long as it draws back.

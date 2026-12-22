@@ -1,7 +1,7 @@
 ## The game's data registry (autoload `GameData`).
 ##
-## Loads the entire LIGHT database at boot — every species, ability, talent, object and
-## dungeon. The cost is invisible once, and it buys freedom from micro-freezes in play.
+## Loads the entire LIGHT database at boot — every species, ability, talent, object,
+## dialogue and dungeon. The cost is invisible once, and it buys freedom from micro-freezes in play.
 ## Heavy assets (sprites, audio) are NEVER loaded here; they are loaded per dungeon.
 ## Read-only afterwards, through the getters.
 extends Node
@@ -10,12 +10,14 @@ const SPECIES_DIR := "res://data/species/"
 const ABILITIES_DIR := "res://data/abilities/"
 const DUNGEONS_DIR := "res://data/dungeons/"
 const OBJECTS_DIR := "res://data/objects/"
+const DIALOGUES_DIR := "res://data/dialogues/"
 
 var _species: Dictionary = {}  ## StringName id -> SpeciesData
 var _abilities: Dictionary = {}  ## StringName id -> AbilityData
 var _talents: Dictionary = {}  ## StringName id -> TalentData
 var _dungeons: Dictionary = {}  ## StringName id -> DungeonConfig
 var _objects: Dictionary = {}  ## StringName id -> ObjectData
+var _dialogues: Dictionary = {}  ## StringName id -> DialogueData
 
 
 func _ready() -> void:
@@ -25,15 +27,17 @@ func _ready() -> void:
 	_load_dir(ABILITIES_DIR)
 	_load_dir(DUNGEONS_DIR)
 	_load_dir(OBJECTS_DIR)
+	_load_dir(DIALOGUES_DIR)
 	print(
 		(
-			"[GameData] loaded %d species, %d abilities, %d talents, %d dungeons, %d objects."
+			"[GameData] loaded %d species, %d abilities, %d talents, %d dungeons, %d objects, %d dialogues."
 			% [
 				_species.size(),
 				_abilities.size(),
 				_talents.size(),
 				_dungeons.size(),
-				_objects.size()
+				_objects.size(),
+				_dialogues.size()
 			]
 		)
 	)
@@ -69,6 +73,8 @@ func _registry_for(res: Resource) -> Dictionary:
 		return _dungeons
 	if res is ObjectData:
 		return _objects
+	if res is DialogueData:
+		return _dialogues
 	push_warning("[GameData] unhandled resource type: %s" % res)
 	return {}
 
@@ -100,3 +106,13 @@ func object(id: StringName) -> ObjectData:
 
 func all_species() -> Array:
 	return _species.values()
+
+
+## The dialogues written for a species, by id, so that a draw among them can be replayed.
+func dialogues_for(species_id: StringName) -> Array:
+	var out: Array = []
+	for d in _dialogues.values():
+		if d.species.has(species_id):
+			out.append(d)
+	out.sort_custom(func(a, b): return String(a.id) < String(b.id))
+	return out

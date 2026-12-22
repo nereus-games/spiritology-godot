@@ -41,7 +41,7 @@ func _check_fog_mantel() -> void:
 
 	var seen := {}
 	for i in 60:
-		player.clear_hidden()
+		player.clear_invisibility()
 		var ctx := ExplorationContext.new(dm, player, rng)
 		if not ability.use(ctx):
 			seen[-1] = true
@@ -53,20 +53,17 @@ func _check_fog_mantel() -> void:
 	_check(seen.size() > 1, "the number is rolled anew on each use")
 	_check(dm.rivals_ignore_player(), "the rivals ignore the player while it lasts")
 
-	player.clear_hidden()
+	player.clear_invisibility()
 	player.invisible_moves = 2
 	player.tick_hidden_on_move()
 	_check(dm.rivals_ignore_player(), "still hidden after one of two tiles")
 	player.tick_hidden_on_move()
 	_check(not dm.rivals_ignore_player(), "visible again once the tiles are walked")
 
-	# A trap (clear_invisibility) or an encounter (clear_hidden) ends it at once.
+	# A trap (clear_invisibility) or an encounter (clear_invisibility) ends it at once.
 	player.set_invisible(8)
 	player.clear_invisibility()
-	_check(not dm.rivals_ignore_player(), "a sprung trap ends it immediately")
-	player.set_invisible(8)
-	player.clear_hidden()
-	_check(not dm.rivals_ignore_player(), "an encounter ends it immediately")
+	_check(not dm.rivals_ignore_player(), "a sprung trap or an encounter ends it immediately")
 
 	# Not touched: another stealth state is not what a trap breaks.
 	player.set_unpursued(5)

@@ -13,6 +13,7 @@
 extends RefCounted
 
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const Moods := preload("res://scripts/encounter/encounter_moods.gd")
 const Mood := preload("res://scripts/moods/mood.gd")
 
 
@@ -24,6 +25,7 @@ static func count_examine(m, individual: EncounterIndividual, target: EncounterI
 	m._examine_counts[target] = int(m._examine_counts.get(target, 0)) + 1
 	if m._examine_counts[target] == 2:
 		target.feel(&"examined_again")
+		Moods.see_through(m, individual, [target])
 	return true
 
 

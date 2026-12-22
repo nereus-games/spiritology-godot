@@ -52,3 +52,23 @@ static func lost(m, gone: EncounterIndividual) -> void:
 	for r in m.rivals:
 		if r != gone:
 			r.feel(&"member_lost")
+
+
+## A player character used an ability on `targets`, or examined one of them twice: a rival of the
+## species whose costume the duo wears sees through it. The costume comes off, and with it what
+## it did to every rival; those of its species listen much less.
+static func see_through(m, individual: EncounterIndividual, targets: Array) -> void:
+	if m.costume == &"" or not individual.is_player:
+		return
+	var species: StringName = m.costume
+	if not targets.any(func(t): return not t.is_player and t.species_id() == species):
+		return
+	m.costume = &""
+	var looks: Array = m.all_players.map(func(p): return p.species_id())
+	for r in m.all_rivals:
+		if r.mood != null:
+			r.mood.see(r.species, looks)
+			if r.species_id() == species:
+				r.feel(&"unmasked")
+	m._note(m._tr("LOG_COSTUME_SEEN_THROUGH"))
+	m.costume_lost.emit()

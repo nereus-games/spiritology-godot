@@ -10,6 +10,8 @@
 ## GameSession autoload — fine in game, but tests have to load it at runtime.
 extends RefCounted
 
+const DuoLook := preload("res://scripts/moods/duo_look.gd")
+
 var dungeon  ## DungeonManager
 var player  ## PlayerController (a Node)
 var rng: RandomNumberGenerator
@@ -48,12 +50,17 @@ func hide_from_rivals(tiles: int) -> void:
 	_note("LOG_EXPL_INVISIBLE", tiles)
 
 
-## Stops the rivals chasing the player for `moves` moves (torment veil, a costume).
-## `disguise_species` is the species being impersonated, when there is one.
-func avoid_pursuit(moves: int, disguise_species: StringName = &"") -> void:
+## Keeps the rivals from pursuing the player for `moves` moves (torment veil).
+func avoid_pursuit(moves: int) -> void:
 	if player != null and player.has_method("set_unpursued"):
-		player.set_unpursued(moves, disguise_species)
+		player.set_unpursued(moves)
 	_note("LOG_EXPL_UNPURSUED", moves)
+
+
+## Both characters put on the costume of `species` for `moves` moves.
+func wear_costume(species: StringName, moves: int) -> void:
+	DuoLook.put_on(species, moves, dungeon)
+	_note("LOG_EXPL_COSTUME", moves)
 
 
 ## PSY rung 4: poison forbids Meditate and objects. True when that applies right now.

@@ -204,11 +204,12 @@ which is why their effects are mapped **by slug** rather than inferred from pros
 | `spade` | `DIG` | |
 | `tea_drop` | `CURE_POISON` | |
 | `torment_veil` | `AVOID_PURSUIT` | `duration_moves = 15`, the one duration Notion states |
+| `fopin_costume`, `ravbak_costume` | `DISGUISE` | `species_id` = whose costume; `duration_moves = 15`, the doc's |
 
-`costume` is **deliberately absent**. The doc says the costume name indicates which
-spirimonster ("e.g. fopin costume"), so there is one per species, and the species it avoids
-is "specified in object description" — nothing in Notion enumerates them. Adding guesses
-would be worse than the gap.
+There is one costume per species ("its name indicates which spirimonster"), and the doc lists none
+but the fopin one, given as an example; ravbak is there to try it with a variety that has a sprite.
+Another is a file and two texts. The species that flees it is `shunned_by` on the species it looks
+like (empty for every species in Notion so far): the Objects screen adds it to the description.
 
 ---
 

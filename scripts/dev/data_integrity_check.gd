@@ -463,10 +463,8 @@ func _check_cross_refs() -> void:
 			dead.append("%s.origin_species → %s" % [id, ab.origin_species])
 	for id in _objects:
 		var ob: ObjectData = _objects[id]
-		for field in ["species_id", "secondary_species_id"]:
-			var sid = ob.get(field)
-			if sid != &"" and not _species.has(sid):
-				dead.append("%s.%s → %s" % [id, field, sid])
+		if ob.species_id != &"" and not _species.has(ob.species_id):
+			dead.append("%s.species_id → %s" % [id, ob.species_id])
 	for id in _dialogues:
 		for sid in _dialogues[id].species:
 			if not _species.has(sid):

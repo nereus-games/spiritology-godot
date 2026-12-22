@@ -30,6 +30,7 @@ const QteOverlay := preload("res://scripts/ui/encounter_qte_overlay.gd")
 const DialogueView := preload("res://scripts/ui/encounter_dialogue_view.gd")
 const DialogueStep := preload("res://scripts/encounter/dialogue_step.gd")
 const Qte := preload("res://scripts/encounter/qte.gd")
+const DuoLook := preload("res://scripts/moods/duo_look.gd")
 const Mood := preload("res://scripts/moods/mood.gd")
 const Layout := preload("res://scripts/ui/encounter_layout.gd")
 const DevKeys := preload("res://scripts/ui/dev_keys.gd")
@@ -167,7 +168,7 @@ func begin(
 			individual.mood = Mood.starting(
 				individual.species, Vector2i.ZERO, GameSession.psy_score
 			)
-			individual.mood.see(individual.species, player_ids)
+			individual.mood.see(individual.species, DuoLook.appearances(), GameSession.costume)
 		for object_id in state.get("objects", []):
 			individual.carried_objects.append(StringName(object_id))
 		individual.objects_known = bool(state.get("objects_known", false))
@@ -191,6 +192,8 @@ func begin(
 	_manager.object_provider = func(id: StringName) -> ObjectData: return GameData.object(id)
 	_manager.map_reveal = map_reveal
 	_manager.qte_runner = _play_qte
+	_manager.costume = GameSession.costume
+	_manager.costume_lost.connect(func() -> void: DuoLook.take_off())
 	_manager.dialogue_provider = GameData.dialogues_for
 	_manager.dialogue_runner = _play_dialogue
 	_manager.psy_raised.connect(func(amount: int) -> void: GameSession.psy_score += amount)

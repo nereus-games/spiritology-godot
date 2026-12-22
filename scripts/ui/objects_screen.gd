@@ -100,7 +100,7 @@ func _row(object_id: StringName) -> Control:
 		label(tr("UI_OBJECTS_COUNT") % [name_text, GameSession.object_count(object_id)], 18)
 	)
 	if data != null:
-		var desc := label(tr(data.description_key()), 14, Color(0.65, 0.68, 0.75))
+		var desc := label(_description(data), 14, Color(0.65, 0.68, 0.75))
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		text.add_child(desc)
 	var reason := reason_unusable(object_id)
@@ -148,3 +148,13 @@ func use_object(object_id: StringName) -> int:
 
 func status_text() -> String:
 	return _status_text
+
+
+## What the object does and, for a costume, which variety flees it.
+func _description(data: ObjectData) -> String:
+	var text := tr(data.description_key())
+	var worn: SpeciesData = GameData.species(data.species_id) if data.species_id != &"" else null
+	if data.effect != GameEnums.ObjectEffect.DISGUISE or worn == null or worn.shunned_by == &"":
+		return text
+	var shunning: SpeciesData = GameData.species(worn.shunned_by)
+	return "%s · %s" % [text, tr("UI_OBJECT_COSTUME_SHUNNED") % tr(shunning.name_key())]

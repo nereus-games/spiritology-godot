@@ -99,7 +99,7 @@ static func choose(m, rival: EncounterIndividual, character: EncounterIndividual
 	if rival.is_coal_vetch_agent or rival.species == null:
 		return null
 	var written: Array = m.dialogue_provider.call(rival.species_id())
-	for format in formats(rival, look_of(character)):
+	for format in formats(rival, look_of(m, character), m.costume):
 		var fitting: Array = []
 		for d in written:
 			if d.format == format and _fits(m, d, rival):
@@ -110,8 +110,9 @@ static func choose(m, rival: EncounterIndividual, character: EncounterIndividual
 
 
 ## The formats open to `rival` with a character that looks like `look`, the one it wants first. The
-## others are what it falls back on when nothing is written for the first.
-static func formats(rival: EncounterIndividual, look: StringName) -> Array:
+## others are what it falls back on when nothing is written for the first. `costume` is the one the
+## duo wears, "" without one.
+static func formats(rival: EncounterIndividual, look: StringName, costume := &"") -> Array:
 	if rival.mood == null:
 		return []
 	var out: Array = MOOD_FORMATS[rival.mood.adjective()].duplicate()
@@ -119,15 +120,18 @@ static func formats(rival: EncounterIndividual, look: StringName) -> Array:
 		if meets_need(rival, format):
 			_put_first(out, format)
 			break
+	# "A costume of its own species": the rival confides in one of its kin.
+	if costume != &"" and costume == rival.species_id():
+		_put_first(out, GameEnums.DialogueFormat.CONFIDENCE)
 	# "Trial or provocation" for an appearance it shuns; no dialogue is a provocation yet.
 	if Mood.shuns(rival.species_id(), look):
 		_put_first(out, GameEnums.DialogueFormat.TRIAL)
 	return out
 
 
-## The species a player character looks like: the one place to change for a costume.
-static func look_of(character: EncounterIndividual) -> StringName:
-	return character.species_id()
+## The species a player character looks like: its costume's while it wears one.
+static func look_of(m, character: EncounterIndividual) -> StringName:
+	return m.costume if m.costume != &"" else character.species_id()
 
 
 ## Whether `format` calls for the empathy `rival`'s species responds to best.

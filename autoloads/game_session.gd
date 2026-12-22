@@ -158,6 +158,11 @@ var _oddity_left: int = 0
 ## Draws whether an oddity begins; seed it for a reproducible run.
 var oddity_rng := RandomNumberGenerator.new()
 
+## The species whose costume both player characters wear, "" without one, and how many more moves it
+## lasts. Read and changed through `scripts/moods/duo_look.gd`.
+var costume: StringName = &""
+var costume_moves := 0
+
 ## Full Devitalisation Encounters — a "murderous spree" counter, hidden from the player.
 ## Counts encounters where EVERY rival was devitalised, and resets the moment one ends any
 ## other way. At [constant FDE_THRESHOLD] it converts into +1 PSY.
@@ -729,6 +734,8 @@ func unlock_dungeon(dungeon_id: StringName) -> bool:
 ## Entering a dungeon: the next encounter is the first of the visit.
 func begin_dungeon_visit() -> void:
 	first_encounter_pending = true
+	costume = &""
+	costume_moves = 0
 
 
 ## Called as an encounter begins. True for the first one of the dungeon visit, and only once.
@@ -758,6 +765,8 @@ func reset() -> void:
 	saves_on_exit = true
 	used_exploration_abilities.clear()
 	first_encounter_pending = true
+	costume = &""
+	costume_moves = 0
 	inventory.clear()
 	party_den = {
 		PartySlot.MAIN: MAX_DEN,

@@ -65,15 +65,22 @@ func is_asleep() -> bool:
 	return activity == GameEnums.RivalActivity.SLEEPER and not awake
 
 
-## What the group does about the duo, given its members' moods.
+## What the group does about the duo, given its members' moods. Under a torment veil it neither
+## pursues nor comes up to it: it carries on, or follows it at a distance when the duo wears the
+## costume of its own species, which would have it come.
 func reaction_now(rival) -> GameEnums.RivalReaction:
-	return Reactions.reaction_of(rival.members.map(func(m): return m.mood), reaction)
+	var now := Reactions.reaction_of(rival.members.map(func(m): return m.mood), reaction)
+	if not (now in TOUCHING and rival.is_held_off()):
+		return now
+	if rival.takes_duo_for_kin():
+		return GameEnums.RivalReaction.SHADOWING
+	return GameEnums.RivalReaction.DISREGARD
 
 
 ## Whether walking into the player opens an encounter, `noticed` or not.
 func may_touch(rival, noticed: bool) -> bool:
 	var now := reaction_now(rival)
-	if now in SHUNNING:
+	if now in SHUNNING or rival.is_held_off():
 		return false
 	if noticed and now == GameEnums.RivalReaction.APPROACH:
 		return _lingering >= BalanceData.current().rival_approach_rounds

@@ -2487,3 +2487,32 @@ msgstr "Carte du donjon"
 # %d = the storey the duo is on.
 msgid "UI_MAP_FLOOR"
 msgstr "Étage %d"
+
+# A rival's mood, as an adjective. In French it agrees with "humeur", feminine. Shown in the
+# encounter's debug view only, until an ability reveals it.
+msgid "MOOD_SHY"
+msgstr "timide"
+
+msgid "MOOD_SERENE"
+msgstr "sereine"
+
+msgid "MOOD_CURIOUS"
+msgstr "curieuse"
+
+msgid "MOOD_CAUTIOUS"
+msgstr "prudente"
+
+msgid "MOOD_INDIFFERENT"
+msgstr "indifférente"
+
+msgid "MOOD_CONCERNED"
+msgstr "concernée"
+
+msgid "MOOD_FEARFUL"
+msgstr "craintive"
+
+msgid "MOOD_WARY"
+msgstr "méfiante"
+
+msgid "MOOD_HOSTILE"
+msgstr "hostile"

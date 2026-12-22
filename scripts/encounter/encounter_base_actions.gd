@@ -12,7 +12,9 @@ const EncounterIndividual := preload("res://scripts/encounter/encounter_individu
 const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
 
 const CoalVetch := preload("res://scripts/encounter/encounter_coal_vetch.gd")
+const Moods := preload("res://scripts/encounter/encounter_moods.gd")
 const Objects := preload("res://scripts/encounter/encounter_objects.gd")
+const Recurring := preload("res://scripts/encounter/encounter_recurring.gd")
 const RivalTactics := preload("res://scripts/encounter/agents/rival_tactics.gd")
 
 
@@ -43,7 +45,8 @@ static func meditate(
 	var lines: Array = [
 		m._tr("LOG_MEDITATE") % [before, individual.eth, roundi(damage_bonus * 100.0)]
 	]
-	lines.append_array(m._shake_off_recurring(individual))
+	lines.append_array(Recurring.shake_off(m, individual))
+	Moods.meditated(m, individual)
 	# Troublesome Secret, Numbing Secret: their bans last "until it Meditates".
 	if ActionRules.end_on_meditate(individual) > 0:
 		lines.append(m._tr("LOG_BANS_LIFTED_BY_MEDITATE") % individual.display_name())
@@ -63,6 +66,8 @@ static func talk(
 	# reveals nothing on the map and earns no IFP on a species already in the duo.
 	var with_opponent := target.is_player != individual.is_player
 	m.last_talk_effective = effective and with_opponent
+	if with_opponent:
+		Moods.talked(target if individual.is_player else individual, effective)
 	var talk_yield := _talk_yield(m, individual, effective)
 	# Only a player's Talk earns IFP; a rival talking to a player character earns none.
 	if individual.is_player and with_opponent:

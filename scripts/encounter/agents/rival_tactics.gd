@@ -18,14 +18,40 @@ const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.g
 const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+const Mood := preload("res://scripts/moods/mood.gd")
 
 
 ## The chance the rival opens a dialogue this turn, before any ability's weighting: the default
-## chance plus a share of its Talker chance ([method EncounterManager.talker_chance]).
+## chance plus a share of its Talker chance ([method EncounterManager.talker_chance]), all of it
+## multiplied by its mood: open twice as much, closed never ([method Mood.talk_factor]).
 static func talk_chance(individual: EncounterIndividual, manager: EncounterManager) -> float:
 	var b := BalanceData.current()
 	var talker := manager.talker_chance(individual)
-	return clampf(b.rival_talk_chance_base + talker * b.rival_talker_weight, 0.0, 1.0)
+	var factor := individual.mood.talk_factor() if individual.mood != null else 1.0
+	return clampf((b.rival_talk_chance_base + talker * b.rival_talker_weight) * factor, 0.0, 1.0)
+
+
+## How many times likelier the rival's mood makes this action ("Choosing an action"): hostile
+## favours offensive abilities; fearful, Meditate and running away. An open mood favours Talk
+## through [method talk_chance].
+static func mood_weight(
+	individual: EncounterIndividual, action: EncounterAction, manager: EncounterManager
+) -> float:
+	if individual.mood == null:
+		return 1.0
+	var b := BalanceData.current()
+	match individual.mood.adjective():
+		Mood.Adjective.HOSTILE:
+			if action.kind == EncounterAction.Kind.ABILITY and manager.is_offensive(action.ability):
+				return b.mood_offence_weight
+		Mood.Adjective.FEARFUL:
+			if action.kind in [EncounterAction.Kind.MEDITATE, EncounterAction.Kind.FLEE]:
+				return b.mood_retreat_weight
+	return 1.0
+
+
+static func _is_fearful(individual: EncounterIndividual) -> bool:
+	return individual.mood != null and individual.mood.adjective() == Mood.Adjective.FEARFUL
 
 
 ## Every action worth considering, as {action, score}: each usable ability on each legal target,
@@ -65,6 +91,17 @@ static func options(individual: EncounterIndividual, manager: EncounterManager) 
 	var meditate := EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual])
 	if manager.action_allowed(individual, meditate):
 		out.append(_option(meditate, meditate_score(individual)))
+	# Running away is no option for a rival, unless it is fearful and its talent allows it.
+	var flee := EncounterAction.of_kind(EncounterAction.Kind.FLEE, [individual])
+	if (
+		_is_fearful(individual)
+		and manager.menu_kinds(individual).has(EncounterAction.Kind.FLEE)
+		and individual.eth >= manager.flee_cost(individual)
+		and manager.action_allowed(individual, flee)
+	):
+		out.append(_option(flee, BalanceData.current().rival_flee_score))
+	for o in out:
+		o.frequency *= mood_weight(individual, o.action, manager)
 	return out
 
 
@@ -92,7 +129,7 @@ static func examine_reaction(
 		if action.kind == EncounterAction.Kind.ABILITY and action.targets == [examiner]:
 			challenges.append(o)
 	if challenges.is_empty():
-		return talk
+		return talk if talk_chance(individual, manager) > 0.0 else null
 	if talk != null and rng.randf() < talk_chance(individual, manager):
 		return talk
 	return choose(challenges, rng)

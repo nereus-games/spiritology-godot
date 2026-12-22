@@ -39,6 +39,8 @@ static func resolve_use(m, individual: EncounterIndividual, action: EncounterAct
 			m._emit_turn(individual, action, [m._tr("LOG_OBJECT_NOT_FOUND") % action.object_id])
 			return
 		individual.carried_objects.remove_at(at)
+	if given and individual.is_player:
+		target.feel(&"object_given")
 	var lines: Array = []
 	match obj.effect:
 		GameEnums.ObjectEffect.HEAL_DEN:

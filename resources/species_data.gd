@@ -28,6 +28,15 @@ extends Resource
 ## 0.0 means it does not talk — the aggressive species, and anything the doc leaves blank.
 @export_range(0.0, 1.0) var talker_chance: float = 0.0
 
+## The mood an individual of this species starts from, on the two axes of `scripts/moods/mood.gd`.
+## 0 / 0 is indifferent: the doc has the columns, and nothing in them yet.
+@export_range(-4, 4) var default_listening: int = 0
+@export_range(-4, 4) var default_drive: int = 0
+
+## The one species, if any, that flees this one's appearance: a player character of this species,
+## or wearing its costume. Empty in the doc for every species so far.
+@export var shunned_by: StringName
+
 ## Whether the species can join the duo as a teammate.
 @export var can_join: bool = false
 

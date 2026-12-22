@@ -131,6 +131,15 @@ More pieces let the other abilities say what the doc says:
   among its scored options (`agents/rival_tactics.gd`, figures in `balance.tres`). Every draw
   comes from the encounter's rng, so a seed still replays an encounter exactly. Player
   characters played headless keep the first usable offensive ability on the first target.
+- **Moods** (`scripts/moods/mood.gd`). Each rival has a mood on two axes, listening and drive, and
+  the adjective they make ("hostile", "curious"...) is what decisions read. It lives on
+  `rival_member.gd` on the map and the encounter changes that same object, so it outlasts the
+  encounter; the look of the duo is a separate layer of it (`Mood.see`). What happens in an
+  encounter is a named event (`EncounterIndividual.feel`), whose effect on each axis is a line of
+  `mood_events` in `balance.tres`, once per round at most. The individual feels its own loss of DEN,
+  `EncounterContext` what an ability does, `encounter_moods.gd` the rest. The mood multiplies a
+  rival's chance of opening a dialogue, and weights its other choices (`RivalTactics.mood_weight`).
+  Players never see it; the debug view writes it under each rival's cell.
 - **Next-turn modifiers.** A free ability, a Talk that yields as much as an Examine, damage that
   steps up a tier, a Talk that yields less, a Meditate that is stronger (Catatonia). `ifp_earned` carries a fifth argument,
   `yield_factor`, which `GameSession.award_ifp` applies with `scale_amount`: up when the factor is

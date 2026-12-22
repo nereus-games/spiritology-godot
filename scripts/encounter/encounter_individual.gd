@@ -20,6 +20,7 @@
 extends RefCounted
 
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const Mood := preload("res://scripts/moods/mood.gd")
 
 var species: SpeciesData
 var is_player: bool
@@ -30,6 +31,12 @@ var max_den: int
 var max_eth: int
 var den: int
 var eth: int
+
+## A rival's mood, or null for a player character. A rival met on the map brings the very object its
+## member holds there, so what the encounter does to it is done for the map too.
+var mood: Mood = null
+## The mood events already felt this round: each moves the mood once a round at most.
+var _felt: Dictionary = {}
 
 ## Abilities this individual can draw on. Players add what they have unlocked; rivals mostly
 ## have their native ones.
@@ -140,6 +147,8 @@ func _init(p_species: SpeciesData, p_is_player: bool, p_forlorn: bool = false) -
 		max_eth = roundi(max_eth * balance.forlorn_eth_factor)
 	den = max_den
 	eth = max_eth
+	if not is_player:
+		mood = Mood.starting(species)
 	if species:
 		_populate_abilities()
 
@@ -640,7 +649,40 @@ func _expire(key: String) -> void:
 func apply_damage(amount: int) -> void:
 	if den_locked or den_frozen:
 		return
+	var before := den
 	den = maxi(den - amount, 0)
+	if den < before:
+		_feel_damage()
+
+
+# --- Mood ---
+
+
+## Something happened that moves this individual's mood: `event` is a key of
+## [member BalanceData.mood_events]. Once per round for each event; nothing for a player character,
+## which has no mood, or for one that is no longer there to feel it.
+func feel(event: StringName) -> void:
+	if mood == null or _felt.has(event) or is_dissolved() or has_left():
+		return
+	_felt[event] = true
+	mood.shift(BalanceData.current().mood_events.get(event, Vector2i.ZERO))
+
+
+## A round begins: every event may be felt again.
+func forget_felt() -> void:
+	_felt.clear()
+
+
+func _feel_damage() -> void:
+	if mood == null:
+		return
+	feel(&"takes_damage")
+	if not mood.under_half and den * 2 < max_den:
+		mood.under_half = true
+		feel(&"under_half")
+	if not mood.under_quarter and den * 4 < max_den:
+		mood.under_quarter = true
+		feel(&"under_quarter")
 
 
 ## ETH lost to someone else's ability. Blocked by [member eth_locked].

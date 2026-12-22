@@ -258,6 +258,58 @@ extends Resource
 @export var coal_vetch_bribe_step: int = 1
 @export var coal_vetch_catch_den: int = 20
 
+@export_group("Moods")
+
+## Rivals' moods (design doc, "Moods + Behaviours"; `scripts/moods/mood.gd`). Every figure of this
+## group is the doc's, marked there as still to be tested, unless said otherwise.
+##
+## Each axis goes from -max to +max; from [member mood_range_from] on either side it leaves its
+## neutral range.
+@export var mood_axis_max: int = 4
+@export var mood_range_from: int = 2
+## What a starting mood is shifted by: PSY above the first rung, a player character whose
+## appearance the individual shuns, its own species' costume.
+@export var mood_psy_listening: int = -1
+@export var mood_shunned_drive: int = -3
+@export var mood_costume_listening: int = 2
+## By how much an open, neutral or closed mood multiplies a rival's chance of opening a dialogue.
+@export var mood_talk_open: float = 2.0
+@export var mood_talk_neutral: float = 1.0
+@export var mood_talk_closed: float = 0.0
+## What happens in an encounter, and what it does to a rival's mood: event -> (listening, drive).
+## An event moves an individual's mood once per round at most.
+@export var mood_events: Dictionary = {
+	&"talk_need": Vector2i(3, 0),
+	&"talk_effective": Vector2i(1, 0),
+	&"talk_ineffective": Vector2i(-1, 0),
+	&"provoked": Vector2i(-3, 2),
+	&"object_given": Vector2i(1, 0),
+	&"meditates": Vector2i(1, 0),
+	&"same_origin_meditates": Vector2i(1, 0),
+	&"sympathetic_ability": Vector2i(1, 0),
+	&"hindered": Vector2i(-1, 0),
+	&"member_suffers": Vector2i(-1, 0),
+	&"examined_again": Vector2i(-1, 0),
+	&"unmasked": Vector2i(-3, 0),
+	&"deals_damage": Vector2i(0, 1),
+	&"takes_damage": Vector2i(0, -1),
+	&"outnumbers": Vector2i(0, 1),
+	&"outnumbered": Vector2i(0, -1),
+	&"member_lost": Vector2i(0, -1),
+	&"under_half": Vector2i(0, -1),
+	&"under_quarter": Vector2i(0, -1),
+}
+## "Hostile favours offensive Abilities, fearful favours Meditate or running away": how many times
+## likelier these are drawn. The doc gives no figure: PLACEHOLDERS, and so is the score of running
+## away, for a fearful rival that can.
+@export var mood_offence_weight: float = 2.0
+@export var mood_retreat_weight: float = 2.0
+@export var rival_flee_score: float = 0.6
+## Whether a Coal Vetch agent's mood is locked on hostile, in which case it never talks. The doc
+## says both that it is and that agents talk half as much as others, with lines of their own; the
+## question is open there, and the game keeps the second until it is settled.
+@export var coal_vetch_agent_locked := false
+
 const PATH := "res://data/balance.tres"
 
 static var _current: BalanceData

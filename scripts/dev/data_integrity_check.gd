@@ -293,7 +293,39 @@ func _check_balance() -> void:
 	for field in ["coal_vetch_bribe_step", "coal_vetch_catch_den"]:
 		if int(b.get(field)) < 0:
 			bad.append("%s = %s (must be >= 0)" % [field, b.get(field)])
+	bad.append_array(_mood_faults(b))
 	_check_empty(bad, "the balance values stay playable")
+
+
+## The moods: axes with three ranges, factors that are not negative, and a shift for every event the
+## code announces, no other.
+func _mood_faults(b: BalanceData) -> Array:
+	var bad: Array = []
+	if b.mood_range_from < 1 or b.mood_axis_max < b.mood_range_from:
+		bad.append(
+			(
+				"mood_range_from/axis_max = %d/%d (need 1 <= from <= max)"
+				% [b.mood_range_from, b.mood_axis_max]
+			)
+		)
+	for field in [
+		"mood_talk_open",
+		"mood_talk_neutral",
+		"mood_talk_closed",
+		"mood_offence_weight",
+		"mood_retreat_weight",
+		"rival_flee_score"
+	]:
+		if float(b.get(field)) < 0.0:
+			bad.append("%s = %s (must be >= 0)" % [field, b.get(field)])
+	var known: Array = BalanceData.new().mood_events.keys()
+	for event in known:
+		if not b.mood_events.get(event) is Vector2i:
+			bad.append("mood_events: %s has no (listening, drive)" % event)
+	for event in b.mood_events:
+		if not known.has(event):
+			bad.append("mood_events: %s is no event" % event)
+	return bad
 
 
 # --------------------------------------------------------------------------
@@ -389,6 +421,8 @@ func _check_cross_refs() -> void:
 					dead.append("%s.%s → %s" % [id, field, aid])
 		if sp.forlorn_ability != &"" and not _abilities.has(sp.forlorn_ability):
 			dead.append("%s.forlorn_ability → %s" % [id, sp.forlorn_ability])
+		if sp.shunned_by != &"" and not _species.has(sp.shunned_by):
+			dead.append("%s.shunned_by → %s" % [id, sp.shunned_by])
 		for oid in sp.loot:
 			if not _objects.has(oid):
 				dead.append("%s.loot → %s" % [id, oid])

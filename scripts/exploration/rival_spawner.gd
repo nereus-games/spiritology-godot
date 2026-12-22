@@ -26,6 +26,8 @@
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
 
+const DuoLook := preload("res://scripts/moods/duo_look.gd")
+const Mood := preload("res://scripts/moods/mood.gd")
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
 
@@ -278,6 +280,7 @@ func _draw_members(lead := &"") -> Array:
 		var max_eth := rng.randi_range(config.member_max_eth_min, config.member_max_eth_max)
 		var member := RivalMember.new(species, max_den, max_eth)
 		member.objects = roll_objects(species)
+		member.mood = _starting_mood(member)
 		members.append(member)
 	return members
 
@@ -290,8 +293,21 @@ func _members_of(group: RivalGroupData) -> Array:
 		if m != null:
 			var member := RivalMember.new(m.species_id, m.max_den, m.max_eth)
 			member.objects = roll_objects(m.species_id)
+			if m.aggressive:
+				member.mood = Mood.aggressive()
+			elif group.imposes_mood:
+				member.mood = Mood.new(group.mood_listening, group.mood_drive)
+			else:
+				member.mood = _starting_mood(member)
 			members.append(member)
 	return members
+
+
+## The mood a new rival starts from here: its species', the dungeon's, and what PSY makes of it.
+func _starting_mood(member: RivalMember) -> Mood:
+	return Mood.starting(
+		member.species(), Vector2i(config.mood_listening, config.mood_drive), GameSession.psy_score
+	)
 
 
 ## The objects a new rival of this variety carries: each one the variety may drop (`loot` in its
@@ -314,6 +330,8 @@ func roll_objects(species: StringName) -> Array[StringName]:
 func spawn_group(members: Array, tile: Vector3i) -> Node:
 	var group = RIVAL_SCENE.instantiate()
 	group.members = members
+	for m in members:
+		DuoLook.show_to(m)
 	group.position = _dungeon.tile_to_world(tile)
 	_dungeon.add_child(group)
 	return group

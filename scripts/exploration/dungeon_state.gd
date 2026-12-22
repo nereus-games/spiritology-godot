@@ -24,6 +24,8 @@
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
 
+const DuoLook := preload("res://scripts/moods/duo_look.gd")
+const Mood := preload("res://scripts/moods/mood.gd")
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 const Chest := preload("res://scripts/exploration/mechanisms/chest.gd")
 const ExaminableDecor := preload("res://scripts/exploration/mechanisms/examinable_decor.gd")
@@ -215,6 +217,7 @@ static func _pack_group(rival) -> Dictionary:
 					"objects": _strings(m.objects),
 					"objects_known": m.objects_known,
 					"forlorn": m.forlorn,
+					"mood": m.mood.pack(),
 				}
 			)
 		)
@@ -232,6 +235,9 @@ static func _restore_group(dm, entry: Dictionary, entrance: Vector3i) -> void:
 		member.objects.assign(_names(saved.objects))
 		member.objects_known = bool(saved.objects_known)
 		member.forlorn = bool(saved.forlorn)  # its maximums were saved already raised
+		if saved.has("mood"):  # absent from a save made before moods: the species' default stays
+			member.mood = Mood.unpack(saved.mood)
+		DuoLook.show_to(member)
 		members.append(member)
 	var tile := _unpack(entry.tile)
 	if tile == entrance:

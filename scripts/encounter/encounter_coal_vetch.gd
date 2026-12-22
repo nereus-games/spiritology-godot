@@ -13,6 +13,7 @@
 extends RefCounted
 
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const Mood := preload("res://scripts/moods/mood.gd")
 
 
 ## Counts an Examine of `target` by `individual`, if it counts: a player character's Examine of
@@ -21,6 +22,8 @@ static func count_examine(m, individual: EncounterIndividual, target: EncounterI
 	if not individual.is_player or not m.all_rivals.has(target):
 		return false
 	m._examine_counts[target] = int(m._examine_counts.get(target, 0)) + 1
+	if m._examine_counts[target] == 2:
+		target.feel(&"examined_again")
 	return true
 
 
@@ -87,6 +90,8 @@ static func make_agent(rivals: Array, rng: RandomNumberGenerator) -> EncounterIn
 		return null
 	var agent := EncounterIndividual.new(species, false)
 	agent.is_coal_vetch_agent = true
+	if BalanceData.current().coal_vetch_agent_locked:
+		agent.mood = Mood.aggressive()
 	if not present.is_empty():
 		var model: EncounterIndividual = present[rng.randi_range(0, present.size() - 1)]
 		agent.max_den = model.max_den

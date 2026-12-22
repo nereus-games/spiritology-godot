@@ -128,6 +128,10 @@ from the other side, and settles it where a species page repeats one ability in 
 the species' *gated* ones, which a player character only has once the encyclopaedia has revealed
 them (see architecture.md), while a rival has them from the start.
 
+`default_listening` / `default_drive` are the species' *Default Mood*, and `shunned_by` its *Shunned
+by* (the one species that flees its appearance). Notion has the columns and leaves them empty for
+every species: until they are filled, every rival starts indifferent and nobody is shunned.
+
 `loot` is the `Potential Loot` multi-select, slugified — the same slugs as `data/objects/`.
 
 `sprite_idle` follows a naming convention rather than a Notion field:
@@ -152,6 +156,7 @@ A `DungeonConfig` says how rival groups appear, and every figure is per dungeon:
 | `group_size_*`, `member_max_den_*`, `member_max_eth_*` | the random draw's bounds |
 | `special_compositions` | `RivalGroupData`, picked when not drawn at random |
 | `fixed_groups` | `RivalGroupData` with a `tile`: tutorials, bosses, once on entry |
+| `mood_listening` / `mood_drive` | the dungeon's mood, added to every rival's starting mood (a tense dungeon: listening -1) |
 | `coal_vetch_arrivals` | `CoalVetchArrival` — a `tile` and a `turn` of the visit: an agent arrives there then, and hunts the player. Empty, the Coal Vetch never comes |
 | `has_corruptible_agent` / `corruptible_agent_tile` | one agent who, for a price in objects that rises each time, delays every agent still to arrive |
 | `on_world_map` / `open_from_start` / `bonus` | listed on the world map; enterable from a new game; hidden there until unlocked |
@@ -159,8 +164,9 @@ A `DungeonConfig` says how rival groups appear, and every figure is per dungeon:
 | `side_exits` | `DungeonSideExit` — a `tile` and its own `unlocks`: the doc's secondary exits, towards bonus dungeons |
 | `decor_spots` | where a new examinable decor may stand on a later visit, in place of one that was examined; from the map's free tiles when empty |
 
-A `RivalGroupData` lists `RivalMemberData` — a species, a maximum DEN and ETH — as
-sub-resources of the dungeon file. The integrity check refuses rules that cannot spawn;
+A `RivalGroupData` lists `RivalMemberData` — a species, a maximum DEN and ETH, and `aggressive` for a
+rival locked on hostile — as sub-resources of the dungeon file. It can impose its members' starting
+mood (`imposes_mood`, `mood_listening`, `mood_drive`). The integrity check refuses rules that cannot spawn;
 geometry_check, spawn tiles that are not floor.
 
 A dungeon that also has map files (`data/dungeons/<id>/`) leaves to them whatever its config
@@ -235,6 +241,9 @@ cost would *give* ETH back), never a particular balance.
 | `coal_vetch_delay_turns` | 20 | nothing: how long a bribe holds the agents still to arrive |
 | `coal_vetch_bribe_base` / `_step` | 1 / 1 | nothing: the price in objects, and what each bribe adds to the next |
 | `coal_vetch_catch_den` | 20 | nothing: the DEN an agent takes from each of the duo when it reaches them |
+| `mood_*` | see the file | rivals' moods: the axes, what shifts a starting mood, each event of an encounter (`mood_events`), the Talk factors. The doc's figures, all "to be tested" there |
+| `mood_offence_weight` / `mood_retreat_weight` / `rival_flee_score` | 2 / 2 / 0.6 | nothing: "hostile favours offensive Abilities, fearful favours Meditate or running away" has no figure |
+| `coal_vetch_agent_locked` | false | open: the doc says both that an agent's mood is locked on hostile and that it talks half as much as others |
 | `psy_destroy_bonus` | +20 % | "20 % more risk of losing damaged fragments" above PSY 20 |
 | `puzzle_destroy_chance` | 25 % | "X % risk of being destroyed", for an already damaged fragment |
 | `puzzle_stain_rate` / `puzzle_stain_max` | 0.02 per s / 0.85 | "slowly spreads to almost the whole fragment"; a comment asks for a surface per minute |

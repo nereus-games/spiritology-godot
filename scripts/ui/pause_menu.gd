@@ -10,6 +10,9 @@
 ## which it is a view of. Leaving asks once more, since what happened in the dungeon since it was
 ## entered is not kept.
 ##
+## On a narrow bridge ([member notice]) it says that the player is balancing, and everything the
+## character would have to look at is greyed: only Resume, Settings and Leave are left.
+##
 ## Built in code, like the other screens with no art. No `class_name` (the CLI class-cache trap):
 ## preloaded.
 extends Control
@@ -22,6 +25,9 @@ signal leave_chosen
 
 ## Set before it enters the tree: the encounter's entries rather than the map's.
 var in_encounter := false
+## Set before it enters the tree: what keeps the character from looking at anything, as a
+## translation key, or "".
+var notice := ""
 
 ## The entries, by id, so a check can press them.
 var buttons: Dictionary = {}
@@ -49,19 +55,24 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 
+	if notice != "":
+		var line := _paragraph(tr(notice))
+		line.name = "Notice"
+		column.add_child(line)
+
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 8)
 	column.add_child(_box)
 	_add(&"resume", "UI_PAUSE_RESUME", func() -> void: resumed.emit())
+	var free := notice == ""
 	# Not listed until the duo holds it (GameSession.KEY_ITEM_ENCYCLOPAEDIA).
 	if GameSession.has_key_item(GameSession.KEY_ITEM_ENCYCLOPAEDIA):
-		_add(
-			&"encyclopaedia", "UI_ACTION_ENCYCLOPAEDIA", func() -> void: encyclopaedia_chosen.emit()
-		)
+		var read := func() -> void: encyclopaedia_chosen.emit()
+		_add(&"encyclopaedia", "UI_ACTION_ENCYCLOPAEDIA", read, free)
 	if not in_encounter:
-		_add(&"team", "UI_PAUSE_TEAM", screen_chosen.emit.bind(&"team"))
-		_add(&"map", "UI_PAUSE_MAP", screen_chosen.emit.bind(&"map"))
-		_add(&"objects", "UI_PAUSE_OBJECTS", screen_chosen.emit.bind(&"objects"))
+		_add(&"team", "UI_PAUSE_TEAM", screen_chosen.emit.bind(&"team"), free)
+		_add(&"map", "UI_PAUSE_MAP", screen_chosen.emit.bind(&"map"), free)
+		_add(&"objects", "UI_PAUSE_OBJECTS", screen_chosen.emit.bind(&"objects"), free)
 	_add(&"settings", "UI_PAUSE_SETTINGS", screen_chosen.emit.bind(&"settings"))
 	_add(&"leave", "UI_PAUSE_LEAVE", _ask_leave)
 
@@ -69,20 +80,23 @@ func _ready() -> void:
 	_confirm.add_theme_constant_override("separation", 8)
 	_confirm.visible = false
 	column.add_child(_confirm)
-	var warning := Label.new()
 	# A test scenario is never saved: only a game from the world map has something to lose.
-	warning.text = tr(
-		"UI_PAUSE_LEAVE_WARNING" if GameSession.world_run else "UI_PAUSE_LEAVE_WARNING_TEST"
-	)
-	warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	warning.custom_minimum_size = Vector2(420, 0)
-	warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_confirm.add_child(warning)
+	var kept := "UI_PAUSE_LEAVE_WARNING" if GameSession.world_run else "UI_PAUSE_LEAVE_WARNING_TEST"
+	_confirm.add_child(_paragraph(tr(kept)))
 	buttons[&"leave_yes"] = _button("UI_PAUSE_LEAVE_YES", func() -> void: leave_chosen.emit())
 	buttons[&"leave_no"] = _button("UI_PAUSE_LEAVE_NO", _cancel_leave)
 	_confirm.add_child(buttons[&"leave_yes"])
 	_confirm.add_child(buttons[&"leave_no"])
 	buttons[&"resume"].grab_focus.call_deferred()
+
+
+func _paragraph(text: String) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size = Vector2(480, 0)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return label
 
 
 func _add(id: StringName, key: String, action: Callable, enabled := true) -> void:

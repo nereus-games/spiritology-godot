@@ -557,7 +557,11 @@ refresh crystal, a cracked wall, a bribe). Our reading of what is not an action:
 - **an object used from the Objects screen** closes the screen, and the turn passes on the map;
 
 **On a narrow bridge** the player can do nothing but keep their balance: the action menu is empty,
-and the Objects screen greys Use. The bridge sets the turns there.
+the views (Objects, encyclopaedia, team, dungeon map) do not open, and the pause keeps only Resume,
+Settings and Leave, under a line saying that the player is balancing. Its words are mixed up
+above PSY 20 or when disarrayed, where balancing is harder too.
+**Being tried out**: resuming gives no moment of respite, which is wanted; whether it plays well is
+to be seen. The bridge sets the turns there.
 
 **An object that would do nothing is not used up**: a rune stone with both characters at full DEN,
 a tea drop without poison. In an encounter, a rune stone cannot be used on a character at full DEN,
@@ -725,6 +729,17 @@ Seen testing in a window (2026-12-03); none blocks a mechanic.
 - **Testing in a window** with an automation tool: launch with `-- --no-mouse-capture` (see
   CLAUDE.md). Still awkward: the encounter's menus and the scenario picker are driven by clicks at
   coordinates, with no accessibility tree to aim at.
+
+## Copy, to go over before a release
+
+**Every text the player reads** needs a pass by the two designers before anything is published:
+many were written by Claude while building the mechanics, and should not ship sounding like it.
+That means both `.po` files (messages, menus, refusals, log lines, descriptions), in each language
+for itself rather than as a translation of the other. Not started.
+
+One rule already: **"narrow bridge" is our word, not the player's**. The same mechanism may look
+like a bridge, a beam or a log, from one dungeon to the next or within one, so no text shown to the
+player names it.
 
 ## Cosmetic
 

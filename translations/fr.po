@@ -366,9 +366,14 @@ msgstr "Déjà utilisée pendant cette visite."
 msgid "UI_ABILITY_BUSY"
 msgstr "Termine d'abord ce que tu fais."
 
-# On a narrow bridge.
+# On a narrow bridge: in the pause menu, and when a view or an object is refused. Never name the
+# bridge: it may look like a beam, a log or anything else.
 msgid "UI_BUSY_BALANCING"
-msgstr "Garder l'équilibre demande toute ton attention."
+msgstr "Tu es en équilibre. Impossible de penser à autre chose."
+
+# The same sentence with its words mixed up, on purpose: at a high PSY or under disarray.
+msgid "UI_BUSY_BALANCING_MUDDLED"
+msgstr "Tu es en autre chose. Impossible de penser à l'équilibre."
 
 # --- Encyclopaedia notices on the exploration HUD --------------------------------------
 # %s = the species, %d = fragments formed, %d = the page's percentage.

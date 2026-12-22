@@ -91,7 +91,8 @@ func refuse(reason_key: String) -> void:
 func held_reason() -> String:
 	if player == null or not player.get("input_locked"):
 		return ""
-	return "UI_BUSY_BALANCING" if player.is_held_by(&"bridge") else "UI_ABILITY_BUSY"
+	var notice: String = player.balancing_notice()
+	return notice if notice != "" else "UI_ABILITY_BUSY"
 
 
 func is_poisoned() -> bool:

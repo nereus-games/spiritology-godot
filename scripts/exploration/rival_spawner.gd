@@ -26,6 +26,7 @@
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
 
+const DuoLook := preload("res://scripts/moods/duo_look.gd")
 const Mood := preload("res://scripts/moods/mood.gd")
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
@@ -330,7 +331,7 @@ func spawn_group(members: Array, tile: Vector3i) -> Node:
 	var group = RIVAL_SCENE.instantiate()
 	group.members = members
 	for m in members:
-		m.mood.see(m.species(), GameSession.duo_appearances())
+		DuoLook.show_to(m)
 	group.position = _dungeon.tile_to_world(tile)
 	_dungeon.add_child(group)
 	return group

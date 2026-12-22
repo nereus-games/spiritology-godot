@@ -14,6 +14,7 @@ const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd"
 const CoalVetch := preload("res://scripts/encounter/encounter_coal_vetch.gd")
 const Moods := preload("res://scripts/encounter/encounter_moods.gd")
 const Objects := preload("res://scripts/encounter/encounter_objects.gd")
+const Recurring := preload("res://scripts/encounter/encounter_recurring.gd")
 const RivalTactics := preload("res://scripts/encounter/agents/rival_tactics.gd")
 
 
@@ -44,7 +45,7 @@ static func meditate(
 	var lines: Array = [
 		m._tr("LOG_MEDITATE") % [before, individual.eth, roundi(damage_bonus * 100.0)]
 	]
-	lines.append_array(m._shake_off_recurring(individual))
+	lines.append_array(Recurring.shake_off(m, individual))
 	Moods.meditated(m, individual)
 	# Troublesome Secret, Numbing Secret: their bans last "until it Meditates".
 	if ActionRules.end_on_meditate(individual) > 0:

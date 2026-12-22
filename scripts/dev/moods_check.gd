@@ -1,6 +1,6 @@
-## Headless check of rivals' moods (`scripts/moods/mood.gd`, `scripts/encounter/encounter_moods.gd`):
-## the adjective each pair of axis values makes, what a starting mood is made of, a locked mood, what
-## each event of an encounter moves and how often, and what the mood changes in a rival's choices.
+## Headless check of rivals' moods (`scripts/moods/mood.gd`, `encounter_moods.gd`): the adjective
+## each pair of axis values makes, what a starting mood is made of, a locked mood, what each event
+## of an encounter moves and how often, and what the mood changes in a rival's choices.
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/moods_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
@@ -103,7 +103,7 @@ func _check_adjectives() -> void:
 
 func _check_starting() -> void:
 	print("[the starting mood]")
-	var sp: SpeciesData = load("res://data/species/razel.tres").duplicate()
+	var sp: SpeciesData = GameData.species(&"razel").duplicate()
 	sp.default_listening = 1
 	sp.default_drive = 2
 	var m := Mood.starting(sp)
@@ -124,8 +124,8 @@ func _check_starting() -> void:
 
 func _check_appearance() -> void:
 	print("[what the duo looks like]")
-	var ravbak: SpeciesData = load("res://data/species/ravbak.tres")
-	var razel: SpeciesData = load("res://data/species/razel.tres")
+	var ravbak: SpeciesData = GameData.species(&"ravbak")
+	var razel: SpeciesData = GameData.species(&"razel")
 	var saved := ravbak.shunned_by
 	ravbak.shunned_by = &"razel"
 	var m := Mood.starting(razel)

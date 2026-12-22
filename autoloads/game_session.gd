@@ -493,16 +493,6 @@ func award_ifp(
 	return add_ifp(species_id, amount, forlorn_page)
 
 
-## The species the player characters look like: what a rival's mood reacts to
-## (`scripts/moods/mood.gd`).
-func duo_appearances() -> Array[StringName]:
-	var out: Array[StringName] = []
-	for id in [main_character, teammate]:
-		if id != &"" and not out.has(id):
-			out.append(id)
-	return out
-
-
 # --- The duo's talents ---
 
 

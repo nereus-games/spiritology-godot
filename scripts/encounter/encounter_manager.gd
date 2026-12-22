@@ -123,7 +123,9 @@ const Afflictions := preload("res://scripts/encounter/encounter_afflictions.gd")
 const Objects := preload("res://scripts/encounter/encounter_objects.gd")
 const CoalVetch := preload("res://scripts/encounter/encounter_coal_vetch.gd")
 const BaseActions := preload("res://scripts/encounter/encounter_base_actions.gd")
+const Departures := preload("res://scripts/encounter/encounter_departures.gd")
 const Moods := preload("res://scripts/encounter/encounter_moods.gd")
+const Recurring := preload("res://scripts/encounter/encounter_recurring.gd")
 
 ## The individuals still IN the encounter, dissolved ones included. One who leaves is taken out
 ## of these lists and out of the turn order, so that no targeting rule, no talent and no
@@ -581,7 +583,7 @@ func _begin_round() -> void:
 func _start_turn_of(individual: EncounterIndividual) -> void:
 	for participant in all_players + all_rivals:
 		participant.on_turn_start(individual)
-	_run_recurring(individual)
+	Recurring.run(self, individual)
 	if not individual.is_dissolved():
 		ActionRules.draw_lost(self, individual)
 
@@ -677,36 +679,12 @@ func _resolve_action(individual: EncounterIndividual, action: EncounterAction) -
 		EncounterAction.Kind.STEAL:
 			Objects.resolve_steal(self, individual, action)
 		EncounterAction.Kind.FLEE:
-			await _resolve_flee(individual, action)
+			await Departures.flee(self, individual, action)
 		EncounterAction.Kind.PASS:
 			# The doc's "…" action: passes the turn WITHOUT giving up your place.
 			_emit_turn(individual, action, [_tr("LOG_PASS")])
 		_:
 			_emit_turn(individual, action, [_tr("LOG_ACTION_UNRESOLVED") % action.label()])
-
-
-## Run Away, put in the menu by a talent (run_away_2, slick_merchant). Only the character who
-## runs leaves: while its teammate is still in, the encounter goes on. It ends as a flight once
-## no character is left in it.
-##
-## What happens next is exploration's business: the duo lands 3-5 tiles away, and the rivals
-## still in the encounter stay where they were. The encounter only records who left.
-##
-## slick_merchant charges 10 ETH, through [method flee_cost], and puts a QTE behind the attempt
-## ([method flee_needs_qte]). The ETH is paid whether or not it is passed: it is the price of the
-## attempt. A failed attempt leaves the character in the encounter, its turn spent. Only a player
-## character plays the QTE; a rival always gets away.
-func _resolve_flee(individual: EncounterIndividual, action: EncounterAction) -> void:
-	var cost := flee_cost(individual)
-	if individual.eth < cost:
-		_emit_turn(individual, action, [_tr("LOG_FLEE_NO_ETH") % cost])
-		return
-	individual.pay_eth(cost)
-	if flee_needs_qte(individual) and not await _play_qte(individual):
-		_emit_turn(individual, action, [_tr("LOG_FLEE_QTE_FAILED")])
-		return
-	_emit_turn(individual, action, [_tr("LOG_FLEE")])
-	withdraw(individual, FLED)
 
 
 ## Whether this individual's Run Away is behind a QTE: one of its talents says so, and it is a
@@ -718,14 +696,6 @@ func flee_needs_qte(individual: EncounterIndividual) -> bool:
 		if t.owner == individual and t.flee_needs_qte(self):
 			return true
 	return false
-
-
-## Passed, when nothing is there to play it.
-func _play_qte(individual: EncounterIndividual) -> bool:
-	if not qte_runner.is_valid():
-		return true
-	@warning_ignore("redundant_await")
-	return bool(await qte_runner.call(individual))
 
 
 ## What running away costs this individual in ETH — 0 unless one of its talents charges for
@@ -779,28 +749,7 @@ func pacify(individual: EncounterIndividual) -> void:
 ## still in the encounter when it ended — after a defeat, a flight or a timeout. The Coal Vetch's
 ## agent is left out: it belongs to no group on the map, and goes with the encounter.
 func rival_report() -> Array:
-	var out: Array = []
-	for rival in all_rivals:
-		if rival.is_coal_vetch_agent:
-			continue
-		var outcome := &"stayed"
-		if rival.is_dissolved():
-			outcome = &"dissolved"
-		elif rival.has_left():
-			outcome = rival.departure
-		var entry := {
-			"species_id": rival.species_id(),
-			"forlorn": rival.is_forlorn,
-			"den": rival.den,
-			"max_den": rival.max_den,
-			"eth": rival.eth,
-			"max_eth": rival.max_eth,
-			"outcome": outcome,
-			"objects": rival.carried_objects.duplicate(),
-			"objects_known": rival.objects_known,
-		}
-		out.append(entry)
-	return out
+	return Departures.report(self)
 
 
 ## The factor on the IFP of an Examine of `target` by `individual`: its info bonus points, plus
@@ -931,40 +880,6 @@ func _make_context(
 	ctx.history = history
 	ctx.inventory_view = inventory_view
 	return ctx
-
-
-## The recurring effects on `individual` act, at the start of its turn. Announced the way a
-## reaction is, under the bearer's name.
-func _run_recurring(individual: EncounterIndividual) -> void:
-	if individual.is_dissolved() or individual.recurring.is_empty():
-		return
-	var noted: Array = []
-	for entry in individual.recurring.values():
-		var applied: AbilityData = entry[0]
-		var source := instance_from_id(entry[1]) as EncounterIndividual
-		var ctx := _make_context(source if source != null else individual, applied, [individual])
-		ctx.in_reaction = true
-		EffectCatalog.script_for(applied).recur(ctx)
-		if not ctx.log_lines.is_empty():
-			noted.append([individual, applied, ctx.log_lines])
-	_announce_reactions(noted)
-
-
-## Meditating: the recurring effects on `individual` that can be shaken off end. Returns the lines
-## to add to the turn.
-func _shake_off_recurring(individual: EncounterIndividual) -> Array:
-	var lines: Array = []
-	for aid in individual.recurring.keys():
-		var applied: AbilityData = individual.recurring[aid][0]
-		var ctx := _make_context(individual, applied, [individual])
-		if not EffectCatalog.script_for(applied).on_meditated(ctx):
-			continue
-		individual.recurring.erase(aid)
-		lines.append(
-			_tr("LOG_RECURRING_SHAKEN_OFF") % [individual.display_name(), _tr(applied.name_key())]
-		)
-		lines.append_array(ctx.log_lines)
-	return lines
 
 
 ## `individual`'s action has been resolved: whoever is watching is told, whatever the action was.

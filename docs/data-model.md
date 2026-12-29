@@ -131,11 +131,14 @@ the species' *gated* ones, which a player character only has once the encyclopae
 them (see architecture.md), while a rival has them from the start.
 
 `default_listening` / `default_drive` are the species' *Default Mood*, and `shunned_by` its *Shunned
-by* (the one species that flees its appearance). Notion has the columns and leaves them empty for
-every species: until they are filled, every rival starts indifferent and nobody is shunned.
+by* (the one species that flees its appearance; as the doc stands, each species flees exactly one
+other). *Default Mood* is still empty in Notion for every species: until it is filled, every rival
+starts indifferent.
 
 `need` and `need_objects` are what the species needs from a dialogue: the empathy it responds to best
-and the one or two objects it may ask for. Nothing in Notion fills them yet.
+(*Need (empathy)*) and the objects it may ask for (*Need (objects)*). Every species has the first;
+thirteen need no object. The "[unnamed]" object below is also needed by basipik, fopin and ravbak,
+and left out for the same reason; it is the only one ravbak needs.
 
 `loot` is the `Potential Loot` relation, slugified — the same slugs as `data/objects/`. Notion also
 gives basipik, gaiaz and kalilk an object still called "[unnamed]" (it reveals one pair of matching
@@ -212,7 +215,7 @@ which is why their effects are mapped **by slug** rather than inferred from pros
 There is one costume per species ("its name indicates which spirimonster"), and the doc lists none
 but the fopin one, given as an example; ravbak is there to try it with a variety that has a sprite.
 Another is a file and two texts. The species that flees it is `shunned_by` on the species it looks
-like (empty for every species in Notion so far): the Objects screen adds it to the description.
+like: the Objects screen adds it to the description.
 
 ---
 

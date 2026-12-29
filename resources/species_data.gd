@@ -34,11 +34,11 @@ extends Resource
 @export_range(-4, 4) var default_drive: int = 0
 
 ## The one species, if any, that flees this one's appearance: a player character of this species,
-## or wearing its costume. Empty in the doc for every species so far.
+## or wearing its costume.
 @export var shunned_by: StringName
 
-## What the species needs from a dialogue: the empathy it responds to best, and the one or two
-## objects it may ask for. Empty in the doc for every species so far.
+## What the species needs from a dialogue: the empathy it responds to best, and the few objects, if
+## any, it may ask for.
 @export var need: GameEnums.Empathy = GameEnums.Empathy.NONE
 @export var need_objects: Array[StringName] = []
 

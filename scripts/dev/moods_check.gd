@@ -129,15 +129,15 @@ func _check_appearance() -> void:
 	var saved := ravbak.shunned_by
 	ravbak.shunned_by = &"razel"
 	var m := Mood.starting(razel)
-	m.see(razel, [&"jezal", &"ravbak"])
+	m.see(razel, [&"podargolo", &"ravbak"])
 	_check(m.drive == -3 and m.afraid, "razél draws back from the species it shuns (%d)" % m.drive)
 	_check(m.adjective() == Mood.Adjective.FEARFUL, "...and is fearful, its listening neutral")
 	m.shift(Vector2i(0, 2))
 	_check(m.adjective() != Mood.Adjective.FEARFUL, "...until its drive comes back to neutral")
-	m.see(razel, [&"jezal"])
+	m.see(razel, [&"podargolo"])
 	_check(m.drive == 2 and not m.afraid, "out of sight, only what it lived through is left")
 	var other := Mood.starting(ravbak)
-	other.see(ravbak, [&"ravbak", &"jezal"])
+	other.see(ravbak, [&"ravbak", &"podargolo"])
 	_check(other.drive == 0, "ravbak does not flee itself")
 	other.see(ravbak, [&"ravbak"], &"ravbak")
 	_check(other.listening == 2, "its own species' costume opens it up")

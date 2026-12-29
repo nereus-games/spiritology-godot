@@ -447,6 +447,8 @@ func _check_cross_refs() -> void:
 			dead.append("%s.forlorn_ability → %s" % [id, sp.forlorn_ability])
 		if sp.shunned_by != &"" and not _species.has(sp.shunned_by):
 			dead.append("%s.shunned_by → %s" % [id, sp.shunned_by])
+		if sp.shunned_by == id:
+			dead.append("%s.shunned_by → itself" % id)
 		for oid in sp.need_objects:
 			if not _objects.has(oid):
 				dead.append("%s.need_objects → %s" % [id, oid])

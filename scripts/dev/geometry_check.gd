@@ -10,6 +10,7 @@ extends "res://scripts/dev/check_harness.gd"
 const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const DungeonCatalog := preload("res://scripts/dungeon/dungeon_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
 
@@ -23,7 +24,7 @@ func _run_all() -> void:
 	# Walk the CATALOGUE rather than a frozen list: a scenario added to `data/scenarios/` is
 	# checked automatically, and if it has no builder, ScenarioCatalog.build() says so instead of
 	# silently falling back to another one.
-	for scenario in ScenarioCatalog.list():
+	for scenario in DungeonCatalog.scenarios():
 		await _run_scenario(scenario.id)
 	_finish()
 

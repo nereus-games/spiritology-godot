@@ -10,6 +10,7 @@
 extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const Placer := preload("res://scripts/exploration/mechanism_placer.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
 const DungeonDarkness := preload("res://scripts/exploration/dungeon_darkness.gd")
@@ -58,9 +59,9 @@ func _run_all() -> void:
 	_dm.layout.add_floor(UPPER)
 	_dm.layout.mark_water(POND)
 	_dm.render_grid()
-	var near_chest = ScenarioCatalog._place(_dm, Chest, NEAR)
-	var far_chest = ScenarioCatalog._place(_dm, Chest, FAR)
-	var gate = ScenarioCatalog._place(
+	var near_chest = Placer.place(_dm, Chest, NEAR)
+	var far_chest = Placer.place(_dm, Chest, FAR)
+	var gate = Placer.place(
 		_dm,
 		Gateway,
 		Vector3i(1, 0, 7),
@@ -124,7 +125,7 @@ func _run_all() -> void:
 	await _frame()
 
 	print("[A mechanism appearing in the dark]")
-	var dropped = ScenarioCatalog._place(_dm, Chest, FAR + Vector3i.LEFT)
+	var dropped = Placer.place(_dm, Chest, FAR + Vector3i.LEFT)
 	await _frame()
 	_check(not _seen(dropped), "it is black from the start")
 

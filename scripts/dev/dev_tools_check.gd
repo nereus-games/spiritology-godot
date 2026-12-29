@@ -7,6 +7,7 @@
 extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const StartingDuo := preload("res://scripts/exploration/starting_duo.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const Chest := preload("res://scripts/exploration/mechanisms/chest.gd")
 const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
@@ -104,10 +105,10 @@ func _check_rival_species() -> void:
 func _check_hidden_things_in_rivals() -> void:
 	print("[Trick to Reveal's targets in the rivals scenario]")
 	# Not razél: Reveal Traps would reveal the trap on entry.
-	var teammate := ScenarioCatalog.teammate_species
-	ScenarioCatalog.teammate_species = &"erzelak"
+	var teammate := StartingDuo.teammate_species
+	StartingDuo.teammate_species = &"erzelak"
 	var ctx := await _setup(&"rivals")
-	ScenarioCatalog.teammate_species = teammate
+	StartingDuo.teammate_species = teammate
 	var hidden_chest := false
 	var hidden_trap := false
 	for m in get_tree().get_nodes_in_group("dungeon_mechanism"):

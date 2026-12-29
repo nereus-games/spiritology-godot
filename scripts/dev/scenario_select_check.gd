@@ -6,6 +6,7 @@
 extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const DungeonCatalog := preload("res://scripts/dungeon/dungeon_catalog.gd")
 const MapParser := preload("res://scripts/dungeon/dungeon_map_parser.gd")
 const SCREEN := preload("res://scenes/dev/scenario_select.tscn")
 
@@ -19,17 +20,17 @@ func _ready() -> void:
 
 func _check_real_dungeons() -> void:
 	var ids: Array = []
-	for config in ScenarioCatalog.real_dungeons():
+	for config in DungeonCatalog.real_dungeons():
 		ids.append(config.id)
 	_check(not ids.has(&"dev_rivals"), "a dungeon a scenario runs under is not a real dungeon")
 	_check(GameData.dungeon(&"dev_rivals") != null, "...though GameData still holds it")
 	_check(
-		ScenarioCatalog.real_dungeon_ids().has(&"norgzevod_frozen_lake"),
+		DungeonCatalog.real_dungeon_ids().has(&"norgzevod_frozen_lake"),
 		"a folder of maps is a real dungeon, with no DungeonConfig"
 	)
 	# Made in the wrong order on purpose: StringNames do not sort by their text.
 	var shown: Array = []
-	for id in ScenarioCatalog.real_dungeon_ids():
+	for id in DungeonCatalog.real_dungeon_ids():
 		shown.append(String(id))
 	var sorted := shown.duplicate()
 	sorted.sort()
@@ -50,7 +51,7 @@ func _check_real_dungeons() -> void:
 	DirAccess.remove_absolute(root)
 	# Several scenarios can run under one dungeon (the rival room serves two): count it once.
 	var owned := {}
-	for scenario in ScenarioCatalog.list():
+	for scenario in DungeonCatalog.scenarios():
 		if scenario.dungeon != null:
 			owned[scenario.dungeon.id] = true
 	_check(
@@ -74,7 +75,7 @@ func _check_tabs() -> void:
 	var buttons := 0
 	for b in tabs.get_child(0).find_children("*", "Button", true, false):
 		buttons += 1
-	_check(buttons == ScenarioCatalog.list().size(), "one button per test scenario")
+	_check(buttons == DungeonCatalog.scenarios().size(), "one button per test scenario")
 	var play: Array = []
 	var edit: Array = []
 	var make: Array = []
@@ -87,7 +88,7 @@ func _check_tabs() -> void:
 			"new":
 				make.append(b)
 	_check(
-		play.size() == ScenarioCatalog.real_dungeon_ids().size(), "one play button per real dungeon"
+		play.size() == DungeonCatalog.real_dungeon_ids().size(), "one play button per real dungeon"
 	)
 	for b in play:
 		_check(

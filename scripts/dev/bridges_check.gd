@@ -18,6 +18,7 @@ const EncounterIndividual := preload("res://scripts/encounter/encounter_individu
 const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const Placer := preload("res://scripts/exploration/mechanism_placer.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
@@ -140,7 +141,7 @@ func _check_nearest_hidden() -> void:
 	print("[the closest hidden chest or trap]")
 	var ctx := await _setup()
 	var dm = ctx.dm
-	ScenarioCatalog._place(dm, Trap, TRAP_TILE, {"kind": Trap.Kind.TELEPORT})
+	Placer.place(dm, Trap, TRAP_TILE, {"kind": Trap.Kind.TELEPORT})
 	var loot = _chest_at(dm, LOOT_TILE)
 	var trap_chest = _chest_at(dm, TRAP_CHEST_TILE)
 	var trap = _trap_at(dm, TRAP_TILE)
@@ -631,11 +632,11 @@ func _check_unknown_litter() -> void:
 	var at: Vector3i = dm.player_tile()
 	_check(_unseen_over_watches(ctx) == 0, "away from litter, the ordinary chance applies")
 
-	ScenarioCatalog._place(dm, Litter, at + Vector3i(1, 0, 1))
+	Placer.place(dm, Litter, at + Vector3i(1, 0, 1))
 	_check(not dm.scouting.by_litter(), "diagonally is not next to it")
 
 	var beside: Vector3i = at + Vector3i(-1, 0, 0)
-	ScenarioCatalog._place(dm, Litter, beside)
+	Placer.place(dm, Litter, beside)
 	_check(dm.scouting.by_litter(), "beside it is")
 	_check(_unseen_over_watches(ctx) > 0, "next to litter, the litter chance applies")
 

@@ -8,6 +8,7 @@
 extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const StartingDuo := preload("res://scripts/exploration/starting_duo.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const ENCOUNTER_SCENE := "res://scenes/encounter/encounter.tscn"
 
@@ -33,8 +34,8 @@ func _check_hud_names() -> void:
 	# A previous level's duo, as when coming back from another scenario.
 	GameSession.main_character = &"ravbak"
 	GameSession.teammate = &"ravbak"
-	ScenarioCatalog.main_species = &"erzelak"
-	ScenarioCatalog.teammate_species = &"razel"
+	StartingDuo.main_species = &"erzelak"
+	StartingDuo.teammate_species = &"razel"
 	ScenarioCatalog.selected_id = &"movement"
 	var scene = EXPLORATION.instantiate()
 	get_tree().root.add_child(scene)
@@ -52,8 +53,8 @@ func _check_hud_names() -> void:
 	)
 	scene.queue_free()
 	await get_tree().process_frame
-	ScenarioCatalog.main_species = &"ravbak"
-	ScenarioCatalog.teammate_species = &"razel"
+	StartingDuo.main_species = &"ravbak"
+	StartingDuo.teammate_species = &"razel"
 
 
 func _check_descriptions() -> void:

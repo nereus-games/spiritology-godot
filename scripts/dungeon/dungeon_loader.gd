@@ -21,7 +21,8 @@ extends RefCounted
 const Kinds := preload("res://scripts/dungeon/dungeon_kinds.gd")
 const Parser := preload("res://scripts/dungeon/dungeon_map_parser.gd")
 const Validator := preload("res://scripts/dungeon/dungeon_validator.gd")
-const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const DevScenarios := preload("res://scripts/dungeon/dev_scenarios.gd")
+const Placer := preload("res://scripts/exploration/mechanism_placer.gd")
 const DungeonEntry := preload("res://scripts/exploration/dungeon_entry.gd")
 
 const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
@@ -55,7 +56,7 @@ static func build(slug: StringName, dm, keep_session := false) -> Dictionary:
 ## [method build] for a plan already read, with the [DungeonConfig] it runs under, or null.
 static func build_plan(plan, dm, config: DungeonConfig = null, keep_session := false) -> Dictionary:
 	if not keep_session:
-		ScenarioCatalog.reset_session()
+		DevScenarios.reset_session()
 	var issues: Array = Validator.new().validate(plan, config)
 	for issue in issues:
 		if issue["severity"] == "error":
@@ -179,7 +180,7 @@ static func _place_mechanisms(plan, dm) -> void:
 					values["kind"] = Trap.Kind[String(props["type"]).to_upper()]
 				_copy(props, values, ["reactivates", "revealed", "poison_per_turn", "poison_turns"])
 				_copy(props, values, ["disarray_min", "disarray_max"])
-				ScenarioCatalog.place(dm, Trap, tile, values)
+				Placer.place(dm, Trap, tile, values)
 			&"chest":
 				var values := {}
 				if props.has("trapped"):
@@ -187,12 +188,12 @@ static func _place_mechanisms(plan, dm) -> void:
 				if props.has("loot"):
 					values["fixed_loot"] = _names(props["loot"])
 				_copy(props, values, ["loot_min", "loot_max", "revealed"])
-				ScenarioCatalog.place(dm, Chest, tile, values)
+				Placer.place(dm, Chest, tile, values)
 			&"gate":
-				ScenarioCatalog.place(dm, Gateway, tile, _gate_props(props))
+				Placer.place(dm, Gateway, tile, _gate_props(props))
 			&"stairs":
 				var delta := 1 if props.get("dir", "up") == "up" else -1
-				ScenarioCatalog.place(
+				Placer.place(
 					dm,
 					Stairs,
 					tile,
@@ -201,25 +202,25 @@ static func _place_mechanisms(plan, dm) -> void:
 			&"lift":
 				var path: Array[Vector3i] = []
 				path.assign(props.get("path", []))
-				lifts[tile] = ScenarioCatalog.place(dm, Elevator, tile, {"path": path})
+				lifts[tile] = Placer.place(dm, Elevator, tile, {"path": path})
 			&"bridge":
 				var along_x := Kinds.bridge_along_x(plan, tile, props)
-				ScenarioCatalog.spawn_plank(dm, tile, along_x)
-				ScenarioCatalog.place(dm, NarrowBridge, tile, {"along_x": along_x})
+				Placer.spawn_plank(dm, tile, along_x)
+				Placer.place(dm, NarrowBridge, tile, {"along_x": along_x})
 			&"guardrail":
-				ScenarioCatalog.place(
+				Placer.place(
 					dm, Guardrail, tile, {"edge_dir": props.get("edge", Vector3i(0, 0, 1))}
 				)
 			&"crumbly":
-				ScenarioCatalog.place(dm, CrumblyGround, tile, _loot_pool(props))
+				Placer.place(dm, CrumblyGround, tile, _loot_pool(props))
 			&"litter":
-				ScenarioCatalog.place(dm, Litter, tile, _loot_pool(props))
+				Placer.place(dm, Litter, tile, _loot_pool(props))
 			&"crystal":
-				ScenarioCatalog.place(dm, RefreshCrystal, tile)
+				Placer.place(dm, RefreshCrystal, tile)
 			&"dieverting":
-				ScenarioCatalog.place(dm, Dieverting, tile)
+				Placer.place(dm, Dieverting, tile)
 			&"cracked_wall":
-				ScenarioCatalog.place(dm, CrackedWall, tile)
+				Placer.place(dm, CrackedWall, tile)
 			&"decor":
 				var values := {}
 				if props.has("type"):
@@ -228,7 +229,7 @@ static func _place_mechanisms(plan, dm) -> void:
 					]
 				if props.has("wall"):
 					values["wall_dir"] = props["wall"]
-				ScenarioCatalog.place(dm, ExaminableDecor, tile, values)
+				Placer.place(dm, ExaminableDecor, tile, values)
 			_:
 				pass  # spawn points feed the config; scenery is not drawn yet
 	for tile in lifts:

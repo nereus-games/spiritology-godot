@@ -10,6 +10,8 @@
 extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const Placer := preload("res://scripts/exploration/mechanism_placer.gd")
+const StartingDuo := preload("res://scripts/exploration/starting_duo.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
 
@@ -36,7 +38,7 @@ func _run_all() -> void:
 ## Builds the "traps" scenario with the given teammate and returns {scene, dm, player}.
 func _setup(teammate: StringName) -> Dictionary:
 	ScenarioCatalog.selected_id = &"traps"
-	ScenarioCatalog.teammate_species = teammate
+	StartingDuo.teammate_species = teammate
 	var scene = EXPLORATION.instantiate()
 	get_tree().root.add_child(scene)
 	await get_tree().process_frame
@@ -99,7 +101,7 @@ func _check_reveal_phase() -> void:
 	var ctx := await _setup(NO_TALENT_TEAMMATE)
 	var dm = ctx.dm
 	# Make every trap unknown, and add a fifth, so that "the 3 closest" means something.
-	ScenarioCatalog._place(dm, Trap, Vector3i(1, 0, 7), {"kind": Trap.Kind.TELEPORT})
+	Placer.place(dm, Trap, Vector3i(1, 0, 7), {"kind": Trap.Kind.TELEPORT})
 	var traps: Array = []
 	for z in [2, 4, 6, 7, 8]:
 		var t = _trap_at(dm, Vector3i(1, 0, z))

@@ -67,8 +67,9 @@ unblock.
   screens*). Left: the personality quiz a new game should start with, and the save slots the doc's
   drafts imagine. Three dev dungeons and the frozen lake are on the map; a real dungeon joins it by a
   `DungeonConfig` with `on_world_map`. (`title_screen.gd`, `pause_menu.gd`) The dev scenario picker stays reachable from the title screen in a debug
-  build only, like F1 to F4 (`dev_keys.gd`); `scenario_catalog.gd` still lives in `scripts/dev/`
-  although exploration builds test scenarios from it, which keeps `scripts/dev/` out of no export.
+  build only, like F1 to F4 (`dev_keys.gd`). Nothing in the game needs `scripts/dev/` or
+  `scenes/dev/` to load (`dev_scenarios.gd` is the one door, held by `dev_boundary_check`), so an
+  export can leave them out; no export preset exists yet.
 - **Dialogue.** The formats, the outcomes and the screen are there (`encounter_dialogues.gd`); the
   text is not. The doc's Encounter Dialogues database holds three that can be played: *forgotten
   job* (basipik, a species picked at random there), *new quest* and *nothing to eat*, both linked to

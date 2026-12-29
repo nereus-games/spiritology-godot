@@ -343,8 +343,10 @@ for a test scenario, which keeps and unlocks nothing.
 `on_world_map` (test scenarios' first, then the real ones), locked ones greyed, bonus ones hidden
 until unlocked, and under each open dungeon the opened paths out of it. A dungeon is built by the
 test scenario whose `ScenarioData.dungeon` it is, with the session kept
-(`ScenarioCatalog.build(id, dm, true)`), or else from its map files (below);
-`GameSession.current_dungeon` says which.
+(`dev_scenarios.gd`, `build`), or else from its map files (below); `GameSession.current_dungeon`
+says which. `dungeon_catalog.gd` lists them. The game never preloads anything from `scripts/dev/`
+or `scenes/dev/`: `dev_scenarios.gd` loads the scenarios by path, where they exist, and
+`dev_boundary_check` keeps it so.
 
 **Title screen and pause.** Boot leads to `scenes/ui/title_screen.tscn`: Continue loads the one
 save, New game starts one with the picker's duo, and a dev entry reaches the scenario picker. The

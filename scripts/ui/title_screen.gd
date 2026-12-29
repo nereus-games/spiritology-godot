@@ -10,7 +10,7 @@
 ## Built in code, like the other screens with no art. No `class_name` (the CLI class-cache trap).
 extends Control
 
-const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const StartingDuo := preload("res://scripts/exploration/starting_duo.gd")
 const WORLD_MAP := "res://scenes/ui/world_map.tscn"
 const DevKeys := preload("res://scripts/ui/dev_keys.gd")
 const SCENARIO_SELECT := TransitionManager.SCENARIO_PICKER
@@ -46,7 +46,7 @@ func _ready() -> void:
 	_add(box, &"continue", "UI_TITLE_CONTINUE", continue_game).disabled = not has_save
 	_add(box, &"new_game", "UI_TITLE_NEW_GAME", new_game)
 	# The dev scenario picker sets PSY, rivals and the encyclopaedia at will: a debug build only.
-	if DevKeys.enabled():
+	if DevKeys.enabled() and ResourceLoader.exists(SCENARIO_SELECT):
 		_add(box, &"scenarios", "UI_TITLE_SCENARIOS", _open_scenarios)
 	_add(box, &"settings", "UI_PAUSE_SETTINGS", func() -> void: TransitionManager.open_settings())
 	_add(box, &"quit", "UI_TITLE_QUIT", func() -> void: get_tree().quit())
@@ -94,8 +94,8 @@ func new_game() -> void:
 		_status.text = tr("UI_TITLE_OVERWRITE")
 		return
 	GameSession.reset()
-	GameSession.main_character = ScenarioCatalog.main_species
-	GameSession.teammate = ScenarioCatalog.teammate_species
+	GameSession.main_character = StartingDuo.main_species
+	GameSession.teammate = StartingDuo.teammate_species
 	GameSession.world_run = true
 	SaveSystem.save_game()
 	TransitionManager.change_scene(WORLD_MAP)

@@ -13,6 +13,7 @@ extends "res://scripts/dev/check_harness.gd"
 const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const Placer := preload("res://scripts/exploration/mechanism_placer.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
 const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
@@ -448,7 +449,7 @@ func _check_emerge_mechanism() -> void:
 	var ctx := await _setup()
 	var dm = ctx.dm
 	var player = ctx.player
-	ScenarioCatalog.place(dm, Trap, EMERGE, {"kind": Trap.Kind.POISON, "revealed": true})
+	Placer.place(dm, Trap, EMERGE, {"kind": Trap.Kind.POISON, "revealed": true})
 	player.teleport_to(OVER_POND)
 	var before: int = player.affliction.poison_turns
 	await player.try_move(Vector3.BACK)

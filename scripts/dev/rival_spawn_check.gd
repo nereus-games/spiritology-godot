@@ -9,6 +9,7 @@
 extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const Placer := preload("res://scripts/exploration/mechanism_placer.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const RivalSpawner := preload("res://scripts/exploration/rival_spawner.gd")
 const Dieverting := preload("res://scripts/exploration/mechanisms/dieverting.gd")
@@ -289,7 +290,7 @@ func _check_dieverting(ctx: Dictionary) -> void:
 	pairs.group_size_min = 2
 	pairs.group_size_max = 2
 	dm.config = pairs
-	var die = ScenarioCatalog._place(dm, Dieverting, Vector3i(4, 0, 2))
+	var die = Placer.place(dm, Dieverting, Vector3i(4, 0, 2))
 	player.teleport_to(Vector3i(4, 0, 2))
 	var ok := true
 	for i in 5:

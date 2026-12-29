@@ -9,7 +9,8 @@ extends Node3D
 const DuoLook := preload("res://scripts/moods/duo_look.gd")
 const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
 
-const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const DungeonCatalog := preload("res://scripts/dungeon/dungeon_catalog.gd")
+const DevScenarios := preload("res://scripts/dungeon/dev_scenarios.gd")
 const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
 const RivalSpawner := preload("res://scripts/exploration/rival_spawner.gd")
 const DungeonLoader := preload("res://scripts/dungeon/dungeon_loader.gd")
@@ -79,21 +80,19 @@ func _ready() -> void:
 		# A visit from the world map keeps the session the game has built up; a test scenario sets
 		# its own.
 		# A dungeon of the world map is a test scenario's, or a real one built from its map files.
-		var scenario := ScenarioCatalog.scenario_for(GameSession.current_dungeon)
+		var scenario := DungeonCatalog.scenario_for(GameSession.current_dungeon)
 		if scenario != &"":
-			start = ScenarioCatalog.build(scenario, _dungeon, true)
+			start = DevScenarios.build(scenario, _dungeon)
 		else:
 			var from_maps: Dictionary = DungeonLoader.build(
 				GameSession.current_dungeon, _dungeon, true
 			)
 			start = from_maps["start"]
 			yaw = from_maps["yaw"]
-	elif ScenarioCatalog.selected_dungeon != &"":
-		var built: Dictionary = DungeonLoader.build(ScenarioCatalog.selected_dungeon, _dungeon)
-		start = built["start"]
-		yaw = built["yaw"]
 	else:
-		start = ScenarioCatalog.build(ScenarioCatalog.selected_id, _dungeon)
+		var picked := DevScenarios.build_picked(_dungeon)
+		start = picked["start"]
+		yaw = picked["yaw"]
 	# DEV: the player starts where they would enter the dungeon, which makes that tile the
 	# entrance — and, per the design doc, an exit too. Mechanisms that send them back there, like
 	# dieverting, then have a real destination instead of a random fallback.

@@ -20,7 +20,7 @@ const Stats := preload("res://scripts/dungeon/dungeon_stats.gd")
 const Walk := preload("res://scripts/dungeon/dungeon_walk.gd")
 const Stairs := preload("res://scripts/exploration/mechanisms/stairs.gd")
 const Guardrail := preload("res://scripts/exploration/mechanisms/guardrail.gd")
-const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const Placer := preload("res://scripts/exploration/mechanism_placer.gd")
 
 ## Two storeys: a flight of stairs, a cracked wall and a gate on the way, an exit upstairs.
 const GROUND := """[floor]
@@ -417,7 +417,7 @@ func _check_walk_rigged() -> void:
 	# The other way round: a rail the plan does not know about shuts a corridor in the engine only.
 	var narrow := _plan_of(["[floor]\ny = 0\n[grid]\n#####\n#E..#\n#####\n"], &"corridor")
 	var corridor := _build(narrow)
-	ScenarioCatalog.place(corridor, Guardrail, Vector3i(2, 0, 1), {"edge_dir": Vector3i(1, 0, 0)})
+	Placer.place(corridor, Guardrail, Vector3i(2, 0, 1), {"edge_dir": Vector3i(1, 0, 0)})
 	var shut := Walk.walk(narrow, corridor)
 	_check(
 		shut["disagreements"] > 0 and shut["validator_only"].has(Vector3i(3, 0, 1)),

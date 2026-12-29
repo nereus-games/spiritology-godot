@@ -233,6 +233,11 @@ func _check_holes_and_bridges() -> void:
 	_check(_has(pit, "BOTTOMLESS_HOLE"), "a hole with nothing below")
 	var caught := [_floor(-1, ["#####", "#...#", "#####"]), _floor(0, ["#####", "#E:.#", "#####"])]
 	_check(not _has(caught, "BOTTOMLESS_HOLE"), "...and one with a floor below is not")
+	var open := [_floor(0, ["#####", "#E._#", "#####"])]
+	_check(_has(open, "WALL_NOT_DRAWN"), "an empty cell beside floor, nothing below, is a wall")
+	_check(not _has(pit, "WALL_NOT_DRAWN"), "...a hole says what it is")
+	var ledge := [_floor(-1, ["#####", "#...#", "#####"]), _floor(0, ["#####", "#E._#", "#####"])]
+	_check(not _has(ledge, "WALL_NOT_DRAWN"), "...and with a floor below it is a ledge")
 	var legend := "[legend]\n= = bridge\n"
 	# Floor y = 0 is the ravine bottom, y = 1 holds the bridge and its two ends.
 	var good := [

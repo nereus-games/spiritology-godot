@@ -232,8 +232,8 @@ Two details that are easy to get wrong:
 - Doors and guardrails sit on the **edge between two tiles**, not on a tile. They block
   crossing without costing a tile or filling the space behind them.
 - A wall block can be the floor of the storey above it, so no slab is drawn on top of one.
-  A map file can declare walls and holes; what it leaves empty, and every scenario built in code,
-  is still DERIVED from the floor grid, which is authoring debt recorded in `dungeon_layout.gd`.
+  A map file declares its walls and holes, and the validator reports an empty cell it leaves to be
+  guessed (`WALL_NOT_DRAWN`). A scenario built in code leaves its outline to `derive_wall_tiles`.
 
 **Water** is a layout declaration too (`mark_water`, `set_emerge_tile`). Nobody walks into it on
 purpose: a chosen step into water at the same level is blocked like a wall, with no fall and no

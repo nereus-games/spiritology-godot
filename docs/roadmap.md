@@ -1,6 +1,6 @@
 # What isn't built yet
 
-The source carries about 20 `TODO` markers, in some 18 files;
+The source carries about 18 `TODO` markers, in some 17 files;
 `git grep -nw TODO -- '*.gd' ':!scripts/dev'` lists them.
 Scattered through the code they read like neglect; grouped, they are an accurate map of what
 the game still needs, and most of them are not debt at all — they are one system waiting on
@@ -114,9 +114,10 @@ unblock.
     by tool: expect rough edges. A save loses the comments written by hand in a `.map` file (use
     `note=`); `rules.cfg` is never rewritten but for the emerge tile, so waivers and spawn rules
     are edited by hand; a stranger's first dungeon is `New dungeon` in the Dungeons tab, untried.
-  - **Walls are still partly inferred.** A map file can declare its walls and its outright holes
-    (`#` and `:`), but an empty cell beside floor, with no floor below it, is still taken for a
-    wall, and the scenarios built in code declare neither. (`dungeon_layout.gd`)
+  - **40 empty cells of the lake** sit beside floor with nothing below, most of them underground
+    (T13 on floor 0, K11 on floor 1 and J19 on floor 2 among the others). The game makes walls of
+    them, and the validator says so (`WALL_NOT_DRAWN`): design has to draw each as `#`, a wall, or
+    `:`, a hole, once the floors below are finished.
 - **Rivals carrying objects** is built (see *Decisions taken in code*). What is left: a rival's
   objects are not dropped when it is dissolved, and the design doc says nothing of it.
   (`encounter_manager.gd`)

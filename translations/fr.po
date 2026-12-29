@@ -962,6 +962,9 @@ msgstr "la ressource n'existe pas : %s"
 msgid "UI_DEV_ISSUE_BOTTOMLESS_HOLE"
 msgstr "un trou sans rien en dessous"
 
+msgid "UI_DEV_ISSUE_WALL_NOT_DRAWN"
+msgstr "%d case(s) vide(s) à côté du sol, sans rien dessous : des murs dans le jeu (à partir de %s)"
+
 msgid "UI_DEV_ISSUE_STAIRS_APPROACH"
 msgstr "la case avant l'escalier n'est pas du sol"
 

@@ -959,6 +959,9 @@ msgstr "asset does not exist: %s"
 msgid "UI_DEV_ISSUE_BOTTOMLESS_HOLE"
 msgstr "a hole with nothing below it"
 
+msgid "UI_DEV_ISSUE_WALL_NOT_DRAWN"
+msgstr "%d empty cell(s) beside floor, nothing below: walls in the game (from %s)"
+
 msgid "UI_DEV_ISSUE_STAIRS_APPROACH"
 msgstr "the tile before the stairs is not floor"
 

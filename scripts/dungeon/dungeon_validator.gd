@@ -45,6 +45,7 @@ const MESSAGES := {
 	"UNKNOWN_PROP": "kind '%s' has no property '%s' (use custom.<name> for a special case)",
 	"ASSET_MISSING": "asset does not exist: %s",
 	"BOTTOMLESS_HOLE": "a hole with nothing below it",
+	"WALL_NOT_DRAWN": "%d empty cell(s) beside floor, nothing below: walls in the game (from %s)",
 	"STAIRS_APPROACH": "the tile before the stairs is not floor",
 	"STAIRS_DESTINATION": "the stairs lead to %s, which is not floor",
 	"STAIRS_ABOVE": "the tile directly above the stairs is floor",
@@ -114,6 +115,7 @@ func validate(plan, config = null) -> Array:
 		_add("error", "NO_ENTRANCE", null)
 	_check_props_and_assets()
 	_check_holes()
+	_check_undrawn_walls()
 	_index_edges_and_links()
 	_check_stairs()
 	_check_decor()
@@ -248,6 +250,36 @@ func _check_holes() -> void:
 			_add("error", "BOTTOMLESS_HOLE", tile)
 
 
+## An empty cell beside floor, with no floor or water under it, is no ledge: the game draws a wall
+## there ([method DungeonLayout.derive_wall_tiles]) that the map does not show. The map should say
+## which it is, `#` a wall or `:` a hole. Said once per storey.
+func _check_undrawn_walls() -> void:
+	var by_storey := {}
+	for tile in undrawn_walls(_plan):
+		if not by_storey.has(tile.y):
+			by_storey[tile.y] = []
+		by_storey[tile.y].append(tile)
+	for tiles in by_storey.values():
+		_add("warning", "WALL_NOT_DRAWN", tiles[0], [tiles.size(), _tile_label(tiles[0])])
+
+
+## The cells of `plan` the game would make a wall of without the map saying so, in reading order.
+func undrawn_walls(plan) -> Array:
+	var found := {}
+	for tile in plan.floor_tiles:
+		for d in NEIGHBOURS:
+			var n: Vector3i = tile + d
+			if plan.floor_tiles.has(n) or plan.wall_tiles.has(n) or plan.hole_tiles.has(n):
+				continue
+			if plan.water_tiles.has(n) or plan.pit_tiles.has(n) or _carries_mechanism(n, plan):
+				continue
+			if plan.fall_landing(n) == n and not _over_climbing_stairs(n, plan):
+				found[n] = true
+	var out: Array = found.keys()
+	out.sort_custom(_tile_less)
+	return out
+
+
 func _index_edges_and_links() -> void:
 	for p in _plan.placements:
 		var tile: Vector3i = p["tile"]
@@ -316,9 +348,17 @@ func _check_decor() -> void:
 
 ## Whether something on `tile` draws itself in place of the wall (a cracked wall). Scenery is not
 ## drawn yet, and stands on walls freely.
-func _carries_mechanism(tile: Vector3i) -> bool:
-	for p in _plan.placements_at(tile):
+func _carries_mechanism(tile: Vector3i, plan = _plan) -> bool:
+	for p in plan.placements_at(tile):
 		if p["kind"] != &"scenery":
+			return true
+	return false
+
+
+## The headroom of stairs going up stays open: see the layout's function of the same name.
+func _over_climbing_stairs(tile: Vector3i, plan) -> bool:
+	for p in plan.placements_at(tile + Vector3i.DOWN):
+		if p["kind"] == &"stairs" and p["props"].get("dir", "up") == "up":
 			return true
 	return false
 

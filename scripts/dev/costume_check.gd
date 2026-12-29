@@ -119,7 +119,8 @@ func _check_shunned() -> void:
 	print("[the species that shuns it]")
 	var skorpis: SpeciesData = GameData.species(&"skorpis")
 	var ravbak: SpeciesData = GameData.species(&"ravbak")
-	skorpis.shunned_by = &"razel"
+	var own := [skorpis.shunned_by, ravbak.shunned_by]
+	skorpis.shunned_by = &"fliritus"  # which does not shun the other of the duo, jézal
 	ravbak.shunned_by = &"kalilk"
 	var g = await _group(Vector3i(5, 0, 5), &"kalilk", GameEnums.RivalReaction.PURSUIT)
 	DuoLook.put_on(&"ravbak", 5, _dm)
@@ -130,14 +131,14 @@ func _check_shunned() -> void:
 	_check(
 		g.conduct.reaction_now(g) == GameEnums.RivalReaction.PURSUIT, "...and no longer once off"
 	)
-	g = await _group(Vector3i(5, 0, 5), &"razel", GameEnums.RivalReaction.PURSUIT)
+	g = await _group(Vector3i(5, 0, 5), &"fliritus", GameEnums.RivalReaction.PURSUIT)
 	DuoLook.show_to(g.members[0])
-	_check(g.members[0].mood.afraid, "a razel flees the skorpis of the duo")
+	_check(g.members[0].mood.afraid, "a fliritus flees the skorpis of the duo")
 	DuoLook.put_on(&"ravbak", 5, _dm)
 	_check(not g.members[0].mood.afraid, "...but not under a costume: only that one counts")
 	DuoLook.take_off(_dm)
-	skorpis.shunned_by = &""
-	ravbak.shunned_by = &""
+	skorpis.shunned_by = own[0]
+	ravbak.shunned_by = own[1]
 
 
 func _check_wearing_out() -> void:
@@ -297,14 +298,16 @@ func _check_dialogues() -> void:
 		Dialogues.formats(r, &"ravbak", m.costume)[0] == format.CONFIDENCE,
 		"a costume of its own variety: it confides"
 	)
-	GameData.species(&"ravbak").shunned_by = &"kalilk"
+	var ravbak: SpeciesData = GameData.species(&"ravbak")
+	var own := ravbak.shunned_by
+	ravbak.shunned_by = &"kalilk"
 	var shy = EncounterManager.make_individual(&"kalilk", false)
 	shy.mood = Mood.new()
 	_check(
 		Dialogues.formats(shy, Dialogues.look_of(m, duo), m.costume)[0] == format.TRIAL,
 		"a costume it shuns: a trial"
 	)
-	GameData.species(&"ravbak").shunned_by = &""
+	ravbak.shunned_by = own
 	m.free()
 
 
@@ -312,9 +315,12 @@ func _check_screen() -> void:
 	print("[the Objects screen]")
 	var screen = ObjectsScreen.new()
 	var costume: ObjectData = GameData.object(&"ravbak_costume")
+	var ravbak: SpeciesData = GameData.species(&"ravbak")
+	var own := ravbak.shunned_by
+	ravbak.shunned_by = &""
 	var plain: String = screen._description(costume)
-	GameData.species(&"ravbak").shunned_by = &"kalilk"
+	ravbak.shunned_by = &"kalilk"
 	var told: String = screen._description(costume)
-	GameData.species(&"ravbak").shunned_by = &""
+	ravbak.shunned_by = own
 	_check(told != plain and told.contains("kalilk"), "it says who flees the costume")
 	screen.free()

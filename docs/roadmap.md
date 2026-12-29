@@ -75,8 +75,8 @@ unblock.
   no species, so nobody says them, and the second names no object. *Lost something*, *unexplained
   suffering* and *friend or foe* are incomplete there and are not in the data. **When no written
   dialogue fits, a Talk is still settled by a proxy**, the species' `talker_chance`, which really
-  describes how likely the *rival* is to open a conversation. Also waiting for the doc: every
-  species' need, the chance X of pacifying the rest of a group, riddles and bargaining, the
+  describes how likely the *rival* is to open a conversation. Also waiting for the doc: the
+  chance X of pacifying the rest of a group, riddles and bargaining, the
   provocation, and a Coal Vetch agent's own lines.
 - **Dungeon tooling** is built (see [dungeon-tooling.md](dungeon-tooling.md)): a text format for a
   dungeon (`data/dungeons/<slug>/floor_*.map` and `rules.cfg`), its parser, writer and validator
@@ -215,7 +215,7 @@ pages the doc has not given yet.
 - **What an object is worth**, for Anti-Stress: the doc bases the DEN it gives on the destroyed
   object's value, and gives no object a value. Until then each is worth `ObjectData.heal_amount()`.
 - **The name of the "[unnamed]" object** (one pair of matching edges revealed in the encyclopaedia),
-  which basipik, gaiaz and kalilk may carry.
+  which basipik, gaiaz and kalilk may carry, and basipik, fopin and ravbak need.
 - Per-species DEN and ETH (`balance_data.gd`, `game_session.gd` `MAX_ETH`).
 - **A reading of the level-design rules against the doc.** The validator's rules, the kinds and
   property names in `dungeon_kinds.gd` (trap types, gate types and tiers, decor types) and the
@@ -254,7 +254,8 @@ pages the doc has not given yet.
   `decor_spawn_radius`; 2 and 4), and whether the spawn limit counts rival groups or
   individuals (groups, in `DungeonConfig.rival_limit`; the figures set so far, 12 on the lake
   and 2 in a dev dungeon, are ours).
-- Which costumes exist, and which species shuns which: Notion lists neither.
+- Which costumes exist: Notion does not list them.
+- Every species' default mood: the column is there, and empty.
 - Species pages for *néarog* and *mazir*, listed in the doc's pools but absent from `data/`
   (`litter.gd`, `examinable_decor.gd`).
 

@@ -1,7 +1,7 @@
 ## Headless check of the abilities that were still marked `# @unimplemented`, as far as each one
 ## can be settled today. Cranny Crossing is an exploration ability whose mechanic lives in the
 ## cracked wall; its encounter script must stay inert and must never reach an encounter menu.
-## Anti-Stress, Avoidant Gaze and Distancing have no usable mechanic in the design doc yet, so
+## Avoidant Gaze and Distancing have no usable mechanic in the design doc yet, so
 ## they keep their marker; a case below pins that they still carry it, so that implementing one
 ## cannot go unnoticed here.
 ##
@@ -84,12 +84,12 @@ func _check_cranny_crossing() -> void:
 	m.free()
 
 
-## The three abilities with no mechanic in the design doc keep their marker. Not a judgement on
+## The two abilities with no mechanic in the design doc keep their marker. Not a judgement on
 ## the code: when one is implemented this goes red, and the case should then be replaced by a
 ## real one.
 func _check_markers() -> void:
 	print("[still unimplemented]")
-	for id in [&"anti_stress", &"avoidant_gaze", &"distancing"]:
+	for id in [&"avoidant_gaze", &"distancing"]:
 		var line := FileAccess.get_file_as_string(SCRIPT_DIR + "%s.gd" % id).get_slice("\n", 0)
 		_check(line == "# @unimplemented", "%s still carries its marker" % id)
 	var line := FileAccess.get_file_as_string(SCRIPT_DIR + "cranny_crossing.gd").get_slice("\n", 0)

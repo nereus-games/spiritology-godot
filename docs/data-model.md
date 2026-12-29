@@ -131,13 +131,18 @@ the species' *gated* ones, which a player character only has once the encyclopae
 them (see architecture.md), while a rival has them from the start.
 
 `default_listening` / `default_drive` are the species' *Default Mood*, and `shunned_by` its *Shunned
-by* (the one species that flees its appearance). Notion has the columns and leaves them empty for
-every species: until they are filled, every rival starts indifferent and nobody is shunned.
+by* (the one species that flees its appearance; as the doc stands, each species flees exactly one
+other). *Default Mood* is still empty in Notion for every species: until it is filled, every rival
+starts indifferent.
 
 `need` and `need_objects` are what the species needs from a dialogue: the empathy it responds to best
-and the one or two objects it may ask for. Nothing in Notion fills them yet.
+(*Need (empathy)*) and the objects it may ask for (*Need (objects)*). Every species has the first;
+thirteen need no object. The "[unnamed]" object below is also needed by basipik, fopin and ravbak,
+and left out for the same reason; it is the only one ravbak needs.
 
-`loot` is the `Potential Loot` multi-select, slugified — the same slugs as `data/objects/`.
+`loot` is the `Potential Loot` relation, slugified — the same slugs as `data/objects/`. Notion also
+gives basipik, gaiaz and kalilk an object still called "[unnamed]" (it reveals one pair of matching
+edges in the encyclopaedia): it has no slug and no resource until it has a name.
 
 `sprite_idle` follows a naming convention rather than a Notion field:
 `res://assets/sprites/spirimonsters/<slug>.png`, set only when the file exists. 29 of the
@@ -162,6 +167,7 @@ A `DungeonConfig` says how rival groups appear, and every figure is per dungeon:
 | `special_compositions` | `RivalGroupData`, picked when not drawn at random |
 | `fixed_groups` | `RivalGroupData` with a `tile`: tutorials, bosses, once on entry |
 | `activity` / `reaction` | what generated groups do before and after noticing the duo: wandering and pursuit by default |
+| `talker_chance_bonus` | added to every rival's Talker chance, in points: 0.10 for Citérraine, -0.10 for the library, once those dungeons exist; a species at 0 stays at 0 |
 | `mood_listening` / `mood_drive` | the dungeon's mood, added to every rival's starting mood (a tense dungeon: listening -1) |
 | `coal_vetch_arrivals` | `CoalVetchArrival` — a `tile` and a `turn` of the visit: an agent arrives there then, and hunts the player. Empty, the Coal Vetch never comes |
 | `has_corruptible_agent` / `corruptible_agent_tile` | one agent who, for a price in objects that rises each time, delays every agent still to arrive |
@@ -209,7 +215,7 @@ which is why their effects are mapped **by slug** rather than inferred from pros
 There is one costume per species ("its name indicates which spirimonster"), and the doc lists none
 but the fopin one, given as an example; ravbak is there to try it with a variety that has a sprite.
 Another is a file and two texts. The species that flees it is `shunned_by` on the species it looks
-like (empty for every species in Notion so far): the Objects screen adds it to the description.
+like: the Objects screen adds it to the description.
 
 ---
 

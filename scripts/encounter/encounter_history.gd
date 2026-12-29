@@ -212,19 +212,17 @@ func repeated_action(who) -> bool:
 	return now != null and before != null and now.same_action_as(before)
 
 
-## Whether `who`'s last two recorded turns were the same action (Deflection's condition). The turn
-## being decided is not recorded yet, so these are the two it has already taken, whatever rounds
-## they fell in.
-func repeated_twice(who) -> bool:
-	var last: Turn = null
-	for i in range(_turns.size() - 1, -1, -1):
-		var t: Turn = _turns[i]
-		if t.actor != who:
+## Whether `who` has taken any kind of action twice in the encounter so far: Deflection's condition.
+## Using an ability is one kind, whichever the ability; passing is no action. The turn being decided
+## is not recorded yet.
+func repeated_any_action(who) -> bool:
+	var seen := {}
+	for t in _turns:
+		if t.actor != who or t.kind == EncounterAction.Kind.PASS:
 			continue
-		if last == null:
-			last = t
-		else:
-			return last.same_action_as(t)
+		if seen.has(t.kind):
+			return true
+		seen[t.kind] = true
 	return false
 
 

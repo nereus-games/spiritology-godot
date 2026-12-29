@@ -97,6 +97,8 @@ var _player_slots: Array = []
 ## Set by whoever opens the encounter, BEFORE [method begin]: reveals one hidden thing
 ## on the map behind it. Handed on to [member EncounterManager.map_reveal].
 var map_reveal: Callable = Callable()
+## Set the same way, and handed on to [member EncounterManager.talker_chance_bonus].
+var talker_chance_bonus := 0.0
 
 
 func _ready() -> void:
@@ -207,6 +209,7 @@ func begin(
 		player_side, rival_side, randi() if seed < 0 else seed, GameSession.completed_species()
 	)
 	_manager.psy_score = GameSession.psy_score
+	_manager.talker_chance_bonus = talker_chance_bonus
 	# Spent whether or not PSY makes use of it: the first encounter of a visit happens once.
 	var first_encounter := GameSession.take_first_encounter()
 	if GameSession.psy_above(4) and player_side.size() > 1:

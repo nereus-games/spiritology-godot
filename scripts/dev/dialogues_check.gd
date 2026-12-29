@@ -235,11 +235,12 @@ func _check_formats() -> void:
 		"...unless the mood does not lend itself to it"
 	)
 	var ravbak := GameData.species(&"ravbak")
+	var own := ravbak.shunned_by
 	ravbak.shunned_by = &"razel"
 	_check(
 		Dialogues.formats(r, &"ravbak")[0] == FORMAT.TRIAL, "an appearance it shuns: a trial first"
 	)
-	ravbak.shunned_by = &""
+	ravbak.shunned_by = own
 
 
 func _check_choice() -> void:

@@ -174,8 +174,14 @@ func _open_encounter(rival: Node, initiated_by_rival: bool) -> void:
 			% [ids, initiated_by_rival, states]
 		)
 	)
+	var config: DungeonConfig = _dungeon.config if _dungeon != null else null
 	TransitionManager.open_encounter(
-		_player_duo(), ids, {}, states, Callable(self, "_reveal_for_encounter")
+		_player_duo(),
+		ids,
+		{},
+		states,
+		Callable(self, "_reveal_for_encounter"),
+		config.talker_chance_bonus if config != null else 0.0
 	)
 
 

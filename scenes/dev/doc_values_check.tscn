@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://b7docvaluesck1"]
+
+[ext_resource type="Script" path="res://scripts/dev/doc_values_check.gd" id="1"]
+
+[node name="DocValuesCheck" type="Node"]
+script = ExtResource("1")

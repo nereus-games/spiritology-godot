@@ -15,4 +15,4 @@ origin_abilities = Array[StringName]([&"coveted_honour", &"priming", &"role_mode
 also_used_abilities = Array[StringName]([&"strict_audit", &"business_card", &"reappraisal"])
 encyclopaedia_abilities = Array[StringName]([&"coveted_honour", &"priming"])
 forlorn_ability = &"reappraisal"
-loot = Array[StringName]([&"notice", &"tea_drop"])
+loot = Array[StringName]([&"notice", &"tea_drop", &"torment_veil"])

@@ -33,6 +33,10 @@ extends Resource
 @export_range(-4, 4) var mood_listening: int = 0
 @export_range(-4, 4) var mood_drive: int = 0
 
+## Added to the Talker chance of every rival met here, in points: 0.10 where they talk more, -0.10
+## where they talk less. A species that does not talk at all still does not.
+@export_range(-1.0, 1.0) var talker_chance_bonus := 0.0
+
 ## What the groups generated here do, before and after noticing the duo. A placed group can have its
 ## own ([member RivalGroupData.sets_behaviour]); a mood can override the reaction.
 @export var activity := GameEnums.RivalActivity.WANDERING

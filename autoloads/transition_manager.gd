@@ -94,12 +94,16 @@ var _hidden_hud: Array[CanvasLayer] = []
 ## `map_reveal` is the narrow handle on the dungeon the encounter was entered from: a Callable
 ## that reveals one hidden thing on the map and returns whether it did. Trick to Reveal is its
 ## only caller. Left invalid, nothing can be revealed.
+##
+## `talker_chance_bonus` is what that dungeon adds to its rivals' Talker chance
+## ([member DungeonConfig.talker_chance_bonus]).
 func open_encounter(
 	player_ids: Array,
 	rival_ids: Array,
 	completed: Dictionary = {},
 	rival_states: Array = [],
-	map_reveal: Callable = Callable()
+	map_reveal: Callable = Callable(),
+	talker_chance_bonus := 0.0
 ) -> void:
 	if _encounter != null:
 		return  # one is already open
@@ -115,6 +119,7 @@ func open_encounter(
 	get_tree().root.add_child(_encounter)
 	_encounter.finished.connect(_on_encounter_finished.bind(exploration))
 	_encounter.map_reveal = map_reveal
+	_encounter.talker_chance_bonus = talker_chance_bonus
 	_encounter.begin(player_ids, rival_ids, completed, rival_states)
 
 

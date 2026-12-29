@@ -206,7 +206,8 @@ func _check_deflection() -> void:
 	await _check_deflection_condition()
 
 
-## "Requires that the user has not used the same action twice": read from the history.
+## "Hasn't used any action twice during this encounter": the whole encounter counts, and using an
+## ability is one action whichever the ability.
 func _check_deflection_condition() -> void:
 	var deflection := _ability(&"deflection")
 	var heat := GameEnums.Energy.HEAT
@@ -215,17 +216,14 @@ func _check_deflection_condition() -> void:
 	var r0: EncounterIndividual = m.rivals[0]
 	p0.ability_ids.append(&"deflection")
 	_check(m.can_play(p0, deflection), "a fresh user may Deflect")
-	_play(m, p0, [_use(_hit(heat), r0)])
-	await m.run(1)
-	_check(m.can_play(p0, deflection), "...after one action")
-	m.free()
-	m = _encounter()
-	p0 = m.players[0]
-	r0 = m.rivals[0]
-	p0.ability_ids.append(&"deflection")
-	_play(m, p0, [_use(_hit(heat), r0), _use(_hit(heat), r0)])
+	_play(m, p0, [_use(_hit(heat), r0), _meditate(p0)])
 	await m.run(2)
-	_check(not m.can_play(p0, deflection), "...not after the same ability twice in a row")
+	_check(m.can_play(p0, deflection), "...and after two different actions")
+	var other := _hit(heat)
+	other.id = &"test_other"
+	_play(m, p0, [_use(other, r0)])
+	await m.run(1)
+	_check(not m.can_play(p0, deflection), "...not after two abilities, though different and apart")
 	_check(not m.usable_abilities(p0).has(deflection), "...and the menu does not offer it")
 	# Used regardless, it does nothing.
 	var weakness: GameEnums.Energy = r0.active_weakness(m.timeline.position_of(r0))
@@ -237,26 +235,18 @@ func _check_deflection_condition() -> void:
 	)
 	m.free()
 
-	# Two different abilities, or an ability between two equal ones, lift the ban.
 	m = _encounter()
 	p0 = m.players[0]
-	r0 = m.rivals[0]
 	p0.ability_ids.append(&"deflection")
-	_play(m, p0, [_use(_hit(heat), r0), _meditate(p0)])
+	_play(m, p0, [_pass(p0), _pass(p0)])
 	await m.run(2)
-	_check(m.can_play(p0, deflection), "different actions in a row do not bar it")
-	m.free()
-
-	m = _encounter()
-	p0 = m.players[0]
-	r0 = m.rivals[0]
-	p0.ability_ids.append(&"deflection")
-	_play(m, p0, [_meditate(p0), _meditate(p0)])
-	await m.run(2)
-	_check(not m.can_play(p0, deflection), "...two Meditates are the same action as well")
+	_check(m.can_play(p0, deflection), "passing twice does not bar it")
+	_play(m, p0, [_meditate(p0), _pass(p0), _meditate(p0)])
+	await m.run(3)
+	_check(not m.can_play(p0, deflection), "...two Meditates do, a pass in between or not")
 	_play(m, p0, [_pass(p0)])
 	await m.run(1)
-	_check(m.can_play(p0, deflection), "...and a pass in between is a different one")
+	_check(not m.can_play(p0, deflection), "...for the rest of the encounter")
 	m.free()
 
 

@@ -85,8 +85,8 @@ var object_provider: Callable = Callable()
 
 ## What the players own, as a Dictionary of slug -> count: a copy, never the inventory itself.
 ## Injected like [member object_provider] and for the same reason; the one thing that asks for it
-## is Altruism, whose user pays with an object. Invalid in a harness without an inventory, where
-## the players own nothing.
+## is an ability whose user pays with an object (Altruism). Invalid in a harness without an
+## inventory, where the players own nothing.
 var inventory_view: Callable = Callable()
 
 ## Reveals one hidden thing on the exploration map the encounter was entered from, and
@@ -157,6 +157,9 @@ var completed_species: Dictionary = {}
 ## The PSY score the encounter is played at, handed in by whoever opens it: the manager reads
 ## no autoload. See [method psy_above].
 var psy_score := 0
+## What the dungeon adds to every rival's Talker chance, handed in the same way. See
+## [member DungeonConfig.talker_chance_bonus].
+var talker_chance_bonus := 0.0
 
 ## How the encounter ended, &"" while it is still running.
 ##
@@ -291,7 +294,8 @@ func _load_talent(slug: StringName) -> TalentData:
 	return load(path) as TalentData if ResourceLoader.exists(path) else null
 
 
-## An individual's Talker chance as the encounter reads it: its variety's, a share lower for every
+## An individual's Talker chance as the encounter reads it: its variety's, plus the dungeon's
+## [member talker_chance_bonus] (nothing for a variety that never talks), a share lower for every
 ## rival above the first PSY rung ([member BalanceData.psy_talker_malus], "rival's Talker chance
 ## is 10% less") and for a Coal Vetch agent ([member BalanceData.coal_vetch_talk_factor]). What
 ## a rival opening a Talk and the proxy for a Talk that works both read.
@@ -299,6 +303,8 @@ func talker_chance(individual: EncounterIndividual) -> float:
 	var chance: float = individual.species.talker_chance if individual.species else 0.0
 	if individual.is_player:
 		return chance
+	if chance > 0.0:
+		chance = clampf(chance + talker_chance_bonus, 0.0, 1.0)
 	if individual.is_coal_vetch_agent:
 		chance *= BalanceData.current().coal_vetch_talk_factor
 	if psy_above(1):

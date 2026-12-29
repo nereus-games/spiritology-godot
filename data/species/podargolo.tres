@@ -14,4 +14,5 @@ origin_abilities = Array[StringName]([&"squall", &"dodge_blur", &"strong_gust"])
 also_used_abilities = Array[StringName]([&"insatiability"])
 encyclopaedia_abilities = Array[StringName]([&"squall", &"dodge_blur"])
 forlorn_ability = &"strong_gust"
+loot = Array[StringName]([&"smoke_bomb", &"torment_veil"])
 sprite_idle = "res://assets/sprites/spirimonsters/podargolo.png"

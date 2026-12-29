@@ -150,9 +150,9 @@ extends Resource
 @export var wave_psy_extra_groups: int = 1
 
 ## Examining decor, or digging, above [member decor_psy_threshold] PSY has a
-## [member decor_spawn_chance] chance (the doc: PSY 20, 45 %) of bringing 1 to [member decor_spawn_groups_max] groups within
-## [member decor_spawn_radius] tiles. The doc says "one or more" and "nearby": the last two
-## figures are placeholders.
+## [member decor_spawn_chance] chance (the doc: PSY 20, 45 %) of bringing 1 to
+## [member decor_spawn_groups_max] groups within [member decor_spawn_radius] tiles. The doc says
+## "one or more" and "nearby": the last two figures are placeholders.
 @export var decor_psy_threshold: int = 20
 @export_range(0.0, 1.0) var decor_spawn_chance: float = 0.45
 @export var decor_spawn_groups_max: int = 2

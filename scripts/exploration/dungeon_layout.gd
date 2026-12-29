@@ -242,18 +242,13 @@ func is_wall(tile: Vector3i) -> bool:
 	return _walls.has(tile)
 
 
-## TODO (2026-09-02) — AUTHORING DEBT, partly paid: walls can now be declared
-## ([method declare_wall]), and a map file's `#` does. Holes still cannot, and the derived walls
-## stay for the code-built scenarios. Walls and holes were, and for a scenario still are, DERIVED
-## from the floor grid alone: a wall is "nothing here, and nothing below", and an outright hole
-## only exists if
-## someone calls [method mark_hole] — nobody does, outside the headless check. Two rules from
-## the design doc therefore rest on inference rather than declaration:
+## TODO (2026-09-02) — AUTHORING DEBT, partly paid. A map file can declare its walls (`#`,
+## [method declare_wall]) and its outright holes (`:`, [method mark_hole]), but what it leaves
+## empty is still DERIVED from the floor grid alone: a wall is "nothing here, and nothing below".
+## A scenario built in code declares neither. Where nothing is declared, two rules from the design
+## doc rest on inference:
 ##  - "a wall can serve as ground on the floor above it" (no slab above a wall);
 ##  - "if an endless fall happens anyway, it devitalises" (the outright hole).
-## Once a dungeon authoring format exists, walls and holes will have to be DECLARED the way
-## floors are, and [method derive_wall_tiles] will be scaffolding for code-built test
-## scenarios only.
 ##
 ## Tiles rendered as wall blocks: non-floor tiles next to floor, carrying no mechanism and no
 ## pit, with no floor below them — the lip of a drop stays open rather than being walled off.

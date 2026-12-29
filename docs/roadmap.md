@@ -114,9 +114,9 @@ unblock.
     by tool: expect rough edges. A save loses the comments written by hand in a `.map` file (use
     `note=`); `rules.cfg` is never rewritten but for the emerge tile, so waivers and spawn rules
     are edited by hand; a stranger's first dungeon is `New dungeon` in the Dungeons tab, untried.
-  - **Holes cannot be declared** in a map file, as walls can: an outright hole, and with it the
-    endless fall that devitalises, exists only if code calls `mark_hole`, which only a check does.
-    (`dungeon_layout.gd`)
+  - **Walls are still partly inferred.** A map file can declare its walls and its outright holes
+    (`#` and `:`), but an empty cell beside floor, with no floor below it, is still taken for a
+    wall, and the scenarios built in code declare neither. (`dungeon_layout.gd`)
 - **Rivals carrying objects** is built (see *Decisions taken in code*). What is left: a rival's
   objects are not dropped when it is dissolved, and the design doc says nothing of it.
   (`encounter_manager.gd`)
@@ -162,9 +162,8 @@ unblock.
   take the shortest path to the player, and a corruptible agent delays them for a price that rises
   (`coal_vetch.gd`). The price now carries over between visits; the arrivals restart with each
   visit, the time "too long" being counted from the visit's start. What is left: the agent has no
-  art of its own, the varieties that work for the Coal Vetch are not listed, and meeting one on the map opens
-  no encounter; the bribe has no screen to choose the objects paid
-  with; the lake's arrival turns are placeholders.
+  art of its own, and meeting one on the map opens no encounter; the bribe has no screen to choose
+  the objects paid with; the lake's arrival turns are placeholders.
 - **PSY's consequences.** Built so far (`GameSession.psy_above`): the IFP bands, the narrow
   bridge, the width of spawn waves, rivals spawned by examined decor, and parts of every rung
   but the second.
@@ -261,9 +260,9 @@ pages the doc has not given yet.
 
 Decisions taken in code, where the doc has to catch up — or say otherwise:
 
-- **PSY and the encyclopaedia** (`balance.tres`, all placeholders). "More risk of losing damaged
-  fragments" above PSY 20 adds `psy_destroy_bonus` (0.25) to the destruction chance of an
-  already damaged fragment, read when the assembly desk opens. "One more wrong fragment each
+- **PSY and the encyclopaedia** (`balance.tres`, placeholders unless the doc's figure is given). "More risk
+  of losing damaged fragments" above PSY 20 adds `psy_destroy_bonus` (0.2, the doc's 20 %) to the
+  destruction chance of an already damaged fragment, read when the assembly desk opens. "One more wrong fragment each
   time" above PSY 30 is one extra parasitic fragment per batch of fragments formed by an IFP
   award (not per fragment, not for the starting duo; confirmed 2026-12-08). "Temporary oddities
   after event 3": event #3 is the dungeon of doubles in *Dissociative Disorders*, an event of
@@ -601,7 +600,7 @@ but can still be given to a rival.
   in the way.
 - **The dark falling mid-visit** (PSY passing 40, an encounter's doing) applies as soon as the
   dungeon is back on screen, rivals included, without waiting for a turn; likewise when it lifts.
-- **Afflictions in encounters** (`EncounterManager._disarrayed` and `_tick_afflictions`,
+- **Afflictions in encounters** (`encounter_afflictions.gd`, `disarrayed` and `tick`;
   `affliction_poison_round_interval`). The doc says an active disarray carries into the encounter,
   "each player action counting as a movement" with a 35 % or 100 % chance of being "a different
   one than chosen". Read as: every action a character takes (a pass and a teammate's refusal

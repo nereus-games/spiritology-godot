@@ -24,6 +24,8 @@ Each is explicit in the doc, has no prerequisite, and is wrong in play right now
 - **Costumes found in decor.** The same page gives gooey marks a 5 % chance of a malcouli costume,
   and posters 5 % of a niyat one. Neither the draw nor those two costumes exist: a costume is a
   file and two texts (see [data-model.md](data-model.md)). (`examinable_decor.gd`)
+- **Digging that draws rivals.** Above PSY 20, the doc's 45 % chance of rivals appearing nearby
+  covers crumbly ground as well as examinable decor; only decor does it. (`crumbly_ground.gd`)
 
 What remains of rival spawning waits on a system, and is listed in section 4.
 

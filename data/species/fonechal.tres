@@ -11,3 +11,4 @@ weakness_last = 1
 talker_chance = 0.07
 can_join = true
 origin_abilities = Array[StringName]([&"keep_the_distance", &"strict_audit", &"reactive_depreciation"])
+loot = Array[StringName]([&"torment_veil"])

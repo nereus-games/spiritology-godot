@@ -8,7 +8,7 @@
 ;
 ; EVERY FIGURE BELOW IS A PLACEHOLDER until level design gives the lake's own:
 ; - the species are the design doc's draft list for "Haut Norgzévod" (Level Design, "Draft Area",
-;   Possible Encounters), the lake being dungeon #1 of Norgzévod: ravbak and kalilk rare, jézal,
+;   Possible Encounters), the lake being dungeon #1 of Norgzévod: ravbak, kalilk and firulis rare, jézal,
 ;   podargolo and skorpis normal, none common;
 ; - the spawn limit, the waves, the group sizes, DEN and ETH are ours: small groups at the early
 ;   magnitude of GameSession.RIVAL_DEN_EARLY (50), a wave of one group every 30 turns, at most 12
@@ -20,8 +20,8 @@ script = ExtResource("1_dungeon")
 id = &"norgzevod_frozen_lake"
 on_world_map = true
 open_from_start = true
-possible_species = Array[StringName]([&"ravbak", &"kalilk", &"jezal", &"podargolo", &"skorpis"])
-rare_species = Array[StringName]([&"ravbak", &"kalilk"])
+possible_species = Array[StringName]([&"ravbak", &"kalilk", &"jezal", &"podargolo", &"skorpis", &"firulis"])
+rare_species = Array[StringName]([&"ravbak", &"kalilk", &"firulis"])
 rival_limit = 12
 spawns_per_wave = 1
 spawn_interval_turns = 30

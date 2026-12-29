@@ -15,3 +15,4 @@ origin_abilities = Array[StringName]([&"gray_gray", &"broad_assault", &"troubles
 also_used_abilities = Array[StringName]([&"anti_stress", &"miasma_bomb", &"self_disclosure"])
 encyclopaedia_abilities = Array[StringName]([&"gray_gray", &"broad_assault"])
 forlorn_ability = &"troublesome_secret"
+loot = Array[StringName]([&"torment_veil"])

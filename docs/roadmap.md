@@ -34,7 +34,7 @@ Catatonia raise it, as Reconnaissance Glide does, and so do the other "Examine b
 (Absorption Guard, Steep In, Shadow Work, Bystander Effect and the generic effect). Deflection
 enforces its condition through the history.
 
-**Five abilities implement nothing** — Anti-Stress, Avoidant Gaze, Distancing, Flow State,
+**Four abilities implement nothing** — Avoidant Gaze, Distancing, Flow State,
 Self-Sabotage — and fall back on generic per-tag effects: their first line is `# @unimplemented`
 (`grep -rl '@unimplemented' scripts/encounter/effects/abilities/`). None waits on the engine: the
 design doc gives them no mechanic ("still to be defined", or flavour text only), so they are in
@@ -209,9 +209,13 @@ Not ours to settle. Placeholders live together in `data/balance.tres` where poss
 tunable without touching code (see [data-model.md](data-model.md)); these are the figures or
 pages the doc has not given yet.
 
-- **Five abilities with no mechanic**: Anti-Stress, Avoidant Gaze, Distancing, Flow State and
-  Self-Sabotage have only tags, flavour text or a name in the doc. They need a mechanic written
-  in Notion before there is anything to implement.
+- **Four abilities with no mechanic**: Avoidant Gaze, Distancing, Flow State and Self-Sabotage have
+  only tags, flavour text or a name in the doc. They need a mechanic written in Notion before there
+  is anything to implement.
+- **What an object is worth**, for Anti-Stress: the doc bases the DEN it gives on the destroyed
+  object's value, and gives no object a value. Until then each is worth `ObjectData.heal_amount()`.
+- **The name of the "[unnamed]" object** (one pair of matching edges revealed in the encyclopaedia),
+  which basipik, gaiaz and kalilk may carry.
 - Per-species DEN and ETH (`balance_data.gd`, `game_session.gd` `MAX_ETH`).
 - **A reading of the level-design rules against the doc.** The validator's rules, the kinds and
   property names in `dungeon_kinds.gd` (trap types, gate types and tiers, decor types) and the
@@ -276,9 +280,9 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   player character plays it: a rival with the talent gets away unconditionally. Run Away 2 has none,
   as its text says. Where `EncounterManager.qte_runner` is not set (checks, headless) the QTE is
   skipped and passed.
-- **Deflection's condition**: "has not used the same action twice" is read as the user's last two
-  turns not being the same action (the same kind, and for abilities the same one; a pass is no
-  action), whatever rounds they fell in. It is `is_usable`: greyed out in the menu, left alone by
+- **Deflection's condition**: "hasn't used any action twice during this encounter" covers the whole
+  encounter, and using an ability is one action whichever the ability (settled in the doc's
+  comments; a pass is no action). It is `is_usable`: greyed out in the menu, left alone by
   the automatic agent, and a no-op if used regardless, as Moral Elevation.
 - **The "Examine bonus" abilities** make a real Examine (`ExamineYield.examine`): Absorption Guard
   and Steep In a plain one (their text gives no bonus, so 0 points; Absorption Guard keeps its
@@ -583,7 +587,7 @@ but can still be given to a rival.
   restarts the count. A refused Meditate (poison above 40) reveals nothing.
 - **A hidden rival still plays**, chases and starts encounters; walking into one unseen is an
   encounter like any other.
-- **A lit area** stays lit for the rest of the visit, in a dark dungeon of either kind, and on
+- **A lit area** (settled) stays lit for the rest of the visit, in a dark dungeon of either kind, and on
   later visits.
 - **The dark in 3D** is the same rule as the mini-map's, tile by tile (`tile_visible`). A wall
   is a tile like another: beside the player it is drawn, but the side walls of the tile ahead,

@@ -11,3 +11,4 @@ weakness_middle = 1
 weakness_last = 4
 origin_abilities = Array[StringName]([&"homeostasis", &"liminal_ritual", &"commendation"])
 also_used_abilities = Array[StringName]([&"glaciation", &"prohibition", &"self_denial"])
+loot = Array[StringName]([&"tea_drop"])

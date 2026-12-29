@@ -11,3 +11,4 @@ weakness_middle = 1
 weakness_last = 2
 origin_abilities = Array[StringName]([&"misty_secret", &"self_disclosure", &"distancing"])
 also_used_abilities = Array[StringName]([&"anodyne_excess", &"blockage", &"call_of_the_void", &"keep_the_distance", &"miasma_bomb"])
+loot = Array[StringName]([&"notice"])

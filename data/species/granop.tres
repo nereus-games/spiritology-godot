@@ -15,3 +15,4 @@ origin_abilities = Array[StringName]([&"victimism", &"appeal_to_popularity", &"l
 also_used_abilities = Array[StringName]([&"insatiability", &"business_card"])
 encyclopaedia_abilities = Array[StringName]([&"appeal_to_popularity", &"victimism"])
 forlorn_ability = &"litmus_test"
+loot = Array[StringName]([&"smoke_bomb", &"torment_veil"])

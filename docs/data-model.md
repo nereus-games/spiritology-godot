@@ -137,7 +137,9 @@ every species: until they are filled, every rival starts indifferent and nobody 
 `need` and `need_objects` are what the species needs from a dialogue: the empathy it responds to best
 and the one or two objects it may ask for. Nothing in Notion fills them yet.
 
-`loot` is the `Potential Loot` multi-select, slugified — the same slugs as `data/objects/`.
+`loot` is the `Potential Loot` relation, slugified — the same slugs as `data/objects/`. Notion also
+gives basipik, gaiaz and kalilk an object still called "[unnamed]" (it reveals one pair of matching
+edges in the encyclopaedia): it has no slug and no resource until it has a name.
 
 `sprite_idle` follows a naming convention rather than a Notion field:
 `res://assets/sprites/spirimonsters/<slug>.png`, set only when the file exists. 29 of the
@@ -162,6 +164,7 @@ A `DungeonConfig` says how rival groups appear, and every figure is per dungeon:
 | `special_compositions` | `RivalGroupData`, picked when not drawn at random |
 | `fixed_groups` | `RivalGroupData` with a `tile`: tutorials, bosses, once on entry |
 | `activity` / `reaction` | what generated groups do before and after noticing the duo: wandering and pursuit by default |
+| `talker_chance_bonus` | added to every rival's Talker chance, in points: 0.10 for Citérraine, -0.10 for the library, once those dungeons exist; a species at 0 stays at 0 |
 | `mood_listening` / `mood_drive` | the dungeon's mood, added to every rival's starting mood (a tense dungeon: listening -1) |
 | `coal_vetch_arrivals` | `CoalVetchArrival` — a `tile` and a `turn` of the visit: an agent arrives there then, and hunts the player. Empty, the Coal Vetch never comes |
 | `has_corruptible_agent` / `corruptible_agent_tile` | one agent who, for a price in objects that rises each time, delays every agent still to arrive |

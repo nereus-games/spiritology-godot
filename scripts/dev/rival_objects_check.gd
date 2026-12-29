@@ -98,7 +98,7 @@ func _check_spawn() -> void:
 	var spawner = RivalSpawner.new(config, null, 20261029)
 	var loot := {
 		&"draka": [&"rune_stone", &"smoke_bomb", &"spade"],
-		&"erdouss": [&"tea_drop"],
+		&"erdouss": [&"spade", &"tea_drop"],
 	}
 	var in_loot := true
 	var carried := 0

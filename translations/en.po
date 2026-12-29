@@ -260,9 +260,13 @@ msgstr "back to the entrance, and the objects lost stay behind in a chest"
 msgid "UI_DIEVERTING_ENTRANCE_ETH"
 msgstr "back to the entrance, and the duo loses ether"
 
-# Examinable decor read at a high PSY: rivals have appeared close by.
+# Examinable decor read, or ground dug, at a high PSY: rivals have appeared close by.
 msgid "UI_DECOR_RIVALS"
 msgstr "Something stirs nearby."
+
+# Examinable decor that held a costume. %s = its name.
+msgid "UI_DECOR_COSTUME"
+msgstr "Found: %s."
 
 msgid "UI_DIEVERTING_RIVALS"
 msgstr "rivals spring up all around"
@@ -2129,6 +2133,18 @@ msgstr "both characters look like a fopin, until the next encounter ends at the 
 
 msgid "OBJECT_FOPIN_COSTUME_NAME"
 msgstr "Fopin costume"
+
+msgid "OBJECT_MALCOULI_COSTUME_DESC"
+msgstr "both characters look like a malcouli, until the next encounter ends at the latest; an ability used on a malcouli, or a second Examine, gives them away"
+
+msgid "OBJECT_MALCOULI_COSTUME_NAME"
+msgstr "Malcouli costume"
+
+msgid "OBJECT_NIYAT_COSTUME_DESC"
+msgstr "both characters look like a niyat, until the next encounter ends at the latest; an ability used on a niyat, or a second Examine, gives them away"
+
+msgid "OBJECT_NIYAT_COSTUME_NAME"
+msgstr "Niyat costume"
 
 msgid "OBJECT_RAVBAK_COSTUME_DESC"
 msgstr "both characters look like a ravbak, until the next encounter ends at the latest; an ability used on a ravbak, or a second Examine, gives them away"

@@ -114,7 +114,7 @@ func spawn_groups(count: int) -> Array:
 
 ## Up to `count` groups on free tiles within `radius` of `origin`, never on the player's tile, and
 ## within the spawn limit. Composed by the normal rules. For spawns that do not come from the
-## dungeon's own points — examined decor.
+## dungeon's own points: examined decor, a dig.
 func spawn_groups_near(origin: Vector3i, count: int, radius: int) -> Array:
 	var spawned: Array = []
 	for tile in _dungeon.tile_search.free_tiles_for_rivals_near(origin, radius):
@@ -125,6 +125,24 @@ func spawn_groups_near(origin: Vector3i, count: int, radius: int) -> Array:
 			break
 		spawned.append(spawn_group(members, tile, composed))
 	return spawned
+
+
+## The doc's "interaction with examinable decors (or crumbly grounds)" at a high PSY: above
+## [member BalanceData.decor_psy_threshold], a [member BalanceData.decor_spawn_chance] chance (the
+## doc: PSY 20, 45 %) of one or more groups near `origin`, never on the player's tile, composed by
+## the dungeon's normal spawning rules and held to its spawn limit. A room with no such rules (no
+## [DungeonConfig]) spawns nothing. Returns whether any came; the caller tells the player.
+static func stir(dungeon, origin: Vector3i) -> bool:
+	var balance := BalanceData.current()
+	if dungeon == null or dungeon.config == null:
+		return false
+	if GameSession.psy_score <= balance.decor_psy_threshold:
+		return false
+	if randf() >= balance.decor_spawn_chance:
+		return false
+	var spawner := new(dungeon.config, dungeon)
+	var count := randi_range(1, balance.decor_spawn_groups_max)
+	return not spawner.spawn_groups_near(origin, count, balance.decor_spawn_radius).is_empty()
 
 
 ## Spawns on a random occupied point, pushing its occupant aside. A point whose occupant cannot

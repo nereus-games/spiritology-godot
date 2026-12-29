@@ -4,7 +4,8 @@
 ## but from Examining dedicated pieces of decor, which hand out a random info about a
 ## spirimonster from a pool specific to the decor's TYPE. Examinable once per visit. (Litter and
 ## Crumbly Grounds have mechanisms of their own; this covers Gooey Marks, Posters and Scratch
-## Marks.) At a high PSY score the interaction has a chance of spawning rivals nearby.
+## Marks.) Gooey Marks and Posters may also hold a costume, and at a high PSY score the interaction
+## has a chance of spawning rivals nearby.
 ##
 ## Decor HANGS ON A WALL ([member wall_dir]): it sits on the floor tile in front of the wall, which
 ## stays walkable, is drawn on the wall's face, and is examined from that tile while facing the
@@ -34,7 +35,6 @@ const POOLS := {
 		&"senskor",
 		&"spodra",
 		&"sadakbia",
-		&"fonechal",
 		&"kalilk",
 		&"sopiark",
 	],
@@ -59,6 +59,12 @@ const POOLS := {
 		&"erdouss",
 		&"vernal",
 	],
+}
+
+## The costume a decor type may hold ("Walls + Decors": 5 % each). Scratch marks hold none.
+const COSTUMES := {
+	DecorType.GOOEY_MARKS: &"malcouli_costume",
+	DecorType.POSTERS: &"niyat_costume",
 }
 
 @export var decor_type: DecorType = DecorType.POSTERS
@@ -110,27 +116,26 @@ func examine(who: Node) -> void:
 	var pool: Array = POOLS[decor_type]
 	if not pool.is_empty():
 		GameSession.award_ifp(pool[randi() % pool.size()], GameEnums.IfpAction.EXAMINE_DECOR)
-	_maybe_spawn_rivals(who)
+	# One message for both: the banner shows only the last one posted.
+	var lines := PackedStringArray()
+	var found := _find_costume()
+	if found != "":
+		lines.append(found)
+	if RivalSpawner.stir(_dungeon, who.tile if who != null and "tile" in who else tile):
+		lines.append(tr("UI_DECOR_RIVALS"))
+	if not lines.is_empty() and _dungeon != null:
+		_dungeon.post_message(" ".join(lines))
 
 
-## Above [member BalanceData.decor_psy_threshold] PSY, a [member BalanceData.decor_spawn_chance]
-## chance (the doc: PSY 20, 45 %) of one or more groups nearby, never on the player's tile,
-## composed by the dungeon's normal spawning rules and held to its spawn limit. A room with no
-## such rules (no [DungeonConfig]) spawns nothing.
-func _maybe_spawn_rivals(who: Node) -> void:
-	var balance := BalanceData.current()
-	if _dungeon == null or _dungeon.config == null:
-		return
-	if GameSession.psy_score <= balance.decor_psy_threshold:
-		return
-	if randf() >= balance.decor_spawn_chance:
-		return
-	var origin: Vector3i = who.tile if who != null and "tile" in who else tile
-	var spawner = RivalSpawner.new(_dungeon.config, _dungeon)
-	var count := randi_range(1, balance.decor_spawn_groups_max)
-	var groups: Array = spawner.spawn_groups_near(origin, count, balance.decor_spawn_radius)
-	if not groups.is_empty():
-		_dungeon.post_message(tr("UI_DECOR_RIVALS"))
+## A costume this decor type may hold ([constant COSTUMES]), on a
+## [member BalanceData.decor_costume_chance] roll: it goes to the inventory. Returns the line that
+## says so, empty when there is none.
+func _find_costume() -> String:
+	var costume: StringName = COSTUMES.get(decor_type, &"")
+	if costume == &"" or randf() >= BalanceData.current().decor_costume_chance:
+		return ""
+	GameSession.add_object(costume, 1)
+	return tr("UI_DECOR_COSTUME") % tr(GameData.object(costume).name_key())
 
 
 func _spawn_visual() -> void:

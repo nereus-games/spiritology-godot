@@ -1,7 +1,7 @@
 ## Headless check on the rest of the design doc's "Rival Spawning" rules, next to
 ## rival_spawn_check.gd (which holds P, N, T and X): species weighted by the dungeon's rarity, the
 ## spawn limit, an occupied spawn point (the occupant is pushed aside), wider waves at a high PSY,
-## and examined decor spawning rivals at a high PSY.
+## and examined decor or a dig spawning rivals at a high PSY.
 ##
 ## Runs on the "rivals" scenario. Run with:
 ## Godot --headless --path . res://scenes/dev/spawn_rules_check.tscn
@@ -13,6 +13,8 @@ const Placer := preload("res://scripts/exploration/mechanism_placer.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const RivalSpawner := preload("res://scripts/exploration/rival_spawner.gd")
 const ExaminableDecor := preload("res://scripts/exploration/mechanisms/examinable_decor.gd")
+
+const CrumblyGround := preload("res://scripts/exploration/mechanisms/crumbly_ground.gd")
 
 const SEED := 20261021
 
@@ -46,6 +48,7 @@ func _run_all() -> void:
 	await _check_occupied_points(ctx)
 	await _check_waves(ctx)
 	await _check_decor(ctx)
+	await _check_dig(ctx)
 	scene.queue_free()
 	await get_tree().process_frame
 	_finish()
@@ -293,4 +296,38 @@ func _check_decor(ctx: Dictionary) -> void:
 
 	balance.decor_spawn_chance = saved_chance
 	balance.decor_spawn_groups_max = saved_max
+	GameSession.psy_score = saved_psy
+
+
+## Digs a fresh tile of crumbly ground and returns the groups on the map afterwards.
+func _dig_new_ground(ctx: Dictionary) -> Array:
+	var ground = Placer.place(ctx.dm, CrumblyGround, ctx.player.tile)
+	await get_tree().process_frame
+	GameSession.add_object(CrumblyGround.SPADE, 1)
+	ground.trap_chance = 0.0
+	ground.dig(ctx.player)
+	await get_tree().process_frame
+	var groups: Array = ctx.dm.rivals()
+	ground.queue_free()
+	return groups
+
+
+## The doc counts crumbly ground in with decor.
+func _check_dig(ctx: Dictionary) -> void:
+	print("[digging]")
+	var balance := BalanceData.current()
+	var saved_psy: int = GameSession.psy_score
+	var saved_chance := balance.decor_spawn_chance
+	await _clear_rivals(ctx.dm)
+	balance.decor_spawn_chance = 1.0
+	GameSession.psy_score = balance.decor_psy_threshold
+	_check((await _dig_new_ground(ctx)).is_empty(), "at the PSY threshold nothing appears")
+	GameSession.psy_score = balance.decor_psy_threshold + 1
+	var groups := await _dig_new_ground(ctx)
+	var clear := groups.all(func(g): return g.tile != ctx.player.tile)
+	_check(not groups.is_empty() and clear, "above it, a dig brings rivals (%d)" % groups.size())
+	await _clear_rivals(ctx.dm)
+	balance.decor_spawn_chance = 0.0
+	_check((await _dig_new_ground(ctx)).is_empty(), "a null chance brings nothing")
+	balance.decor_spawn_chance = saved_chance
 	GameSession.psy_score = saved_psy

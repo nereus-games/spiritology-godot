@@ -18,14 +18,7 @@ on Notion?
 
 Each is explicit in the doc, has no prerequisite, and is wrong in play right now.
 
-- **Where fonéchal's info is found.** The doc ("Walls + Decors") lists it under litter; the game
-  hands it out from gooey marks and not from litter. (`examinable_decor.gd` `POOLS`, `litter.gd`
-  `INFO_SPECIES`)
-- **Costumes found in decor.** The same page gives gooey marks a 5 % chance of a malcouli costume,
-  and posters 5 % of a niyat one. Neither the draw nor those two costumes exist: a costume is a
-  file and two texts (see [data-model.md](data-model.md)). (`examinable_decor.gd`)
-- **Digging that draws rivals.** Above PSY 20, the doc's 45 % chance of rivals appearing nearby
-  covers crumbly ground as well as examinable decor; only decor does it. (`crumbly_ground.gd`)
+Nothing known at present, but the doc has not been reread in full against the game.
 
 What remains of rival spawning waits on a system, and is listed in section 4.
 
@@ -264,7 +257,7 @@ pages the doc has not given yet.
   `decor_spawn_radius`; 2 and 4), and whether the spawn limit counts rival groups or
   individuals (groups, in `DungeonConfig.rival_limit`; the figures set so far, 12 on the lake
   and 2 in a dev dungeon, are ours).
-- Which costumes exist: Notion has no list, and only names malcouli's and niyat's (section 1).
+- Which costumes exist: Notion has no list, and only names fopin's, malcouli's and niyat's.
 - Every species' default mood: the column is there, and empty.
 - Species pages for *néarog* and *mazir*, listed in the doc's pools but absent from `data/`
   (`litter.gd`, `examinable_decor.gd`).

@@ -149,14 +149,16 @@ extends Resource
 @export var wave_psy_threshold: int = 30
 @export var wave_psy_extra_groups: int = 1
 
-## Examining decor above [member decor_psy_threshold] PSY has a [member decor_spawn_chance]
-## chance (the doc: PSY 20, 45 %) of bringing 1 to [member decor_spawn_groups_max] groups within
+## Examining decor, or digging, above [member decor_psy_threshold] PSY has a
+## [member decor_spawn_chance] chance (the doc: PSY 20, 45 %) of bringing 1 to [member decor_spawn_groups_max] groups within
 ## [member decor_spawn_radius] tiles. The doc says "one or more" and "nearby": the last two
 ## figures are placeholders.
 @export var decor_psy_threshold: int = 20
 @export_range(0.0, 1.0) var decor_spawn_chance: float = 0.45
 @export var decor_spawn_groups_max: int = 2
 @export var decor_spawn_radius: int = 4
+## How likely gooey marks hold a malcouli costume, and posters a niyat one: the doc's 5 %.
+@export_range(0.0, 1.0) var decor_costume_chance: float = 0.05
 
 ## The doc's PSY ladder, "numbers need testing": a consequence applies once the score is
 ## strictly above its rung. [method psy_above] reads them, so that no effect hardcodes a

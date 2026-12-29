@@ -9,6 +9,7 @@
 extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const Placer := preload("res://scripts/exploration/mechanism_placer.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const RivalSpawner := preload("res://scripts/exploration/rival_spawner.gd")
 const ExaminableDecor := preload("res://scripts/exploration/mechanisms/examinable_decor.gd")
@@ -225,7 +226,7 @@ func _check_waves(ctx: Dictionary) -> void:
 
 ## Examines a fresh piece of decor and returns the groups on the map afterwards.
 func _examine_new_decor(ctx: Dictionary) -> Array:
-	var decor = ScenarioCatalog._place(ctx.dm, ExaminableDecor, Vector3i(4, 0, 4))
+	var decor = Placer.place(ctx.dm, ExaminableDecor, Vector3i(4, 0, 4))
 	await get_tree().process_frame
 	decor.examine(ctx.player)
 	await get_tree().process_frame

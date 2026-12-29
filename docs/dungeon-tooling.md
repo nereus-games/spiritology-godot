@@ -10,8 +10,8 @@ before either is trusted. *Status* says what is built; *Still open* what is not.
   It used to be filled tile by tile by code only, one builder per test scenario in
   `scenario_catalog.gd`; a dungeon is now data, loaded by `dungeon_loader.gd`.
 - What sits **on** the layout (traps, gates, chests, stairs, lifts, bridges, decor…) is
-  instantiated with `ScenarioCatalog.place(dm, Script, tile, props)`, by the scenarios and by the
-  loader alike.
+  instantiated with `mechanism_placer.gd`'s `place(dm, Script, tile, props)`, by the scenarios and
+  by the loader alike.
 - The **rules** of a dungeon (spawns, species, rarity) are a `DungeonConfig` `.tres`, checked by
   `data_integrity_check` and `geometry_check`; a dungeon's `rules.cfg` carries what the map files
   add.

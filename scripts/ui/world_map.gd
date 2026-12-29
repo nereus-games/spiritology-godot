@@ -7,7 +7,7 @@
 ## from the scenario picker for a dev run; its last button goes back to the title.
 extends Control
 
-const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const DungeonCatalog := preload("res://scripts/dungeon/dungeon_catalog.gd")
 const EXPLORATION := "res://scenes/exploration/exploration.tscn"
 const TITLE := "res://scenes/ui/title_screen.tscn"
 
@@ -59,15 +59,8 @@ func _ready() -> void:
 ## scenario runs under come first, in the scenarios' order, then the real dungeons, built from their
 ## map files, by id.
 func dungeons() -> Array:
-	var candidates: Array = []
-	for scenario in ScenarioCatalog.list():
-		if scenario.dungeon != null:
-			candidates.append(scenario.dungeon)
-	candidates.append_array(ScenarioCatalog.real_dungeons())
 	var out: Array = []
-	for config in candidates:
-		if config == null or not config.on_world_map or out.has(config):
-			continue
+	for config in DungeonCatalog.on_world_map():
 		if config.bonus and not GameSession.is_dungeon_unlocked(config):
 			continue
 		out.append(config)

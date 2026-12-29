@@ -6,6 +6,8 @@
 extends Control
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const DungeonCatalog := preload("res://scripts/dungeon/dungeon_catalog.gd")
+const StartingDuo := preload("res://scripts/exploration/starting_duo.gd")
 const MapParser := preload("res://scripts/dungeon/dungeon_map_parser.gd")
 const Validator := preload("res://scripts/dungeon/dungeon_validator.gd")
 const EditorLaunch := preload("res://scripts/dungeon/editor/dungeon_editor_launch.gd")
@@ -63,7 +65,7 @@ func _ready() -> void:
 	tabs.current_tab = ScenarioCatalog.picker_tab
 	tabs.tab_changed.connect(func(tab: int) -> void: ScenarioCatalog.picker_tab = tab)
 
-	for scenario in ScenarioCatalog.list():
+	for scenario in DungeonCatalog.scenarios():
 		var entry := VBoxContainer.new()
 		entry.add_theme_constant_override("separation", 2)
 		grid.add_child(entry)
@@ -106,7 +108,7 @@ func _scrolling_grid(tabs: TabContainer, columns: int) -> GridContainer:
 	return grid
 
 
-## The real dungeons ([method ScenarioCatalog.real_dungeon_ids]), each with what the validator
+## The real dungeons ([method DungeonCatalog.real_dungeon_ids]), each with what the validator
 ## makes of its maps. One with maps can be entered, faults or not — they are reported beside it; one
 ## with none is greyed out with the reason — and, with no dungeon at all, a line says so.
 func _fill_dungeons(grid: GridContainer) -> void:
@@ -116,7 +118,7 @@ func _fill_dungeons(grid: GridContainer) -> void:
 	make.set_meta("role", "new")
 	make.pressed.connect(_on_new_dungeon_pressed)
 	grid.add_child(make)
-	var ids := ScenarioCatalog.real_dungeon_ids()
+	var ids := DungeonCatalog.real_dungeon_ids()
 	if ids.is_empty():
 		var empty := Label.new()
 		empty.text = tr("UI_DEV_DUNGEONS_EMPTY")
@@ -187,7 +189,7 @@ func _on_new_dungeon_pressed() -> void:
 	var problem := _dim_label("")
 	box.add_child(problem)
 	var check := func(text: String) -> void:
-		var taken := ScenarioCatalog.real_dungeon_ids().has(StringName(text))
+		var taken := DungeonCatalog.real_dungeon_ids().has(StringName(text))
 		var bad := not Util.valid_slug(text)
 		problem.text = (
 			tr("UI_DEV_DUNGEON_NEW_TAKEN")
@@ -234,17 +236,17 @@ func _build_duo_row() -> Control:
 	row.add_child(
 		_species_picker(
 			tr("UI_DEV_MAIN_CHARACTER"),
-			ScenarioCatalog.MAIN_SPECIES,
-			ScenarioCatalog.main_species,
-			func(id: StringName) -> void: ScenarioCatalog.main_species = id
+			StartingDuo.MAIN_SPECIES,
+			StartingDuo.main_species,
+			func(id: StringName) -> void: StartingDuo.main_species = id
 		)
 	)
 	row.add_child(
 		_species_picker(
 			tr("UI_DEV_TEAMMATE"),
-			ScenarioCatalog.TEAMMATE_SPECIES,
-			ScenarioCatalog.teammate_species,
-			func(id: StringName) -> void: ScenarioCatalog.teammate_species = id
+			StartingDuo.TEAMMATE_SPECIES,
+			StartingDuo.teammate_species,
+			func(id: StringName) -> void: StartingDuo.teammate_species = id
 		)
 	)
 	return row
@@ -466,8 +468,8 @@ func _build_world_row() -> Control:
 		func() -> void:
 			if not GameSession.world_run:
 				GameSession.reset()
-				GameSession.main_character = ScenarioCatalog.main_species
-				GameSession.teammate = ScenarioCatalog.teammate_species
+				GameSession.main_character = StartingDuo.main_species
+				GameSession.teammate = StartingDuo.teammate_species
 				GameSession.psy_score = ScenarioCatalog.psy_score
 				GameSession.world_run = true
 				# Not the player's game: it must never be saved over theirs.

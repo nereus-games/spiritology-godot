@@ -8,6 +8,7 @@
 extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const StartingDuo := preload("res://scripts/exploration/starting_duo.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const TeamScreen := preload("res://scripts/ui/team_screen.gd")
 
@@ -24,8 +25,8 @@ func _ready() -> void:
 func _run_all() -> void:
 	await get_tree().process_frame
 	ScenarioCatalog.selected_id = &"movement"
-	ScenarioCatalog.main_species = &"ravbak"
-	ScenarioCatalog.teammate_species = &"razel"
+	StartingDuo.main_species = &"ravbak"
+	StartingDuo.teammate_species = &"razel"
 	GameSession.psy_score = 0
 	var scene = EXPLORATION.instantiate()
 	get_tree().root.add_child(scene)

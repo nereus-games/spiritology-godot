@@ -6,9 +6,9 @@
 ## one builder per scenario. The `id` ties the two together, and `data_integrity_check` verifies
 ## that neither side points at nothing.
 ##
-## `selected_id` is set by the selection screen and read by `exploration.gd`, which calls
-## [method build] and places the player on the tile it returns. The HUD's MENU button goes back
-## to the selection screen, for now.
+## `selected_id` is set by the selection screen; `exploration.gd` calls [method build_picked]
+## through `dev_scenarios.gd`, the game's only way in here, and places the player on the tile it
+## returns. The HUD's MENU button goes back to the selection screen, for now.
 ##
 ## No `class_name` (the CLI class-cache trap): referenced by `preload`. References the autoloads
 ## and the mechanism scripts, which is fine in game since it loads after boot.
@@ -30,7 +30,10 @@ const Guardrail := preload("res://scripts/exploration/mechanisms/guardrail.gd")
 const AbilityCatalog := preload(
 	"res://scripts/exploration/abilities/exploration_ability_catalog.gd"
 )
-const MapParser := preload("res://scripts/dungeon/dungeon_map_parser.gd")
+const Placer := preload("res://scripts/exploration/mechanism_placer.gd")
+const StartingDuo := preload("res://scripts/exploration/starting_duo.gd")
+const DungeonCatalog := preload("res://scripts/dungeon/dungeon_catalog.gd")
+const DungeonLoader := preload("res://scripts/dungeon/dungeon_loader.gd")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
 
 ## The scenario picked on the selection screen; the first one by default.
@@ -41,31 +44,6 @@ static var selected_id: StringName = &"movement"
 static var selected_dungeon: StringName = &""
 ## DEV: the tab of the picker last shown, so that coming back lands where one left.
 static var picker_tab := 0
-
-## The species the mini personality quiz can give the MAIN CHARACTER (the design doc's
-## "Introduction / Mini Personality Quiz", Available Results).
-const MAIN_SPECIES: Array[StringName] = [&"ravbak", &"akturlin", &"erzelak", &"zuk"]
-
-## The species the quiz can give the TEAMMATE: the same as the main character's, plus six more
-## (same section). The duo can carry the same species twice.
-const TEAMMATE_SPECIES: Array[StringName] = [
-	&"ravbak",
-	&"akturlin",
-	&"erzelak",
-	&"zuk",
-	&"razel",
-	&"jezal",
-	&"gelmi",
-	&"granop",
-	&"fopin",
-	&"spodra",
-]
-
-## DEV: the duo forced on the scenarios, picked on the selection screen. In the real game the
-## personality quiz assigns it; here it is chosen by hand, staying within the results the quiz
-## can give each of the two roles.
-static var main_species: StringName = &"ravbak"
-static var teammate_species: StringName = &"razel"
 
 ## DEV: the maximum DEN forced on the scenarios' rivals, set with a slider on the selection
 ## screen. A rival's DEN is normally a LEVEL DESIGN knob, per dungeon; this slider exists to try
@@ -80,80 +58,29 @@ static var rival_species_override := &""
 ## real game it builds up over the play-through.
 static var psy_score := 0
 
-const SCENARIO_DIR := "res://data/scenarios/"
-
-## The scenario records, in the selection screen's order. The directory is read alphabetically,
-## so [member ScenarioData.order] is what sets the intended progression.
-static var _list: Array = []
-
-
-static func list() -> Array:
-	if not _list.is_empty():
-		return _list
-	var dir := DirAccess.open(SCENARIO_DIR)
-	if dir == null:
-		push_error("[ScenarioCatalog] directory not found: %s" % SCENARIO_DIR)
-		return _list
-	for f in dir.get_files():
-		if f.ends_with(".tres"):
-			var res := load(SCENARIO_DIR + f) as ScenarioData
-			if res != null:
-				_list.append(res)
-	_list.sort_custom(func(a, b): return a.order < b.order)
-	return _list
-
 
 static func title_for(id: StringName) -> String:
-	for s in list():
+	for s in DungeonCatalog.scenarios():
 		if s.id == id:
 			return String(TranslationServer.translate(s.name_key()))
 	return String(id)
 
 
-## The scenario that builds the dungeon `dungeon_id` of the world map, or an empty name.
-static func scenario_for(dungeon_id: StringName) -> StringName:
-	for s in list():
-		if s.dungeon != null and s.dungeon.id == dungeon_id and s.dungeon.on_world_map:
-			return s.id
-	return &""
-
-
 ## The scenario record with this id, or null.
 static func find(id: StringName) -> ScenarioData:
-	for s in list():
+	for s in DungeonCatalog.scenarios():
 		if s.id == id:
 			return s
 	return null
 
 
-## The REAL dungeons, for the selection screen's second tab: every [DungeonConfig] that no test
-## scenario runs under. `dev_rivals` belongs to the "rivals" scenario, so it is a test fixture
-## and stays out; whatever is left in `data/dungeons/` is a dungeon proper. Sorted by id so the
-## list does not depend on the order the directory was read in.
-static func real_dungeons() -> Array:
-	var owned := {}
-	for scenario in list():
-		if scenario.dungeon != null:
-			owned[scenario.dungeon.id] = true
-	var out: Array = []
-	for config in GameData.all_dungeons():
-		if not owned.has(config.id):
-			out.append(config)
-	out.sort_custom(func(a, b) -> bool: return String(a.id) < String(b.id))
-	return out
-
-
-## The ids of every real dungeon, from either source: a [DungeonConfig] no scenario runs under, or
-## a folder of maps in `data/dungeons/`. A dungeon can be one, the other, or both. Sorted.
-static func real_dungeon_ids() -> Array:
-	var ids := {}
-	for config in real_dungeons():
-		ids[config.id] = true
-	for slug in MapParser.slugs():
-		ids[slug] = true
-	var out: Array = ids.keys()
-	out.sort_custom(func(a, b): return String(a) < String(b))
-	return out
+## Builds what the selection screen chose: the real dungeon if one was picked, else the scenario.
+## Returns the `start` tile and the `yaw` the player faces. The scenarios extend towards +z, so the
+## player faces that way; a real dungeon says which way its entrance faces.
+static func build_picked(dm) -> Dictionary:
+	if selected_dungeon != &"":
+		return DungeonLoader.build(selected_dungeon, dm)
+	return {"start": build(selected_id, dm), "yaw": PI}
 
 
 ## Builds the scenario into `dm` and returns the player's starting tile. A scenario that runs
@@ -279,8 +206,8 @@ static func reset_session() -> void:
 	GameSession.set_den(GameSession.PartySlot.MAIN, GameSession.MAX_DEN)
 	GameSession.set_den(GameSession.PartySlot.TEAMMATE, GameSession.MAX_DEN)
 	GameSession.restore_party_eth()
-	GameSession.main_character = main_species
-	GameSession.teammate = teammate_species
+	GameSession.main_character = StartingDuo.main_species
+	GameSession.teammate = StartingDuo.teammate_species
 	GameSession.psy_score = psy_score
 
 
@@ -300,21 +227,6 @@ static func _floor_rect_y(dm, x0: int, z0: int, w: int, d: int, y: int) -> void:
 	for x in range(x0, x0 + w):
 		for z in range(z0, z0 + d):
 			dm.layout.add_floor(Vector3i(x, y, z))
-
-
-## Public face of [method _place], for the dungeon loader.
-static func place(dm, script, tile: Vector3i, props: Dictionary = {}) -> Node:
-	return _place(dm, script, tile, props)
-
-
-## Instantiates a mechanism, applies `props`, puts it on `tile` and adds it to the dungeon.
-static func _place(dm, script, tile: Vector3i, props: Dictionary = {}) -> Node:
-	var m = script.new()
-	for k in props:
-		m.set(k, props[k])
-	m.position = dm.tile_to_world(tile)
-	dm.add_child(m)
-	return m
 
 
 static func _spawn_rival(dm, species: StringName, tile: Vector3i) -> Node:
@@ -348,11 +260,11 @@ static func _movement(dm) -> Vector3i:
 
 static func _traps(dm) -> Vector3i:
 	_floor_rect(dm, 0, 0, 3, 9)
-	_place(dm, Trap, Vector3i(1, 0, 2), {"kind": Trap.Kind.POISON, "revealed": true})
-	_place(dm, Trap, Vector3i(1, 0, 4), {"kind": Trap.Kind.TELEPORT, "revealed": true})
-	_place(dm, Trap, Vector3i(1, 0, 6), {"kind": Trap.Kind.DISARRAY, "revealed": true})
+	Placer.place(dm, Trap, Vector3i(1, 0, 2), {"kind": Trap.Kind.POISON, "revealed": true})
+	Placer.place(dm, Trap, Vector3i(1, 0, 4), {"kind": Trap.Kind.TELEPORT, "revealed": true})
+	Placer.place(dm, Trap, Vector3i(1, 0, 6), {"kind": Trap.Kind.DISARRAY, "revealed": true})
 	# One left HIDDEN, for the reveal phase to find (see reveal_phase_check.gd).
-	_place(dm, Trap, Vector3i(1, 0, 8), {"kind": Trap.Kind.POISON})
+	Placer.place(dm, Trap, Vector3i(1, 0, 8), {"kind": Trap.Kind.POISON})
 	return Vector3i(1, 0, 0)
 
 
@@ -361,10 +273,12 @@ static func _gates(dm) -> Vector3i:
 	# The gateways sit on the EDGE between the anchor tile and the next one (+z), so both tiles
 	# stay walkable and you can wait right in front.
 	var gate_edge := Vector3i(0, 0, 1)
-	_place(dm, Gateway, Vector3i(1, 0, 3), {"kind": Gateway.Kind.AUTOMATED, "edge_dir": gate_edge})
+	Placer.place(
+		dm, Gateway, Vector3i(1, 0, 3), {"kind": Gateway.Kind.AUTOMATED, "edge_dir": gate_edge}
+	)
 	# THIS gateway's currency, a level-design choice: the design doc's "spades OR rune stones" is
 	# the author's pick, not an alternative offered to the player.
-	_place(
+	Placer.place(
 		dm,
 		Gateway,
 		Vector3i(1, 0, 6),
@@ -375,10 +289,12 @@ static func _gates(dm) -> Vector3i:
 			"edge_dir": gate_edge
 		}
 	)
-	_place(dm, Gateway, Vector3i(1, 0, 9), {"kind": Gateway.Kind.MEDITATION, "edge_dir": gate_edge})
+	Placer.place(
+		dm, Gateway, Vector3i(1, 0, 9), {"kind": Gateway.Kind.MEDITATION, "edge_dir": gate_edge}
+	)
 	# A heap BEHIND the meditation gateway: while it is closed the gateway hides the heap, so its
 	# examine and recycle actions are not offered. They appear once it opens.
-	_place(dm, Litter, Vector3i(1, 0, 10))
+	Placer.place(dm, Litter, Vector3i(1, 0, 10))
 	GameSession.add_object(&"spade", 2)  # enough to open the locked gateway
 	# A rival behind the grey gateway: it cannot see the player through it while it is closed,
 	# and comes once it opens (rivals see no further than walls and closed gateways).
@@ -388,8 +304,8 @@ static func _gates(dm) -> Vector3i:
 
 static func _grounds(dm) -> Vector3i:
 	_floor_rect(dm, 0, 0, 3, 5)
-	_place(dm, CrumblyGround, Vector3i(1, 0, 1))
-	_place(dm, Litter, Vector3i(1, 0, 3))
+	Placer.place(dm, CrumblyGround, Vector3i(1, 0, 1))
+	Placer.place(dm, Litter, Vector3i(1, 0, 3))
 	GameSession.add_object(&"spade", 1)  # for Dig
 	AbilityCatalog.dev_granted = [&"fog_mantel"]  # an ability for Recycle to refresh
 	GameSession.mark_exploration_ability_used(&"fog_mantel")
@@ -398,15 +314,15 @@ static func _grounds(dm) -> Vector3i:
 
 static func _chests(dm) -> Vector3i:
 	_floor_rect(dm, 0, 0, 3, 9)
-	_place(dm, Chest, Vector3i(1, 0, 1))  # loot
+	Placer.place(dm, Chest, Vector3i(1, 0, 1))  # loot
 	# A disguised teleport trap. With razél in the duo, and so the Reveal Traps talent, it offers
 	# the teleport-or-stay choice instead of teleporting outright.
-	_place(dm, Chest, Vector3i(1, 0, 3), {"is_trap": true})
-	_place(dm, RefreshCrystal, Vector3i(0, 0, 2))  # an obstacle, refreshable from adjacent
+	Placer.place(dm, Chest, Vector3i(1, 0, 3), {"is_trap": true})
+	Placer.place(dm, RefreshCrystal, Vector3i(0, 0, 2))  # an obstacle, refreshable from adjacent
 	# Two dice: on the first the player can choose, holding a spade; the second goes off on its
 	# own, the spade having been spent or lost to the outcome rolled.
-	_place(dm, Dieverting, Vector3i(1, 0, 5))
-	_place(dm, Dieverting, Vector3i(1, 0, 7))
+	Placer.place(dm, Dieverting, Vector3i(1, 0, 5))
+	Placer.place(dm, Dieverting, Vector3i(1, 0, 7))
 	GameSession.add_object(&"spade", 1)  # enough to destroy ONE die
 	# An exit at the end of the corridor, to tell "sent back to the entrance" apart from "sent to
 	# an exit". The entrance itself is declared by `exploration.gd` on the starting tile.
@@ -420,8 +336,8 @@ static func _walls(dm) -> Vector3i:
 	# Two areas split by a row of walls at z=3, pierced by a cracked wall at (1,0,3).
 	_floor_rect(dm, 0, 0, 3, 3)  # z 0..2
 	_floor_rect(dm, 0, 4, 3, 3)  # z 4..6
-	_place(dm, CrackedWall, Vector3i(1, 0, 3))
-	_place(
+	Placer.place(dm, CrackedWall, Vector3i(1, 0, 3))
+	Placer.place(
 		dm, ExaminableDecor, Vector3i(0, 0, 1), {"decor_type": ExaminableDecor.DecorType.POSTERS}
 	)
 	AbilityCatalog.dev_granted = [&"cranny_crossing"]
@@ -464,8 +380,8 @@ static func _build_bridge_map(dm, disarray_trap: bool = true) -> Vector3i:
 		var c := Vector3i(1, 2, z)
 		dm.layout.add_floor(c)
 		dm.layout.mark_pit(c)
-		spawn_plank(dm, c)
-		_place(dm, NarrowBridge, c)
+		Placer.spawn_plank(dm, c)
+		Placer.place(dm, NarrowBridge, c)
 	# Floor of the ravine, 2 storeys down, catching a fall along the whole length of the bridge.
 	_floor_rect_y(dm, 0, 2, 4, 5, 0)  # x 0..3, z 2..6
 	dm.layout.remove_floor(Vector3i(3, 0, 4))  # the first flight's shaft: you never land ON the stairs
@@ -474,10 +390,10 @@ static func _build_bridge_map(dm, disarray_trap: bool = true) -> Vector3i:
 	dm.layout.add_floor(Vector3i(3, 1, 3))
 	# The climb back: floor to ledge, then ledge to the STARTING platform — falling does not win
 	# you the crossing. Each flight is one upward tile plus its downward tile above it.
-	_place(dm, Stairs, Vector3i(3, 0, 4), {"level_delta": 1, "face_dir": Vector3i(0, 0, -1)})
-	_place(dm, Stairs, Vector3i(3, 1, 4), {"level_delta": -1, "face_dir": Vector3i(0, 0, 1)})
-	_place(dm, Stairs, Vector3i(3, 1, 1), {"level_delta": 1, "face_dir": Vector3i(0, 0, -1)})
-	_place(dm, Stairs, Vector3i(3, 2, 1), {"level_delta": -1, "face_dir": Vector3i(0, 0, 1)})
+	Placer.place(dm, Stairs, Vector3i(3, 0, 4), {"level_delta": 1, "face_dir": Vector3i(0, 0, -1)})
+	Placer.place(dm, Stairs, Vector3i(3, 1, 4), {"level_delta": -1, "face_dir": Vector3i(0, 0, 1)})
+	Placer.place(dm, Stairs, Vector3i(3, 1, 1), {"level_delta": 1, "face_dir": Vector3i(0, 0, -1)})
+	Placer.place(dm, Stairs, Vector3i(3, 2, 1), {"level_delta": -1, "face_dir": Vector3i(0, 0, 1)})
 	# A disarray trap on the ARRIVAL tile: it springs by itself as you step off the bridge, so the
 	# outward trip is tested in the normal state and the return under disarray (+25% command
 	# inertia). The duration is raised to 6-8 moves for THIS test, against the design doc's 3-5:
@@ -486,27 +402,13 @@ static func _build_bridge_map(dm, disarray_trap: bool = true) -> Vector3i:
 	# left for the bridge, which counts them down tile by tile — you watch the HUD counter drop as
 	# you cross.
 	if disarray_trap:
-		_place(
+		Placer.place(
 			dm,
 			Trap,
 			Vector3i(1, 2, 7),
 			{"kind": Trap.Kind.DISARRAY, "revealed": true, "disarray_min": 6, "disarray_max": 8}
 		)
 	return Vector3i(1, 2, 0)
-
-
-## A bridge plank: a narrow brown box along the direction of travel, its top face level with the
-## tile's floor — which the pit marking left empty.
-static func spawn_plank(dm, tile: Vector3i, along_x := false) -> void:
-	var mi := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(dm.TILE_SIZE, 0.1, 0.35) if along_x else Vector3(0.35, 0.1, dm.TILE_SIZE)
-	mi.mesh = box
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.52, 0.38, 0.24)
-	mi.material_override = mat
-	mi.position = dm.tile_to_world(tile) + Vector3(0.0, -0.05, 0.0)
-	dm.add_child(mi)
 
 
 static func _stairs(dm) -> Vector3i:
@@ -537,7 +439,7 @@ static func _stairs(dm) -> Vector3i:
 	# further the same edge is open, and costs a 4-unit fall — the two are a step apart, so they
 	# can be compared directly.
 	for z in [4, 5]:
-		_place(dm, Guardrail, Vector3i(6, 4, z), {"edge_dir": Vector3i(1, 0, 0)})
+		Placer.place(dm, Guardrail, Vector3i(6, 4, z), {"edge_dir": Vector3i(1, 0, 0)})
 
 	# ONE STAIRCASE PER TIER, staggered towards +z. This is the always-usable route: an elevator
 	# stays where it was left — the design doc has you step back on to call it — so without these
@@ -548,21 +450,21 @@ static func _stairs(dm) -> Vector3i:
 		var down: Vector3i = up + Vector3i(0, 1, 0)
 		dm.layout.remove_floor(up)  # a flight's tile is not walkable: you are carried past it
 		dm.layout.remove_floor(down)
-		_place(dm, Stairs, up, {"level_delta": 1, "face_dir": Vector3i(0, 0, 1)})
-		_place(dm, Stairs, down, {"level_delta": -1, "face_dir": Vector3i(0, 0, -1)})
+		Placer.place(dm, Stairs, up, {"level_delta": 1, "face_dir": Vector3i(0, 0, 1)})
+		Placer.place(dm, Stairs, down, {"level_delta": -1, "face_dir": Vector3i(0, 0, -1)})
 
 	# The elevators are SHORTCUTS, doubled by the staircases above.
 	# `path` is a TYPED Array[Vector3i]: passing an untyped Array through `set()` would fail
 	# silently, and the mechanism would end up with no path at all.
 	# 1 <-> 2: a plain VERTICAL trip, one waypoint.
 	var straight: Array[Vector3i] = [Vector3i(6, 2, 12)]
-	_place(dm, Elevator, Vector3i(6, 1, 12), {"path": straight})
+	Placer.place(dm, Elevator, Vector3i(6, 1, 12), {"path": straight})
 	# 3 <-> 4: a COMPLEX trip that swings out over empty space and chains segments along all three
 	# axes (+x, +z, +y, -x) before settling on the top tier.
 	var winding: Array[Vector3i] = [
 		Vector3i(7, 3, 5), Vector3i(7, 3, 12), Vector3i(7, 4, 12), Vector3i(6, 4, 12)
 	]
-	_place(dm, Elevator, Vector3i(6, 3, 5), {"path": winding})
+	Placer.place(dm, Elevator, Vector3i(6, 3, 5), {"path": winding})
 	return Vector3i(3, 0, 0)
 
 
@@ -593,51 +495,57 @@ static func _elevator_safeguards(dm) -> Vector3i:
 	# the other way, so whichever end you are stranded at, a platform is waiting there.
 	var up: Array[Vector3i] = [Vector3i(1, 2, 8)]
 	var down: Array[Vector3i] = [Vector3i(2, 0, 8)]
-	var lower = _place(dm, Elevator, Vector3i(1, 0, 8), {"path": up})
-	var upper = _place(dm, Elevator, Vector3i(2, 2, 8), {"path": down})
+	var lower = Placer.place(dm, Elevator, Vector3i(1, 0, 8), {"path": up})
+	var upper = Placer.place(dm, Elevator, Vector3i(2, 2, 8), {"path": down})
 	lower.linked = [upper]
 	upper.linked = [lower]
 
 	# MIDDLE: a plain elevator, and a teleport gate on the back wall leading down to the hall.
 	var middle: Array[Vector3i] = [Vector3i(7, 2, 8)]
-	_place(dm, Elevator, Vector3i(7, 0, 8), {"path": middle})
-	_place(
-		dm,
-		Gateway,
-		Vector3i(7, 2, 10),
-		{
-			"kind": Gateway.Kind.TELEPORT,
-			"edge_dir": Vector3i(0, 0, 1),
-			"arrival_tile": Vector3i(7, 0, 3),
-		}
+	Placer.place(dm, Elevator, Vector3i(7, 0, 8), {"path": middle})
+	(
+		Placer
+		. place(
+			dm,
+			Gateway,
+			Vector3i(7, 2, 10),
+			{
+				"kind": Gateway.Kind.TELEPORT,
+				"edge_dir": Vector3i(0, 0, 1),
+				"arrival_tile": Vector3i(7, 0, 3),
+			}
+		)
 	)
 
 	# EAST: the safe area. The back and the far side are walls; the two open sides are railed.
 	var east: Array[Vector3i] = [Vector3i(12, 2, 8)]
-	_place(dm, Elevator, Vector3i(12, 0, 8), {"path": east})
+	Placer.place(dm, Elevator, Vector3i(12, 0, 8), {"path": east})
 	var safe: Array = []
 	for x in range(11, 15):
 		for z in range(7, 11):
 			safe.append(Vector3i(x, 2, z))
 	dm.safe_areas.mark(safe)
 	for z in range(7, 11):
-		_place(dm, Guardrail, Vector3i(11, 2, z), {"edge_dir": Vector3i(-1, 0, 0)})
+		Placer.place(dm, Guardrail, Vector3i(11, 2, z), {"edge_dir": Vector3i(-1, 0, 0)})
 	for x in range(11, 15):
-		_place(dm, Guardrail, Vector3i(x, 2, 7), {"edge_dir": Vector3i(0, 0, -1)})
+		Placer.place(dm, Guardrail, Vector3i(x, 2, 7), {"edge_dir": Vector3i(0, 0, -1)})
 
 	# The HALL's two-sided gate: from either side it leads to the far corner, and never across to
 	# the other side — walk round it for that. Out of step with the middle one.
-	_place(
-		dm,
-		Gateway,
-		Vector3i(3, 0, 3),
-		{
-			"kind": Gateway.Kind.TELEPORT,
-			"edge_dir": Vector3i(1, 0, 0),
-			"two_sided": true,
-			"arrival_tile": Vector3i(14, 0, 0),
-			"phase_offset": 1,
-		}
+	(
+		Placer
+		. place(
+			dm,
+			Gateway,
+			Vector3i(3, 0, 3),
+			{
+				"kind": Gateway.Kind.TELEPORT,
+				"edge_dir": Vector3i(1, 0, 0),
+				"two_sided": true,
+				"arrival_tile": Vector3i(14, 0, 0),
+				"phase_offset": 1,
+			}
+		)
 	)
 
 	_spawn_rival(dm, &"ravbak", Vector3i(13, 0, 4))
@@ -654,7 +562,7 @@ static func _abilities(dm) -> Vector3i:
 	GameSession.add_object(&"torment_veil", 1)
 	GameSession.add_object(&"smoke_bomb", 1)  # must stay unavailable during exploration
 	# A poison trap to test tea_drop, and a chasing rival to test fog mantel and torment veil.
-	_place(dm, Trap, Vector3i(4, 0, 2), {"kind": Trap.Kind.POISON, "revealed": true})
+	Placer.place(dm, Trap, Vector3i(4, 0, 2), {"kind": Trap.Kind.POISON, "revealed": true})
 	_spawn_rival(dm, &"ravbak", Vector3i(4, 0, 14))
 	return Vector3i(4, 0, 0)
 
@@ -670,8 +578,8 @@ static func _rivals(dm) -> Vector3i:
 	GameSession.add_object(&"smoke_bomb", 3)
 	# Hidden things for Trick to Reveal (érzélak): an encounter ended on an effective Talk reveals
 	# the closest one on the map.
-	_place(dm, Chest, Vector3i(0, 0, 12))
-	_place(dm, Trap, Vector3i(8, 0, 12), {"kind": Trap.Kind.POISON})
+	Placer.place(dm, Chest, Vector3i(0, 0, 12))
+	Placer.place(dm, Trap, Vector3i(8, 0, 12), {"kind": Trap.Kind.POISON})
 	return Vector3i(4, 0, 0)
 
 
@@ -685,7 +593,7 @@ static func _behaviours(dm) -> Vector3i:
 		_floor_rect(dm, 8, z, 4, 4)
 		dm.layout.add_floor(Vector3i(4, 0, z + 1))
 		dm.layout.add_floor(Vector3i(7, 0, z + 1))
-	_place(dm, Trap, Vector3i(5, 0, 12), {"kind": Trap.Kind.POISON, "revealed": true})
+	Placer.place(dm, Trap, Vector3i(5, 0, 12), {"kind": Trap.Kind.POISON, "revealed": true})
 	GameSession.add_object(&"torment_veil", 2)
 	GameSession.add_object(&"ravbak_costume", 2)
 	return Vector3i(5, 0, 0)
@@ -720,8 +628,8 @@ static func _water(dm) -> Vector3i:
 		var plank := Vector3i(4, 0, z)
 		dm.layout.add_floor(plank)
 		dm.layout.mark_pit(plank)
-		spawn_plank(dm, plank)
-		_place(dm, NarrowBridge, plank)
+		Placer.spawn_plank(dm, plank)
+		Placer.place(dm, NarrowBridge, plank)
 	dm.layout.set_emerge_tile(Vector3i(1, 0, 1))
 
 	# The way up: two flights at x = 7, with a landing between them, to a platform two storeys up.
@@ -731,10 +639,10 @@ static func _water(dm) -> Vector3i:
 		var up: Vector3i = flight
 		var down: Vector3i = up + Vector3i(0, 1, 0)
 		dm.layout.remove_floor(up)  # a flight's tile is not walkable: you are carried past it
-		_place(dm, Stairs, up, {"level_delta": 1, "face_dir": Vector3i(0, 0, -1)})
-		_place(dm, Stairs, down, {"level_delta": -1, "face_dir": Vector3i(0, 0, 1)})
+		Placer.place(dm, Stairs, up, {"level_delta": 1, "face_dir": Vector3i(0, 0, -1)})
+		Placer.place(dm, Stairs, down, {"level_delta": -1, "face_dir": Vector3i(0, 0, 1)})
 
-	_place(
+	Placer.place(
 		dm,
 		Trap,
 		Vector3i(6, 0, 2),
@@ -781,7 +689,7 @@ static func _psy_mid(dm) -> Vector3i:
 ## action in five.
 static func _psy_high(dm) -> Vector3i:
 	_floor_rect(dm, 0, 0, 5, 12)
-	_place(dm, Trap, Vector3i(2, 0, 2), {"kind": Trap.Kind.POISON, "revealed": true})
+	Placer.place(dm, Trap, Vector3i(2, 0, 2), {"kind": Trap.Kind.POISON, "revealed": true})
 	_spawn_rival(dm, &"ravbak", Vector3i(2, 0, 9))
 	_spawn_rival(dm, &"kalilk", Vector3i(0, 0, 11))
 	GameSession.add_object(&"tea_drop", 2)
@@ -797,13 +705,13 @@ static func _psy_high(dm) -> Vector3i:
 ## the poison, on the map or in the encounter.
 static func _afflictions(dm) -> Vector3i:
 	_floor_rect(dm, 0, 0, 3, 7)
-	_place(
+	Placer.place(
 		dm,
 		Trap,
 		Vector3i(1, 0, 1),
 		{"kind": Trap.Kind.DISARRAY, "revealed": true, "disarray_min": 8, "disarray_max": 10}
 	)
-	_place(dm, Trap, Vector3i(1, 0, 2), {"kind": Trap.Kind.POISON, "revealed": true})
+	Placer.place(dm, Trap, Vector3i(1, 0, 2), {"kind": Trap.Kind.POISON, "revealed": true})
 	_spawn_rival(dm, &"ravbak", Vector3i(1, 0, 4))
 	GameSession.add_object(&"tea_drop", 1)
 	return Vector3i(1, 0, 0)
@@ -847,9 +755,9 @@ static func _world_first(dm) -> Vector3i:
 		dm.layout.remove_floor(pillar)
 	dm.layout.add_exit(Vector3i(2, 0, 10))
 	dm.layout.add_exit(Vector3i(4, 0, 5))
-	_place(dm, Chest, Vector3i(0, 0, 2))
-	_place(dm, Trap, Vector3i(2, 0, 3), {"kind": Trap.Kind.POISON, "reactivates": true})
-	_place(dm, ExaminableDecor, Vector3i(0, 0, 6))
+	Placer.place(dm, Chest, Vector3i(0, 0, 2))
+	Placer.place(dm, Trap, Vector3i(2, 0, 3), {"kind": Trap.Kind.POISON, "reactivates": true})
+	Placer.place(dm, ExaminableDecor, Vector3i(0, 0, 6))
 	return Vector3i(2, 0, 0)
 
 
@@ -861,6 +769,6 @@ static func _world_next(dm) -> Vector3i:
 
 static func _world_bonus(dm) -> Vector3i:
 	_floor_rect(dm, 0, 0, 5, 5)
-	_place(dm, Chest, Vector3i(2, 0, 3))
-	_place(dm, ExaminableDecor, Vector3i(0, 0, 4), {"decor_type": 2})
+	Placer.place(dm, Chest, Vector3i(2, 0, 3))
+	Placer.place(dm, ExaminableDecor, Vector3i(0, 0, 4), {"decor_type": 2})
 	return Vector3i(2, 0, 0)

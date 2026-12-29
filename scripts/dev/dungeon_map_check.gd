@@ -8,6 +8,7 @@
 extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const StartingDuo := preload("res://scripts/exploration/starting_duo.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const Minimap := preload("res://scripts/ui/exploration_minimap.gd")
 const DungeonMapScreen := preload("res://scripts/ui/dungeon_map_screen.gd")
@@ -26,7 +27,7 @@ func _run_all() -> void:
 	await get_tree().process_frame
 	ScenarioCatalog.selected_id = &"traps"
 	# No Reveal Traps talent in the duo, or the hidden trap would be found on entering.
-	ScenarioCatalog.teammate_species = &"erzelak"
+	StartingDuo.teammate_species = &"erzelak"
 	GameSession.psy_score = 0
 	var scene = EXPLORATION.instantiate()
 	get_tree().root.add_child(scene)

@@ -1,6 +1,6 @@
 # What isn't built yet
 
-The source carries about 18 `TODO` markers, in some 17 files;
+The source carries 17 `TODO` markers, in 16 files;
 `git grep -nw TODO -- '*.gd' ':!scripts/dev'` lists them.
 Scattered through the code they read like neglect; grouped, they are an accurate map of what
 the game still needs, and most of them are not debt at all — they are one system waiting on
@@ -73,7 +73,8 @@ unblock.
 - **Dialogue.** The formats, the outcomes and the screen are there (`encounter_dialogues.gd`); the
   text is not. The doc's Encounter Dialogues database holds three that can be played: *forgotten
   job* (basipik, a species picked at random there), *new quest* and *nothing to eat*, both linked to
-  no species, so nobody says them, and the second names no object. *Lost something*, *unexplained
+  no species, so nobody says them. The second names no object, and would ask for what the species
+  that says it needs (`need_objects`). *Lost something*, *unexplained
   suffering* and *friend or foe* are incomplete there and are not in the data. **When no written
   dialogue fits, a Talk is still settled by a proxy**, the species' `talker_chance`, which really
   describes how likely the *rival* is to open a conversation. Also waiting for the doc: the
@@ -167,13 +168,13 @@ unblock.
   art of its own, and meeting one on the map opens no encounter; the bribe has no screen to choose
   the objects paid with; the lake's arrival turns are placeholders.
 - **PSY's consequences.** Built so far (`GameSession.psy_above`): the IFP bands, the narrow
-  bridge, the width of spawn waves, rivals spawned by examined decor, and parts of every rung
-  but the second.
+  bridge, the width of spawn waves, rivals spawned by examined decor, and parts of every rung.
   At or under 10: a group fled from gives the duo up half the time, and walks away from it for
   `flee_withdraw_turns` (8, simulated) turns instead of resting (`RivalBehavior.withdraw`). Above 10: the group never gives up, the duo lands 2 to 3 walkable steps off on a
   tile with no trap and no rival on it, facing the group (`psy_flee_*` in `balance.tres`), and
   every rival's Talker chance is 10 % lower, relatively (`psy_talker_malus`,
-  `EncounterManager.talker_chance`; "global", 2026-12-08).
+  `EncounterManager.talker_chance`; "global", 2026-12-08). Each rival also starts one step less
+  willing to listen (`mood_psy_listening`).
   Above 30: a rival's density is hidden in the encounter's turn order (Talk's IFP already drops
   to its top-tier row). Above 40: rivals have no cooldown turn on the map, a poisoned player
   cannot Meditate or use objects, in exploration or in encounters, with a warning
@@ -420,8 +421,9 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   The doc: "if players use Examine twice on the same rival or Use Ability (even just once), there
   is a X % chance" of an agent; granop's Steal has "a risk" of one and fails half the time while
   one is there. Read as one roll per condition met: the second Examine of each rival (an
-  ability's Examine counts), the player side's first Use Ability of the encounter, each Steal;
-  `coal_vetch_chance` 5 % (placeholder; 20 % was too high: an agent halves the duo's wins), at most one agent. The agent is a rival individual
+  ability's Examine counts), the player side's first Use Ability of the encounter, each Steal.
+  The first two roll `coal_vetch_chance`, 5 % (placeholder; 20 % was too high: an agent halves the
+  duo's wins), a Steal `coal_vetch_steal_appear_chance`, 25 % (placeholder); at most one agent. The agent is a rival individual
   (2026-12-08) that joins at the end of the turn order and plays from the next round; it is an ordinary
   rival (2026-12-11) of one of `coal_vetch_agent_species`, "a limited set of rival species that
   can work for the Coal Vetch" (the 11 the doc's *Special Encounters* links to it), with that
@@ -560,7 +562,7 @@ refresh crystal, a cracked wall, a bribe). Our reading of what is not an action:
 - menus and screens, and leaving by an exit;
 - answering a chest or a dieverting: the step onto it was the turn;
 - **Static Camouflage** takes its turn when the watch ends, since nothing moves during it;
-- **an object used from the Objects screen** closes the screen, and the turn passes on the map;
+- **an object used from the Objects screen** closes the screen, and the turn passes on the map.
 
 **On a narrow bridge** the player can do nothing but keep their balance: the action menu is empty,
 the views (Objects, encyclopaedia, team, dungeon map) do not open, and the pause keeps only Resume,

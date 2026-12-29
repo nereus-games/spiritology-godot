@@ -63,7 +63,9 @@ hall tags=safe,no_teleport rect=B2:D3
 ```
 
 `.` floor, `i` ice (floor), `~` water, `#` a wall, `_` or space empty, `:` a hole, `E` the
-entrance, `X` an exit. A kind's properties are typed and checked
+entrance, `X` an exit. An empty cell beside floor is a ledge when there is floor or water below;
+with nothing below, the game makes a wall of it, and the validator asks for a `#` or a `:`
+(`WALL_NOT_DRAWN`, a warning). A kind's properties are typed and checked
 (`scripts/dungeon/dungeon_kinds.gd` is the table; N is up the page for directions).
 
 Examinable decor **hangs on a wall**: `G14 decor type=gooey_marks wall=S` is listed on the floor

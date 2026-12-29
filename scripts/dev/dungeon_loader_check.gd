@@ -10,6 +10,7 @@ const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
 const Parser := preload("res://scripts/dungeon/dungeon_map_parser.gd")
 const Loader := preload("res://scripts/dungeon/dungeon_loader.gd")
 const Plan := preload("res://scripts/dungeon/dungeon_plan.gd")
+const Validator := preload("res://scripts/dungeon/dungeon_validator.gd")
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
 const Chest := preload("res://scripts/exploration/mechanisms/chest.gd")
@@ -22,11 +23,31 @@ const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 
 func _ready() -> void:
 	await get_tree().process_frame
+	_check_stairs_headroom()
 	_check_layout_and_mechanisms()
 	_check_walls_and_teleports()
 	_check_water()
 	await _check_the_frozen_lake()
 	_finish()
+
+
+## The headroom of a flight that has no way down drawn over it: open, in the game as in the rule.
+## Run first and alone: a mechanism registers with the first dungeon of the "dungeon" group.
+func _check_stairs_headroom() -> void:
+	var flight := Plan.new()
+	var lower := (
+		"[floor]\ny = 0\n[grid]\n#######\n#E.^###\n#######\n"
+		+ "[legend]\n^ = stairs dir=up face=E\n"
+	)
+	Parser.new().read_floor(flight, lower, "l.map")
+	Parser.new().read_floor(flight, "[floor]\ny = 1\n[grid]\n#######\n#   ..#\n#######\n", "t.map")
+	var dm := DungeonManager.new()
+	add_child(dm)
+	Loader.build_plan(flight, dm)
+	var headroom := Vector3i(3, 1, 1)
+	_check(not dm.layout.derive_wall_tiles().has(headroom), "no wall in the headroom of stairs")
+	_check(not Validator.new().undrawn_walls(flight).has(headroom), "...and none is reported")
+	dm.free()
 
 
 func _plan_of(text: String) -> Plan:
@@ -307,6 +328,15 @@ func _check_the_frozen_lake() -> void:
 		if dm.layout.is_water(w):
 			walled_water += 1
 	_check(walled_water == 0, "the lake: no water tile is walled off")
+	# What the engine makes a wall of on its own is what the validator reports, cell for cell.
+	var implied: Array = []
+	for w in dm.layout.derive_wall_tiles():
+		if not dm.layout.is_declared_wall(w):
+			implied.append(w)
+	var reported: Array = Validator.new().undrawn_walls(plan)
+	implied.sort()
+	reported.sort()
+	_check(implied == reported, "the lake: the %d walls not drawn are reported" % implied.size())
 	# A step into the lake from its shore is blocked like a wall — and, when some storey lies
 	# beneath the water, not a fall onto it. Such a shore is preferred.
 	var shore := Vector3i.ZERO

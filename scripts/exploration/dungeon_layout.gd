@@ -242,16 +242,12 @@ func is_wall(tile: Vector3i) -> bool:
 	return _walls.has(tile)
 
 
-## TODO (2026-09-02) — AUTHORING DEBT, partly paid. A map file can declare its walls (`#`,
-## [method declare_wall]) and its outright holes (`:`, [method mark_hole]), but what it leaves
-## empty is still DERIVED from the floor grid alone: a wall is "nothing here, and nothing below".
-## A scenario built in code declares neither. Where nothing is declared, two rules from the design
-## doc rest on inference:
-##  - "a wall can serve as ground on the floor above it" (no slab above a wall);
-##  - "if an endless fall happens anyway, it devitalises" (the outright hole).
+## The walls to draw: the declared ones that show, and those the floor grid implies. A map file
+## declares its walls (`#`) and outright holes (`:`), and the validator reports what it leaves to be
+## implied (`WALL_NOT_DRAWN`); a layout built in code may leave its outline to this.
 ##
-## Tiles rendered as wall blocks: non-floor tiles next to floor, carrying no mechanism and no
-## pit, with no floor below them — the lip of a drop stays open rather than being walled off.
+## Implied: non-floor tiles next to floor, carrying no mechanism and no pit, with no floor below
+## them — the lip of a drop stays open rather than being walled off — and not over stairs going up.
 ##
 ## Public because it is a query on the MODEL ("where does the grid imply a wall?") rather than
 ## a rendering matter: the geometry checks assert against it.
@@ -267,6 +263,7 @@ func derive_wall_tiles() -> Dictionary:
 				and _dungeon.mechanisms_at(n).is_empty()
 				and not _pit.has(n)
 				and fall_landing(n) == n
+				and not _over_climbing_stairs(n)
 			):
 				wall_tiles[n] = true
 	# Declared walls are drawn where floor touches them, from the side or above and below — a
@@ -280,6 +277,15 @@ func derive_wall_tiles() -> Dictionary:
 				wall_tiles[w] = true
 				break
 	return wall_tiles
+
+
+## Whether `tile` is the headroom of a flight of stairs going up: the player is carried through it,
+## so it stays open even with no floor below and no way down drawn there.
+func _over_climbing_stairs(tile: Vector3i) -> bool:
+	for m in _dungeon.mechanisms_at(tile + Vector3i.DOWN):
+		if m.get("level_delta") == 1:
+			return true
+	return false
 
 
 # --------------------------------------------------------------------------

@@ -210,10 +210,11 @@ which is why their effects are mapped **by slug** rather than inferred from pros
 | `spade` | `DIG` | |
 | `tea_drop` | `CURE_POISON` | |
 | `torment_veil` | `AVOID_PURSUIT` | `duration_moves = 15`, the one duration Notion states |
-| `fopin_costume`, `ravbak_costume` | `DISGUISE` | `species_id` = whose costume; `duration_moves = 15`, the doc's |
+| `fopin_costume`, `malcouli_costume`, `niyat_costume`, `ravbak_costume` | `DISGUISE` | `species_id` = whose costume; `duration_moves = 15`, the doc's |
 
-There is one costume per species ("its name indicates which spirimonster"), and the doc lists none
-but the fopin one, given as an example; ravbak is there to try it with a variety that has a sprite.
+There is one costume per species ("its name indicates which spirimonster"), and the doc names
+three: the fopin one, given as an example, and the malcouli and niyat ones, which gooey marks and
+posters may hold (`decor_costume_chance`). Ravbak is there to try it with a variety that has a sprite.
 Another is a file and two texts. The species that flees it is `shunned_by` on the species it looks
 like: the Objects screen adds it to the description.
 
@@ -248,6 +249,7 @@ cost would *give* ETH back), never a particular balance.
 | `forlorn_bonus_*` | +1 % / +1 % / +3 % / +3 % | the doc's modifiers to the Forlorn chance: main character, teammate of the rival's Spiricosm; its page complete; every other page complete |
 | `decor_psy_threshold` / `decor_spawn_chance` | 20 / 45 % | the figures the doc gives |
 | `decor_spawn_groups_max` / `decor_spawn_radius` | 2 / 4 | "one or more groups nearby" |
+| `decor_costume_chance` | 5 % | the figure the doc gives: a malcouli costume in gooey marks, a niyat one in posters |
 | `camouflage_unknown_chance` / `_litter_chance` | 15 % / 35 % | "X % chances (Y %" next to or on litter) of a group Static Camouflage shows including unknown species |
 | `coal_vetch_examine_threshold` / `coal_vetch_chance` | 2 / 5 % | the doc's X: one roll at the 2nd Examine of a rival, one at the duo's first Use Ability |
 | `coal_vetch_steal_appear_chance` / `_fail_chance` | 25 % / 50 % | Steal "has a risk" of an agent appearing; with one there, "50 % chance of failing" |

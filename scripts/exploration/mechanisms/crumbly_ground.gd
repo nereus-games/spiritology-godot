@@ -4,7 +4,7 @@
 ## tile, the player can Dig by spending a spade. Digging hands out a random object, and/or an
 ## encyclopaedia info about a spirimonster from the associated pool, and/or springs a trap.
 ## Diggable once per visit, with an icon marking the tile afterwards. Crumbly ground cannot be
-## Examined — Dig covers that.
+## Examined — Dig covers that, down to the rivals it may stir up at a high PSY score.
 ##
 ## No `class_name`: `extends` by path. References the GameSession autoload, like
 ## player_controller: fine in game, since it is loaded after boot, but tests have to load it at
@@ -12,6 +12,7 @@
 extends "res://scripts/exploration/mechanisms/dungeon_mechanism.gd"
 
 const ExplorationAction := preload("res://scripts/exploration/exploration_action.gd")
+const RivalSpawner := preload("res://scripts/exploration/rival_spawner.gd")
 
 const SPADE := &"spade"
 
@@ -81,6 +82,9 @@ func dig(who: Node) -> void:
 		var aff = who.get("affliction")
 		if aff != null:
 			aff.add_poison(trap_poison_turns, trap_poison_per_turn)
+	# 4) At a high PSY, rivals nearby, as with examinable decor.
+	if RivalSpawner.stir(_dungeon, tile):
+		_dungeon.post_message(tr("UI_DECOR_RIVALS"))
 
 
 func reset_between_visits() -> void:

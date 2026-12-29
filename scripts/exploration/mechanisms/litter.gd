@@ -26,6 +26,7 @@ const INFO_SPECIES: Array[StringName] = [
 	&"vilgane",
 	&"zuk",
 	&"hibulus",
+	&"fonechal",
 ]
 
 ## What a recycle can hand out. Placeholder.

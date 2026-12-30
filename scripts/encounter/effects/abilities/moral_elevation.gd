@@ -13,6 +13,7 @@
 extends "res://scripts/encounter/effects/ability_script.gd"
 
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 
 
 func targeting() -> Targeting:
@@ -28,5 +29,5 @@ func execute(ctx: EncounterContext) -> void:
 		ctx.note(String(TranslationServer.translate("LOG_CONDITION_UNMET")))
 		return
 	ctx.recover_eth(ctx.user, ctx.user.max_eth)
-	ctx.remove_weakness(ctx.user)
+	ctx.remove_weakness(ctx.user, EncounterIndividual.UNTIL_NEXT_TURN)
 	ctx.lock_weakness(ctx.user)

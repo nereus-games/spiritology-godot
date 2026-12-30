@@ -106,10 +106,18 @@ func _check_anti_stress() -> void:
 		_expose(r0, GameEnums.Energy.HEAT)
 		p0.den = 40
 		_play(m, p0, &"anti_stress", [])
+		# "This turn": looked at while it lasts.
+		var exposed := {}
+		m.turn_taken.connect(
+			func(who, _action, _lines):
+				if who == p0:
+					for f in [p0, p1, r0]:
+						exposed[f] = _weakness(m, f)
+		)
 		await m.run(1)
 		var none := GameEnums.Energy.NONE
 		_check(
-			_weakness(m, p0) == none and _weakness(m, p1) == none,
+			exposed[p0] == none and exposed[p1] == none,
 			"Fluid or Arcane: neither player character has a weakness"
 		)
 		_check(_weakness(m, r0) == GameEnums.Energy.HEAT, "...a rival keeps its own")

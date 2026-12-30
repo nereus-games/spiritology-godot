@@ -5,6 +5,7 @@
 extends "res://scripts/encounter/effects/ability_script.gd"
 
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 
 
 func targeting() -> Targeting:
@@ -16,5 +17,9 @@ func execute(ctx: EncounterContext) -> void:
 	if t == null:
 		return
 	ctx.recover_eth(t, ctx.dmg(&"normal"))
-	ctx.set_energy_damage_factor(t, GameEnums.Energy.ARCANE, 1.25)
-	ctx.set_energy_damage_factor(t, GameEnums.Energy.CRYSTAL, 1.25)
+	ctx.set_energy_damage_factor(
+		t, GameEnums.Energy.ARCANE, 1.25, EncounterIndividual.UNTIL_NEXT_TURN, t
+	)
+	ctx.set_energy_damage_factor(
+		t, GameEnums.Energy.CRYSTAL, 1.25, EncounterIndividual.UNTIL_NEXT_TURN, t
+	)

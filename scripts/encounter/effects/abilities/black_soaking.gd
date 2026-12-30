@@ -4,6 +4,7 @@
 extends "res://scripts/encounter/effects/ability_script.gd"
 
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 
 
 func targeting() -> Targeting:
@@ -11,5 +12,6 @@ func targeting() -> Targeting:
 
 
 func execute(ctx: EncounterContext) -> void:
-	ctx.change_weakness(ctx.user, 2)  # picked automatically among 3; this turn and the next
+	# Picked automatically among 3.
+	ctx.change_weakness(ctx.user, EncounterIndividual.THIS_TURN_AND_NEXT)
 	ctx.grant_immunity(ctx.user, [GameEnums.Energy.ARCANE])

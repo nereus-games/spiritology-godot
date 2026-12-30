@@ -237,6 +237,7 @@ func _check_balance() -> void:
 		"meditate_damage_bonus",
 		"examine_bonus_step",
 		"action_weight_bonus",
+		"business_card_talk_bonus",
 		"ethos_talk_bonus",
 		"rival_talker_weight",
 		"rival_weight_commonly",

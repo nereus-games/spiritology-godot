@@ -1502,6 +1502,10 @@ msgstr "%s will Meditate more often."
 msgid "LOG_WEIGHT_OBJECT"
 msgstr "%s will use objects more often."
 
+# %s = the ability, then the rival it was already used on.
+msgid "LOG_WEIGHT_ALREADY"
+msgstr "%s already acts on %s: it does not add up with itself."
+
 # %s = who is examined, by an ability that adds no info bonus to the Examine.
 msgid "LOG_EXAMINE_MADE"
 msgstr "Examines %s."
@@ -1535,6 +1539,9 @@ msgid "LOG_FORBIDDEN"
 msgstr "%s can no longer use: %s (%s)."
 
 # How long a restriction or a ban lasts, the last %s of the two lines above.
+msgid "LOG_LASTING_THIS_TURN"
+msgstr "this turn"
+
 msgid "LOG_LASTING_NEXT_TURN"
 msgstr "on its next turn"
 
@@ -1941,6 +1948,9 @@ msgstr "Love Bombing"
 
 msgid "ABILITY_MIASMA_BOMB_NAME"
 msgstr "Miasma Bomb"
+
+msgid "ABILITY_MISTY_SECRET_DESC"
+msgstr "Everyone's weakness becomes Fluid until their next turn. From next turn to the end of the encounter, rivals Meditate and use or give objects more often. That part does not add up if the Ability is used again."
 
 msgid "ABILITY_MISTY_SECRET_NAME"
 msgstr "Misty Secret"

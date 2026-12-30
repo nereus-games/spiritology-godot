@@ -290,7 +290,7 @@ func _check_object_use() -> void:
 		r0.carried_objects.assign([&"rune_stone"])
 		m.set_agent(r0, m.default_agent)
 		_play(m, m.players[0], EncounterAction.use_ability(misty, []))
-		await m.run(1)
+		await m.run(2)
 		if r0.carried_objects.is_empty():
 			used += 1
 		m.free()

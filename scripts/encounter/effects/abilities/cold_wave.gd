@@ -5,6 +5,7 @@
 extends "res://scripts/encounter/effects/ability_script.gd"
 
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const OneOffs := preload("res://scripts/encounter/effects/one_off_rules.gd")
 
 
 func targeting() -> Targeting:
@@ -18,4 +19,10 @@ func execute(ctx: EncounterContext) -> void:
 		if ctx.weakness_of(r) == GameEnums.Energy.HEAT:
 			ctx.deal_damage(r, ctx.base_damage())
 	var choices := [GameEnums.Energy.FLUID, GameEnums.Energy.HEAT, ctx.weakness_of(ctx.user)]
-	ctx.set_weakness(ctx.user, choices[ctx.rng.randi_range(0, choices.size() - 1)])
+	OneOffs.at_next_turn(ctx, [ctx.user], choices[ctx.rng.randi_range(0, choices.size() - 1)])
+
+
+## The weakness it picked, whatever position the new turn puts it in.
+func next_turn(ctx: EncounterContext, picked) -> void:
+	for user in ctx.targets:
+		ctx.set_weakness(user, picked)

@@ -1,10 +1,11 @@
 ## Unfocused Complaint — niyat · Toxic · a lot · small (7) · [ETH loss, damage, limit actions]
 ## MECHANIC: any other individual that uses Meditate this turn takes damage, loses X ETH, and
-## cannot Meditate next turn. "This turn" is until the user's next turn.
+## cannot Meditate next turn.
 extends "res://scripts/encounter/effects/ability_script.gd"
 
 const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 
 
 func targeting() -> Targeting:
@@ -12,7 +13,7 @@ func targeting() -> Targeting:
 
 
 func execute(ctx: EncounterContext) -> void:
-	ctx.watch_reactions()
+	ctx.watch_reactions(EncounterIndividual.THIS_TURN)
 
 
 func react(ctx: EncounterContext, event) -> void:

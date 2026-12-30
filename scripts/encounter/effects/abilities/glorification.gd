@@ -1,15 +1,16 @@
 ## Glorification — malcouli · [change weakness, recover ETH]
 ## MECHANIC: the user takes on the target's weakness (approximated across the 3) and gains ETH:
 ## a little from a teammate, more from a rival of the same origin, more still from a rival of a
-## different one. It loses that ETH if the target then hurts it.
+## different one. It loses that ETH if the target hurts it this turn or the next.
 ##
-## "Then" is until the user's next turn, the window of every reaction, and the ETH is lost once:
+## The ETH is lost once:
 ## it is "that ETH", which the user no longer has to give back a second time. The target is the one
 ## the history says the user's last Glorification was aimed at; with none designated, which a game
 ## never does, nothing is armed.
 extends "res://scripts/encounter/effects/ability_script.gd"
 
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 
 
 func targeting() -> Targeting:
@@ -22,7 +23,7 @@ func execute(ctx: EncounterContext) -> void:
 		return
 	ctx.set_weakness(ctx.user, ctx.weakness_of(t))
 	ctx.recover_eth(ctx.user, _gain(ctx, t))
-	ctx.watch_reactions()
+	ctx.watch_reactions(EncounterIndividual.THIS_TURN_AND_NEXT)
 
 
 func react(ctx: EncounterContext, event) -> void:

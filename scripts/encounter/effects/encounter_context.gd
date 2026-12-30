@@ -8,9 +8,10 @@
 ## position exposes, mitigation and immunity, redirection. Written once here rather than
 ## 111 times over there.
 ##
-## Every timed effect set through here is anchored to the USER and lasts until its next turn,
-## unless the call says otherwise — `turns` for longer, `anchor` for the rare effect the doc
-## times on its target ("until THEIR next turn"). See [EncounterIndividual].
+## A weakness changed through here is changed for the current turn, and every other timed effect is
+## anchored to the USER and lasts until its next turn, unless the call says otherwise: `turns` for
+## how long, `anchor` for what the doc times on its target ("until THEIR next turn"). See
+## [EncounterIndividual].
 extends "res://scripts/encounter/effects/encounter_context_status.gd"
 
 const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
@@ -86,11 +87,11 @@ func _apply_modifiers(target, base_amount: int) -> int:
 # --- Reactions ---
 
 
-## From now until the user's next turn, the ability is asked about what happens — see
-## [method AbilityScript.react].
-func watch_reactions() -> void:
+## From now until the user's next turn, or for `turns`, the ability is asked about what happens —
+## see [method AbilityScript.react].
+func watch_reactions(turns := EncounterIndividual.UNTIL_NEXT_TURN) -> void:
 	if user is EncounterIndividual and ability != null:
-		user.watch(ability, _anchor(null))
+		user.watch(ability, _anchor(null), turns)
 
 
 ## Tells every individual that is watching, and notes what each did in [member reactions_noted].
@@ -221,7 +222,7 @@ func recover_eth(target, amount: int) -> void:
 
 
 ## Swaps the target's exposed weakness for another, at random — never the same one.
-func change_weakness(target, turns := EncounterIndividual.UNTIL_NEXT_TURN) -> void:
+func change_weakness(target, turns := EncounterIndividual.THIS_TURN) -> void:
 	reached.append(target)
 	if target is EncounterIndividual:
 		var energy := _random_energy_other_than(weakness_of(target))
@@ -240,9 +241,11 @@ func modify_damage(target, factor: float) -> void:
 	note(_tr("LOG_NEXT_DAMAGE_FACTOR") % [_name(target), factor])
 
 
-func redirect_next_damage(from_target, to_target) -> void:
+func redirect_next_damage(
+	from_target, to_target, turns := EncounterIndividual.UNTIL_NEXT_TURN
+) -> void:
 	if from_target is EncounterIndividual and to_target is EncounterIndividual:
-		from_target.redirect_damage(to_target, _anchor(null))
+		from_target.redirect_damage(to_target, _anchor(null), turns)
 	note(_tr("LOG_DAMAGE_REDIRECTED") % [_name(from_target), _name(to_target)])
 
 

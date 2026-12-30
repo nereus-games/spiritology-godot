@@ -65,7 +65,7 @@ func picks_object() -> bool:
 
 ## Override for an ability that REACTS: one whose [method execute] calls
 ## [method EncounterContext.watch_reactions], and which is then asked about everything that
-## happens until its user's next turn.
+## happens until its user's next turn, or for as long as the call says.
 ##
 ## `ctx` is the ability's own context, its user being the one who used the ability and its
 ## targets the individual who acted; `event` says what happened — see the event class's
@@ -90,6 +90,14 @@ func is_usable(_ctx: _EncounterContext) -> bool:
 ## user being whoever applied it and its only target the bearer. Like a reaction, it cannot set
 ## off reactions through the damage it deals.
 func recur(_ctx: _EncounterContext) -> void:
+	pass
+
+
+## Override for an ability whose effect only starts "next turn": one whose [method execute] calls
+## `OneOffs.at_next_turn` (`one_off_rules.gd`). This runs once, as the next round begins. `ctx` is
+## the ability's own context, its targets those the call named that are still there; `kept` is
+## whatever the call was given to keep.
+func next_turn(_ctx: _EncounterContext, _kept) -> void:
 	pass
 
 

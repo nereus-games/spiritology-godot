@@ -1,6 +1,7 @@
-## The recurring effects of abilities: they act at the start of each of their bearer's turns, and
-## some are shaken off by Meditating. Static functions on the [EncounterManager] handed in, kept
-## out of its file for size.
+## The effects of abilities that act later than the ability itself: the recurring ones, at the start
+## of each of their bearer's turns, some of which are shaken off by Meditating; and the ones that
+## only start "next turn", as the next round begins. Also what ends with a round. Static functions
+## on the [EncounterManager] handed in, kept out of its file for size.
 ##
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
@@ -26,6 +27,33 @@ static func run(m, individual: EncounterIndividual) -> void:
 		EffectCatalog.script_for(applied).recur(ctx)
 		if not ctx.log_lines.is_empty():
 			noted.append([individual, applied, ctx.log_lines])
+	m._announce_reactions(noted)
+
+
+## A round is over, everyone having played: the effects of "this turn" end.
+static func end_round(m) -> void:
+	for participant in m.all_players + m.all_rivals:
+		participant._count_down(0)
+
+
+## A round begins: what was used during the last one for "next turn" takes effect, announced under
+## the name of whoever used it. It does even if they are gone: the ability was played.
+static func begin_round(m) -> void:
+	var noted: Array = []
+	for user in m.all_players + m.all_rivals:
+		var due: Array = user.next_round
+		user.next_round = []
+		for entry in due:
+			var targets: Array = []
+			for id in entry[1]:
+				var target := instance_from_id(id) as EncounterIndividual
+				if target != null and not target.is_dissolved() and not target.has_left():
+					targets.append(target)
+			var ctx: EncounterContext = m._make_context(user, entry[0], targets)
+			ctx.in_reaction = true
+			EffectCatalog.script_for(entry[0]).next_turn(ctx, entry[2])
+			if not ctx.log_lines.is_empty():
+				noted.append([user, entry[0], ctx.log_lines])
 	m._announce_reactions(noted)
 
 

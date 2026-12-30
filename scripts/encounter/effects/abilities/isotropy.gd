@@ -4,6 +4,7 @@
 extends "res://scripts/encounter/effects/ability_script.gd"
 
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 
 
 func targeting() -> Targeting:
@@ -11,6 +12,7 @@ func targeting() -> Targeting:
 
 
 func execute(ctx: EncounterContext) -> void:
-	ctx.set_weakness(ctx.user, ctx.weakness_of(ctx.user))  # freezes the current weakness
+	# Freezes the current weakness.
+	ctx.set_weakness(ctx.user, ctx.weakness_of(ctx.user), EncounterIndividual.UNTIL_NEXT_TURN)
 	ctx.lock_weakness(ctx.user)
 	ctx.freeze_den(ctx.user)

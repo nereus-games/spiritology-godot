@@ -5,13 +5,21 @@ extends "res://scripts/encounter/effects/ability_script.gd"
 
 const ActionRules := preload("res://scripts/encounter/action_rules.gd")
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const OneOffs := preload("res://scripts/encounter/effects/one_off_rules.gd")
 
 
 func targeting() -> Targeting:
 	return Targeting.AUTO
 
 
+func is_usable(ctx: EncounterContext) -> bool:
+	return OneOffs.is_first_of_team(ctx)
+
+
 func execute(ctx: EncounterContext) -> void:
+	if not is_usable(ctx):
+		ctx.note(String(TranslationServer.translate("LOG_CONDITION_UNMET")))
+		return
 	var pool := ctx.others()
 	if pool.size() >= 2:
 		ctx.swap_weakness(pool[0], pool[1])
@@ -21,5 +29,5 @@ func execute(ctx: EncounterContext) -> void:
 			mate,
 			["UI_ENCOUNTER_ACTION_EXAMINE", ctx.abilities_of_key(GameEnums.Energy.TOXIC)],
 			false,
-			ActionRules.Lasting.UNTIL_USER_TURN
+			ActionRules.Lasting.THIS_TURN
 		)

@@ -1,5 +1,5 @@
 ## Headless check of the abilities that REACT to what another individual does: a window opens
-## when the ability is used and lasts until its user's next turn, and during it something else's
+## when the ability is used and lasts as long as its text says, and during it something else's
 ## Talk, Meditate, targeting or damage sets the effect off. Victimism, Dodge Blur, Unavailability,
 ## Unfocused Complaint, Business Card, Effort of Neutrality and Homeostasis — each one played
 ## through a real round, with someone it must touch and someone it must leave alone.
@@ -217,12 +217,10 @@ func _check_business_card() -> void:
 	p0.den = 50
 	p1.den = 50
 	_play(m, p0, [_use(_ability(&"business_card"), p0)])
-	_play(m, r0, [_talk(p0)])
-	_play(m, r1, [_talk(p1)])
-	await m.run(1)
-	_check(
-		p0.den == 50 + 2 * _small(), "the card's DEN, and the same again for each rival that Talks"
-	)
+	_play(m, r0, [_talk(p0), _talk(p0)])
+	_play(m, r1, [_talk(p1), _talk(p1)])
+	await m.run(2)
+	_check(p0.den == 50 + _small(), "DEN for a rival that Talks to the user, next turn only")
 	_check(p1.den == 50, "a Talk aimed at someone else gives the user nothing")
 	m.free()
 

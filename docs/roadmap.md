@@ -26,7 +26,7 @@ What remains of rival spawning waits on a system, and is listed in section 4.
 
 The four pieces this page used to list are built, and with them most of the abilities that
 waited on them (see [architecture.md](architecture.md), *The encounter loop*): **reactions**
-(an ability watches what others do or suffer until its user's next turn), an **encounter
+(an ability watches what others do or suffer for as long as its text says), an **encounter
 history**, **weighted rival choices**, and **next-turn modifiers**; the one-offs — Shuffle,
 Deflection, Self-Denial, Tactical Retreat — are done too. A few markers are left in the
 encounter abilities, and they no longer share a missing piece of engine. The amount an Examine
@@ -229,10 +229,13 @@ pages the doc has not given yet.
 - Trap poison damage and duration, still letters (`trap.gd`).
 - The dieverting's rival count and distance, "specifics TBD" (`dieverting.gd`).
 - The generic ETH loss amount (`eth_loss_effect.gd`), which Unavailability also uses.
-- "More often", with no figure (Radiant Secret, Hyping Up, Misty Secret, Business Card): the
-  rival's chance to Talk or Meditate rises by `action_weight_bonus` (0.36, the per-condition
-  step borrowed); One's Ethos has its 5 % (`ethos_talk_bonus`). Hardening's Talk penalty is
-  `hardening_talk_penalty`, 0.36 likewise. All in `data/balance.tres`.
+- "More often": Misty Secret's 25 %, to be tested (`action_weight_bonus`), is borrowed by the three
+  abilities the doc gives no figure for, Radiant Secret, Hyping Up and Giving the Floor. One's
+  Ethos has its 5 % (`ethos_talk_bonus`) and Business Card its 25 %, to be tested
+  (`business_card_talk_bonus`). Hardening's Talk penalty is `hardening_talk_penalty`,
+  0.36, the per-condition step borrowed. All in `data/balance.tres`.
+- Whether those three add up with themselves: the doc only rules it out for Misty Secret ("perhaps
+  a good idea"). In code none of the four does, since each lasts to the end of the encounter.
 - The worth of "more info": one point of info bonus is +10 % of an Examine's IFP
   (`examine_bonus_step`; the 10 % is Reconnaissance Glide's figure, borrowed). Halo Effect gives 2
   points per criterion, Catatonia 2 per step, Priming 2, Shadow Work 2 per species, the generic
@@ -365,9 +368,18 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   that would pursue, guard or approach carries on with its activity, and one that flees or shadows
   still does. The veil no longer ends with an encounter: it lasts its moves.
 - **"Recently"** (Moral Elevation's mutual aid, Catatonia's damage) is this round or the
-  previous one; **"this turn"** is until the ability user's next turn, as for every timed effect.
+  previous one.
+- **How long effects last** (settled in the doc's comments, 2026-12-30). **"This turn"**, "the
+  current turn" or "before the turn ends" is the round being played, over once everyone has played;
+  a weakness changed or removed with no duration given lasts that long too. An effect that lasts
+  until an individual's own next turn is always written out: "until their next turn" is the
+  target's when the sentence is about the target. "During next turn" (Business Card, Caustic Wave,
+  Cold Wave, Placebo Sprinkle) is the whole next round and nothing before it. "In following turns"
+  (Misty Secret, Radiant Secret, Hyping Up, Giving the Floor) is from next turn to the end of the
+  encounter, unless another effect changes it. "Until their next turn"
+  is the target's in Warning, the user's in Gray-Gray, Fake News and Self-Forgiveness.
 - **Effort of Neutrality**: the teammate keeps its weakness until it has acted, and loses it from
-  then if the action dealt no damage, until the user's next turn.
+  then if the action dealt no damage, until its own next turn.
 - **Trick to Reveal** reveals the closest hidden chest or trap to the player after an effective
   dialogue; **Static Camouflage** draws the groups of the map it shows at random.
 - **Static Camouflage's unknown groups** (`scouting.gd`). The doc: each group shown has "X %
@@ -458,8 +470,8 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   abilities": Giving the Floor, Self-Demand, Miasma Bomb, Parasiting) judges abilities alone and
   leaves Talk, Examine, Meditate and Objects free. Durations come from each ability's text: the
   target's next turn (Prohibition, Keep the Distance, Outlet Note, Self-Demand, Miasma Bomb, and
-  Unfocused Complaint's Meditate ban); until the user's next turn (Dark Gambit, Dark Caroussel,
-  Giving the Floor); the whole encounter (Parasiting, Spirit Searching, Litmus Test); the
+  Unfocused Complaint's Meditate ban); the turn being played (Dark Gambit, Dark Caroussel); until
+  the user's next turn (Giving the Floor); the whole encounter (Parasiting, Spirit Searching, Litmus Test); the
   encounter or until it Meditates (Troublesome Secret, Numbing Secret). Parasiting keeps a quarter
   of the abilities it has then, rounded up and drawn at random; a second one draws again in place
   of the first. Litmus Test bans the last two different abilities the target used, read from the

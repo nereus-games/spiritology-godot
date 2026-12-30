@@ -29,7 +29,8 @@ extends Resource
 @export_range(0.0, 1.0) var talker_chance: float = 0.0
 
 ## The mood an individual of this species starts from, on the two axes of `scripts/moods/mood.gd`.
-## 0 / 0 is indifferent: the doc has the columns, and nothing in them yet.
+## The doc's "Default Mood" gives an adjective; each axis starts at the middle of that adjective's
+## range: -3, 0 or +3.
 @export_range(-4, 4) var default_listening: int = 0
 @export_range(-4, 4) var default_drive: int = 0
 

@@ -71,6 +71,7 @@ func _run_all() -> void:
 	await _check_refusal()
 	_check_formats()
 	_check_choice()
+	_check_provocation()
 	await _check_fallback()
 	await _check_question()
 	await _check_belittling()
@@ -291,6 +292,78 @@ func _check_choice() -> void:
 			drawn.append(Dialogues.choose(m, r, p).id)
 		replay.append(drawn)
 	_check(replay[0] == replay[1], "...and a seed replays it")
+	m.free()
+
+
+## A provocation is the tone of a dialogue of any format, and answers a look the rival shuns.
+func _check_provocation() -> void:
+	print("[the provocation]")
+	var ravbak := GameData.species(&"ravbak")
+	var own := ravbak.shunned_by
+	var small := _dialogue(FORMAT.SMALL_TALK)
+	var trial := _dialogue(FORMAT.TRIAL)
+	var taunt := _dialogue(FORMAT.MULTIPLE_CHOICE, {"id": &"taunt", "provocative": true})
+	var screen := Screen.new()  # held here: the encounter only keeps a Callable on it
+	var m := _encounter([small, trial, taunt], screen)
+	var r: EncounterIndividual = m.rivals[0]
+	var p: EncounterIndividual = m.players[0]
+	var other: EncounterIndividual = m.players[1]
+
+	ravbak.shunned_by = &"razel"
+	_check(Dialogues.choose(m, r, p) == taunt, "a look it shuns: the provocation, before the trial")
+	_check(Dialogues.choose(m, r, other) == small, "...for that speaker, not for its teammate")
+	m.costume = &"ravbak"
+	_check(Dialogues.choose(m, r, other) == taunt, "...unless it wears the costume of one")
+	m.costume = &""
+	r.mood = Mood.new(-3, 3)
+	_check(Dialogues.choose(m, r, p) == taunt, "...whatever its mood")
+	r.mood = Mood.new(0, 0)
+	var second := _dialogue(FORMAT.SMALL_TALK, {"id": &"second", "provocative": true})
+	m.dialogue_provider = func(_id): return [small, trial, taunt, second]
+	var seen := {}
+	for i in 40:
+		seen[Dialogues.choose(m, r, p).id] = true
+	_check(
+		seen.size() == 2 and seen.has(&"taunt") and seen.has(&"second"),
+		"drawn among the provocations of every format (%s)" % [seen.keys()]
+	)
+
+	m.dialogue_provider = func(_id): return [small, trial]
+	_check(Dialogues.choose(m, r, p) == trial, "no provocation written: a trial")
+	m.dialogue_provider = func(_id): return [small, trial, taunt]
+	var unfit := {
+		"species": [&"ravbak"] as Array[StringName],
+		"special_encounter": &"lc_employees",
+	}
+	for field in unfit:
+		var kept = taunt.get(field)
+		taunt.set(field, unfit[field])
+		_check(Dialogues.choose(m, r, p) == trial, "...nor one that does not fit (%s)" % field)
+		taunt.set(field, kept)
+	taunt.about_teammate = true
+	m.all_players = [p]
+	_check(Dialogues.choose(m, r, p) == trial, "...nor one about a teammate who is not there")
+	m.all_players = [p, other]
+	taunt.about_teammate = false
+	taunt.format = FORMAT.REQUEST
+	r.species.need_objects = []
+	_check(Dialogues.choose(m, r, p) == trial, "...nor a request for nothing")
+
+	ravbak.shunned_by = &""
+	for format in FORMAT.values():
+		var mean := _dialogue(
+			format, {"provocative": true, "objects": [&"spade"] as Array[StringName]}
+		)
+		m.dialogue_provider = func(_id): return [mean]
+		var drawn := false
+		for listening in [-3, 0, 3]:
+			for drive in [-3, 0, 3]:
+				r.mood = Mood.new(listening, drive)
+				drawn = drawn or Dialogues.choose(m, r, p) != null
+		_check(
+			not drawn, "not shunned, never a provocative %s, in any mood" % FORMAT.keys()[format]
+		)
+	ravbak.shunned_by = own
 	m.free()
 
 

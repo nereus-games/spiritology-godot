@@ -13,6 +13,7 @@ const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const ENCOUNTER := preload("res://scenes/encounter/encounter.tscn")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
+const Mood := preload("res://scripts/moods/mood.gd")
 
 ## The "movement" scenario: an open 7 x 9 room with pillars, entered at (3, 0, 0).
 const START := Vector3i(3, 0, 0)
@@ -227,6 +228,7 @@ func _check_rest(ctx: Dictionary) -> void:
 	var player = ctx.player
 	player.teleport_to(START)
 	var g = await _spawn_group(dm, NEXT_TO_START, [[&"ravbak", 60, 40]])
+	g.members[0].mood = Mood.new()  # neutral: rested, it would give chase
 	scene._pending_rival = g
 	scene._on_encounter_finished(&"timeout", [_report_entry(40, 30, &"stayed")])
 	var turns := BalanceData.current().rival_rest_turns

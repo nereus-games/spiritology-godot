@@ -225,6 +225,7 @@ func _masked_encounter(kind: int, on: int, times: int) -> EncounterManager:
 		func(id): return EncounterManager.make_individual(id, false)
 	)
 	for r in rs:
+		r.mood = Mood.new()  # neutral, whatever its species' default
 		r.mood.see(r.species, [&"ravbak"], &"ravbak")
 	var m := EncounterManager.new()
 	m.costume = &"ravbak"
@@ -270,11 +271,16 @@ func _check_unmasked() -> void:
 	_check(examines == 2, "it is told after the Examine that did it, not before (%d)" % examines)
 	told.free()
 	DuoLook.put_on(&"ravbak", 9, _dm)
+	# The screen makes the rival's mood itself, from its species: from 0, what the costume adds shows.
+	var ravbak: SpeciesData = GameData.species(&"ravbak")
+	var own := ravbak.default_listening
+	ravbak.default_listening = 0
 	var ui = ENCOUNTER.instantiate()
 	get_tree().root.add_child(ui)
 	ui.begin([&"skorpis", &"jezal"], [&"ravbak"], {}, [], 5)
 	_check(ui._manager.costume == &"ravbak", "the encounter screen hands the costume over")
 	_check(ui._manager.rivals[0].mood.listening == 2, "...and the rival is taken in")
+	ravbak.default_listening = own
 	ui._manager.costume_lost.emit()
 	_check(GameSession.costume == &"", "...and the duo loses it when it is seen through")
 	ui.queue_free()

@@ -144,7 +144,9 @@ More pieces let the other abilities say what the doc says:
 - **Dialogues** (`encounter_dialogues.gd`, data in `data/dialogues/`). Talk is a coroutine: the
   dialogue is held within the turn of whoever opened it, and a player character answers. The format
   is determined (`formats`: the mood's, the one that meets the species' need first, a trial first
-  for an appearance the rival shuns); only the content is drawn, on `_dialogue_rng`. The manager
+  for an appearance the rival shuns); only the content is drawn, on `_dialogue_rng`. A provocation is
+  a tone, not a format (`DialogueData.provocative`): for an appearance the rival shuns, `choose` takes
+  a provocative dialogue of any format before that trial, and it never takes one otherwise. The manager
   knows neither the data nor the screen: `dialogue_provider` gives the dialogues written for a
   species and `dialogue_runner` shows one step (`dialogue_step.gd`) and returns the answer, as
   `qte_runner` does. Without either, or with nothing written that fits, `choose` says null and the

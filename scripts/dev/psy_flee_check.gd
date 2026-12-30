@@ -17,6 +17,7 @@ const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
 const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
+const Mood := preload("res://scripts/moods/mood.gd")
 
 ## The "movement" scenario: an open 7 x 9 room with pillars, entered at (3, 0, 0).
 const START := Vector3i(3, 0, 0)
@@ -49,9 +50,12 @@ func _run_all() -> void:
 	_finish()
 
 
+## A group that would chase the duo if it were not for what is checked: neutral, since a species'
+## own default mood may rule a pursuit out.
 func _spawn_group(dm, tile: Vector3i) -> Node:
 	var group = RIVAL_SCENE.instantiate()
 	group.members.append(RivalMember.new(&"ravbak", 60, 40))
+	group.members[0].mood = Mood.new()
 	group.position = dm.tile_to_world(tile)
 	dm.add_child(group)
 	await get_tree().process_frame

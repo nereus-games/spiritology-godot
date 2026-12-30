@@ -150,7 +150,7 @@ msgid "UI_ENERGY_VARIABLE"
 msgstr "(variable)"
 
 msgid "UI_ENERGY_VARIABLE_HINT"
-msgstr "Variable: this ability's energy is its user's current weakness."
+msgstr "Variable: this ability's energy is its user's current weakness, or random while they have none."
 
 msgid "UI_ENERGY_RANDOM_HINT"
 msgstr "Random: this ability's energy is drawn anew each turn, the same for everyone."

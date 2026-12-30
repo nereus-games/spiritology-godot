@@ -101,7 +101,7 @@ anything else → `GLOOM`. Displayed as Terne / Ardent / Merveilleux in French.
 **`Damage` → `base_damage`** — Notion writes a tier and a number, `small (7)`. Only the
 number is stored; **the first integer in parentheses**. No number → `-1`, meaning "no
 direct damage" (a pure-effect ability). The tier words map to
-`EncounterContext.DMG`: `mini` 5, `small` 7, `normal` 10, `big` 14 — **placeholder values**,
+`BalanceData.damage`: `mini` 5, `small` 7, `normal` 10, `big` 15 — the doc's figures,
 see below.
 
 **`Talker (def. chance of init.)` → `talker_chance`** — a Notion percentage normalised to
@@ -234,7 +234,7 @@ cost would *give* ETH back), never a particular balance.
 |---|---|---|
 | `base_den` / `base_eth` | 100 / 50 | no per-species stats yet |
 | `cost_mini` … `cost_a_lot` | 3 / 6 / 10 / 15 | only MINI/NORMAL/MEDIUM/A_LOT, no numbers |
-| `damage_mini` … `damage_big` | 5 / 7 / 10 / 14 | tier names only |
+| `damage_mini` … `damage_big` | 5 / 7 / 10 / 15 | the doc's figures, written beside each tier name |
 | `modifier_per_condition` | +36 % | the one figure the doc does give |
 | `meditate_eth` / `meditate_damage_bonus` | 12 / +36 % | "recovers X ETH; damage +Y %" |
 | `object_heal_den` | 20 | "gives Y DEN to a target", Y = 20 (decided, from a simulation) |

@@ -25,7 +25,7 @@ extends Resource
 @export var damage_mini: int = 5
 @export var damage_small: int = 7
 @export var damage_normal: int = 10
-@export var damage_big: int = 14
+@export var damage_big: int = 15
 
 ## Damage added per CONDITION met — weakness touched, shared Spiricosm, completed
 ## encyclopaedia page, same species. Conditions add up before being applied. The one

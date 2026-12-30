@@ -8,8 +8,8 @@
 ## The object is paid as for Altruism: out of the inventory for a player character, one it carries
 ## for a rival; with nothing to destroy the ability is not usable, and does nothing if forced. No
 ## object has a value in the doc yet: until then each is worth its own healing, or `object_heal_den`
-## ([method ObjectData.heal_amount]). A user with no weakness plays the round's energy, as with
-## every Variable ability ([method EncounterManager.ability_energy]).
+## ([method ObjectData.heal_amount]). A user with no weakness plays a random energy, as with every
+## Variable ability ([method EncounterManager.ability_energy]).
 ##
 ## "The player characters" is taken to the letter, a rival's use included. On Crystal a rival cannot
 ## use it: rivals do not leave by an ability, see [method AbilityScript.takes_user_away].

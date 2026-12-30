@@ -30,6 +30,7 @@ func _run_all() -> void:
 	get_tree().root.size = Vector2i(1280, 720)
 	_check_declarations()
 	await _check_candidates()
+	await _check_variable_without_weakness()
 	await _check_sneak_attack()
 	await _check_saving_face()
 	await _check_thermal_beam()
@@ -165,6 +166,41 @@ func _check_candidates() -> void:
 		hint.begins_with(_tr("UI_ENERGY_VARIABLE_HINT")),
 		"the list explains what Variable means (%s)" % hint
 	)
+	await _close(ui)
+
+
+## With no weakness to read, a Variable ability's energy is drawn at random: for each individual
+## on its own, once a round, and without touching the encounter's main dice.
+func _check_variable_without_weakness() -> void:
+	print("[Variable without a weakness: random, one's own, redrawn every round]")
+	var ui = await _open([&"senskor", &"gaiaz"])
+	var m = ui._manager
+	var ability := _ability(&"self_demand")
+	var everyone: Array = m.all_players + m.all_rivals
+	var steady := true
+	var apart := 0
+	var off_round := 0
+	var seen: Dictionary = {}
+	for i in 60:
+		m._begin_round()
+		var drawn: Array = []
+		for f in everyone:
+			f.override_weakness(GameEnums.Energy.NONE)
+			drawn.append(m.ability_energy(ability, f))
+			steady = steady and m.ability_energy(ability, f) == drawn.back()
+			seen[drawn.back()] = true
+			off_round += int(drawn.back() != m._round_energy)
+		apart += int(drawn.count(drawn[0]) < drawn.size())
+	_check(steady, "the same however often it is read in a round")
+	_check(apart > 0, "not the same for everyone (%d rounds of 60)" % apart)
+	_check(off_round > 0, "nor tied to the round's energy")
+	_check(
+		seen.size() == GameEnums.ELEMENTS.size() and not seen.has(GameEnums.Energy.NONE),
+		"each of the five energies comes up, and never none"
+	)
+	var before: int = m.rng.state
+	m._draw_own_energies()
+	_check(m.rng.state == before, "the encounter's main dice are left alone")
 	await _close(ui)
 
 

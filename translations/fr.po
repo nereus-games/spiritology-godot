@@ -149,7 +149,7 @@ msgid "UI_ENERGY_VARIABLE"
 msgstr "(variable)"
 
 msgid "UI_ENERGY_VARIABLE_HINT"
-msgstr "Variable : l’énergie de cette Capacité est la faiblesse actuelle de son utilisateur."
+msgstr "Variable : l’énergie de cette Capacité est la faiblesse actuelle de son utilisateur, ou aléatoire tant qu’il n’en a pas."
 
 msgid "UI_ENERGY_RANDOM_HINT"
 msgstr "Aléatoire : l’énergie de cette Capacité est tirée au sort à chaque tour, la même pour tous."

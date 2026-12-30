@@ -60,7 +60,8 @@ right.
 
 Five energies: **heat, fluid, crystal, arcane, toxic**. Some abilities have a **random**
 energy, drawn anew every turn and the same for everyone using one that turn; others a
-**variable** one, which is the user's current weakness.
+**variable** one, which is the user's current weakness — or, for a user without one, random: drawn
+for each individual on its own, and again every turn.
 
 Damage is raised by a fixed step **per condition met**, and conditions add up before being
 applied, rounded up:

@@ -182,6 +182,9 @@ var default_agent: EncounterAgent = AutoAgent.new()
 var _talents: Array = []
 
 var _round_energy := GameEnums.Energy.NONE
+## Each individual's own random energy for the round, by individual: what a Variable ability takes
+## when its user has no weakness (see [method ability_energy]).
+var _own_energies: Dictionary = {}
 
 ## The damage the action being resolved dealt, for the reactions that care whether it dealt any.
 var _action_damage := 0
@@ -226,6 +229,8 @@ var _vetch_rng := RandomNumberGenerator.new()
 var _reaction_rng := RandomNumberGenerator.new()
 ## The dialogues' dice, apart for the same reason.
 var _dialogue_rng := RandomNumberGenerator.new()
+## The dice of [member _own_energies], apart for the same reason.
+var _variable_rng := RandomNumberGenerator.new()
 
 
 ## Prepares the encounter. Resets the agents, so set any [UiAgent] AFTER calling this.
@@ -252,6 +257,8 @@ func setup(
 	_vetch_rng.seed = seed ^ 0xC0A1
 	_reaction_rng.seed = seed ^ 0xE7A3
 	_dialogue_rng.seed = seed ^ 0xD1A6
+	_variable_rng.seed = seed ^ 0xFA1B
+	_own_energies.clear()
 	_agents.clear()
 	EncounterIndividual.tag_namesakes(all_players + all_rivals)
 	timeline = EncounterTimeline.new()
@@ -401,14 +408,16 @@ func can_play(individual: EncounterIndividual, ability: AbilityData) -> bool:
 
 ## The ability's energy when `user` plays it now. Random is the round's energy, drawn once for
 ## everyone. Variable is the user's current weakness ("This Ability's energy corresponds to its
-## user's current weakness"); a user with no weakness falls back on the round's energy, the doc
-## saying nothing of that case. Without a user, Variable reads as the round's energy too.
+## user's current weakness"); for a user with no weakness it is random, drawn for each individual on
+## its own and again every round. Without a user, Variable reads as the round's energy.
 func ability_energy(ability: AbilityData, user: EncounterIndividual = null) -> GameEnums.Energy:
 	if ability.energy == GameEnums.Energy.RANDOM:
 		return _round_energy
 	if ability.energy == GameEnums.Energy.VARIABLE:
-		var own := _weakness_now(user) if user != null else GameEnums.Energy.NONE
-		return own if own != GameEnums.Energy.NONE else _round_energy
+		if user == null:
+			return _round_energy
+		var own := _weakness_now(user)
+		return own if own != GameEnums.Energy.NONE else _own_energy(user)
 	return ability.energy
 
 
@@ -608,8 +617,9 @@ func _begin_round() -> void:
 	if round_number > 1:  # what the start of the encounter did counts as the first round's
 		for r in all_rivals:
 			r.forget_felt()
-	# One random energy for the whole round, shared by every Random/Variable ability.
+	# One random energy for the whole round, shared by every Random ability.
 	_round_energy = _random_energy()
+	_draw_own_energies()
 
 
 ## `individual`'s turn begins: whatever effects it anchored count down one turn — see
@@ -963,5 +973,21 @@ func _check_end() -> StringName:
 	return &""
 
 
-func _random_energy() -> GameEnums.Energy:
-	return GameEnums.ELEMENTS[rng.randi_range(0, GameEnums.ELEMENTS.size() - 1)]
+func _random_energy(dice: RandomNumberGenerator = rng) -> GameEnums.Energy:
+	return GameEnums.ELEMENTS[dice.randi_range(0, GameEnums.ELEMENTS.size() - 1)]
+
+
+## Drawn for everyone as the round begins, weakness or not: a weakness can be lost mid-round, and
+## the menu reads the energy as often as it likes without moving any dice.
+func _draw_own_energies() -> void:
+	_own_energies.clear()
+	for individual in all_players + all_rivals:
+		_own_energies[individual] = _random_energy(_variable_rng)
+
+
+## `individual`'s own random energy this round. One that came in mid-round (the Coal Vetch) has
+## its energy drawn when first asked for.
+func _own_energy(individual: EncounterIndividual) -> GameEnums.Energy:
+	if not _own_energies.has(individual):
+		_own_energies[individual] = _random_energy(_variable_rng)
+	return _own_energies[individual]

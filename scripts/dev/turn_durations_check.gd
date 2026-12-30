@@ -260,26 +260,32 @@ func _check_protections() -> void:
 ## user's in the three others.
 func _check_until_next_turn() -> void:
 	print("[until their next turn, damage and ETH]")
-	# p0 plays before the user in the next turn, r1 after it.
-	for case in [[1, "2:0", "2:1"], [3, "2:2", "2:3"]]:
-		var m := _encounter()
-		var all: Array = m.timeline.order.duplicate()
-		var target: EncounterIndividual = all[case[0]]
-		_play(m, all[2], [_use(&"warning", target)])
-		var seen := await _watch(m, 2, func(): return target.energy_damage_factor.size())
-		_check(seen[case[1]] == 1, "warning: halved up to the target's next turn (%s)" % case[1])
-		_check(seen[case[2]] == 0, "warning: ...and over as it begins (%s)" % case[2])
-		m.free()
+	# p0 has already played: its next turn is in the next round, before the user's. r1 has not: its
+	# next turn is still to come in this one.
+	var m := _encounter()
+	var all: Array = m.timeline.order.duplicate()
+	var halved := func(f): return f.energy_damage_factor.size()
+	_play(m, all[2], [_use(&"warning", all[1])])
+	var seen := await _watch(m, 2, func(): return halved.call(all[1]))
+	_check(seen["1:3"] == 1 and seen["2:0"] == 1, "warning: halved across the end of the turn")
+	_check(seen["2:1"] == 0, "warning: ...until the target's next turn, before the user's")
+	m.free()
+	m = _encounter()
+	all = m.timeline.order.duplicate()
+	_play(m, all[2], [_use(&"warning", all[3])])
+	seen = await _watch(m, 2, func(): return halved.call(all[3]))
+	_check(seen["1:3"] == 0, "warning: ...this very turn when the target has yet to play")
+	m.free()
 	var reads := {
 		&"gray_gray": func(f): return f.immune_energies.has(GameEnums.Energy.ARCANE),
 		&"fake_news": func(f): return f.immune_energies.has(GameEnums.Energy.FLUID),
 		&"self_forgiveness": func(f): return f.eth_locked,
 	}
 	for id in reads:
-		var m := _encounter()
-		var all: Array = m.timeline.order.duplicate()
+		m = _encounter()
+		all = m.timeline.order.duplicate()
 		_play(m, all[2], [_use(id, all[2])])
-		var seen := await _watch(m, 2, func(): return reads[id].call(all[2]))
+		seen = await _watch(m, 2, func(): return reads[id].call(all[2]))
 		_check(seen["1:3"] and seen["2:1"], "%s: across the end of the turn" % id)
 		_check(not seen["2:2"], "%s: ...until the user's next turn" % id)
 		m.free()

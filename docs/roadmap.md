@@ -376,9 +376,8 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   target's when the sentence is about the target. "During next turn" (Business Card, Caustic Wave,
   Cold Wave, Placebo Sprinkle) is the whole next round and nothing before it. "In following turns"
   (Misty Secret, Radiant Secret, Hyping Up, Giving the Floor) is from next turn to the end of the
-  encounter, unless another effect changes it. "Until next turn" means
-  "until their next turn" too: the target's in Warning, the user's in Gray-Gray, Fake News and
-  Self-Forgiveness.
+  encounter, unless another effect changes it. "Until their next turn"
+  is the target's in Warning, the user's in Gray-Gray, Fake News and Self-Forgiveness.
 - **Effort of Neutrality**: the teammate keeps its weakness until it has acted, and loses it from
   then if the action dealt no damage, until its own next turn.
 - **Trick to Reveal** reveals the closest hidden chest or trap to the player after an effective

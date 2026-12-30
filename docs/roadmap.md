@@ -79,8 +79,9 @@ unblock.
   suffering* and *friend or foe* are incomplete there and are not in the data. **When no written
   dialogue fits, a Talk is still settled by a proxy**, the species' `talker_chance`, which really
   describes how likely the *rival* is to open a conversation. Also waiting for the doc: the
-  chance X of pacifying the rest of a group, riddles and bargaining, the
-  provocation, and a Coal Vetch agent's own lines.
+  chance X of pacifying the rest of a group, riddles and bargaining, the text of
+  a provocation (the rule is in: `DialogueData.provocative`; until one is written, a rival that shuns
+  the speaker's look puts it to a trial), and a Coal Vetch agent's own lines.
 - **Dungeon tooling** is built (see [dungeon-tooling.md](dungeon-tooling.md)): a text format for a
   dungeon (`data/dungeons/<slug>/floor_*.map` and `rules.cfg`), its parser, writer and validator
   (CI runs it), a loader that builds one into a playable dungeon, an importer from the designers'
@@ -261,7 +262,6 @@ pages the doc has not given yet.
   individuals (groups, in `DungeonConfig.rival_limit`; the figures set so far, 12 on the lake
   and 2 in a dev dungeon, are ours).
 - Which costumes exist: Notion has no list, and only names fopin's, malcouli's and niyat's.
-- Every species' default mood: the column is there, and empty.
 - Species pages for *néarog* and *mazir*, listed in the doc's pools but absent from `data/`
   (`litter.gd`, `examinable_decor.gd`).
 
@@ -358,7 +358,9 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   not; a group that flees or shadows never touches the duo, one that disregards it may walk into it;
   only a pursuit follows the duo to another floor; a reaction the mood had overridden comes back
   when the mood allows it again. The default reaction of a dungeon stays pursuit, as before, until
-  level design says otherwise, though an indifferent mood's own would be disregard. A group still
+  level design says otherwise, though an indifferent mood's own would be disregard. The species'
+  default moods narrow it: shy, serene, cautious and fearful rule a pursuit out, so a group of
+  ravbak, serene, disregards the duo. A group still
   shows its first member's variety, which the doc's "no leader" calls into question.
 - **Costume and torment veil** (`duo_look.gd`, `encounter_moods.gd`). Ours, where the doc is silent:
   a second costume replaces the first; leaving the dungeon ends it; once it is off, a rival's mood

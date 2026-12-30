@@ -10,6 +10,7 @@ weakness_first = 2
 weakness_middle = 1
 weakness_last = 3
 talker_chance = 0.1
+default_drive = -3
 shunned_by = &"fonechal"
 need = 1
 origin_abilities = Array[StringName]([&"denial_of_choice", &"parasiting", &"growth_mindset"])

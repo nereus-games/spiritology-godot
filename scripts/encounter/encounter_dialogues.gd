@@ -8,6 +8,9 @@
 ## is drawn, among the dialogues written for the species, on dice of its own (`_dialogue_rng`) so
 ## that no other roll of a seeded encounter shifts.
 ##
+## A provocation is not a format but the TONE of a dialogue ([member DialogueData.provocative]): it
+## answers a look the rival shuns, ahead of every format, and is heard nowhere else.
+##
 ## Nothing is made up where nothing is written: with no dialogue that fits, or nobody to answer one
 ## (no [member EncounterManager.dialogue_runner], as in every headless encounter), [method choose]
 ## says null and the Talk is settled on the species' Talker chance, as it was before dialogues.
@@ -98,15 +101,25 @@ static func choose(m, rival: EncounterIndividual, character: EncounterIndividual
 	# "They will have their own dialogue lines": an agent does not borrow its variety's.
 	if rival.is_coal_vetch_agent or rival.species == null:
 		return null
-	var written: Array = m.dialogue_provider.call(rival.species_id())
-	for format in formats(rival, look_of(m, character), m.costume):
-		var fitting: Array = []
-		for d in written:
-			if d.format == format and _fits(m, d, rival):
-				fitting.append(d)
+	if rival.mood == null:
+		return null
+	var look := look_of(m, character)
+	var provocations: Array = []
+	var ordinary: Array = []
+	for d in m.dialogue_provider.call(rival.species_id()):
+		if _fits(m, d, rival):
+			(provocations if d.provocative else ordinary).append(d)
+	if Mood.shuns(rival.species_id(), look) and not provocations.is_empty():
+		return _draw(m, provocations)
+	for format in formats(rival, look, m.costume):
+		var fitting: Array = ordinary.filter(func(d): return d.format == format)
 		if not fitting.is_empty():
-			return fitting[m._dialogue_rng.randi_range(0, fitting.size() - 1)]
+			return _draw(m, fitting)
 	return null
+
+
+static func _draw(m, among: Array) -> DialogueData:
+	return among[m._dialogue_rng.randi_range(0, among.size() - 1)]
 
 
 ## The formats open to `rival` with a character that looks like `look`, the one it wants first. The
@@ -123,7 +136,8 @@ static func formats(rival: EncounterIndividual, look: StringName, costume := &""
 	# "A costume of its own species": the rival confides in one of its kin.
 	if costume != &"" and costume == rival.species_id():
 		_put_first(out, GameEnums.DialogueFormat.CONFIDENCE)
-	# "Trial or provocation" for an appearance it shuns; no dialogue is a provocation yet.
+	# "Trial or provocation" for an appearance it shuns: [method choose] looks for a provocation
+	# first, of any format, and the trial is for when none is written.
 	if Mood.shuns(rival.species_id(), look):
 		_put_first(out, GameEnums.DialogueFormat.TRIAL)
 	return out

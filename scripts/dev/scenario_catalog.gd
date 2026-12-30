@@ -34,6 +34,7 @@ const Placer := preload("res://scripts/exploration/mechanism_placer.gd")
 const StartingDuo := preload("res://scripts/exploration/starting_duo.gd")
 const DungeonCatalog := preload("res://scripts/dungeon/dungeon_catalog.gd")
 const DungeonLoader := preload("res://scripts/dungeon/dungeon_loader.gd")
+const Mood := preload("res://scripts/moods/mood.gd")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
 
 ## The scenario picked on the selection screen; the first one by default.
@@ -229,6 +230,9 @@ static func _floor_rect_y(dm, x0: int, z0: int, w: int, d: int, y: int) -> void:
 			dm.layout.add_floor(Vector3i(x, y, z))
 
 
+## A rival placed by hand. The scenarios count on it to give chase, which the default mood of its
+## species may rule out (a serene ravbak pursues nobody): it starts neutral. A variety picked on the
+## selection screen keeps its own mood, since that variety is what is being tried.
 static func _spawn_rival(dm, species: StringName, tile: Vector3i) -> Node:
 	var r = RIVAL_SCENE.instantiate()
 	r.species_id = rival_species_override if rival_species_override != &"" else species
@@ -236,6 +240,8 @@ static func _spawn_rival(dm, species: StringName, tile: Vector3i) -> Node:
 		r.max_den = rival_den_override  # set BEFORE entering the tree, since _ready reads it
 	r.position = dm.tile_to_world(tile)
 	dm.add_child(r)
+	if rival_species_override == &"":
+		r.members[0].mood = Mood.new()
 	return r
 
 

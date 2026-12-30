@@ -15,6 +15,31 @@ const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 const RivalSpawner := preload("res://scripts/exploration/rival_spawner.gd")
 const RivalTactics := preload("res://scripts/encounter/agents/rival_tactics.gd")
 
+## The design doc's "Default Mood" of every species.
+const DEFAULT_MOODS := {
+	"SHY": [&"firulis"],
+	"SERENE": [&"lulupea", &"ravbak", &"sopiark", &"spodra"],
+	"CURIOUS": [&"erdouss", &"fliritus", &"fonechal", &"gaiaz", &"korig", &"malcouli", &"oleni"],
+	"CAUTIOUS": [&"akturlin", &"kurkab", &"sadakbia"],
+	"INDIFFERENT": [&"hibulus", &"mastel", &"matzal"],
+	"CONCERNED":
+	[
+		&"basipik",
+		&"draka",
+		&"erzelak",
+		&"fopin",
+		&"gelmi",
+		&"jezal",
+		&"kalilk",
+		&"podargolo",
+		&"skorpis",
+		&"yadol"
+	],
+	"FEARFUL": [&"niyat", &"vilgane"],
+	"WARY": [&"granop", &"razel", &"senskor", &"zuk"],
+	"HOSTILE": [&"vernal", &"yilir"],
+}
+
 
 ## Plays queued actions, then passes.
 class Player:
@@ -36,6 +61,7 @@ func _run_all() -> void:
 	_no_coal_vetch()
 	_check_adjectives()
 	_check_starting()
+	_check_defaults()
 	_check_appearance()
 	_check_shifts()
 	_check_state()
@@ -54,10 +80,13 @@ func _mood(listening: int, drive: int) -> Mood:
 	return Mood.new(listening, drive)
 
 
-## `rivals` against `players`, order [players..., rivals...], everyone passing unless told.
+## `rivals` against `players`, order [players..., rivals...], everyone passing unless told. The
+## rivals start neutral on both axes, whatever their species' default.
 func _encounter(player_ids: Array, rival_ids: Array) -> EncounterManager:
 	var ps: Array = player_ids.map(func(id): return EncounterManager.make_individual(id, true))
 	var rs: Array = rival_ids.map(func(id): return EncounterManager.make_individual(id, false))
+	for r in rs:
+		r.mood = _mood(0, 0)
 	var m := EncounterManager.new()
 	m.setup(ps, rs, 5)
 	m.timeline.order = ps + rs
@@ -122,13 +151,36 @@ func _check_starting() -> void:
 	)
 
 
+## Every species starts from the adjective the doc gives it, each axis at the middle of its range.
+func _check_defaults() -> void:
+	print("[the species' default moods]")
+	var listed: Array = []
+	for adjective in DEFAULT_MOODS:
+		for id in DEFAULT_MOODS[adjective]:
+			listed.append(id)
+			var species := GameData.species(id)
+			if species == null:
+				_check(false, "%s exists" % id)
+				continue
+			var m := Mood.starting(species)
+			var which := Mood.Adjective.keys()[m.adjective()] as String
+			_check(
+				which == adjective and m.listening in [-3, 0, 3] and m.drive in [-3, 0, 3],
+				"%s is %s (%s, %+d/%+d)" % [id, adjective, which, m.listening, m.drive]
+			)
+	var known: Array = GameData.all_species().map(func(sp): return sp.id)
+	listed.sort()
+	known.sort()
+	_check(listed == known, "...and none is left out (%d of %d)" % [listed.size(), known.size()])
+
+
 func _check_appearance() -> void:
 	print("[what the duo looks like]")
 	var ravbak: SpeciesData = GameData.species(&"ravbak")
 	var razel: SpeciesData = GameData.species(&"razel")
 	var saved := ravbak.shunned_by
 	ravbak.shunned_by = &"razel"
-	var m := Mood.starting(razel)
+	var m := _mood(0, 0)
 	m.see(razel, [&"podargolo", &"ravbak"])
 	_check(m.drive == -3 and m.afraid, "razél draws back from the species it shuns (%d)" % m.drive)
 	_check(m.adjective() == Mood.Adjective.FEARFUL, "...and is fearful, its listening neutral")
@@ -136,7 +188,7 @@ func _check_appearance() -> void:
 	_check(m.adjective() != Mood.Adjective.FEARFUL, "...until its drive comes back to neutral")
 	m.see(razel, [&"podargolo"])
 	_check(m.drive == 2 and not m.afraid, "out of sight, only what it lived through is left")
-	var other := Mood.starting(ravbak)
+	var other := _mood(0, 0)
 	other.see(ravbak, [&"ravbak", &"podargolo"])
 	_check(other.drive == 0, "ravbak does not flee itself")
 	other.see(ravbak, [&"ravbak"], &"ravbak")
@@ -176,7 +228,7 @@ func _check_spawner() -> void:
 	print("[spawned rivals]")
 	GameSession.psy_score = 0
 	var config := DungeonConfig.new()
-	config.possible_species = [&"razel"]
+	config.possible_species = [&"mastel"]  # indifferent: 0 / 0 before the dungeon's
 	config.mood_listening = -1
 	var spawner := RivalSpawner.new(config, null, 3)
 	var drawn: RivalMember = spawner.roll_composition()[0]

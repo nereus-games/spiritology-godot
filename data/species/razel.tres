@@ -9,6 +9,7 @@ weakness_first = 1
 weakness_middle = 0
 weakness_last = 1
 talker_chance = 0.09
+default_listening = -3
 shunned_by = &"mastel"
 need = 3
 can_join = true

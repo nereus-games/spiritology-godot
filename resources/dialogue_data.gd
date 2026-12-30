@@ -21,6 +21,11 @@ enum Tone { PLEASING, NEUTRAL, PROVOCATIVE }
 ## The special encounter it belongs to. Ordinary rivals of its species then never use it.
 @export var special_encounter: StringName
 
+## Its tone is a provocation, whatever its format: the rival says it to a character whose look it
+## shuns, before anything else, and never otherwise. Not to be confused with a provocative ANSWER
+## ([member answers]), which is the player's.
+@export var provocative := false
+
 ## Request: the objects that satisfy it, any one of them. Empty, it is about what the rival's
 ## species needs ([member SpeciesData.need_objects]).
 @export var objects: Array[StringName] = []

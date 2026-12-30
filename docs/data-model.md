@@ -132,8 +132,9 @@ them (see architecture.md), while a rival has them from the start.
 
 `default_listening` / `default_drive` are the species' *Default Mood*, and `shunned_by` its *Shunned
 by* (the one species that flees its appearance; as the doc stands, each species flees exactly one
-other). *Default Mood* is still empty in Notion for every species: until it is filled, every rival
-starts indifferent.
+other). *Default Mood* is an adjective in Notion; each axis takes the middle value of that adjective's
+range, so -3, 0 or +3 (shy is +3 / -3, hostile -3 / +3), and a 0 is left out of the `.tres`.
+`moods_check` holds the adjective of all 36.
 
 `need` and `need_objects` are what the species needs from a dialogue: the empathy it responds to best
 (*Need (empathy)*) and the objects it may ask for (*Need (objects)*). Every species has the first;
@@ -283,8 +284,10 @@ that say it (empty: nobody does yet), `objects` what a request asks for, `attack
 attacks)". For a confidence or a multiple choice, `answers` gives the tone of each answer in the order
 of its keys (pleasing, neutral, provocative; the player sees them shuffled and unlabelled),
 `about_teammate` keeps it for a duo and `belittling_answer` is the rank, from 0, of the answer that
-costs PSY. `special_encounter` keeps a dialogue out of ordinary encounters. A page with a text
-missing is not carried over: the integrity check wants every key its format needs.
+costs PSY. `special_encounter` keeps a dialogue out of ordinary encounters. `provocative` marks a
+dialogue, of any format, whose tone is a provocation: a rival says it to a character whose look it
+shuns, and only then (none is written yet). A page with a text missing is not carried over: the
+integrity check wants every key its format needs.
 
 ## Updating after a change in Notion
 

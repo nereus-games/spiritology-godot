@@ -55,11 +55,13 @@ extends Resource
 ## is then decided by the rival's own chance of opening a dialogue (`rival_tactics.gd`).
 @export_range(0.0, 1.0) var examine_reaction_chance: float = 0.25
 
-## Rivals choosing an action "more often" (Radiant Secret, Hyping Up, Misty Secret, Business
-## Card): a probability added to the chance of Talking, Meditating or using an object on a turn.
-## The doc gives no figure, so the step the game already applies per condition stands in, as for
-## [member meditate_damage_bonus]. One's Ethos does give one: "5 % more often".
+## Rivals choosing an action "more often" (Radiant Secret, Hyping Up, Misty Secret): a probability
+## added to the chance of Talking, Meditating or using an object on a turn. The doc gives no figure,
+## so the step the game already applies per condition stands in, as for
+## [member meditate_damage_bonus]. Two give one: One's Ethos, "+5 %", and Business Card, "25 % more
+## likely" (to be tested).
 @export var action_weight_bonus: float = 0.36
+@export var business_card_talk_bonus: float = 0.25
 @export var ethos_talk_bonus: float = 0.05
 
 ## Rivals carrying objects: the chance that a spawned rival carries each object its variety may

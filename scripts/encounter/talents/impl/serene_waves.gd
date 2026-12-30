@@ -31,7 +31,7 @@ func on_talk_resolved(manager, speaker, target, _effective: bool) -> void:
 	target.recover_den(TEAMMATE_DEN)
 	# Help like any other: Moral Elevation, on the other side, looks for it in the history.
 	manager.history.record_aid(owner, target, manager.history.AidKind.DEN, target.den - before)
-	target.override_weakness(GameEnums.Energy.NONE, owner)  # until the owner's next turn
+	target.override_weakness(GameEnums.Energy.NONE, owner, target.THIS_TURN)
 	manager.note_talent(
 		_tr("LOG_TALENT_SERENE_WAVES") % [_label(), target.display_name(), TEAMMATE_DEN]
 	)

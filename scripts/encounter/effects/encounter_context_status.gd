@@ -7,10 +7,13 @@ extends "res://scripts/encounter/effects/encounter_context_base.gd"
 const ActionRules := preload("res://scripts/encounter/action_rules.gd")
 
 # --- Weakness ---
+#
+# "Some Encounter Abilities may change or remove a specific weakness to a type of energy, but only
+# for the current turn (unless otherwise specified)" (doc, Abilities + Talents): hence the default.
 
 
 func set_weakness(
-	target, energy: GameEnums.Energy, turns := _EncounterIndividual.UNTIL_NEXT_TURN, anchor = null
+	target, energy: GameEnums.Energy, turns := _EncounterIndividual.THIS_TURN, anchor = null
 ) -> void:
 	reached.append(target)
 	if target is _EncounterIndividual:
@@ -22,9 +25,9 @@ func set_weakness(
 	note(_tr("LOG_WEAKNESS_SET") % [_name(target), _energy_name(energy)])
 
 
-func remove_weakness(target, turns := _EncounterIndividual.UNTIL_NEXT_TURN) -> void:
+func remove_weakness(target, turns := _EncounterIndividual.THIS_TURN, anchor = null) -> void:
 	reached.append(target)
-	set_weakness(target, GameEnums.Energy.NONE, turns)
+	set_weakness(target, GameEnums.Energy.NONE, turns, anchor)
 
 
 func reset_weakness(target) -> void:
@@ -46,8 +49,8 @@ func swap_weakness(a, b) -> void:
 			return
 		var wa := weakness_of(a)
 		var wb := weakness_of(b)
-		a.override_weakness(wb, _anchor(null))
-		b.override_weakness(wa, _anchor(null))
+		a.override_weakness(wb, _anchor(null), _EncounterIndividual.THIS_TURN)
+		b.override_weakness(wa, _anchor(null), _EncounterIndividual.THIS_TURN)
 		_hindered(a)
 		_hindered(b)
 	note(_tr("LOG_WEAKNESS_SWAPPED") % [_name(a), _name(b)])
@@ -69,11 +72,11 @@ func hide_weakness(target, turns := _EncounterIndividual.UNTIL_NEXT_TURN) -> voi
 # --- Immunities and locks ---
 
 
-func grant_immunity(target, energies: Array) -> void:
+func grant_immunity(target, energies: Array, anchor = null) -> void:
 	reached.append(target)
 	if target is _EncounterIndividual:
 		for e in energies:
-			target.add_immunity(e, _anchor(null))
+			target.add_immunity(e, _anchor(anchor))
 	var names: Array = []
 	for e in energies:
 		names.append(_energy_name(e))
@@ -88,21 +91,29 @@ func grant_immunity_except(target, energy: GameEnums.Energy) -> void:
 	note(_tr("LOG_IMMUNITY_EXCEPT") % [_name(target), _energy_name(energy)])
 
 
-## Multiplies what one energy does to the target this turn.
-func set_energy_damage_factor(target, energy: GameEnums.Energy, factor: float) -> void:
+## Multiplies what one energy does to the target, until the user's next turn by default.
+func set_energy_damage_factor(
+	target,
+	energy: GameEnums.Energy,
+	factor: float,
+	turns := _EncounterIndividual.UNTIL_NEXT_TURN,
+	anchor = null
+) -> void:
 	reached.append(target)
 	if target is _EncounterIndividual:
-		target.scale_energy_damage(energy, factor, _anchor(null))
+		target.scale_energy_damage(energy, factor, _anchor(anchor), turns)
 	note(_tr("LOG_ENERGY_DAMAGE_FACTOR") % [_energy_name(energy), _name(target), factor])
 
 
-## Multiplies ALL damage the target takes until the user's next turn — every energy, and
-## none. [method modify_damage] is the one-hit version.
-func scale_all_damage(target, factor: float) -> void:
+## Multiplies ALL damage the target takes, every energy and none, until the user's next turn by
+## default. [method modify_damage] is the one-hit version.
+func scale_all_damage(
+	target, factor: float, turns := _EncounterIndividual.UNTIL_NEXT_TURN, anchor = null
+) -> void:
 	reached.append(target)
 	if target is _EncounterIndividual:
 		for e in _ENERGY_KEYS:
-			target.scale_energy_damage(e, factor, _anchor(null))
+			target.scale_energy_damage(e, factor, _anchor(anchor), turns)
 	note(_tr("LOG_ALL_DAMAGE_FACTOR") % [_name(target), factor])
 
 
@@ -134,17 +145,18 @@ func lock_eth(target) -> void:
 		target.lock_eth(_anchor(null))
 
 
-func grant_reflect(target) -> void:
+func grant_reflect(target, anchor = null) -> void:
 	reached.append(target)
 	if target is _EncounterIndividual:
-		target.set_reflect(_anchor(null))
+		target.set_reflect(_anchor(anchor))
 	note(_tr("LOG_REFLECT") % _name(target))
 
 
+## Immune to all damage for the current turn (Glaciation).
 func grant_full_immunity(target) -> void:
 	reached.append(target)
 	if target is _EncounterIndividual:
-		target.set_fully_immune(_anchor(null))
+		target.set_fully_immune(_anchor(null), _EncounterIndividual.THIS_TURN)
 	note(_tr("LOG_IMMUNITY_FULL") % _name(target))
 
 
@@ -207,6 +219,8 @@ func _put_rule(target, rule, lasting: ActionRules.Lasting, key := "") -> void:
 			# Two of its own turns: the one that begins next is the turn it is restricted in,
 			# whether or not the current turn is its own; the one after ends it.
 			ActionRules.add(target, rule, target, 2, key)
+		ActionRules.Lasting.THIS_TURN:
+			ActionRules.add(target, rule, null, _EncounterIndividual.THIS_TURN, key)
 		ActionRules.Lasting.UNTIL_USER_TURN:
 			ActionRules.add(target, rule, _anchor(null), _EncounterIndividual.UNTIL_NEXT_TURN, key)
 		ActionRules.Lasting.UNTIL_MEDITATE:
@@ -221,6 +235,8 @@ func _note_rule(target, what: String, banned: bool, lasting: ActionRules.Lasting
 	match lasting:
 		ActionRules.Lasting.NEXT_TURN:
 			how_long = _tr("LOG_LASTING_NEXT_TURN")
+		ActionRules.Lasting.THIS_TURN:
+			how_long = _tr("LOG_LASTING_THIS_TURN")
 		ActionRules.Lasting.UNTIL_USER_TURN:
 			how_long = _tr("LOG_LASTING_UNTIL_TURN_OF") % _name(user)
 		ActionRules.Lasting.UNTIL_MEDITATE:

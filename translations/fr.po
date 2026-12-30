@@ -1539,6 +1539,9 @@ msgid "LOG_FORBIDDEN"
 msgstr "%s ne peut plus utiliser : %s (%s)."
 
 # How long a restriction or a ban lasts, the last %s of the two lines above.
+msgid "LOG_LASTING_THIS_TURN"
+msgstr "pendant ce tour-ci"
+
 msgid "LOG_LASTING_NEXT_TURN"
 msgstr "à son prochain tour"
 

@@ -1,6 +1,7 @@
-## What four abilities ask of the encounter, kept apart from [EncounterContext]: Shuffle trades ETH
+## What a few abilities ask of the encounter, kept apart from [EncounterContext]: Shuffle trades ETH
 ## by position, Deflection doubles the damage that matches a weakness, Tactical Retreat turns
-## damage into ETH, and Self-Denial drains at the start of every turn.
+## damage into ETH, Self-Denial drains at the start of every turn, some effects only start next turn
+## and some abilities are for the first of a team to act.
 ##
 ## Static functions taking the ability's own context. They live here because the context is at the
 ## limit of public methods the linter allows, and because nothing else uses them. The rules they
@@ -37,11 +38,11 @@ static func shuffle_trading_eth(ctx: EncounterContext) -> void:
 	ctx.note(_tr("LOG_ETH_TRADED"))
 
 
-## Deflection: until the user's next turn, the damage that matches an individual's exposed
+## Deflection: during this turn, the damage that matches an individual's exposed
 ## weakness is multiplied for every individual standing.
 static func amplify_weakness_damage(ctx: EncounterContext, factor: float) -> void:
 	for f in ctx.all_individuals:
-		f.amplify_weakness_damage(factor, ctx.user)
+		f.amplify_weakness_damage(factor, ctx.user, EncounterIndividual.THIS_TURN)
 	ctx.note(_tr("LOG_WEAKNESS_DAMAGE_AMPLIFIED") % factor)
 
 
@@ -62,6 +63,27 @@ static func convert_damage_to_eth(ctx: EncounterContext, target, energies: Array
 static func recur_each_turn(ctx: EncounterContext, target) -> void:
 	if target is EncounterIndividual and ctx.ability != null:
 		target.add_recurring(ctx.ability, ctx.user)
+
+
+## "Next turn": [method AbilityScript.next_turn] runs as the next round begins, with those of
+## `targets` that are still there and with `kept`.
+static func at_next_turn(ctx: EncounterContext, targets: Array = [], kept = null) -> void:
+	if ctx.user is EncounterIndividual and ctx.ability != null:
+		var ids := targets.map(func(t): return t.get_instance_id())
+		ctx.user.next_round.append([ctx.ability, ids, kept])
+
+
+## "Only usable by the first team member to act in a turn" (Banner, Dark Gambit, Dark Caroussel):
+## whether none of the user's allies stands before it in the order.
+static func is_first_of_team(ctx: EncounterContext) -> bool:
+	if ctx.timeline == null:
+		return true
+	for f in ctx.timeline.order:
+		if f == ctx.user:
+			return true
+		if ctx.is_ally(f) and not f.is_dissolved():
+			return false
+	return true
 
 
 static func _tr(key: String) -> String:

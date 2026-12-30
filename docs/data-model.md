@@ -237,6 +237,7 @@ cost would *give* ETH back), never a particular balance.
 | `damage_mini` … `damage_big` | 5 / 7 / 10 / 15 | the doc's figures, written beside each tier name |
 | `modifier_per_condition` | +36 % | the one figure the doc does give |
 | `meditate_eth` / `meditate_damage_bonus` | 12 / +36 % | "recovers X ETH; damage +Y %" |
+| `ethos_talk_bonus` / `business_card_talk_bonus` | +5 % / +25 % | the doc's: points added to a rival's chance of Talking. The second is "to be tested" there |
 | `object_heal_den` | 20 | "gives Y DEN to a target", Y = 20 (decided, from a simulation) |
 | `flee_distance_min` / `_max` | 3 / 5 | the doc's figures: "teleporting 3–5 tiles away" |
 | `psy_flee_distance_min` / `_max` | 2 / 3 | the doc's "2 to 3 tiles", read as walkable steps; above PSY rung 1 |

@@ -571,6 +571,7 @@ func run(max_rounds: int = 30) -> StringName:
 			var poisoned_res := _check_end()
 			if poisoned_res != &"":
 				return _finish(poisoned_res)
+		Recurring.end_round(self)
 		timeline.apply_pending()
 	return _finish(&"timeout")
 
@@ -620,6 +621,7 @@ func _begin_round() -> void:
 	# One random energy for the whole round, shared by every Random ability.
 	_round_energy = _random_energy()
 	_draw_own_energies()
+	Recurring.begin_round(self)
 
 
 ## `individual`'s turn begins: whatever effects it anchored count down one turn — see

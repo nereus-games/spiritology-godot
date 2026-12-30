@@ -27,9 +27,9 @@ enum Lasting {
 	## own, otherwise the next one it plays. The doc's "next turn" — Prohibition, Keep the
 	## Distance, Outlet Note, Self-Demand, Miasma Bomb, Unfocused Complaint.
 	NEXT_TURN,
-	## Until the ability user's next turn begins: the doc's "this turn" (Dark Gambit, Dark
-	## Caroussel) and "until the user's next turn" (Giving the Floor). The project's convention for
-	## timed effects, see [EncounterIndividual].
+	## The turn being played, over once everyone has: "this turn" (Dark Gambit, Dark Caroussel).
+	THIS_TURN,
+	## Until the ability user's next turn begins (Giving the Floor).
 	UNTIL_USER_TURN,
 	## The rest of the encounter (Parasiting, Spirit Searching, Litmus Test).
 	ENCOUNTER,
@@ -86,8 +86,8 @@ static func from_keys(keys: Array, ban: bool) -> Rule:
 
 
 ## Puts `rule` on `individual` until `anchor`'s turn has begun `turns` times (0, FOR_ENCOUNTER:
-## never). A `key` names it so that a later one replaces it (Parasiting is not cumulative);
-## otherwise each rule stands on its own. Returns the key it is filed under.
+## never; negative, THIS_TURN: rounds). A `key` names it so that a later one replaces it (Parasiting
+## is not cumulative); otherwise each rule stands on its own. Returns the key it is filed under.
 static func add(individual, rule: Rule, anchor = null, turns := 1, key := "") -> String:
 	if key == "":
 		individual.rule_serial += 1

@@ -4,6 +4,7 @@
 extends "res://scripts/encounter/effects/ability_script.gd"
 
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 
 
 func targeting() -> Targeting:
@@ -12,8 +13,8 @@ func targeting() -> Targeting:
 
 func execute(ctx: EncounterContext) -> void:
 	ctx.recover_den(ctx.user, ctx.dmg(&"small"))
-	ctx.set_weakness(ctx.user, GameEnums.Energy.FLUID, 2)
+	ctx.set_weakness(ctx.user, GameEnums.Energy.FLUID, EncounterIndividual.THIS_TURN_AND_NEXT)
 	var t = ctx.primary()
 	if t:
 		ctx.recover_den(t, ctx.dmg(&"small"))
-		ctx.set_weakness(t, GameEnums.Energy.FLUID, 2)
+		ctx.set_weakness(t, GameEnums.Energy.FLUID, EncounterIndividual.THIS_TURN_AND_NEXT)

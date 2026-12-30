@@ -495,7 +495,7 @@ func _check_durations() -> void:
 	print("[durations]")
 	var f := _field()
 	var m: EncounterManager = f.m
-	# Dark Gambit: "this turn" — until the user's next turn.
+	# Dark Gambit: "this turn", over once everyone has played.
 	_apply(m, f.p1, &"dark_gambit", [f.r])
 	_check(
 		not ActionRules.allows(f.p2, K.TALK) and ActionRules.allows(f.p2, K.EXAMINE),
@@ -504,8 +504,8 @@ func _check_durations() -> void:
 	m._start_turn_of(f.p2)
 	m._start_turn_of(f.r)
 	_check(not ActionRules.allows(f.p2, K.TALK), "...still so on the teammate's own turn")
-	m._start_turn_of(f.p1)
-	_check(ActionRules.allows(f.p2, K.TALK), "...over once the user's next turn begins")
+	m.Recurring.end_round(m)
+	_check(ActionRules.allows(f.p2, K.TALK), "...over with the turn")
 
 	# Parasiting: a quarter of the abilities, rounded up, for the encounter, not cumulative.
 	var pool: Array = m._make_context(f.p1, null, []).encounter_ability_ids(f.r)

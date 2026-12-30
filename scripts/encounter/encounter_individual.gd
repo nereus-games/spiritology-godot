@@ -7,16 +7,16 @@
 ## ability can override it for a while. Base DEN and ETH come from `data/balance.tres`; the doc
 ## gives no per-species stats yet.
 ##
-## [b]How long an effect lasts.[/b] The doc words nearly every timed effect as "until its next
-## turn" — and in French *tour* is both the round and a turn, so "until the end of the turn"
-## reads the same way. An effect is therefore ANCHORED to an individual, normally whoever
-## caused it, and lasts a number of that individual's turns: [constant UNTIL_NEXT_TURN] ends
-## it as the anchor's next turn begins, 2 carries it through one more, and
-## [constant FOR_ENCOUNTER] never ends it — though another effect may overwrite it.
+## [b]How long an effect lasts.[/b] In French *tour* is both the round and an individual's turn, and
+## the doc uses both (settled 2026-12-30):
+## - "this turn", "the current turn", "before the turn ends" is the ROUND being played, over once
+##   everyone has played: [constant THIS_TURN], or [constant THIS_TURN_AND_NEXT];
+## - "until their next turn", always written out, is an individual's own. The effect is ANCHORED to
+##   that individual and lasts a number of its turns: [constant UNTIL_NEXT_TURN] ends it as the
+##   anchor's next turn begins, 2 carries it through one more.
 ##
-## Wiping everything at the start of each round, which is what this replaced, cut every effect
-## short by however far down the order its author stood: Effort of Neutrality used by the
-## second individual of the order gave back both weaknesses before either could matter.
+## [constant FOR_ENCOUNTER] never ends it — though another effect may overwrite it. What only
+## starts "next turn" waits in [member next_round].
 extends RefCounted
 
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
@@ -71,6 +71,10 @@ var redirect_to: EncounterIndividual = null
 
 ## A timed effect lasts until its anchor's next turn begins. See the class description.
 const UNTIL_NEXT_TURN := 1
+## A timed effect that ends with the round being played, or with the one after. Negative: rounds,
+## where a positive number is the anchor's own turns.
+const THIS_TURN := -1
+const THIS_TURN_AND_NEXT := -2
 ## A timed effect that never runs out on its own.
 const FOR_ENCOUNTER := 0
 
@@ -95,9 +99,9 @@ var last_damager: EncounterIndividual = null
 var outgoing_damage_bonus := 0.0
 
 ## Abilities this individual is waiting to react with (id -> AbilityData): Victimism punishing a
-## rival that Talks, Homeostasis paying out when it is hurt. Each lasts like any timed effect —
-## until its anchor's next turn — and it is the encounter that asks them, see
-## [method AbilityScript.react]. A resource per ability, never an individual, so no cycle forms.
+## rival that Talks, Homeostasis paying out when it is hurt. Each lasts like any timed effect, and
+## it is the encounter that asks them, see [method AbilityScript.react]. A resource per ability,
+## never an individual, so no cycle forms.
 var reactions: Dictionary = {}
 
 ## How much likelier this individual is to pick a base action when an AutoAgent plays it, as
@@ -126,11 +130,17 @@ var eth_from_energies: Array = []
 ## [method AbilityScript.on_meditated], or the end of the encounter.
 var recurring: Dictionary = {}
 
+## What it used that only takes effect as the next round begins ("next turn", Business Card), one
+## entry each: [the AbilityData, the instance ids of whom it is for, what the ability kept]. Ids for
+## the same reason. See `OneOffs.at_next_turn` and [method AbilityScript.next_turn].
+var next_round: Array = []
+
 var _used_single: Dictionary = {}  ## ability id -> true, once its single use is spent
 var _weakness_override := false
 var _weakness_energy := GameEnums.Energy.NONE  ## The weakness forced for now
 ## Timers of the timed state: key (see [method _expire]) -> [anchor instance id, turns left].
-## An instance id rather than the anchor itself, so that no reference cycle can form.
+## An instance id rather than the anchor itself, so that no reference cycle can form; 0, which is no
+## one's, for an effect that counts rounds.
 var _timers: Dictionary = {}
 var _weight_serial := 0  ## Names the timer of each action weight
 
@@ -451,7 +461,8 @@ func _expire_next_turn(key: String) -> void:
 				examine_bonus_points += points
 
 
-## Starts watching with `ability`: whatever it reacts to, until `anchor`'s next turn begins.
+## Starts watching with `ability`: whatever it reacts to, until `anchor`'s next turn begins or for
+## as long as `turns` says.
 func watch(
 	ability: AbilityData, anchor: EncounterIndividual = null, turns := UNTIL_NEXT_TURN
 ) -> void:
@@ -532,7 +543,12 @@ func _expire_action_weight(serial: int) -> void:
 ## runs out expires. The manager calls this on EVERY individual at the start of each turn,
 ## including the turns a dissolved individual skips, so that its effects still run out.
 func on_turn_start(individual: EncounterIndividual) -> void:
-	var id := individual.get_instance_id()
+	_count_down(individual.get_instance_id())
+
+
+## Counts down one turn of the individual with this instance id; 0 is a round, over once everyone
+## has played (`encounter_recurring.gd`).
+func _count_down(id: int) -> void:
 	for key in _timers.keys():
 		var timer: Array = _timers[key]
 		if timer[0] != id:
@@ -595,6 +611,9 @@ func _expire_extra(key: String) -> bool:
 func _arm(key: String, anchor: EncounterIndividual, turns: int) -> void:
 	if turns == FOR_ENCOUNTER:
 		_timers.erase(key)
+		return
+	if turns < 0:
+		_timers[key] = [0, -turns]
 		return
 	var who := anchor if anchor != null else self
 	_timers[key] = [who.get_instance_id(), turns]

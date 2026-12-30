@@ -96,7 +96,7 @@ of which each talent overrides only what concerns it.
 
 Some abilities react too, within a window. An ability such as Victimism ("any rival that Talks
 before the end of the turn takes damage") calls `ctx.watch_reactions()` from its `execute`, and
-until its user's next turn it is handed every `EncounterEvent` — an action resolved, with the
+for as long as it asked it is handed every `EncounterEvent` — an action resolved, with the
 damage it dealt, or an individual damaged — through its `react(ctx, event)`. The window is a
 timed effect like the others, so it ends on the same rule. The manager sends the first kind
 after each turn, `EncounterContext.deal_damage` the second; what a reaction does is announced
@@ -125,6 +125,12 @@ More pieces let the other abilities say what the doc says:
   it, so the menu greys them out and `AutoAgent` leaves them alone.
 - **Recurring effects.** `AbilityScript.recur(ctx)` runs at the start of each of its bearer's
   turns, and `on_meditated(ctx)` lets the bearer shake it off by Meditating (Self-Denial).
+- **How long an effect lasts.** Every timed effect on an `EncounterIndividual` counts either rounds
+  (`THIS_TURN`, `THIS_TURN_AND_NEXT`, ended by `Recurring.end_round` once everyone has played) or the
+  turns of the individual it is anchored to (`UNTIL_NEXT_TURN`). Weaknesses default to the first, the
+  rest to the second, anchored to the user. An effect that only starts next turn calls
+  `OneOffs.at_next_turn` and is written in `AbilityScript.next_turn(ctx, kept)`, run as the next
+  round begins (Business Card).
 - **Weights on rival choices.** `EncounterIndividual.action_weights` raises the chance that a
   rival Talks or Meditates, on the usual timers; `AutoAgent` draws for it from the encounter's
   rng, before the rival's usual choice.

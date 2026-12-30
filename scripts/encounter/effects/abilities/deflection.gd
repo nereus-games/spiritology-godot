@@ -3,9 +3,8 @@
 ## weakness becomes this ability's energy until its next turn, and weakness-matching damage is
 ## doubled for everyone this turn.
 ##
-## "This turn" is read like every other timed effect: until the user's next turn. What is doubled
-## is the damage whose energy matches the weakness the victim exposes at the moment it is hit,
-## the target's new one included.
+## What is doubled is the damage whose energy matches the weakness the victim exposes at the moment
+## it is hit, the target's new one included.
 ##
 ## "Has not used any action twice" covers the whole encounter, and "using an ability" is ONE action
 ## whichever the ability (`EncounterHistory.repeated_any_action`; passing is no action). So a second
@@ -15,6 +14,7 @@
 extends "res://scripts/encounter/effects/ability_script.gd"
 
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 const OneOffs := preload("res://scripts/encounter/effects/one_off_rules.gd")
 
 ## "Doubled", from the doc.
@@ -35,5 +35,5 @@ func execute(ctx: EncounterContext) -> void:
 		return
 	var t = ctx.primary()
 	if t:
-		ctx.set_weakness(t, ctx.energy())
+		ctx.set_weakness(t, ctx.energy(), EncounterIndividual.UNTIL_NEXT_TURN, t)
 	OneOffs.amplify_weakness_damage(ctx, FACTOR)

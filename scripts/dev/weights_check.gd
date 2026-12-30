@@ -89,7 +89,7 @@ func _play(m: EncounterManager, who: EncounterIndividual, ability: AbilityData, 
 	(m.agent_for(who) as Player).queued = [EncounterAction.use_ability(ability, [target])]
 
 
-## Plays `runs` encounters of one round, the user (players[user_index]) using `ability` on
+## Plays `runs` encounters of `rounds` rounds, the user (players[user_index]) using `ability` on
 ## rivals[aim]. Returns, for each rival, how often it Talked, Meditated and Talked to the user.
 func _sample(
 	player_ids: Array,
@@ -97,7 +97,8 @@ func _sample(
 	user_index: int,
 	ability_id: StringName,
 	aim: int,
-	runs: int
+	runs: int,
+	rounds := 1
 ) -> Dictionary:
 	var out := {"talk": [0, 0], "meditate": [0, 0], "talk_at_user": [0, 0]}
 	for seed in range(runs):
@@ -116,7 +117,7 @@ func _sample(
 				elif action.kind == MEDITATE:
 					out["meditate"][i] += 1
 		)
-		await m.run(1)
+		await m.run(rounds)
 		m.free()
 	return out
 
@@ -244,15 +245,17 @@ func _check_business_card() -> void:
 	var runs := 300
 	var duo := [&"kalilk", &"hibulus"]
 	var foes := [&"fliritus", &"ravbak"]
-	var s := await _sample(duo, foes, 1, &"business_card", 0, runs)
+	var now := await _sample(duo, foes, 1, &"business_card", 0, 50)
+	_check(now["talk"] == [0, 0], "nobody Talks more on the turn it is used")
+	var s := await _sample(duo, foes, 1, &"business_card", 0, runs, 2)
 	_check(
-		_near(s["talk"][0], _step(), runs),
-		"a rival of the user's origin Talks by the step (%d)" % s["talk"][0]
+		_near(s["talk"][0], BalanceData.current().business_card_talk_bonus, runs),
+		"a rival of the user's origin Talks 25 %% more next turn (%d of %d)" % [s["talk"][0], runs]
 	)
 	_check(s["talk"][0] == s["talk_at_user"][0], "...and always to the user")
 	_check(s["talk"][1] == 0, "a rival of another origin does not")
 	var held := await _weights_after_two_rounds(duo, foes, 1, &"business_card")
-	_check(held == [0, 0], "it runs out at the user's next turn (%s)" % [held])
+	_check(held == [0, 0], "it runs out with that turn (%s)" % [held])
 
 
 # --------------------------------------------------------------------------

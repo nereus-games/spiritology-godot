@@ -1506,6 +1506,10 @@ msgstr "%s va Méditer plus souvent."
 msgid "LOG_WEIGHT_OBJECT"
 msgstr "%s va utiliser des objets plus souvent."
 
+# %s = the ability, then the rival it was already used on.
+msgid "LOG_WEIGHT_ALREADY"
+msgstr "%s agit déjà sur %s : l’effet ne se cumule pas."
+
 # %s = who is examined, by an ability that adds no info bonus to the Examine.
 msgid "LOG_EXAMINE_MADE"
 msgstr "examine %s."
@@ -1947,6 +1951,9 @@ msgstr "Love bombing"
 
 msgid "ABILITY_MIASMA_BOMB_NAME"
 msgstr "Bombe miasme"
+
+msgid "ABILITY_MISTY_SECRET_DESC"
+msgstr "La faiblesse de chacun devient Fluide jusqu’à son prochain tour. Du tour prochain à la fin de la rencontre, les rivaux Méditent et utilisent ou donnent des objets plus souvent. Cette partie ne se cumule pas si la Capacité est réutilisée."
 
 msgid "ABILITY_MISTY_SECRET_NAME"
 msgstr "Secret brumeux"

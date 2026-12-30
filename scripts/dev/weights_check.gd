@@ -1,7 +1,8 @@
 ## Headless check of the weighted rival choices: an ability makes rivals Talk, Meditate or use
 ## objects "more often", and the rival's automatic choice takes it into account. Radiant Secret,
-## Hyping Up, Misty Secret, One's Ethos and Business Card — each one played through real rounds
-## with seeds fixed in advance, with someone it must touch and someone it must leave alone.
+## Hyping Up, Misty Secret, Giving the Floor, One's Ethos and Business Card — each one played
+## through real rounds with seeds fixed in advance, with someone it must touch and someone it must
+## leave alone.
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/weights_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
@@ -37,18 +38,23 @@ func _ready() -> void:
 
 func _run_all() -> void:
 	await get_tree().process_frame
-	# The weights are measured on their own: a rival's own chance to Talk, and Meditate's score at
-	# full ETH, are taken out for the duration (rival_decisions_check covers those).
+	# The weights are measured on their own: a rival's own chance to Talk, and Meditate's score, at
+	# full ETH or short of it, are taken out for the duration (rival_decisions_check covers those).
 	var balance := BalanceData.current()
 	var own := [
-		balance.rival_talk_chance_base, balance.rival_talker_weight, balance.rival_meditate_base
+		balance.rival_talk_chance_base,
+		balance.rival_talker_weight,
+		balance.rival_meditate_base,
+		balance.rival_support_need
 	]
 	balance.rival_talk_chance_base = 0.0
 	balance.rival_talker_weight = 0.0
 	balance.rival_meditate_base = 0.0001
+	balance.rival_support_need = 0.0
 	await _check_radiant_secret()
 	await _check_hyping_up()
 	await _check_misty_secret()
+	await _check_giving_the_floor()
 	await _check_ones_ethos()
 	await _check_business_card()
 	await _check_no_weight_no_draw()
@@ -56,6 +62,7 @@ func _run_all() -> void:
 	balance.rival_talk_chance_base = own[0]
 	balance.rival_talker_weight = own[1]
 	balance.rival_meditate_base = own[2]
+	balance.rival_support_need = own[3]
 	_finish()
 
 
@@ -108,7 +115,7 @@ func _sample(
 		m.turn_taken.connect(
 			func(who, action, _lines):
 				var i: int = m.rivals.find(who)
-				if i < 0:
+				if i < 0 or i > 1:  # not a rival, or one that joined on the way
 					return
 				if action.kind == TALK:
 					out["talk"][i] += 1
@@ -150,73 +157,121 @@ func _weights_after_two_rounds(
 
 
 # --------------------------------------------------------------------------
-# The five abilities
+# The abilities
 # --------------------------------------------------------------------------
+
+
+## "In following turns" (Radiant Secret, Hyping Up, Misty Secret, Giving the Floor): nothing on the
+## turn it is used, then to the end of the encounter, and never twice from the same ability.
+func _check_following_turns(
+	duo: Array, foes: Array, id: StringName, kinds: Array, held_by: Array
+) -> void:
+	var m := _encounter(duo, foes, 5)
+	var user: EncounterIndividual = m.players[0]
+	var use := EncounterAction.use_ability(_ability(id), [m.rivals[0]])
+	var pass_turn := EncounterAction.of_kind(EncounterAction.Kind.PASS, [user])
+	(m.agent_for(user) as Player).queued = [use, pass_turn, pass_turn, use]
+	for r in m.rivals:
+		m.set_agent(r, Player.new())
+	var expected: Array = []
+	for i in m.rivals.size():
+		expected.append(_step() if held_by[i] else 0.0)
+	# What each rival holds at the start of each round, as the first individual plays.
+	var seen: Array = []
+	(m.agent_for(user) as Player).spy = func():
+		for kind in kinds:
+			seen.append(m.rivals.map(func(r): return r.action_bonus(kind)))
+	await m.run(6)
+	var n := kinds.size()
+	var nothing := expected.map(func(_x): return 0.0)
+	_check(seen.slice(0, n).all(func(x): return x == nothing), "nothing before it is used")
+	_check(seen.slice(n, 2 * n).all(func(x): return x == expected), "from next turn (%s)" % [seen])
+	_check(
+		seen.slice(2 * n, 4 * n).all(func(x): return x == expected), "...and on, past the user's"
+	)
+	_check(
+		seen.slice(4 * n).all(func(x): return x == expected), "...used again, it does not add up"
+	)
+	_check(m.players[1].action_weights.is_empty(), "...and the user's side gets no weight")
+	var others: Array = []
+	for r in m.rivals:
+		others.append_array(r.action_weights.filter(func(w): return not kinds.has(w[0])))
+	_check(others.is_empty(), "...nor any other action (%s)" % [others])
+	m.free()
 
 
 func _check_radiant_secret() -> void:
 	print("[radiant secret]")
 	var runs := 300
-	var duo := [&"fliritus", &"kalilk"]
+	# The user is the SECOND player, so that a Talk "with the user" is not merely the first target.
+	var duo := [&"kalilk", &"fliritus"]
 	var foes := [&"ravbak", &"skorpis"]
-	var s := await _sample(duo, foes, 0, &"radiant_secret", 0, runs)
+	var now := await _sample(duo, foes, 1, &"radiant_secret", 0, 50)
+	_check(now["talk"] == [0, 0], "nobody Talks more on the turn it is used")
+	var s := await _sample(duo, foes, 1, &"radiant_secret", 0, runs, 2)
 	_check(
 		_near(s["talk"][0], _step(), runs),
-		"the targeted rival Talks by the step (%d)" % s["talk"][0]
+		"next turn the targeted rival Talks by the step (%d)" % s["talk"][0]
 	)
+	_check(s["talk"][0] == s["talk_at_user"][0], "...and always to the user")
 	_check(s["talk"][1] == 0, "the other rival does not Talk")
-	_check(s["meditate"][0] == 0 and s["meditate"][1] == 0, "nobody Meditates")
-	var held := await _weights_after_two_rounds(duo, foes, 0, &"radiant_secret")
-	_check(held == [0, 0], "it runs out at the user's next turn (%s)" % [held])
+	await _check_following_turns(
+		[&"fliritus", &"kalilk"], foes, &"radiant_secret", [TALK], [true, false]
+	)
 
 
 func _check_hyping_up() -> void:
 	print("[hyping up]")
 	var runs := 300
-	var duo := [&"ravbak", &"kalilk"]
+	var duo := [&"kalilk", &"ravbak"]
 	var foes := [&"skorpis", &"akturlin"]
-	var s := await _sample(duo, foes, 0, &"hyping_up", 0, runs)
+	var s := await _sample(duo, foes, 1, &"hyping_up", 0, runs, 2)
 	_check(_near(s["talk"][0], _step(), runs), "one rival Talks by the step (%d)" % s["talk"][0])
 	_check(_near(s["talk"][1], _step(), runs), "...and so does the other (%d)" % s["talk"][1])
-	var held := await _weights_after_two_rounds(duo, foes, 0, &"hyping_up")
-	_check(held == [0, 0], "it runs out at the user's next turn (%s)" % [held])
-	var m := _encounter(duo, foes, 5)
-	_play(m, m.players[0], _ability(&"hyping_up"), m.rivals[0])
-	# Looked at when the teammate's turn comes, before any rival has acted.
-	var seen := [-1, -1]
-	(m.agent_for(m.players[1]) as Player).spy = func():
-		seen[0] = m.rivals[0].action_weights.size()
-		seen[1] = m.players[0].action_weights.size()
-	await m.run(1)
-	_check(seen[0] == 1, "the rivals are weighed as soon as it is used")
-	_check(seen[1] == 0, "the user's side gets no weight")
-	m.free()
+	_check(s["talk"] == s["talk_at_user"], "...always to the user")
+	await _check_following_turns([&"ravbak", &"kalilk"], foes, &"hyping_up", [TALK], [true, true])
 
 
 func _check_misty_secret() -> void:
 	print("[misty secret]")
+	_check(_step() == 0.25, "the doc's 25 %")
 	var runs := 300
 	var duo := [&"vilgane", &"kalilk"]
 	var foes := [&"ravbak", &"skorpis"]
-	var s := await _sample(duo, foes, 0, &"misty_secret", 0, runs)
+	var now := await _sample(duo, foes, 0, &"misty_secret", 0, 50)
+	_check(now["meditate"] == [0, 0], "nobody Meditates more on the turn it is used")
+	var s := await _sample(duo, foes, 0, &"misty_secret", 0, runs, 2)
 	_check(
 		_near(s["meditate"][0], _step(), runs),
-		"a rival Meditates by the step (%d)" % s["meditate"][0]
+		"next turn a rival Meditates by the step (%d)" % s["meditate"][0]
 	)
 	_check(
 		_near(s["meditate"][1], _step(), runs), "...and so does the other (%d)" % s["meditate"][1]
 	)
 	_check(s["talk"][0] == 0 and s["talk"][1] == 0, "nobody Talks")
-	# Using objects is weighted, but rivals carry none yet: the weight is held all the same.
-	var m := _encounter(duo, foes, 5)
-	_play(m, m.players[0], _ability(&"misty_secret"), m.rivals[0])
-	await m.run(1)
 	var object := EncounterAction.Kind.USE_OBJECT
-	_check(m.rivals[0].action_bonus(object) == _step(), "objects are weighted too")
-	_check(m.players[1].action_bonus(object) == 0.0, "...for rivals only")
+	await _check_following_turns(duo, foes, &"misty_secret", [MEDITATE, object], [true, true])
+	# The player reads it before using it, and in the log when it is used in vain.
+	var desc := _ability(&"misty_secret").desc_key()
+	_check(tr(desc) != desc, "the player is told what it does, and that it does not add up")
+	var m := _encounter(duo, foes, 5)
+	var user: EncounterIndividual = m.players[0]
+	var use := EncounterAction.use_ability(_ability(&"misty_secret"), [])
+	(m.agent_for(user) as Player).queued = [use, use]
+	await m.run(3)
+	var said: String = (
+		tr("LOG_WEIGHT_ALREADY")
+		% [tr(_ability(&"misty_secret").name_key()), m.rivals[0].display_name()]
+	)
+	_check("\n".join(m.encounter_log).count(said) == 1, "...the log says so once per rival")
 	m.free()
-	var held := await _weights_after_two_rounds(duo, foes, 0, &"misty_secret")
-	_check(held == [0, 0], "it runs out at the user's next turn (%s)" % [held])
+
+
+func _check_giving_the_floor() -> void:
+	print("[giving the floor]")
+	await _check_following_turns(
+		[&"korig", &"kalilk"], [&"ravbak", &"skorpis"], &"giving_the_floor", [TALK], [true, false]
+	)
 
 
 func _check_ones_ethos() -> void:

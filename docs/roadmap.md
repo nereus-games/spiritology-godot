@@ -228,11 +228,13 @@ pages the doc has not given yet.
 - Trap poison damage and duration, still letters (`trap.gd`).
 - The dieverting's rival count and distance, "specifics TBD" (`dieverting.gd`).
 - The generic ETH loss amount (`eth_loss_effect.gd`), which Unavailability also uses.
-- "More often", with no figure (Radiant Secret, Hyping Up, Misty Secret): the rival's chance to
-  Talk or Meditate rises by `action_weight_bonus` (0.36, the per-condition step borrowed). One's
+- "More often": Misty Secret's 25 %, to be tested (`action_weight_bonus`), is borrowed by the three
+  abilities the doc gives no figure for, Radiant Secret, Hyping Up and Giving the Floor. One's
   Ethos has its 5 % (`ethos_talk_bonus`) and Business Card its 25 %, to be tested
-  (`business_card_talk_bonus`). Hardening's Talk penalty is `hardening_talk_penalty`, 0.36
-  likewise. All in `data/balance.tres`.
+  (`business_card_talk_bonus`). Hardening's Talk penalty is `hardening_talk_penalty`,
+  0.36, the per-condition step borrowed. All in `data/balance.tres`.
+- Whether those three add up with themselves: the doc only rules it out for Misty Secret ("perhaps
+  a good idea"). In code none of the four does, since each lasts to the end of the encounter.
 - The worth of "more info": one point of info bonus is +10 % of an Examine's IFP
   (`examine_bonus_step`; the 10 % is Reconnaissance Glide's figure, borrowed). Halo Effect gives 2
   points per criterion, Catatonia 2 per step, Priming 2, Shadow Work 2 per species, the generic
@@ -370,8 +372,9 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   a weakness changed or removed with no duration given lasts that long too. An effect that lasts
   until an individual's own next turn is always written out: "until their next turn" is the
   target's when the sentence is about the target. "During next turn" (Business Card, Caustic Wave,
-  Cold Wave, Placebo Sprinkle) is the whole next round and nothing before it. The bare "until next
-  turn" (Gray-Gray, Fake News, Warning, Self-Forgiveness) is read as the user's next turn.
+  Cold Wave, Placebo Sprinkle) is the whole next round and nothing before it. "In following turns"
+  (Misty Secret, Radiant Secret, Hyping Up, Giving the Floor) is from next turn to the end of the
+  encounter, unless another effect changes it. The bare "until next turn" (Gray-Gray, Fake News, Warning, Self-Forgiveness) is read as the user's next turn.
 - **Effort of Neutrality**: the teammate keeps its weakness until it has acted, and loses it from
   then if the action dealt no damage, until its own next turn.
 - **Trick to Reveal** reveals the closest hidden chest or trap to the player after an effective

@@ -105,7 +105,8 @@ var outgoing_damage_bonus := 0.0
 var reactions: Dictionary = {}
 
 ## How much likelier this individual is to pick a base action when an AutoAgent plays it, as
-## entries of [kind, bonus, focus instance id or 0, serial]. See [method add_action_weight].
+## entries of [kind, bonus, focus instance id or 0, serial, ability id]. See
+## [method add_action_weight].
 ## Never a reference to the focus itself, so that no cycle forms.
 var action_weights: Array = []
 
@@ -498,17 +499,19 @@ var rule_serial := 0
 ## Makes this individual likelier to pick `kind` (TALK, MEDITATE or USE_OBJECT) by `bonus`, a
 ## probability added on top of what it already has, until `anchor`'s next turn begins (or for the
 ## whole encounter with [constant FOR_ENCOUNTER]). With a `focus`, the Talk it picks is aimed at
-## that individual when it can be (Business Card: "Talk to it more often"). Bonuses add up.
+## that individual when it can be (Business Card: "Talk to it more often"). Bonuses add up;
+## `source` is the ability it comes from, for those that do not add up with themselves.
 func add_action_weight(
 	kind: int,
 	bonus: float,
 	anchor: EncounterIndividual = null,
 	turns := UNTIL_NEXT_TURN,
-	focus: EncounterIndividual = null
+	focus: EncounterIndividual = null,
+	source := &""
 ) -> void:
 	_weight_serial += 1
 	var focus_id := focus.get_instance_id() if focus != null else 0
-	action_weights.append([kind, bonus, focus_id, _weight_serial])
+	action_weights.append([kind, bonus, focus_id, _weight_serial, source])
 	_arm("weight:%d" % _weight_serial, anchor, turns)
 
 

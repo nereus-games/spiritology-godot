@@ -27,13 +27,32 @@ static func weigh(
 	ctx.reached.append(target)
 	var focus_who: EncounterIndividual = focus if focus is EncounterIndividual else null
 	var anchor: EncounterIndividual = ctx.user if ctx.user is EncounterIndividual else null
-	target.add_action_weight(kind, bonus, anchor, turns, focus_who)
+	var source := ctx.ability.id if ctx.ability != null else &""
+	target.add_action_weight(kind, bonus, anchor, turns, focus_who, source)
 	var key := "LOG_WEIGHT_TALK"
 	if kind == EncounterAction.Kind.MEDITATE:
 		key = "LOG_WEIGHT_MEDITATE"
 	elif kind == EncounterAction.Kind.USE_OBJECT:
 		key = "LOG_WEIGHT_OBJECT"
 	ctx.note(TranslationServer.translate(key) % target.display_name())
+
+
+## "In following turns", as the doc settled it: from next turn to the end of the encounter, unless
+## another effect changes it. To be called from [method AbilityScript.next_turn]. Makes `target`
+## likelier to pick each of `kinds` by the balance step, once: used again, the same ability does
+## not add up with itself, and the log says so.
+static func weigh_from_now_on(ctx: EncounterContext, target, kinds: Array, focus = null) -> void:
+	if not (target is EncounterIndividual) or target.is_dissolved():
+		return
+	for w in target.action_weights:
+		if w[4] == ctx.ability.id:
+			var ability := TranslationServer.translate(ctx.ability.name_key())
+			var said := TranslationServer.translate("LOG_WEIGHT_ALREADY")
+			ctx.note(said % [ability, target.display_name()])
+			return
+	var bonus := BalanceData.current().action_weight_bonus
+	for kind in kinds:
+		weigh(ctx, target, kind, bonus, EncounterIndividual.FOR_ENCOUNTER, focus)
 
 
 ## The opponents sharing the user's origin, its Spiricosm.

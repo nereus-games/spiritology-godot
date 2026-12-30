@@ -9,6 +9,7 @@ spiricosm = 1
 weakness_first = 3
 weakness_middle = 2
 weakness_last = 1
+default_drive = 3
 shunned_by = &"fopin"
 need = 1
 can_join = true

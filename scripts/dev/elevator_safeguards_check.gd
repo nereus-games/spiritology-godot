@@ -14,6 +14,7 @@ const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
 const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
 const Gateway := preload("res://scripts/exploration/mechanisms/gateway.gd")
+const Mood := preload("res://scripts/moods/mood.gd")
 
 ## Tiles of the scenario, as `ScenarioCatalog._elevator_safeguards` lays them out.
 const WEST_LOWER := Vector3i(1, 0, 8)
@@ -86,10 +87,12 @@ func _setup() -> Dictionary:
 	return {"scene": scene, "dm": dm, "player": player}
 
 
+## A rival that gives chase: neutral, since a species' own default mood may rule a pursuit out.
 func _spawn_rival(dm, tile: Vector3i) -> Node:
 	var r = RIVAL_SCENE.instantiate()
 	r.position = dm.tile_to_world(tile)
 	dm.add_child(r)
+	r.members[0].mood = Mood.new()
 	return r
 
 

@@ -9,6 +9,7 @@ weakness_first = 4
 weakness_middle = 2
 weakness_last = 0
 talker_chance = 0.5
+default_drive = 3
 shunned_by = &"erdouss"
 need = 3
 talent = &"trick_to_reveal"

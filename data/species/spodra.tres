@@ -9,6 +9,7 @@ weakness_first = 2
 weakness_middle = 3
 weakness_last = 0
 talker_chance = 0.17
+default_listening = 3
 shunned_by = &"akturlin"
 need = 3
 talent = &"serene_waves"

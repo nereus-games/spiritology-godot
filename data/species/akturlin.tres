@@ -9,6 +9,7 @@ weakness_first = 0
 weakness_middle = 3
 weakness_last = 0
 talker_chance = 0.21
+default_drive = -3
 shunned_by = &"gelmi"
 need = 3
 need_objects = Array[StringName]([&"rune_stone"])

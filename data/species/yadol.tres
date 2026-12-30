@@ -9,6 +9,7 @@ spiricosm = 1
 weakness_first = 2
 weakness_middle = 1
 weakness_last = 3
+default_drive = 3
 shunned_by = &"granop"
 need = 1
 need_objects = Array[StringName]([&"smoke_bomb", &"torment_veil"])

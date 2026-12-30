@@ -10,6 +10,7 @@ weakness_first = 4
 weakness_middle = 0
 weakness_last = 1
 talker_chance = 0.3
+default_listening = 3
 shunned_by = &"jezal"
 need = 2
 need_objects = Array[StringName]([&"torment_veil"])

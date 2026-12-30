@@ -10,6 +10,7 @@ weakness_first = 3
 weakness_middle = 4
 weakness_last = 2
 talker_chance = 0.1
+default_drive = 3
 shunned_by = &"niyat"
 need = 2
 need_objects = Array[StringName]([&"notice"])

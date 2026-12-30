@@ -66,6 +66,7 @@ func _run_all() -> void:
 	await _check_weakness_until_their_next_turn()
 	await _check_weakness_next_turn()
 	await _check_protections()
+	await _check_until_next_turn()
 	await _check_reactions()
 	await _check_restriction()
 	await _check_placebo_sprinkle()
@@ -253,6 +254,35 @@ func _check_protections() -> void:
 	_check(seen["1:3"] == [2, 1], "banner: Heat and Crystal halved, the weakness shared")
 	_check(seen["2:0"] == [0, 0], "banner: ...until this turn ends (%s)" % [seen["2:0"]])
 	m.free()
+
+
+## "Until their next turn": the target's own in Warning, whose sentence is about the target; the
+## user's in the three others.
+func _check_until_next_turn() -> void:
+	print("[until their next turn, damage and ETH]")
+	# p0 plays before the user in the next turn, r1 after it.
+	for case in [[1, "2:0", "2:1"], [3, "2:2", "2:3"]]:
+		var m := _encounter()
+		var all: Array = m.timeline.order.duplicate()
+		var target: EncounterIndividual = all[case[0]]
+		_play(m, all[2], [_use(&"warning", target)])
+		var seen := await _watch(m, 2, func(): return target.energy_damage_factor.size())
+		_check(seen[case[1]] == 1, "warning: halved up to the target's next turn (%s)" % case[1])
+		_check(seen[case[2]] == 0, "warning: ...and over as it begins (%s)" % case[2])
+		m.free()
+	var reads := {
+		&"gray_gray": func(f): return f.immune_energies.has(GameEnums.Energy.ARCANE),
+		&"fake_news": func(f): return f.immune_energies.has(GameEnums.Energy.FLUID),
+		&"self_forgiveness": func(f): return f.eth_locked,
+	}
+	for id in reads:
+		var m := _encounter()
+		var all: Array = m.timeline.order.duplicate()
+		_play(m, all[2], [_use(id, all[2])])
+		var seen := await _watch(m, 2, func(): return reads[id].call(all[2]))
+		_check(seen["1:3"] and seen["2:1"], "%s: across the end of the turn" % id)
+		_check(not seen["2:2"], "%s: ...until the user's next turn" % id)
+		m.free()
 
 
 # --------------------------------------------------------------------------

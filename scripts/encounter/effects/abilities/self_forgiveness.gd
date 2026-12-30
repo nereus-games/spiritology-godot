@@ -1,5 +1,5 @@
 ## Self-Forgiveness — érdouss · Arcane · single use · [change weakness, recover ETH]
-## MECHANIC: the user regains X ETH, loses its weakness, and cannot lose ETH until the next
+## MECHANIC: the user regains X ETH, loses its weakness, and cannot lose ETH until its next
 ## turn; if it uses an ability next turn, it pays no ETH cost for it.
 ##
 ## The free ability is a next-turn modifier ([method EncounterIndividual.grant_free_next_ability]):

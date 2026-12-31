@@ -1,6 +1,6 @@
 ## Headless check of what the doc's comments settled at the end of 2026: Anti-Stress and its three
-## effects, Libation's 7 DEN, Insatiability gaining what it really dealt, Strict Audit unavailable
-## after devitalising its target, and the Talker chance a dungeon adds.
+## effects, Libation's 7 DEN, Denial of Choice's 25, Insatiability gaining what it really dealt,
+## Strict Audit unavailable after devitalising its target, and the Talker chance a dungeon adds.
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/doc_values_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
@@ -38,6 +38,7 @@ func _run_all() -> void:
 	_no_coal_vetch()
 	await _check_anti_stress()
 	await _check_libation()
+	await _check_denial_of_choice()
 	await _check_insatiability()
 	await _check_strict_audit()
 	_check_talker_bonus()
@@ -159,6 +160,17 @@ func _check_libation() -> void:
 	_play(m, p0, &"libation", [r0])
 	await m.run(1)
 	_check(p0.den == 47 and r0.den == 47, "both gain 7 DEN (%d, %d)" % [p0.den, r0.den])
+	m.free()
+
+
+func _check_denial_of_choice() -> void:
+	print("[denial of choice]")
+	var m := _encounter()
+	var p0: EncounterIndividual = m.players[0]
+	p0.den = 10
+	_play(m, p0, &"denial_of_choice", [])
+	await m.run(1)
+	_check(p0.den == 35, "the user gains 25 DEN (%d)" % p0.den)
 	m.free()
 
 

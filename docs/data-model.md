@@ -246,7 +246,7 @@ cost would *give* ETH back), never a particular balance.
 | `psy_talker_malus` | 0.1 | "rival's Talker chance is 10% less" above rung 1: a relative cut, for every rival |
 | `affliction_poison_round_interval` | 1 | nothing — poison is counted in map turns; one tick every this many encounter rounds |
 | `rival_rest_turns` | 3 | nothing — a group's pause after an encounter is our own |
-| `spawn_weight_common` / `_normal` | 3 / 2 | a rare species weighs 1; the multipliers are proposed, unanswered |
+| `spawn_weight_common` / `_normal` | 3 / 2 | a rare species weighs 1; the multipliers are the doc's, to be tested |
 | `wave_psy_threshold` / `_extra_groups` | 30 / +1 | the threshold is the doc's ("more Rival Spawning" above PSY 30); the extra groups are not given |
 | `forlorn_bonus_*` | +1 % / +1 % / +3 % / +3 % | the doc's modifiers to the Forlorn chance: main character, teammate of the rival's Spiricosm; its page complete; every other page complete |
 | `decor_psy_threshold` / `decor_spawn_chance` | 20 / 45 % | the figures the doc gives |

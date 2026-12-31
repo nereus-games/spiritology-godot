@@ -45,6 +45,7 @@ func _run_all() -> void:
 	await _check_recon_glide()
 	await _check_examine_weakness()
 	await _check_examine_abilities()
+	await _check_absorption_guard()
 	_finish()
 
 
@@ -385,17 +386,6 @@ func _check_examine_abilities() -> void:
 	)
 	m.free()
 
-	# Absorption Guard: a plain Examine of the rival that was struck.
-	m = _encounter(&"gelmi")
-	seen = _record(m)
-	_play(m, m.players[0], [_use(&"absorption_guard", m.rivals[0])])
-	await m.run(1)
-	_check(
-		_factors(seen) == [1.0] and seen[0][0] == m.players[0],
-		"Absorption Guard: one plain Examine by the user (%s)" % [_factors(seen)]
-	)
-	m.free()
-
 	# Shadow Work: one Examine per species, with its bonus; two rivals of one species count once.
 	var shadow := snappedf(1.0 + 2 * step, 0.0001)
 	m = _encounter(&"spodra")
@@ -462,3 +452,80 @@ func _check_examine_abilities() -> void:
 		"the generic info/Examine bonus effect Examines its target (%s)" % [ctx.examines]
 	)
 	m.free()
+
+
+## Absorption Guard pays only if the rival it struck acts on its user in the same turn, before or
+## after it: one plain Examine, and half the percentage known of that rival's species.
+func _check_absorption_guard() -> void:
+	print("[absorption guard]")
+	var hit: Array = [EncounterAction.use_ability(_ability(&"steep_in"), [])]
+	await _guard_case("the rival does nothing", 47, [], [], 0, 0)
+	await _guard_case("it acts on the user afterwards", 47, hit, [0], 1, 23)
+	await _guard_case("it acted on the user before", 47, hit, [0], 1, 23, true)
+	await _guard_case("it acts on the teammate", 47, hit, [1], 0, 0)
+	await _guard_case("it acted on the teammate before", 47, hit, [1], 0, 0, true)
+	await _guard_case(
+		"an ability that aims at nobody reaches the user", 47, [_unaimed()], [], 1, 23
+	)
+	await _guard_case("...and before it too", 47, [_unaimed()], [], 1, 23, true)
+	await _guard_case("the page is complete", 100, hit, [0], 1, 50)
+	await _guard_case("nothing is known of the species", 0, hit, [0], 1, 0)
+	await _guard_case("it only acts the turn after", 47, [null] + hit, [0], 0, 0)
+
+
+## Hurts the first on the other side in the turn order, here the user, and names no target.
+func _unaimed() -> EncounterAction:
+	return EncounterAction.use_ability(_ability(&"ejection_flurry"), [])
+
+
+## Plays Absorption Guard on a lone rival, which plays `actions` (null: it passes), aimed at the
+## players of these indices; it stands before the user when `first`. The same encounter without
+## Absorption Guard gives the DEN the user would have had, so that only the gain is counted.
+func _guard_case(
+	label: String,
+	percent: int,
+	actions: Array,
+	aimed_at: Array,
+	examines: int,
+	gain: int,
+	first := false
+) -> void:
+	var den: Array = []
+	var seen: Array = []
+	for guarded in [false, true]:
+		var m := _encounter(&"gelmi")
+		var p0: EncounterIndividual = m.players[0]
+		var r0: EncounterIndividual = m.rivals[0]
+		m.rivals[1].den = 0
+		p0.max_den = 200
+		p0.den = 100
+		r0.max_den = 200
+		r0.den = 200
+		m.page_percent = func(id: StringName) -> int: return percent if id == &"skorpis" else 0
+		if first:
+			m.timeline.order = [r0, p0, m.players[1], m.rivals[1]]
+		var played: Array = []
+		for action in actions:
+			if action == null:
+				played.append(_pass(r0))
+				continue
+			var targets: Array = aimed_at.map(func(i): return m.players[i])
+			played.append(EncounterAction.use_ability(action.ability, targets))
+		_play(m, r0, played)
+		if guarded:
+			_play(m, p0, [EncounterAction.use_ability(_ability(&"absorption_guard"), [])])
+			m.ifp_earned.connect(
+				func(species, action, _forlorn, _effective, factor):
+					if action == GameEnums.IfpAction.EXAMINE_RIVAL:
+						seen.append([species, factor])
+			)
+		await m.run(2)
+		den.append(p0.den)
+		m.free()
+	var expected: Array = []
+	for _i in examines:
+		expected.append([&"skorpis", 1.0])
+	_check(
+		seen == expected and den[1] - den[0] == gain,
+		"%s: %d Examine, %d DEN (%d, %d)" % [label, examines, gain, seen.size(), den[1] - den[0]]
+	)

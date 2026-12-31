@@ -32,6 +32,16 @@ static func examine(ctx: EncounterContext, target, points: int) -> void:
 		ctx.note(_tr("LOG_EXAMINE_MADE") % _name(target))
 
 
+## The percentage of info gathered on `target`'s species: its main page's, 0 to 100. Whoever asks,
+## the encyclopaedia is the players'. Without access to it, only a complete page counts.
+static func known_percent(ctx: EncounterContext, target) -> int:
+	if not (target is EncounterIndividual):
+		return 0
+	if ctx.page_percent.is_valid():
+		return int(ctx.page_percent.call(target.species_id()))
+	return 100 if ctx.completed_species.has(target.species_id()) else 0
+
+
 ## `target`'s Examines get `points` of info bonus until `anchor`'s next turn, or for `turns` of it.
 static func boost(
 	ctx: EncounterContext,

@@ -292,8 +292,8 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   comments; a pass is no action). It is `is_usable`: greyed out in the menu, left alone by
   the automatic agent, and a no-op if used regardless, as Moral Elevation.
 - **The "Examine bonus" abilities** make a real Examine (`ExamineYield.examine`): Absorption Guard
-  and Steep In a plain one (their text gives no bonus, so 0 points; Absorption Guard keeps its
-  unconditional "acts on the user" approximation), Shadow Work one per species present, not per
+  and Steep In a plain one (their text gives no bonus, so 0 points; Absorption Guard's only if the
+  rival it struck acts on its user the same turn), Shadow Work one per species present, not per
   individual, with 2 points each (placeholder), the generic effect 1 point on each target
   (placeholder). Bystander Effect's "far more" is 5 points on the others' Examines (+50 %) and the
   same factor on the IFP of their Talks, until the user's next turn (the doc's figure).

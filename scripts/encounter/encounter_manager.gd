@@ -84,10 +84,12 @@ signal psy_raised(amount: int)
 var object_provider: Callable = Callable()
 
 ## What the players own, as a Dictionary of slug -> count: a copy, never the inventory itself.
-## Injected like [member object_provider] and for the same reason; the one thing that asks for it
-## is an ability whose user pays with an object (Altruism). Invalid in a harness without an
+## Injected like [member object_provider] and for the same reason. Invalid in a harness without an
 ## inventory, where the players own nothing.
 var inventory_view: Callable = Callable()
+
+## A species' encyclopaedia percentage, by its id; injected likewise (Absorption Guard).
+var page_percent: Callable = Callable()
 
 ## Reveals one hidden thing on the exploration map the encounter was entered from, and
 ## returns whether it found anything. Injected like [member object_provider], for the same
@@ -877,6 +879,7 @@ func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) 
 		ctx.note(_tr("LOG_ABILITY_FREE"))
 	EffectCatalog.script_for(ability).execute(ctx)
 	_action_damage = ctx.damage_dealt
+	history.hold_reached(ctx.reached)
 	BaseActions.carry_out_examines(self, individual, ctx)
 	for object_id in ctx.destroyed_objects:
 		object_consumed.emit(object_id)
@@ -930,6 +933,7 @@ func _make_context(
 	)
 	ctx.history = history
 	ctx.inventory_view = inventory_view
+	ctx.page_percent = page_percent
 	return ctx
 
 
@@ -946,6 +950,7 @@ func _announce_reactions(noted: Array) -> void:
 		var reactor: EncounterIndividual = entry[0]
 		var ability: AbilityData = entry[1]
 		var lines: PackedStringArray = entry[2]
+		BaseActions.carry_out_examines(self, reactor, entry[3])
 		for l in lines:
 			encounter_log.append(_tr("LOG_LINE_ABILITY") % [reactor.display_name(), ability.id, l])
 		reaction_noted.emit(reactor, ability, lines)

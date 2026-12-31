@@ -26,7 +26,7 @@ static func run(m, individual: EncounterIndividual) -> void:
 		ctx.in_reaction = true
 		EffectCatalog.script_for(applied).recur(ctx)
 		if not ctx.log_lines.is_empty():
-			noted.append([individual, applied, ctx.log_lines])
+			noted.append([individual, applied, ctx.log_lines, ctx])
 	m._announce_reactions(noted)
 
 
@@ -53,7 +53,7 @@ static func begin_round(m) -> void:
 			ctx.in_reaction = true
 			EffectCatalog.script_for(entry[0]).next_turn(ctx, entry[2])
 			if not ctx.log_lines.is_empty():
-				noted.append([user, entry[0], ctx.log_lines])
+				noted.append([user, entry[0], ctx.log_lines, ctx])
 	m._announce_reactions(noted)
 
 

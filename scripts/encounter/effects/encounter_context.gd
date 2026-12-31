@@ -106,7 +106,7 @@ func fire(event) -> void:
 			var sub := _reaction_context(watcher, reacting, event.actor)
 			EffectCatalog.script_for(reacting).react(sub, event)
 			if not sub.log_lines.is_empty():
-				reactions_noted.append([watcher, reacting, sub.log_lines])
+				reactions_noted.append([watcher, reacting, sub.log_lines, sub])
 
 
 ## The context a reaction runs in: the ability's own, with its owner as the user and the one who
@@ -120,6 +120,7 @@ func _reaction_context(owner, reacting: AbilityData, actor) -> EncounterContext:
 	c.timeline = timeline
 	c.rng = rng
 	c.completed_species = completed_species
+	c.page_percent = page_percent
 	c.resolved_energy = resolved_energy
 	c.in_reaction = true
 	c.history = history

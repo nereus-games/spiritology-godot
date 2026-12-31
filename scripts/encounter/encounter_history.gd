@@ -31,6 +31,8 @@ var round_number := 0
 var _turns: Array = []
 var _hurts: Array = []
 var _aids: Array = []
+## Whom the ability being resolved reached, until its turn is recorded.
+var _held_reached: Array = []
 
 
 ## One individual's turn: what it did, to whom, how much damage that dealt, and the weakness it
@@ -43,6 +45,8 @@ class Turn:
 	## The ability's id for [constant EncounterAction.Kind.ABILITY], otherwise &"".
 	var ability_id := &""
 	var targets: Array = []
+	## Everyone its ability acted on, aimed at or not: many abilities name no target.
+	var reached: Array = []
 	var damage_dealt := 0
 	var weakness := GameEnums.Energy.NONE
 
@@ -86,6 +90,11 @@ func begin_round(number: int) -> void:
 	round_number = number
 
 
+## Keeps whom the ability being resolved reached, for the turn about to be recorded.
+func hold_reached(reached: Array) -> void:
+	_held_reached = reached.duplicate()
+
+
 ## Records a resolved turn. An object handed to someone else is an aid as well.
 func record_turn(
 	actor: EncounterIndividual,
@@ -99,6 +108,8 @@ func record_turn(
 	t.kind = action.kind
 	t.ability_id = action.ability.id if action.ability != null else &""
 	t.targets = action.targets.duplicate()
+	t.reached = _held_reached
+	_held_reached = []
 	t.damage_dealt = damage_dealt
 	t.weakness = weakness
 	_turns.append(t)
@@ -184,6 +195,13 @@ func turn_this_round(who) -> Turn:
 		if t.actor == who:
 			return t
 	return null
+
+
+## Whether `who` has used an action on `other` this round: aimed at it, or an ability that reached
+## it.
+func acted_on_this_round(who, other) -> bool:
+	var t := turn_this_round(who)
+	return t != null and (t.targets.has(other) or t.reached.has(other))
 
 
 ## `who`'s latest turn from a round before this one, or null.

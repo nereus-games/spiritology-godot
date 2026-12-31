@@ -70,6 +70,11 @@ func _settle() -> void:
 
 func _check_layout() -> void:
 	var ui = await _open([&"fopin", &"kalilk"])
+	GameSession.add_ifp(&"skorpis", 47)
+	_check(
+		ui._manager.page_percent.call(&"skorpis") == GameSession.page_ifp(&"skorpis"),
+		"the encounter reads the encyclopaedia's percentages as they stand"
+	)
 	var who: EncounterIndividual = ui._manager.players[0]
 	var log_panel: Control = ui._log_panel
 	var root: Control = ui.get_node("Root")

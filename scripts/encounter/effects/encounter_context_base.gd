@@ -40,6 +40,9 @@ var rng: RandomNumberGenerator
 var resolved_energy := GameEnums.Energy.NONE
 ## Species whose encyclopaedia page is complete — one of the damage conditions.
 var completed_species: Dictionary = {}
+## The percentage of a species' encyclopaedia page, by its id; see
+## [member EncounterManager.page_percent]. Empty Callable when the encounter was given none.
+var page_percent: Callable = Callable()
 ## Forced energy, for abilities that take on the user's own weakness. NONE means off.
 var energy_override := GameEnums.Energy.NONE
 
@@ -76,7 +79,8 @@ var in_reaction := false
 var examines: Array = []
 
 ## What the reactions that fired while this effect ran said, one entry each: [the individual
-## reacting, its ability, the lines]. The manager announces them once the turn's own lines are out.
+## reacting, its ability, the lines, the reaction's context]. The manager announces them, and
+## carries out the Examines they made, once the turn's own lines are out.
 var reactions_noted: Array = []
 
 ## What has happened in the encounter so far — the manager's own, shared by every context of it.

@@ -5,6 +5,9 @@
 ## only at about 50 degrees, and the tile ahead was interactive all that while. It is now
 ## interactive within [member PlayerController.interact_tolerance_deg] of the facing.
 ##
+## It measures no real time, so a loaded machine cannot fail it: `--frame-delay 300` on the command
+## line below makes one of any machine.
+##
 ## Run with: Godot --headless --path . res://scenes/dev/look_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
 extends "res://scripts/dev/check_harness.gd"
@@ -55,28 +58,30 @@ func _run_all() -> void:
 		var rig = player.get_node("CameraRig")
 		rig.set_pitch(-20.0)  # looking down at it, too
 		var off := tolerance - 5.0
-		var started := Time.get_ticks_msec()
+		var before := get_tree().get_processed_tweens()
 		examine.callable.call()
 		_check(
 			is_equal_approx(player.current_yaw_deg(), 90.0),
 			"the view turns back onto the facing (%.1f)" % player.current_yaw_deg()
 		)
 		_check(player.input_locked, "controls are held while the camera moves")
-		await get_tree().process_frame
-		await get_tree().process_frame
-		var gap := _off_by(player)
-		_check(
-			gap > 1.0 and gap < off,
-			"a camera move, not a jump: %.1f of %.1f degrees left after two frames" % [gap, off]
-		)
-		while player.input_locked and Time.get_ticks_msec() - started < 2000:
-			await get_tree().process_frame
-		var took := (Time.get_ticks_msec() - started) / 1000.0
-		_check(not player.input_locked, "controls come back once it is there")
-		_check(
-			took >= player.center_view_duration() * 0.9,
-			"as long as a quarter turn (%.2f s for %.2f s)" % [took, player.center_view_duration()]
-		)
+		var glide := _new_tween(before)
+		_check(glide != null, "a camera move, not a jump")
+		if glide != null:
+			# Stepped by hand, never by the frames: however slow the machine, the camera is where
+			# these durations put it.
+			glide.pause()
+			var length: float = player.center_view_duration()
+			glide.custom_step(length * 0.5)
+			var gap := _off_by(player)
+			_check(
+				absf(gap - off * 0.5) < 0.5,
+				"half-way through, half the way: %.1f of %.1f degrees left" % [gap, off]
+			)
+			glide.custom_step(length * 0.45)
+			_check(player.input_locked, "still moving just short of a quarter turn's time")
+			glide.custom_step(length * 0.1)
+		_check(not player.input_locked, "controls come back after a quarter turn's time")
 		_check(_off_by(player) < 0.5, "the body is on the facing (%.1f)" % _off_by(player))
 		_check(absf(rig.pitch_deg()) < 0.5, "and level again (%.1f)" % rig.pitch_deg())
 		for i in 10:
@@ -101,6 +106,12 @@ func _look(player, deg: float) -> void:
 ## How far, in degrees, the body still is from the facing (yaw 90, towards -x).
 func _off_by(player) -> float:
 	return absf(rad_to_deg(angle_difference(player.rotation.y, PI / 2.0)))
+
+
+## The one tween started since `before` was taken, or null when there is not exactly one.
+func _new_tween(before: Array[Tween]) -> Tween:
+	var started := get_tree().get_processed_tweens().filter(func(t): return not before.has(t))
+	return started[0] if started.size() == 1 else null
 
 
 func _offered(hud) -> Array:

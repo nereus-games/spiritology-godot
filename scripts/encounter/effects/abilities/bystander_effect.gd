@@ -12,7 +12,7 @@ const EncounterContext := preload("res://scripts/encounter/effects/encounter_con
 const ExamineYield := preload("res://scripts/encounter/effects/examine_yield.gd")
 const NextTurnModifiers := preload("res://scripts/encounter/effects/next_turn_modifiers.gd")
 
-## Placeholder: "far more", with no figure in the doc. 5 points are +50 % at the current step.
+## The doc's "+50 %": 5 points at the current step ([member BalanceData.examine_bonus_step]).
 const EXAMINE_BONUS_POINTS := 5
 
 

@@ -140,7 +140,7 @@ extends Resource
 
 ## Rival spawning, where the doc leaves the figure open. A species is drawn with a weight by
 ## its rarity in the dungeon: rare 1, normal [member spawn_weight_normal], common
-## [member spawn_weight_common]. The doc proposes 3 and 2 for common and normal, unanswered.
+## [member spawn_weight_common]. The doc has 3 and 2 for common and normal, to be tested.
 @export var spawn_weight_common: int = 3
 @export var spawn_weight_normal: int = 2
 

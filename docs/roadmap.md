@@ -239,7 +239,7 @@ pages the doc has not given yet.
 - The worth of "more info": one point of info bonus is +10 % of an Examine's IFP
   (`examine_bonus_step`; the 10 % is Reconnaissance Glide's figure, borrowed). Halo Effect gives 2
   points per criterion, Catatonia 2 per step, Priming 2, Shadow Work 2 per species, the generic
-  effect 1, Bystander Effect 5 (all placeholders in their scripts).
+  effect 1 (all placeholders in their scripts). Bystander Effect gives 5: the doc's +50 %.
 - Catatonia's step: each step it earns makes the next Meditate recover and leave a damage bonus
   larger by the per-condition step (`modifier_per_condition`, 0.36, borrowed).
 - Self-Disclosure's unit (one "small" tier per ability used, split equally among the living) and
@@ -296,7 +296,7 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   rival it struck acts on its user the same turn), Shadow Work one per species present, not per
   individual, with 2 points each (placeholder), the generic effect 1 point on each target
   (placeholder). Bystander Effect's "far more" is 5 points on the others' Examines (+50 %) and the
-  same factor on the IFP of their Talks, until the user's next turn (placeholder).
+  same factor on the IFP of their Talks, until the user's next turn (the doc's figure).
 - **The Forlorn individual.** The doc says only that a Forlorn rival is a variant, yields more
   IFP once the ordinary page is complete, and has an exclusive ability. Read as: a stronger
   rival (the DEN and ETH factors above, applied to a spawned member's maximums and to an

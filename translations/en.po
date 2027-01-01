@@ -206,7 +206,7 @@ msgid "UI_TITLE_SCENARIOS"
 msgstr "Test scenarios"
 
 msgid "UI_TITLE_OVERWRITE"
-msgstr "A saved game exists. Press New game again to replace it."
+msgstr "The automatic save will be replaced. Press New Game again to go on."
 
 msgid "UI_TITLE_LOAD_FAILED"
 msgstr "The saved game could not be read."
@@ -2856,3 +2856,62 @@ msgstr "Cannot write %s"
 
 msgid "UI_DEV_3D_NO_ART"
 msgstr "The scene no longer has its Art node: add a Node3D named Art under the root."
+
+# The save slots (title screen, world map).
+
+msgid "UI_TITLE_LOAD"
+msgstr "Load"
+
+msgid "UI_TITLE_SHARE"
+msgstr "Play with the encyclopaedia your other games share?"
+
+msgid "UI_TITLE_SHARE_YES"
+msgstr "With the shared encyclopaedia"
+
+msgid "UI_TITLE_SHARE_NO"
+msgstr "With a new encyclopaedia"
+
+msgid "UI_TITLE_SHARE_CANCEL"
+msgstr "Cancel"
+
+msgid "UI_WORLD_MAP_SAVE"
+msgstr "Save"
+
+msgid "UI_SAVES_TITLE_LOAD"
+msgstr "Load a game"
+
+msgid "UI_SAVES_TITLE_SAVE"
+msgstr "Save the game"
+
+msgid "UI_SAVES_SHARED"
+msgstr "Shared encyclopaedia"
+
+msgid "UI_SAVES_SEPARATE"
+msgstr "Separate encyclopaedias"
+
+msgid "UI_SAVES_AUTOSAVE"
+msgstr "Autosave"
+
+msgid "UI_SAVES_SLOT"
+msgstr "Slot %d"
+
+msgid "UI_SAVES_EMPTY"
+msgstr "Empty"
+
+msgid "UI_SAVES_UNREADABLE"
+msgstr "Unreadable save"
+
+msgid "UI_SAVES_DUO"
+msgstr "%s and %s"
+
+msgid "UI_SAVES_DATE"
+msgstr "{year}-{month}-{day}, {hour}:{minute}"
+
+msgid "UI_SAVES_OVERWRITE"
+msgstr "This slot already holds a game. Press again to replace it."
+
+msgid "UI_SAVES_DONE"
+msgstr "Game saved."
+
+msgid "UI_SAVES_FAILED"
+msgstr "The game could not be saved."

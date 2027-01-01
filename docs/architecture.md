@@ -365,10 +365,18 @@ says which. `dungeon_catalog.gd` lists them. The game never preloads anything fr
 or `scenes/dev/`: `dev_scenarios.gd` loads the scenarios by path, where they exist, and
 `dev_boundary_check` keeps it so.
 
-**Title screen and pause.** Boot leads to `scenes/ui/title_screen.tscn`: Continue loads the one
-save, New game starts one with the picker's duo, and a dev entry reaches the scenario picker. The
+**Title screen and pause.** Boot leads to `scenes/ui/title_screen.tscn`: Continue loads the
+autosave, Load opens the slots, New game starts one with the picker's duo, and a dev entry reaches the
+scenario picker. The
 `pause` key (Escape) or a MENU button opens `pause_menu.gd` through `TransitionManager.open_pause`,
 over the map or the encounter, which stop beneath it as they do under the encyclopaedia.
+
+**The save slots.** `SaveSystem` writes one file per slot: three in the `shared` group, three in the
+`separate` one, and the autosave, written on every exit from a dungeon. `GameSession.save_group` says
+which group the game being played belongs to, or "" while it is in neither. The games of the shared
+group read and write one encyclopaedia, in a file of its own (`shared_encyclopaedia_path`), a copy of
+which stays in each slot. `save_slots_screen.gd` shows the seven, to load from the title screen or to
+save from the world map, and lines the autosave up with its game's group. `save_slots_check` covers it.
 
 **The screens over the game.** The encyclopaedia, Objects, Settings, the team view and the
 dungeon map open full screen through one door, `TransitionManager.open_screen`: one at a time,

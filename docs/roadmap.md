@@ -65,8 +65,7 @@ unblock.
   between visits (see architecture.md, *Leaving, the world map, and coming back*), the title
   screen boot leads to, the pause menu over the map and over encounters, and the screens it opens:
   Objects, Settings, the team view and the dungeon map (see *Decisions taken in code*, *The menu
-  screens*). Left: the personality quiz a new game should start with, and the save slots the doc's
-  drafts imagine. Three dev dungeons and the frozen lake are on the map; a real dungeon joins it by a
+  screens*). Left: the personality quiz a new game should start with. Three dev dungeons and the frozen lake are on the map; a real dungeon joins it by a
   `DungeonConfig` with `on_world_map`. (`title_screen.gd`, `pause_menu.gd`) The dev scenario picker stays reachable from the title screen in a debug
   build only, like F1 to F4 (`dev_keys.gd`). Nothing in the game needs `scripts/dev/` or
   `scenes/dev/` to load (`dev_scenarios.gd` is the one door, held by `dev_boundary_check`), so an
@@ -504,12 +503,20 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   arrivals restart with each visit. The world map writes each path out of a dungeon under it,
   in place of drawn paths.
 - **The title screen and the pause menu** (`title_screen.gd`, `pause_menu.gd`). The doc names
-  them and lists the pause entries, nothing more. One save slot, written on every exit from a
-  dungeon and when a new game starts; New game over a save asks for a second press. A new game's
+  them and lists the pause entries, nothing more. The autosave is written on every exit
+  from a dungeon and when a new game starts; New game over it asks for a second press. A new game's
   duo is the scenario picker's, ravbak and razél by default, until the quiz exists. Escape opens
   and closes the pause, so it no longer frees the cursor in exploration (the pause does). The
   Monstropaedia entry opens the encyclopaedia. Leave The Gloom goes to the title screen, from an
   encounter too, after a second confirmation, and loses what happened since the last exit.
+- **The save slots** (`save_system.gd`, `save_slots_screen.gd`). The doc gives the seven slots, the two
+  groups and where the autosave stands; the rest is ours. A game is saved by hand from the world map
+  only, a visit in progress not being saved. It stays in its group: one in neither joins the group of
+  the first slot it is saved to, but not the shared one once other games share an encyclopaedia, which
+  its own would replace. Saving by hand writes the autosave too. What is shared is the encyclopaedia's
+  pages and the 15-IFP decor allowance that goes with them, as the last of those games left them; a new
+  game that joins adds its duo's own pages, and still starts without the encyclopaedia in hand. Loading
+  a slot does not warn that the autosave, if it holds another game, will be replaced at the next exit.
 - **The menu screens** (`menu_screen.gd` and its four screens, `TransitionManager.open_screen`).
   The doc lists the pause entries but not the views it forbids under poison; the team view and the
   dungeon map join the exploring pause, between Encyclopaedia and Objects, with keys of their own

@@ -19,6 +19,7 @@ extends RefCounted
 const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
 const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterObjects := preload("res://scripts/encounter/encounter_objects.gd")
 const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
 
 const MenuPanel := preload("res://scripts/ui/encounter_menu_panel.gd")
@@ -247,9 +248,12 @@ func _show_object_targets(
 				a.object_id = obj.id
 				ui._submit(a)
 		)
-		# Nothing to give back to a character at full DEN. A rival may be given anything.
-		var heals := obj.effect == GameEnums.ObjectEffect.HEAL_DEN
-		btn.disabled = heals and not giving and target.den >= target.max_den
+		# Nothing to give back to a character at full DEN, nor to cure without poison. A rival may
+		# be given anything.
+		var acts_here := (
+			obj.effect in [GameEnums.ObjectEffect.HEAL_DEN, GameEnums.ObjectEffect.CURE_POISON]
+		)
+		btn.disabled = acts_here and not giving and not EncounterObjects.helps(obj, target)
 		var hint := give_hint if giving else use_hint
 		btn.focus_entered.connect(
 			func():

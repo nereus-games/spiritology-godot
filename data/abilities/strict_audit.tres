@@ -7,4 +7,6 @@ script = ExtResource("1_mb0n7")
 id = &"strict_audit"
 origin_species = &"fonechal"
 energy = 3
+cost = 2
+base_damage = 10
 tags = PackedStringArray("damage")

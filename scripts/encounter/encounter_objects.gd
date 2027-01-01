@@ -12,6 +12,20 @@ const Dialogues := preload("res://scripts/encounter/encounter_dialogues.gd")
 const CoalVetch := preload("res://scripts/encounter/encounter_coal_vetch.gd")
 
 
+## Whether the object would do something for `target`, used on it: a rune stone heals what is
+## missing, a tea drop cures a poison, a smoke bomb takes its user away. The others act while
+## exploring only.
+static func helps(obj: ObjectData, target: EncounterIndividual) -> bool:
+	match obj.effect:
+		GameEnums.ObjectEffect.HEAL_DEN:
+			return target.den < target.max_den
+		GameEnums.ObjectEffect.CURE_POISON:
+			return target.affliction != null and target.affliction.has_poison()
+		GameEnums.ObjectEffect.FLEE_ENCOUNTER:
+			return true
+	return false
+
+
 ## Use / Give Object: "select object and target (can be a rival); Use if target is player
 ## character, Give if target is rival".
 ##
@@ -30,7 +44,7 @@ static func resolve_use(m, individual: EncounterIndividual, action: EncounterAct
 	var target: EncounterIndividual = m._first_target(action)
 	if target == null:
 		target = individual
-	var given := not target.is_player
+	var given := target.is_player != individual.is_player
 	if individual.is_player:
 		m.object_consumed.emit(action.object_id)
 	else:
@@ -53,6 +67,15 @@ static func resolve_use(m, individual: EncounterIndividual, action: EncounterAct
 					% [m.tr(obj.name_key()), target.display_name(), before, target.den]
 				)
 			)
+		GameEnums.ObjectEffect.CURE_POISON when helps(obj, target):
+			# The duo is poisoned as one, and so cured as one; each rival has its own.
+			target.affliction.cure_poison()
+			lines.append(
+				(
+					m._tr("LOG_OBJECT_CURE_GIVEN" if given else "LOG_OBJECT_CURE_USED")
+					% [m.tr(obj.name_key()), target.display_name()]
+				)
+			)
 		GameEnums.ObjectEffect.FLEE_ENCOUNTER when not given:
 			# "allows to Run away from an encounter" — for the character it is used on, like Run
 			# Away: the other one stays in. Given to a rival it is only a gift, and falls through
@@ -64,9 +87,9 @@ static func resolve_use(m, individual: EncounterIndividual, action: EncounterAct
 			m.withdraw(target, m.FLED)
 			return
 		_:
-			# NONE, CURE_POISON, DISGUISE, DIG, AVOID_PURSUIT do nothing IN AN ENCOUNTER.
-			# Notice is explicitly "no effect" and exists to be given away; the rest belong
-			# to exploration — crumbly ground, poison, pursuit.
+			# NONE, DISGUISE, DIG, AVOID_PURSUIT do nothing IN AN ENCOUNTER. Notice is explicitly
+			# "no effect" and exists to be given away; the rest belong to exploration — crumbly
+			# ground, pursuit — like a tea drop where there is no poison to cure.
 			lines.append(
 				(
 					m._tr("LOG_OBJECT_GIVEN" if given else "LOG_OBJECT_USED")

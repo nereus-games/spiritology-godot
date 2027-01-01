@@ -31,7 +31,7 @@
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
 
-const Kinds := preload("res://scripts/dungeon/dungeon_kinds.gd")
+const WaterBodies := preload("res://scripts/dungeon/water_bodies.gd")
 ## Loaded when needed rather than preloaded: the validator preloads this script.
 const VALIDATOR_PATH := "res://scripts/dungeon/dungeon_validator.gd"
 const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
@@ -200,11 +200,7 @@ static func candidate_tiles(plan, reached: Dictionary = {}) -> Array[Vector3i]:
 		excluded[exit] = true
 	excluded.merge(plan.tiles_with_tag("safe"))
 	excluded.merge(plan.tiles_with_tag("unreachable_ok"))
-	var emerge = plan.rule("water", "emerge")
-	if emerge != null:
-		var t = Kinds.parse_tile(String(emerge), 0)
-		if t != null:
-			excluded[t] = true
+	excluded.merge(WaterBodies.emerge_tiles(plan.rules))
 	for p in plan.placements:
 		var tile: Vector3i = p["tile"]
 		var props: Dictionary = p["props"]

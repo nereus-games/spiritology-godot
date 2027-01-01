@@ -116,7 +116,7 @@ unblock.
     facing (north) and drops locked gates and elevators (the lake has none).
   - **The editor** was looked at in screenshots and covered by checks, not exercised by hand tool
     by tool: expect rough edges. A save loses the comments written by hand in a `.map` file (use
-    `note=`); `rules.cfg` is never rewritten but for the emerge tile, so waivers and spawn rules
+    `note=`); `rules.cfg` is never rewritten but for the emerge tiles, so waivers and spawn rules
     are edited by hand; a stranger's first dungeon is `New dungeon` in the Dungeons tab, untried.
   - **40 empty cells of the lake** sit beside floor with nothing below, most of them underground
     (T13 on floor 0, K11 on floor 1 and J19 on floor 2 among the others). The game makes walls of
@@ -547,7 +547,8 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
 - **Water** (`dungeon_layout.gd`, `player_controller.gd`, `rival_behavior.gd`). The designers: nobody
   walks into water on purpose; you can fall in off a narrow bridge, off a floor above with no
   railing, or by a step that disarray deflects; the normal fall damage applies and the water adds
-  none; you come back up on a tile the level names (`[water] emerge` in `rules.cfg`). Read as: a
+  none; you come back up on a tile the level names, one per body of water if it
+  likes (`[water]` in `rules.cfg`; Néd, 2027-01-01). Read as: a
   chosen step into water at the same level is blocked like a wall (no fall, no turn); a plank laid
   on the water's own level is a fall of height 0; the emerge tile's mechanisms and the turn
   resolve as after any arrival, and an occupied emerge tile gives way to the nearest free one.

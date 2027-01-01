@@ -75,7 +75,9 @@ mechanism draws itself), so the validator refuses that (`DECOR_ON_WALL`), and a 
 no plain wall behind it (`DECOR_WALL_MISSING`). The decor drawn at entry hangs on walls too.
 
 Water is never walked into on purpose; falling into it (off a bridge, or from a floor above)
-ends on the tile `rules.cfg` names, `[water] emerge = "F25@0"`. Stairs are one tile per storey
+ends on the tile `rules.cfg` names for that body of water: its own in `[water] emerge_from`, or the
+default, `[water] emerge = "F25@0"`. A body is the water tiles that touch by a side, under planks
+included (`water_bodies.gd`). Stairs are one tile per storey
 they touch: the lower storey's tile climbs, the upper storey's descends; a long flight is a
 ramp of floor and then one stairs tile.
 
@@ -120,7 +122,8 @@ gives="encyclopaedia"
 message="EVENT_SHADAKO_GIVES_ENCYCLOPAEDIA"
 
 [water]
-emerge="F25@0"
+emerge="F25@0"                        ; where one comes back up, by default
+emerge_from={"M15@0": "L17@0"}        ; the body holding M15 has its own; any of its tiles names it
 
 [waive]
 CODE="why"
@@ -154,7 +157,7 @@ Built, all of it exercised by checks that have been seen to fail:
   `ScenarioCatalog.build` does for a scenario, and the **Dungeons** tab, which lists every dungeon
   with the validator's verdict, enters one with maps, and opens it in the editor;
 - **water** in the engine: a layout of water tiles, no walking into it, falls into it (off a
-  ledge, off a plank, by a disarray-deflected step) that come back up on the `[water] emerge` tile
+  ledge, off a plank, by a disarray-deflected step) that come back up on that water's emerge tile
   with the normal fall damage, a blue surface in 3D and on the mini-map, a `water` test scenario;
 - **preview tools**, `tools/dungeon_preview.sh dump|png|stats|walk <slug>`: an ASCII map in the
   viewer's coordinates, a PNG per floor (CI uploads them as the `dungeon-previews` artifact),
@@ -164,7 +167,7 @@ Built, all of it exercised by checks that have been seen to fail:
   each floor drawn like the viewer, terrain, entrance and exit, placement and zone tools generated
   from the kinds table, an inspector, undo and redo, validation as you edit with a clickable list
   of issues, and Save, which writes the files through the writer. `rules.cfg` is never rewritten
-  but for the emerge tile. Hand-written comments in a `.map` file do not survive a save: keep what
+  but for the emerge tiles. Hand-written comments in a `.map` file do not survive a save: keep what
   matters as a `note=`.
 
 Engine changes along the way: declared walls (`DungeonLayout.declare_wall`, a map's `#`), a
@@ -287,7 +290,7 @@ and everything before it is useful with a text editor alone.
    doc's draft list for Haut Norgzévod, our limits; `rules.cfg`: the Coal Vetch's turns, the trap
    types drawn). Level design is to replace them.
 3. **Rivals and water.** The designers said nothing about them. Today a rival never steps into
-   water on purpose and, made to fall in, comes up on the emerge tile like the player.
+   water on purpose and, made to fall in, comes up on that water's emerge tile like the player.
 4. **Design-doc rules beyond the ones implemented.** A second pass should check the
    validator's rules, the property names in `dungeon_kinds.gd`, and the water rules, against
    the doc in Notion.

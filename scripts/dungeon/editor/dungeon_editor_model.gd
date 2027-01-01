@@ -18,6 +18,7 @@ extends "res://scripts/dungeon/editor/dungeon_editor_journal.gd"
 
 const Kinds := preload("res://scripts/dungeon/dungeon_kinds.gd")
 const Parser := preload("res://scripts/dungeon/dungeon_map_parser.gd")
+const WaterBodies := preload("res://scripts/dungeon/water_bodies.gd")
 const Writer := preload("res://scripts/dungeon/dungeon_map_writer.gd")
 const Validator := preload("res://scripts/dungeon/dungeon_validator.gd")
 const Util := preload("res://scripts/dungeon/editor/dungeon_editor_util.gd")
@@ -48,6 +49,7 @@ var last_partner_uid := -1
 
 var _next_uid := 1
 var _emerge_loaded := ""
+var _links_loaded := {}
 var _rules_text_loaded := ""
 
 # --------------------------------------------------------------------------
@@ -116,12 +118,13 @@ func load_dungeon(load_slug: StringName, load_root: String = DEFAULT_ROOT) -> vo
 		p["uid"] = _next_uid
 		_next_uid += 1
 	_emerge_loaded = String(plan.rule("water", "emerge", ""))
+	_links_loaded = WaterBodies.written_links(plan.rules).duplicate()
 	changed.emit()
 
 
 ## Writes every storey to `<target_root or root>/<slug>/floor_<y>.map`, removes the files of
 ## storeys that no longer exist, and leaves `rules.cfg` byte for byte as it was except for the
-## one key the emerge-tile tool patches. A file whose text is unchanged is not touched.
+## keys of `[water]` the emerge-tile tool patches. A file whose text is unchanged is not touched.
 func save(target_root: String = "") -> Error:
 	var base := target_root if target_root != "" else root
 	var dir_path := base.path_join(String(slug))
@@ -148,16 +151,22 @@ func save(target_root: String = "") -> Error:
 			dir.remove(f)
 			last_written.append("-" + f)
 	var emerge := String(plan.rule("water", "emerge", ""))
-	if emerge != _emerge_loaded:
+	var links := WaterBodies.written_links(plan.rules)
+	if emerge != _emerge_loaded or links != _links_loaded:
 		var rules_path := dir_path.path_join("rules.cfg")
 		var current := ""
 		if FileAccess.file_exists(rules_path):
 			current = FileAccess.get_file_as_string(rules_path)
-		err = Util.write_text(rules_path, Writer.patch_emerge(current, emerge))
+		if emerge != _emerge_loaded:
+			current = Writer.patch_emerge(current, emerge)
+		if links != _links_loaded:
+			current = Writer.patch_water(current, "emerge_from", JSON.stringify(links))
+		err = Util.write_text(rules_path, current)
 		if err != OK:
 			return err
 		last_written.append("rules.cfg")
 		_emerge_loaded = emerge
+		_links_loaded = links.duplicate()
 	_saved_at = _undo.size()
 	load_issues = []
 	changed.emit()
@@ -173,6 +182,7 @@ func _reset() -> void:
 	_depth = 0
 	_next_uid = 1
 	_emerge_loaded = ""
+	_links_loaded = {}
 	_rules_text_loaded = ""
 	load_issues = []
 	last_error = ""
@@ -237,9 +247,18 @@ func zones_at(tile: Vector3i) -> Array[String]:
 	return out
 
 
-func emerge_tile():
-	var text := String(plan.rule("water", "emerge", ""))
-	return Kinds.parse_tile(text, 0) if text != "" else null
+## The emerge tile of the bodies of water with none of their own, or null.
+func emerge_tile() -> Variant:
+	return WaterBodies.default_emerge(plan.rules)
+
+
+## The emerge tile given to the body of water holding `water` in particular, or null.
+func own_emerge_tile(water: Vector3i) -> Variant:
+	var own := WaterBodies.links(plan.rules)
+	for tile in WaterBodies.body_at(water, plan.water_tiles):
+		if own.has(tile):
+			return own[tile]
+	return null
 
 
 ## The issues the validator finds in the working plan, with what the parser said at load.
@@ -783,19 +802,48 @@ func delete_floor(y: int) -> bool:
 	return true
 
 
-## The tile the player comes up on after falling into water: patches `[water] emerge` in
+## The tile the player comes up on after falling into water: into the body holding `water`, or,
+## when that is null, into any body with no tile of its own. Patches those keys of `[water]` in
 ## `rules.cfg` at the next save, and nothing else in that file.
-func set_emerge(tile: Vector3i) -> bool:
+func set_emerge(tile: Vector3i, water: Variant = null) -> bool:
 	if tile.x < 0 or tile.z < 0:
 		return _refuse("OUT_OF_GRID")
+	if water == null:
+		_set_water_rule("emerge", _tile_text(tile))
+		return true
+	var links := _links_without(water)
+	links[_tile_text(WaterBodies.body_at(water, plan.water_tiles)[0])] = _tile_text(tile)
+	_set_water_rule("emerge_from", links)
+	return true
+
+
+## Gives the body of water holding `water` back to the default emerge tile.
+func clear_emerge(water: Vector3i) -> void:
+	_set_water_rule("emerge_from", _links_without(water))
+
+
+## The written links, less those of the body holding `water`.
+func _links_without(water: Vector3i) -> Dictionary:
+	var body := WaterBodies.body_at(water, plan.water_tiles)
+	var links := WaterBodies.written_links(plan.rules).duplicate()
+	for key in links.keys():
+		if Kinds.parse_tile(str(key), 0) in body:
+			links.erase(key)
+	return links
+
+
+func _set_water_rule(key: String, value: Variant) -> void:
 	begin("emerge")
 	_log_dict(plan.rules, "water")
 	if not plan.rules.has("water"):
 		plan.rules["water"] = {}
-	plan.rules["water"]["emerge"] = "%s@%d" % [Writer.cell_name(tile.x, tile.z), tile.y]
+	plan.rules["water"][key] = value
 	commit()
 	last_error = ""
-	return true
+
+
+static func _tile_text(tile: Vector3i) -> String:
+	return "%s@%d" % [Writer.cell_name(tile.x, tile.z), tile.y]
 
 
 func _refuse(code: String) -> bool:

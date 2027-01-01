@@ -448,11 +448,16 @@ static func _rect_before(a: Array, b: Array) -> bool:
 # --------------------------------------------------------------------------
 
 
-## `rules.cfg`'s text with `[water] emerge` set to `value`, every other byte as it was: the key's
-## line is replaced when it is there, added under `[water]` when only the section is, and a
-## section appended otherwise.
+## `rules.cfg`'s text with `[water] emerge` set to `value`; see [method patch_water].
 static func patch_emerge(text: String, value: String) -> String:
-	var line := 'emerge="%s"' % value
+	return patch_water(text, "emerge", '"%s"' % value)
+
+
+## `rules.cfg`'s text with `[water] <key>` set to `value` (as a ConfigFile writes it, on one
+## line), every other byte as it was: the key's line is replaced when it is there, added under
+## `[water]` when only the section is, and a section appended otherwise.
+static func patch_water(text: String, key: String, value: String) -> String:
+	var line := "%s=%s" % [key, value]
 	var lines := text.split("\n")
 	var in_water := false
 	var water_at := -1
@@ -463,9 +468,13 @@ static func patch_emerge(text: String, value: String) -> String:
 			if in_water:
 				water_at = i
 			continue
-		if in_water and (s.begins_with("emerge=") or s.begins_with("emerge =")):
+		if in_water and (s.begins_with(key + "=") or s.begins_with(key + " =")):
+			# A table written by hand over several lines goes whole.
+			var last := i
+			while s.contains("{") and not lines[last].contains("}") and last + 1 < lines.size():
+				last += 1
 			lines[i] = line
-			return "\n".join(lines)
+			return "\n".join(lines.slice(0, i + 1) + lines.slice(last + 1))
 	if water_at >= 0:
 		var out := Array(lines)
 		out.insert(water_at + 1, line)

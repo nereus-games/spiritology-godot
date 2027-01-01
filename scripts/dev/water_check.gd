@@ -13,6 +13,7 @@ extends "res://scripts/dev/check_harness.gd"
 const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const WaterBodies := preload("res://scripts/dungeon/water_bodies.gd")
 const Placer := preload("res://scripts/exploration/mechanism_placer.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
@@ -22,6 +23,8 @@ const DungeonRenderer := preload("res://scripts/exploration/dungeon_renderer.gd"
 ## The scenario's emerge tile, its start, and a few places in it.
 const EMERGE := Vector3i(1, 0, 1)
 const START := Vector3i(4, 0, 0)
+## A tile of its own for the pond, in the check that gives it one.
+const POND_EMERGE := Vector3i(6, 0, 1)
 const SHORE := Vector3i(4, 0, 2)  # floor, with the pond straight ahead (+z)
 const POND := Vector3i(4, 0, 3)
 const OVER_POND := Vector3i(4, 2, 6)  # the platform's north edge, above the pond's far row
@@ -43,6 +46,7 @@ func _run_all() -> void:
 	await _check_bridge()
 	await _check_leaving_sideways()
 	await _check_disarray()
+	await _check_each_water_its_own()
 	await _check_emerge_occupied()
 	await _check_emerge_mechanism()
 	await _check_rivals()
@@ -172,7 +176,7 @@ func _check_layout_model() -> void:
 		"the emerge tile is declared"
 	)
 	_check(
-		dm.emerge_destination(Vector3i(0, 0, 0)) == Vector3i(1, 0, 1),
+		dm.emerge_destination(Vector3i(3, 0, 1), Vector3i.ZERO) == Vector3i(1, 0, 1),
 		"...and whoever falls in comes back up on it"
 	)
 	dm.free()
@@ -423,6 +427,30 @@ func _check_disarray() -> void:
 # --------------------------------------------------------------------------
 # The emerge tile
 # --------------------------------------------------------------------------
+
+
+## Two bodies of water, each with its own way out (Néd: "there is a lake and a river"): the pond
+## gets a tile of its own, the channel keeps the default, for the duo and for a rival alike.
+func _check_each_water_its_own() -> void:
+	var ctx := await _setup()
+	var dm = ctx.dm
+	var player = ctx.player
+	var pond := WaterBodies.body_at(POND, dm.layout.water_tiles())
+	var channel := WaterBodies.body_at(PLANK, dm.layout.water_tiles())
+	_check(pond.size() == 12 and channel.size() == 27, "the pond and the channel are two bodies")
+	_check(WaterBodies.bodies(dm.layout.water_tiles()).size() == 2, "...and there are no others")
+	dm.layout.set_emerge_tile_of(pond, POND_EMERGE)
+	player.teleport_to(OVER_POND)
+	await player.try_move(Vector3.BACK)
+	_check(player.tile == POND_EMERGE, "out of the pond by its own tile (%s)" % player.tile)
+	player.teleport_to(PLANK)
+	ctx.scene.bridge.from_tile = PLANK
+	await ctx.scene.bridge.fall_off(player)
+	_check(player.tile == EMERGE, "out of the channel by the default one (%s)" % player.tile)
+	var faller = _rival(dm, OVER_POND)
+	faller.fall_down(OVER_POND + Vector3i(0, 0, -1))
+	_check(faller.tile == POND_EMERGE, "a rival leaves the pond the same way (%s)" % faller.tile)
+	await _teardown(ctx)
 
 
 ## Somebody on the emerge tile: whoever falls in comes back up on the nearest free tile instead.

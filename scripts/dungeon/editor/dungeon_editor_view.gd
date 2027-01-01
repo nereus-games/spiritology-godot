@@ -21,6 +21,7 @@ signal secondary(tile: Vector3i)
 signal hovered(tile: Vector3i, inside: bool)
 
 const Kinds := preload("res://scripts/dungeon/dungeon_kinds.gd")
+const WaterBodies := preload("res://scripts/dungeon/water_bodies.gd")
 const Writer := preload("res://scripts/dungeon/dungeon_map_writer.gd")
 
 const MIN_ZOOM := 3.0
@@ -35,6 +36,7 @@ const HOLE_COLOR := Color(0.0, 0.0, 0.0)
 const EMPTY_COLOR := Color(0.17, 0.17, 0.20)
 const BACKGROUND := Color(0.09, 0.09, 0.11)
 const STAIRS_COLOR := Color(0.15, 0.80, 0.92)
+const EMERGE_COLOR := Color(0.35, 0.65, 1.0)
 const ORANGE := Color(0.96, 0.58, 0.12)
 const GREEN := Color(0.18, 0.82, 0.32)
 
@@ -73,6 +75,8 @@ var selected_uid := -1
 var highlight_tile := Vector3i.ZERO
 var has_highlight := false
 var zone_name := ""
+## A tile of the body of water the emerge tool has picked, or null.
+var picked_water = null
 ## The rectangle being dragged out, or null.
 var rect_from = null
 var rect_to = null
@@ -548,11 +552,30 @@ func _draw_entrance_and_exits(plan) -> void:
 
 
 func _draw_emerge() -> void:
-	var tile = model.emerge_tile()
-	if tile == null or tile.y != floor_y:
+	for tile in WaterBodies.emerge_tiles(model.plan.rules):
+		if tile.y == floor_y:
+			_draw_emerge_mark(tile)
+	if picked_water == null:
 		return
+	var body := WaterBodies.body_at(picked_water, model.plan.water_tiles)
+	if body.is_empty() or body[0].y != floor_y:
+		return
+	for tile in body:
+		draw_rect(_tile_rect(tile), Color(EMERGE_COLOR, 0.45))
+	var out = model.own_emerge_tile(picked_water)
+	if out == null:
+		out = model.emerge_tile()
+	if out != null and out.y == floor_y:
+		var nearest: Vector3i = body[0]
+		for tile in body:
+			if (tile - out).length_squared() < (nearest - out).length_squared():
+				nearest = tile
+		draw_line(_tile_rect(nearest).get_center(), _tile_rect(out).get_center(), EMERGE_COLOR, 3.0)
+
+
+func _draw_emerge_mark(tile: Vector3i) -> void:
 	var rect := _tile_rect(tile)
-	var c := Color(0.35, 0.65, 1.0)
+	var c := EMERGE_COLOR
 	draw_rect(rect.grow(-1.0), c, false, 2.0)
 	for k in [0.35, 0.6]:
 		draw_polyline(

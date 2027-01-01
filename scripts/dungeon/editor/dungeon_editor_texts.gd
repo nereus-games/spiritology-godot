@@ -20,6 +20,25 @@ static func kind_label(kind: StringName) -> String:
 	return String(kind) if text == key else text
 
 
+## The title of the tool `tool`, an id of `dungeon_editor_palette.gd` (`terrain:ice`, `emerge`).
+static func tool_title(tool: String) -> String:
+	var kind := tool.get_slice(":", 0)
+	var id := tool.get_slice(":", 1)
+	match kind:
+		"terrain":
+			return terrain_name(StringName(id))
+		"kind":
+			return kind_label(StringName(id))
+	return t("UI_DEV_EDITOR_TOOL_" + kind.to_upper())
+
+
+## How the tool `tool` is used.
+static func tool_hint(tool: String) -> String:
+	if tool == "kind:stairs":
+		return t("UI_DEV_EDITOR_HINT_STAIRS")
+	return t("UI_DEV_EDITOR_HINT_" + tool.get_slice(":", 0).to_upper())
+
+
 static func terrain_name(terrain: StringName) -> String:
 	return t("UI_DEV_EDITOR_TERRAIN_" + String(terrain).to_upper())
 

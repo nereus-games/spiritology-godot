@@ -227,17 +227,18 @@ func move_occupant(from_tile: Vector3i, to_tile: Vector3i, who: Node) -> bool:
 # --------------------------------------------------------------------------
 
 
-## Where an actor that has fallen into water comes back up: the layout's emerge tile, or the
-## nearest free tile to it when somebody stands there. `fallback` — the tile the actor fell from —
-## when level design declared no usable emerge tile, which the validator reports as an error
-## (`WATER_NO_EMERGE`): the actor then stays put rather than vanishing.
-func emerge_destination(fallback: Vector3i) -> Vector3i:
-	if not layout.has_emerge_tile() or not is_floor(layout.emerge_tile()):
+## Where an actor that has fallen into the water of the tile `water` comes back up: the emerge tile
+## of that body of water, or the nearest free tile to it when somebody stands there. `fallback`
+## — the tile the actor fell from — when level design declared no usable emerge tile, which the
+## validator reports as an error (`WATER_NO_EMERGE`): the actor then stays put rather than
+## vanishing.
+func emerge_destination(water: Vector3i, fallback: Vector3i) -> Vector3i:
+	if not layout.has_emerge_tile_of(water) or not is_floor(layout.emerge_tile_of(water)):
 		push_warning(
 			"[DungeonManager] fell into water, but there is no emerge tile to come back up on."
 		)
 		return fallback
-	return tile_search.free_tile_near(layout.emerge_tile())
+	return tile_search.free_tile_near(layout.emerge_tile_of(water))
 
 
 # --------------------------------------------------------------------------

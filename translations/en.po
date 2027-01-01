@@ -754,7 +754,7 @@ msgid "UI_DEV_EDITOR_HINT_ZONE_ERASE"
 msgstr "Click or drag to take tiles out of the selected zone."
 
 msgid "UI_DEV_EDITOR_HINT_EMERGE"
-msgstr "Click a tile: the player comes up there after falling into water. Saving patches that one key of rules.cfg and nothing else."
+msgstr "Where the player comes back up after falling into water. Click a body of water (or its row below), then the tile it leads to. With no water picked, the click sets the default, for every body without its own."
 
 msgid "UI_DEV_EDITOR_FACING"
 msgstr "Facing"
@@ -768,8 +768,17 @@ msgstr "Entrance set on %s."
 msgid "UI_DEV_EDITOR_EMERGE_SET"
 msgstr "Emerge tile set on %s; rules.cfg is patched when you save."
 
-msgid "UI_DEV_EDITOR_EMERGE_CURRENT"
-msgstr "Emerge tile now: %s"
+msgid "UI_DEV_EDITOR_EMERGE_DEFAULT"
+msgstr "Default: %s"
+
+msgid "UI_DEV_EDITOR_EMERGE_BODY"
+msgstr "Water at %s (%d tiles): %s"
+
+msgid "UI_DEV_EDITOR_EMERGE_AS_DEFAULT"
+msgstr "default"
+
+msgid "UI_DEV_EDITOR_EMERGE_CLEAR"
+msgstr "Reset"
 
 msgid "UI_DEV_EDITOR_EMERGE_NONE"
 msgstr "none"
@@ -1003,7 +1012,13 @@ msgid "UI_DEV_ISSUE_BRIDGE_END_NOT_FLOOR"
 msgstr "the bridge leads onto %s, which is neither floor nor stairs"
 
 msgid "UI_DEV_ISSUE_WATER_NO_EMERGE"
-msgstr "there is water but no `[water] emerge` tile in rules.cfg"
+msgstr "this body of water has no emerge tile: set one with the Emerge tile tool"
+
+msgid "UI_DEV_ISSUE_WATER_BAD_LINK"
+msgstr "`emerge_from` links “%s” to “%s”: the first must be water, the second a tile"
+
+msgid "UI_DEV_ISSUE_WATER_TWO_EMERGES"
+msgstr "this body of water has two emerge tiles: %s and %s"
 
 msgid "UI_DEV_ISSUE_WATER_EMERGE_NOT_FLOOR"
 msgstr "the tile the player emerges on (%s) is not floor"

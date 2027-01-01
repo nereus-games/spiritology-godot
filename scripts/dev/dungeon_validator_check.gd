@@ -424,6 +424,27 @@ func _check_water() -> void:
 	_check(
 		_has(lake, "WATER_EMERGE_NOT_FLOOR", {"water": {"emerge": "C2"}}), "an emerge tile on water"
 	)
+	# Two bodies of water, apart: each answers for its own emerge tile.
+	var two := [_floor(0, ["#########", "#E.~.~.X#", "#..~.~..#", "#.......#", "#########"])]
+	var one := {"water": {"emerge_from": {"D2": "B2"}}}
+	_check(_has(two, "WATER_NO_EMERGE", one), "one of two bodies with no emerge tile is a fault")
+	var both := {"water": {"emerge_from": {"D2": "B2", "F3": "H2"}}}
+	_check(not _has(two, "WATER_NO_EMERGE", both), "...not once each has its own")
+	_check(not _has(two, "WATER_TWO_EMERGES", both), "...which are not two for the same water")
+	_check(
+		_has(two, "WATER_TWO_EMERGES", {"water": {"emerge_from": {"D2": "B2", "D3": "H2"}}}),
+		"two different tiles for one body are"
+	)
+	_check(
+		_has(two, "WATER_BAD_LINK", {"water": {"emerge": "B2", "emerge_from": {"B2": "H2"}}}),
+		"a link from a tile with no water is a fault"
+	)
+	_check(
+		_has(
+			two, "WATER_EMERGE_NOT_FLOOR", {"water": {"emerge": "B2", "emerge_from": {"D2": "A1"}}}
+		),
+		"a body's own emerge tile must be floor too"
+	)
 	_check(_has(lake, "UNREACHABLE", rules), "water is not walked into: the far bank is cut off")
 	var spanned := [_floor(0, ["#######", "#E==.X#", "#######"], legend)]
 	_check(not _has(spanned, "UNREACHABLE", rules), "a bridge over water joins both banks")

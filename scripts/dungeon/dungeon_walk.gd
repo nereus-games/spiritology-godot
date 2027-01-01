@@ -121,8 +121,9 @@ static func _fall(dm, from: Vector3i, air: Vector3i, out: Array, skipped: Array)
 	if dm.layout.is_open_water(air):
 		return
 	if dm.layout.drops_into_water(air):
-		if dm.layout.has_emerge_tile():
-			out.append({"to": dm.layout.emerge_tile(), "touched": []})
+		var water: Vector3i = dm.layout.fall_end(air)
+		if dm.layout.has_emerge_tile_of(water):
+			out.append({"to": dm.layout.emerge_tile_of(water), "touched": []})
 		else:
 			skipped.append({"from": from, "to": air, "why": "a fall into water, no emerge tile"})
 		return

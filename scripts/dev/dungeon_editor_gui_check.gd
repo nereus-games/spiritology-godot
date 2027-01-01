@@ -426,6 +426,12 @@ func _check_gui() -> void:
 	var em := _free_floor(m, 0, 70)
 	_click(screen, em)
 	_check(m.emerge_tile() == em, "the emerge tool sets the tile")
+	var basin := Vector3i(12, 0, 14)
+	_click(screen, basin)
+	_check(screen.view.picked_water == basin, "a click on water picks that body of water")
+	var em2 := _free_floor(m, 0, 90)
+	_click(screen, em2)
+	_check(m.own_emerge_tile(basin) == em2 and m.emerge_tile() == em, "...the next links it alone")
 
 	# The hover line.
 	_move(screen, Vector3i(27, 0, 23))
@@ -847,6 +853,7 @@ func _check_translations() -> void:
 		"res://scripts/dungeon/editor/dungeon_editor_layout.gd",
 		"res://scripts/dungeon/editor/dungeon_editor_palette.gd",
 		"res://scripts/dungeon/editor/dungeon_zone_panel.gd",
+		"res://scripts/dungeon/editor/dungeon_water_panel.gd",
 		"res://scripts/dev/scenario_select.gd",
 	]:
 		sources += FileAccess.get_file_as_string(path)

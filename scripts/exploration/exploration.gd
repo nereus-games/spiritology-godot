@@ -14,6 +14,7 @@ const DevScenarios := preload("res://scripts/dungeon/dev_scenarios.gd")
 const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
 const RivalSpawner := preload("res://scripts/exploration/rival_spawner.gd")
 const DungeonLoader := preload("res://scripts/dungeon/dungeon_loader.gd")
+const DungeonDressing := preload("res://scripts/dungeon/dungeon_dressing.gd")
 const CoalVetch := preload("res://scripts/exploration/coal_vetch.gd")
 const BridgeCrossing := preload("res://scripts/exploration/bridge_crossing.gd")
 const DungeonState := preload("res://scripts/exploration/dungeon_state.gd")
@@ -115,6 +116,7 @@ func _ready() -> void:
 	events = DungeonEvents.new(_dungeon.plan, _dungeon)
 	events.begin(start)
 	_dungeon.render_grid()  # builds the visible floor and walls from the logical grid
+	DungeonDressing.attach(_dungeon)  # what level design placed by hand over it
 	var player := get_node_or_null("Player")
 	if player != null and player.has_method("teleport_to"):
 		player.teleport_to(start)

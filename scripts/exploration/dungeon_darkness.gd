@@ -26,8 +26,12 @@
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends Node
 
-## Meta key naming the tile a mesh is part of.
+## Meta key naming the tile a mesh is part of, or an Array of the tiles it stands on.
 const TILE_META := &"dungeon_tile"
+## Meta key naming what a mesh laid into the dungeon IS: `floor`, `wall`, `water`, `pit`, `exit`,
+## `plank`. Put there with [constant TILE_META] by whoever makes the mesh; this script does not
+## read it, [code]blockout_pieces.gd[/code] does.
+const PIECE_META := &"dungeon_piece"
 
 const NODE_NAME := "DungeonDarkness"
 
@@ -121,16 +125,21 @@ func _tiles_of(node: Node3D) -> Array:
 			return [node.tile, node.tile + edge]
 		return [node.tile]
 	if node.has_meta(TILE_META):
-		return [node.get_meta(TILE_META)]
+		return _marked_tiles(node)
 	var at: Vector3 = _dungeon.to_local(node.global_position) / _dungeon.TILE_SIZE
 	return [Vector3i(roundi(at.x), floori(at.y + FLOOR_SLACK), roundi(at.z))]
+
+
+func _marked_tiles(node: Node) -> Array:
+	var tiles = node.get_meta(TILE_META)
+	return tiles if tiles is Array else [tiles]
 
 
 ## Shades `node` and everything under it. A descendant carrying its own [constant TILE_META] —
 ## the floor laid on top of a wall block — answers for that tile instead of its parent's.
 func _shade(node: Node, tiles: Array) -> void:
 	if node.has_meta(TILE_META):
-		tiles = [node.get_meta(TILE_META)]
+		tiles = _marked_tiles(node)
 	if node is GeometryInstance3D:
 		_paint(node, _applied and not _any_visible(tiles))
 	for child in node.get_children():

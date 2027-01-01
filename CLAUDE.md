@@ -22,6 +22,7 @@ godot --path .                 # runs the game — the title screen; test scenar
 ./tools/parse_check.sh         # parses every file in a Godot of its own: CI's strictest sweep
 ./tools/validate_dungeons.sh   # level-design rules on data/dungeons/<slug>/
 ./tools/dungeon_preview.sh dump|png|stats|walk <slug>   # look at a dungeon without playing it
+godot --path . res://scenes/dev/dungeon_play.tscn -- <slug>   # enter a dungeon without the menus
 ```
 
 `check_all.sh` is the one to run before a push. It runs the checks, the dungeon validator,

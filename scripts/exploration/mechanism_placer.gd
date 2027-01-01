@@ -3,6 +3,8 @@
 ## No `class_name` (the CLI class-cache trap): referenced by `preload`.
 extends RefCounted
 
+const DungeonDarkness := preload("res://scripts/exploration/dungeon_darkness.gd")
+
 
 ## Instantiates a mechanism, applies `props`, puts it on `tile` and adds it to the dungeon.
 static func place(dm, script, tile: Vector3i, props: Dictionary = {}) -> Node:
@@ -25,4 +27,6 @@ static func spawn_plank(dm, tile: Vector3i, along_x := false) -> void:
 	mat.albedo_color = Color(0.52, 0.38, 0.24)
 	mi.material_override = mat
 	mi.position = dm.tile_to_world(tile) + Vector3(0.0, -0.05, 0.0)
+	mi.set_meta(DungeonDarkness.TILE_META, tile)
+	mi.set_meta(DungeonDarkness.PIECE_META, "plank")
 	dm.add_child(mi)

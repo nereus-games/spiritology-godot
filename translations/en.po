@@ -2699,3 +2699,145 @@ msgstr "%s has it in for %s."
 # The rival, then the object.
 msgid "LOG_DIALOGUE_GIFT"
 msgstr "%s hands over: %s."
+
+# The Dungeon Blockout add-on of the Godot editor (addons/dungeon_blockout).
+msgid "UI_DEV_3D_TITLE"
+msgstr "Dungeon 3D"
+
+msgid "UI_DEV_3D_HELLO"
+msgstr "Pick a dungeon, then Open in 3D."
+
+msgid "UI_DEV_3D_OPEN"
+msgstr "Open in 3D"
+
+msgid "UI_DEV_3D_OPEN_TIP"
+msgstr "Opens the dungeon's level scene, with the blockout built from its 2D maps."
+
+msgid "UI_DEV_3D_MAP"
+msgstr "Edit the 2D maps"
+
+msgid "UI_DEV_3D_MAP_TIP"
+msgstr "Opens the dungeon in the 2D editor. Once you save there, the blockout here updates by itself."
+
+msgid "UI_DEV_3D_PLAY"
+msgstr "Play"
+
+msgid "UI_DEV_3D_PLAY_TIP"
+msgstr "Saves the open scenes and starts the game in this dungeon."
+
+msgid "UI_DEV_3D_SHOW"
+msgstr "Show"
+
+msgid "UI_DEV_3D_LAYER_STRUCTURE"
+msgstr "Blockout"
+
+msgid "UI_DEV_3D_DRESSING"
+msgstr "Level art (what is under Art)"
+
+msgid "UI_DEV_3D_SEE_THROUGH"
+msgstr "See-through blockout when both are shown"
+
+msgid "UI_DEV_3D_LAYER_MECHANISMS"
+msgstr "Mechanisms"
+
+msgid "UI_DEV_3D_LAYER_LABELS"
+msgstr "Names of the mechanisms"
+
+msgid "UI_DEV_3D_LAYER_POINTS"
+msgstr "Entrance, exits, rivals, emerge tile"
+
+msgid "UI_DEV_3D_LAYER_ZONES"
+msgstr "Zones"
+
+msgid "UI_DEV_3D_LAYER_LINKS"
+msgstr "Stairs, lifts, teleport gates"
+
+msgid "UI_DEV_3D_LAYER_FALLS"
+msgstr "Falls"
+
+msgid "UI_DEV_3D_THROUGH_WALLS"
+msgstr "Show lines and names through walls"
+
+msgid "UI_DEV_3D_HEIGHT"
+msgstr "height %d: %d damage (%d edges)"
+
+msgid "UI_DEV_3D_BOTTOMLESS"
+msgstr "bottomless (%d edges)"
+
+msgid "UI_DEV_3D_STOREYS"
+msgstr "Floors"
+
+msgid "UI_DEV_3D_BLOCKS"
+msgstr "Change blocks"
+
+msgid "UI_DEV_3D_PICK"
+msgstr "Pick blocks"
+
+msgid "UI_DEV_3D_PICK_TIP"
+msgstr "While this is on, a click in the 3D view picks a block of the blockout. Shift+click picks several."
+
+msgid "UI_DEV_3D_PICK_OFF"
+msgstr "Turn it on, then click a block in the 3D view."
+
+msgid "UI_DEV_3D_PICK_HINT"
+msgstr "Click a block in the 3D view. Shift+click for several."
+
+msgid "UI_DEV_3D_PICKED"
+msgstr "%d block(s) picked. Last: %s, floor %d"
+
+msgid "UI_DEV_3D_HIDE"
+msgstr "Hide: my own model goes there"
+
+msgid "UI_DEV_3D_HIDE_TIP"
+msgstr "The block is no longer drawn, here or in the game. It can still be walked on or bumped into: only the look changes."
+
+msgid "UI_DEV_3D_COPY"
+msgstr "Turn into an editable copy"
+
+msgid "UI_DEV_3D_COPY_TIP"
+msgstr "Puts a copy of the block under Art, to move, stretch or repaint, and hides the original."
+
+msgid "UI_DEV_3D_SHOW_REPLACED"
+msgstr "Show hidden blocks, in red"
+
+msgid "UI_DEV_3D_RESTORE"
+msgstr "Bring the picked blocks back"
+
+msgid "UI_DEV_3D_RESTORE_TIP"
+msgstr "The generated block is drawn again. What you put there stays under Art."
+
+msgid "UI_DEV_3D_VALIDATOR"
+msgstr "Validator"
+
+msgid "UI_DEV_3D_VALIDATE"
+msgstr "Rebuild and validate"
+
+msgid "UI_DEV_3D_VALIDATE_TIP"
+msgstr "Builds the blockout from the maps again and checks the level-design rules, including that the player can always get back out. Done by itself whenever the maps change."
+
+msgid "UI_DEV_3D_NO_ISSUE"
+msgstr "Nothing to report."
+
+msgid "UI_DEV_3D_ISSUES"
+msgstr "%d error(s), %d warning(s). Click one to see where."
+
+msgid "UI_DEV_3D_EMERGE"
+msgstr "emerge tile"
+
+msgid "UI_DEV_3D_BUILDING"
+msgstr "Building the blockout…"
+
+msgid "UI_DEV_3D_READY"
+msgstr "Blockout up to date with the 2D maps."
+
+msgid "UI_DEV_3D_FAILED"
+msgstr "The blockout could not be built: see %s"
+
+msgid "UI_DEV_3D_NO_PROCESS"
+msgstr "Godot could not be started a second time."
+
+msgid "UI_DEV_3D_CANNOT_WRITE"
+msgstr "Cannot write %s"
+
+msgid "UI_DEV_3D_NO_ART"
+msgstr "The scene no longer has its Art node: add a Node3D named Art under the root."

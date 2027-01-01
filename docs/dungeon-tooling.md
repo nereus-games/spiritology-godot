@@ -143,6 +143,44 @@ turns that into the files above, reading off the images what the export does not
 staircase's direction, the edge a gate sits on, the extent of an event area) and listing in the
 console whatever it had to guess. It is a bootstrap: a second run overwrites the hand edits.
 
+## Dressing a dungeon in the Godot editor
+
+The **Dungeon Blockout** add-on (`addons/dungeon_blockout/`, on by default) shows a dungeon in 3D in
+the editor and lets one dress it there. The **Dungeon 3D** panel is docked on the right:
+
+1. Pick the dungeon, *Open in 3D*. This opens its **level scene**, `data/dungeons/<slug>/level.tscn`
+   (made the first time), with the blockout built from the maps underneath.
+2. Put models, lights and decorations under the scene's **`Art`** node, and save. They appear in the
+   game. Something dragged in from the file system lands on the floor or wall under the mouse.
+3. To replace a block, *Pick blocks*, click it, then *Hide* it (a model of one's own goes there) or
+   *Turn into an editable copy*, which puts a copy under `Art`. *Show hidden blocks* and *Bring back*
+   undo it at any time.
+4. *Edit the 2D maps* opens the 2D editor; once it has saved, the 3D view updates by itself. *Play*
+   starts the game in the dungeon.
+
+Checkboxes show or hide the blockout, the level art, the mechanisms and their names, the zones, the
+stairs and lifts, the **falls** (a line over the edge down to the landing tile, a colour per height)
+and each floor. With blockout and level art both on, the blockout turns see-through. *Rebuild and
+validate* lists the validator's issues; a click on one goes to its tile. Once everything is dressed,
+unchecking *Blockout In Game* on the scene's root leaves the grey blocks out of the game.
+
+**What makes regenerating safe:** the blockout is never saved. It is rebuilt from the maps each time,
+and the level scene holds only what a person put in it, plus the list of the blocks replaced
+(`wall 3,0,5`: a kind and a tile). So the maps stay the only source for what can be walked on, and
+the 2D editor and the 3D view never write to the same file. If a map change moves a wall, the model
+that stood for it stays where it was put: moving it is up to whoever placed it.
+
+**How it works.** The game's scripts do not run inside the editor, so the add-on starts a second,
+windowless Godot on `scenes/dev/dungeon_blockout.tscn`, where the real loader and renderer build the
+dungeon; `blockout_builder.gd` turns it into plain meshes in layers and floors, kept in `.godot/`. It
+takes about a second. A new mechanism therefore shows up with nothing to write. In the game,
+`dungeon_dressing.gd` lays the level scene over the dungeon after `render_grid`, and the darkness
+treats its models like the rest. `dungeon_blockout_check` covers all of it but the plugin's own
+wiring, which needs the editor.
+
+**Not built:** painting tiles in the 3D view (the grid is edited in 2D), and replacing the look of a
+trap, chest, gate or lift, whose visuals show their state.
+
 ## Status
 
 Built, all of it exercised by checks that have been seen to fail:

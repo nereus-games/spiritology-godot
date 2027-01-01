@@ -243,9 +243,13 @@ func _check_one_at_a_time() -> void:
 
 
 ## Turns that follow one another faster than a rival's move is drawn: it plays every one, as when
-## each move has the time to be drawn.
+## each move has the time to be drawn. The dungeon's own rivals are taken away first: they wander at
+## random, and one in the way costs the walker a move.
 func _check_quick_turns() -> void:
 	print("[turns in quick succession]")
+	for rival in _dm.rivals():
+		rival.remove_from_dungeon()
+	_check(_dm.rivals().is_empty(), "no other rival to stand in the way")
 	for kind in ["rival", "Coal Vetch agent"]:
 		var slow: int = await _moves_in_turns(kind, true)
 		var quick: int = await _moves_in_turns(kind, false)

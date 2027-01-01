@@ -22,6 +22,7 @@ const EncounterIndividual := preload("res://scripts/encounter/encounter_individu
 const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
 
 const MenuPanel := preload("res://scripts/ui/encounter_menu_panel.gd")
+const OddityIcons := preload("res://scripts/ui/psy_oddity_icons.gd")
 
 ## The encounter screen, for what only it can do: submit, refuse, label and highlight targets.
 var ui
@@ -184,6 +185,7 @@ func show_abilities(individual: EncounterIndividual, manager: EncounterManager) 
 		# Random and Variable show the energy they take right now: the round's, or the user's
 		# weakness. The label still says which kind they are.
 		panel.set_energy_icon(btn, manager.ability_energy(ability, individual))
+		OddityIcons.change_ability_icon(btn)
 		btn.disabled = not manager.can_play(individual, ability)
 	panel.add_option(tr("UI_ENCOUNTER_BACK"), func(): show_actions(individual, manager))
 	panel.focus_first_option()

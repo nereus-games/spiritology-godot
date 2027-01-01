@@ -1254,7 +1254,7 @@ msgid "SCENARIO_PSY_MID_TITLE"
 msgstr "PSY 35 : l'échelle jusqu'à 30"
 
 msgid "SCENARIO_PSY_MID_DESC"
-msgstr "La salle des rivaux avec un PSY forcé à 35. La fuite te dépose plus loin, le groupe en face, et sa chance de Parler baisse ; la densité d'un rival est cachée dans l'ordre des tours. Après une rencontre, une étrangeté peut commencer (icônes échangées dans l'encyclopédie, depuis le menu) ; sur le bureau d'assemblage, les fragments abîmés cassent plus souvent et chaque lot apporte un faux fragment de plus. Le donjon n'est pas sombre : c'est au-dessus de 40."
+msgstr "La salle des rivaux avec un PSY forcé à 35. La fuite te dépose plus loin, le groupe en face, et sa chance de Parler baisse ; la densité d'un rival est cachée dans l'ordre des tours. Après une rencontre, une étrangeté peut commencer (les icônes de l'encyclopédie, depuis le menu, deviennent celles du duo, ou celles de la liste des Capacités en rencontre deviennent celle de ton équipier) ; sur le bureau d'assemblage, les fragments abîmés cassent plus souvent et chaque lot apporte un faux fragment de plus. Le donjon n'est pas sombre : c'est au-dessus de 40."
 
 msgid "SCENARIO_PSY_HIGH_TITLE"
 msgstr "PSY 45 : tout ce qui dépasse 40"

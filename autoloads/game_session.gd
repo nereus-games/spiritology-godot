@@ -151,10 +151,12 @@ var psy_score: int = 0:
 		psy_score = value
 		psy_changed.emit(psy_score)
 
-## The oddity in force ("swapped_icons", ...), or an empty name. Temporary: it is not saved,
+## The oddity in force ("encyclopaedia_icons", ...), or an empty name. Temporary: it is not saved,
 ## and ends after [member BalanceData.psy_oddity_encounters] encounters.
 var active_oddity: StringName = &""
 var _oddity_left: int = 0
+## Drawn when an oddity begins, for what it changes at random: the same as long as it lasts.
+var oddity_seed: int = 0
 ## Draws whether an oddity begins; seed it for a reproducible run.
 var oddity_rng := RandomNumberGenerator.new()
 
@@ -285,6 +287,7 @@ func _tick_oddities() -> void:
 		var pick := oddity_rng.randi_range(0, balance.psy_oddity_ids.size() - 1)
 		active_oddity = StringName(balance.psy_oddity_ids[pick])
 		_oddity_left = maxi(balance.psy_oddity_encounters, 1)
+		oddity_seed = oddity_rng.randi()
 
 
 ## Has this species been entered in the encyclopaedia at all?

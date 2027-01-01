@@ -1251,7 +1251,7 @@ msgid "SCENARIO_PSY_MID_TITLE"
 msgstr "PSY 35: the ladder up to 30"
 
 msgid "SCENARIO_PSY_MID_DESC"
-msgstr "The rival room with PSY forced to 35. Flight lands you off with the group facing you, and its Talk chance is lowered; a rival's density is hidden in the turn order. After an encounter an oddity may begin (swapped icons in the encyclopaedia, from the menu); on the assembly desk damaged fragments break more often and each batch brings an extra wrong fragment. The dungeon is not dark: that is above 40."
+msgstr "The rival room with PSY forced to 35. Flight lands you off with the group facing you, and its Talk chance is lowered; a rival's density is hidden in the turn order. After an encounter an oddity may begin (the icons of the encyclopaedia, from the menu, turn into the duo's, or those of the encounter's Ability list into the teammate's); on the assembly desk damaged fragments break more often and each batch brings an extra wrong fragment. The dungeon is not dark: that is above 40."
 
 msgid "SCENARIO_PSY_HIGH_TITLE"
 msgstr "PSY 45: everything above 40"

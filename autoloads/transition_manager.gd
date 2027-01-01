@@ -45,6 +45,7 @@ func change_scene(scene_path: String) -> void:
 	await fade_out()
 	close_pause()
 	close_screen()
+	lift_flood(0.0)
 	get_tree().change_scene_to_file(scene_path)
 	await fade_in()
 	changing_scene = false
@@ -60,6 +61,44 @@ func fade_in() -> Signal:
 	var tween := create_tween()
 	tween.tween_property(_fade, "modulate:a", 0.0, FADE_TIME)
 	return tween.finished
+
+
+## Above the map's HUD and the encounter, below the pause menu and the full screens.
+const FLOOD_LAYER := 30
+
+## The black a rival floods the screen with as it reaches the duo ([method flood]), or null.
+var _flood: CanvasLayer
+
+
+## Covers the map and its HUD with black, `amount` of the way (1 is opaque). It stays until
+## [method lift_flood]: the encounter opens beneath it.
+func flood(amount: float) -> void:
+	if _flood == null:
+		_flood = CanvasLayer.new()
+		_flood.layer = FLOOD_LAYER
+		var black := ColorRect.new()
+		black.color = Color.BLACK
+		black.set_anchors_preset(Control.PRESET_FULL_RECT)
+		black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_flood.add_child(black)
+		add_child(_flood)
+	_flood.get_child(0).modulate.a = clampf(amount, 0.0, 1.0)
+
+
+## How much of the screen's light the flood takes: 0 when there is none.
+func flood_amount() -> float:
+	return _flood.get_child(0).modulate.a if _flood != null else 0.0
+
+
+## Lets the black go, in `time` seconds, over whatever has opened beneath it.
+func lift_flood(time := FADE_TIME) -> void:
+	if _flood == null:
+		return
+	var lifted := _flood
+	_flood = null
+	var tween := create_tween()
+	tween.tween_property(lifted.get_child(0), "modulate:a", 0.0, time)
+	tween.tween_callback(lifted.queue_free)
 
 
 const ENCOUNTER_SCENE := "res://scenes/encounter/encounter.tscn"

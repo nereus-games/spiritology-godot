@@ -179,7 +179,7 @@ func _acts_this_turn() -> bool:
 
 ## Played by the DungeonManager every turn, with the player's current tile.
 func take_turn(player_tile: Vector3i) -> void:
-	_finish_move()
+	finish_move()
 	if _busy or _dungeon == null or is_queued_for_deletion():
 		return
 	if await _pauses(player_tile):
@@ -248,7 +248,8 @@ func _move_by(delta: Vector3i, player_tile: Vector3i) -> void:
 			_collide_with_rival(next, occupant)
 			return
 	elif next == player_tile:
-		_dungeon.request_encounter(self, true)  # contact starts an encounter, with no move
+		# Contact: an encounter. The group keeps its tile; `encounter_approach.gd` draws it coming.
+		_dungeon.request_encounter(self, true)
 		return
 
 	if _dungeon.move_occupant(tile, next, self):
@@ -447,7 +448,7 @@ func _step_to(next: Vector3i) -> void:
 
 ## Ends at once the move still being drawn, with what arriving sets off: turns may follow one
 ## another faster than it is drawn (a quarter turn, Meditate), and the rival plays every one.
-func _finish_move() -> void:
+func finish_move() -> void:
 	if _busy and _move_tween != null and _move_tween.is_valid():
 		_move_tween.custom_step(10.0)
 
@@ -586,7 +587,7 @@ func _nearest_level_link(direction: int) -> Node:
 
 ## Takes the `link` from the current tile — a staircase to climb, and so on. Returns false when
 ## the destination is not walkable, or is occupied. The player standing there is contact: an
-## encounter, with no move, and the turn's action is spent.
+## encounter, the group keeping its tile, and the turn's action is spent.
 func _use_level_link(link) -> bool:
 	var dest: Vector3i = link.level_link_to()
 	if not _dungeon.is_floor(dest) or _dungeon.occupant_at(dest) != null:

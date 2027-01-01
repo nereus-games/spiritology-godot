@@ -380,7 +380,7 @@ func _check_scouting_choice() -> void:
 	engage.call()
 	_check(_requested.size() == 1 and _requested[0] == chosen, "the shown group is taken on")
 	_check(not dm.scouting.active and dm.scouting.current() == null, "no further group is shown")
-	_check(not ctx.player.input_locked, "the transformation is over")
+	_check(not ctx.player.is_held_by(&"scouting"), "the transformation is over")
 	_check(not _messages.has(tr("UI_SCOUT_NONE_LEFT")), "and no 'no other group' message is said")
 	_check(groups.size() == dm.rivals().size(), "the other groups are left alone")
 
@@ -670,5 +670,9 @@ func _check_unknown_engaged() -> void:
 		_check(away.x + away.y + away.z == 1, "on the nearest free tile (%s)" % group.tile)
 		_check(dm.occupant_at(group.tile) == group, "which it occupies")
 		_check(dm.mechanisms_at(group.tile).is_empty(), "clear of any mechanism")
-	_check(not dm.scouting.active and not ctx.player.input_locked, "the transformation is over")
+	# The watch lets go of the player; the group coming at them holds them next.
+	_check(
+		not dm.scouting.active and not ctx.player.is_held_by(&"scouting"),
+		"the transformation is over"
+	)
 	await _unknown_teardown(ctx)

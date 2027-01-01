@@ -22,6 +22,9 @@ const Gateway := preload("res://scripts/exploration/mechanisms/gateway.gd")
 ## Examine. Néd found even that too generous, as soon as one starts to turn.
 @export var interact_tolerance_deg := 30.0
 
+## The shortest a camera move may last, in seconds: a purely vertical one has no yaw to time it by.
+const MIN_VIEW_TURN := 0.08
+
 ## The facing was set from outside ([method face_tile]), to `deg` degrees. [PlayerInputHandler]
 ## keeps its own copy of the heading and takes this one over.
 signal facing_set(deg: float)
@@ -129,31 +132,51 @@ func looks_ahead() -> bool:
 ## eased, with move, turn and look input held for its length. Returns once the view is there;
 ## at once when it already was.
 func center_view() -> void:
-	var deg := _target_yaw_deg + wrapf(_move_yaw_deg - _target_yaw_deg + 180.0, 0.0, 360.0) - 180.0
+	await _turn_view(_move_yaw_deg, 0.0, center_view_duration())
+
+
+## Turns the view sharply onto `target`, a tile in line with the player's, by the shortest way
+## round, and up or down to `pitch` degrees: what a rival coming at the duo does. As fast as the
+## body ever turns ([member yaw_follow_speed]). The movement facing follows, at no cost in turns,
+## with every input held for its length. Nothing happens when `target` is the player's own tile.
+func snap_view_to(target: Vector3i, pitch := 0.0) -> void:
+	var wanted = _yaw_towards(target)
+	if wanted == null:
+		return
+	var gap := absf(rad_to_deg(angle_difference(rotation.y, deg_to_rad(wanted))))
+	await _turn_view(wanted, pitch, gap / yaw_follow_speed)
+
+
+## Moves the view to the facing `to` (degrees, a multiple of 90) and the vertical look `pitch`, in
+## `duration` seconds. Returns once it is there; at once when it already was.
+func _turn_view(to: float, pitch: float, duration: float) -> void:
+	var deg := _target_yaw_deg + wrapf(to - _target_yaw_deg + 180.0, 0.0, 360.0) - 180.0
 	var rig := get_node_or_null("CameraRig")
-	var pitch: float = rig.pitch_deg() if rig != null else 0.0
+	var from_pitch: float = rig.pitch_deg() if rig != null else 0.0
 	var from := rad_to_deg(rotation.y)
 	from = deg + wrapf(from - deg + 180.0, 0.0, 360.0) - 180.0
 	_target_yaw_deg = deg
 	_move_yaw_deg = deg
 	facing_set.emit(deg)
-	if absf(from - deg) < 0.5 and absf(pitch) < 0.5:
+	if absf(from - deg) < 0.5 and absf(from_pitch - pitch) < 0.5:
 		return
 	lock_input(&"center_view")
 	_gliding = true
 	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	var glide := Callable(self, "_glide_view").bind(from, deg, pitch, rig)
-	tween.tween_method(glide, 0.0, 1.0, center_view_duration())
+	var glide := Callable(self, "_glide_view").bind(from, deg, from_pitch, pitch, rig)
+	tween.tween_method(glide, 0.0, 1.0, maxf(duration, MIN_VIEW_TURN))
 	await tween.finished
 	_gliding = false
 	unlock_input(&"center_view")
 
 
-## One frame of [method center_view]: `t` of the way from (`from`, `pitch`) to (`to`, level).
-func _glide_view(t: float, from: float, to: float, pitch: float, rig: Node) -> void:
+## One frame of [method _turn_view]: `t` of the way from (`from`, `from_pitch`) to (`to`, `pitch`).
+func _glide_view(
+	t: float, from: float, to: float, from_pitch: float, pitch: float, rig: Node
+) -> void:
 	rotation.y = deg_to_rad(lerpf(from, to, t))
 	if rig != null:
-		rig.set_pitch(lerpf(pitch, 0.0, t))
+		rig.set_pitch(lerpf(from_pitch, pitch, t))
 
 
 ## How long [method center_view] takes: a quarter turn's time.
@@ -199,16 +222,24 @@ func set_start_yaw(rad: float) -> void:
 ## follows, so that the player starts from a clean heading and can reorient from there. Nothing
 ## happens when `target` is the player's own tile.
 func face_tile(target: Vector3i) -> void:
-	var gap := target - tile
-	if gap.x == 0 and gap.z == 0:
+	var wanted = _yaw_towards(target)
+	if wanted == null:
 		return
-	var dir := Vector2i(signi(gap.x), 0) if absi(gap.x) > absi(gap.z) else Vector2i(0, signi(gap.z))
-	# Facing -Z is yaw 0, and a yaw of `a` points at (-sin a, -cos a).
-	var wanted := rad_to_deg(atan2(-float(dir.x), -float(dir.y)))
 	var base := roundf(_target_yaw_deg / 90.0) * 90.0
 	var deg := base + wrapf(wanted - base + 180.0, 0.0, 360.0) - 180.0
 	set_start_yaw(deg_to_rad(deg))
 	facing_set.emit(deg)
+
+
+## The cardinal yaw, in degrees, that faces `target`, along the larger gap; null when `target` is
+## the player's own tile, or straight above or below it.
+func _yaw_towards(target: Vector3i) -> Variant:
+	var gap := target - tile
+	if gap.x == 0 and gap.z == 0:
+		return null
+	var dir := Vector2i(signi(gap.x), 0) if absi(gap.x) > absi(gap.z) else Vector2i(0, signi(gap.z))
+	# Facing -Z is yaw 0, and a yaw of `a` points at (-sin a, -cos a).
+	return rad_to_deg(atan2(-float(dir.x), -float(dir.y)))
 
 
 ## A turn has just completed, from the keyboard or from free look drifting past

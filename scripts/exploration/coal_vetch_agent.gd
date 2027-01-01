@@ -47,7 +47,7 @@ func _add_marker() -> void:
 
 ## One step towards the player. See the class comment.
 func take_turn(player_tile: Vector3i) -> void:
-	_finish_move()
+	finish_move()
 	if _busy or _dungeon == null or is_queued_for_deletion():
 		return
 	if _fresh:

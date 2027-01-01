@@ -46,6 +46,12 @@ One consequence worth knowing: the exploration HUD lives on its own `CanvasLayer
 pausing does not hide, so it would sit on top of the encounter UI. `TransitionManager`
 hides those layers explicitly and restores only the ones that were actually visible.
 
+Between contact on the map and that overlay comes the **approach** (`encounter_approach.gd`): the
+view snaps round to the tile the rival comes from, the rival is drawn rushing onto the duo's tile,
+and its silhouette floods the screen with black (`TransitionManager.flood`); the encounter opens
+beneath, and the black lifts. It is drawn only: in the model the group keeps its own tile, where
+the aftermath of the encounter expects it, and no turn passes.
+
 ## The encounter loop, and the seam through it
 
 `EncounterManager` runs an encounter per ROUND: everyone acts once, per-turn state is wiped

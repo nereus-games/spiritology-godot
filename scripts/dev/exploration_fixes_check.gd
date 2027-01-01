@@ -57,6 +57,14 @@ func _face(player, dir: Vector3i) -> void:
 	player.face_tile(player.tile + dir)
 
 
+## Waits until the rival that made contact has come at the player, and the encounter with it is
+## open, or was called off.
+func _approach_over(player) -> void:
+	await get_tree().process_frame
+	while player.is_held_by(&"encounter_approach"):
+		await get_tree().process_frame
+
+
 func _bridge_at(dm, tile: Vector3i):
 	for m in dm.mechanisms_at(tile):
 		if m.has_method("is_engaged"):
@@ -156,7 +164,7 @@ func _check_poison_on_the_contact_turn() -> void:
 	ctx.dm.request_encounter(rival, true)
 	_check(TransitionManager._encounter == null, "the encounter waits for the turn to end")
 	GameSession.apply_den_damage(main, 7)
-	await get_tree().process_frame
+	await _approach_over(ctx.player)
 	var ui = TransitionManager._encounter
 	_check(ui != null, "then it opens")
 	if ui != null:
@@ -179,7 +187,7 @@ func _check_no_encounter_after_a_wipe() -> void:
 	GameSession.set_den(GameSession.PartySlot.MAIN, 0)
 	GameSession.set_den(GameSession.PartySlot.TEAMMATE, 0)
 	GameSession.resolve_party_wipe()
-	await get_tree().process_frame
+	await _approach_over(ctx.player)
 	_check(TransitionManager._encounter == null, "no encounter opens")
 	if TransitionManager._encounter != null:
 		TransitionManager._encounter.finished.emit(&"fled", [])

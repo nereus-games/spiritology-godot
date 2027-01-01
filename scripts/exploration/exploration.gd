@@ -18,10 +18,14 @@ const CoalVetch := preload("res://scripts/exploration/coal_vetch.gd")
 const BridgeCrossing := preload("res://scripts/exploration/bridge_crossing.gd")
 const DungeonState := preload("res://scripts/exploration/dungeon_state.gd")
 const DungeonEntry := preload("res://scripts/exploration/dungeon_entry.gd")
+const EncounterApproach := preload("res://scripts/exploration/encounter_approach.gd")
 const DungeonEvents := preload("res://scripts/exploration/dungeon_events.gd")
 
 ## How many traps Reveal Traps shows on entering a level.
 const REVEAL_TRAPS_COUNT := 3
+
+## Who holds the player still while a rival comes at them.
+const APPROACH := &"encounter_approach"
 
 const WORLD_MAP := "res://scenes/ui/world_map.tscn"
 ## DEV: where leaving a test scenario goes, since it is on no map.
@@ -148,10 +152,28 @@ func _on_encounter_requested(rival: Node, initiated_by_rival: bool) -> void:
 	if _pending_rival != null or _leaving:
 		return
 	_pending_rival = rival
+	var player := get_node_or_null("Player")
+	if player != null:
+		player.lock_input(APPROACH)  # held until the encounter is open
 	# Opened once the turn is over, not in the middle of it: poison ticks after the rivals have
 	# moved, and the encounter must start from the DEN it left — or not start at all, if it wiped
 	# the duo out.
-	_open_encounter.call_deferred(rival, initiated_by_rival)
+	_approach_then_open.call_deferred(rival, initiated_by_rival)
+
+
+## The rival comes onto the duo's tile, in view, and floods the screen; the encounter opens under
+## the black. Whoever made contact, and however (see `encounter_approach.gd`).
+func _approach_then_open(rival: Node, initiated_by_rival: bool) -> void:
+	var player := get_node_or_null("Player")
+	if player != null and not _leaving and is_instance_valid(rival):
+		await EncounterApproach.play(player, rival)
+	if is_instance_valid(rival):
+		_open_encounter(rival, initiated_by_rival)
+	else:
+		_pending_rival = null
+	TransitionManager.lift_flood()
+	if player != null:
+		player.unlock_input(APPROACH)
 
 
 func _open_encounter(rival: Node, initiated_by_rival: bool) -> void:

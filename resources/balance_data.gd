@@ -350,6 +350,14 @@ extends Resource
 @export var rival_wake_distance: int = 2
 @export var mechanism_noise_radius: int = 6
 
+@export_group("Exploration HUD")
+
+## The doc's "HUD is translucent (30% opacity)", and "almost transparent (5% opacity)" while the
+## duo moves or the camera turns. The mini-map keeps the first figure throughout. What the player is
+## reading or choosing in is not concerned: see `hud_exploration.gd`.
+@export_range(0.0, 1.0) var hud_opacity: float = 0.3
+@export_range(0.0, 1.0) var hud_opacity_moving: float = 0.05
+
 const PATH := "res://data/balance.tres"
 
 static var _current: BalanceData

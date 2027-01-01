@@ -142,3 +142,5 @@ rival_shadow_distance = 3
 rival_area_radius = 3
 rival_wake_distance = 2
 mechanism_noise_radius = 6
+hud_opacity = 0.3
+hud_opacity_moving = 0.05

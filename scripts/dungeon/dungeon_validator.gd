@@ -16,6 +16,7 @@
 extends RefCounted
 
 const Kinds := preload("res://scripts/dungeon/dungeon_kinds.gd")
+const WaterBodies := preload("res://scripts/dungeon/water_bodies.gd")
 const Writer := preload("res://scripts/dungeon/dungeon_map_writer.gd")
 
 const Reactions := preload("res://scripts/moods/reactions.gd")
@@ -58,7 +59,10 @@ const MESSAGES := {
 	"BRIDGE_NOT_OVER_WATER": "the bridge says `over=water` but the tile has no water",
 	"BRIDGE_NO_AXIS": "a bridge needs `axis=ns|ew`: the way it is crossed",
 	"BRIDGE_END_NOT_FLOOR": "the bridge leads onto %s, which is neither floor nor stairs",
-	"WATER_NO_EMERGE": "there is water but no `[water] emerge` tile in rules.cfg",
+	"WATER_NO_EMERGE": "this body of water has no emerge tile (`[water]` in rules.cfg)",
+	"WATER_BAD_LINK":
+	'`emerge_from` links "%s" to "%s": the first must be water, the second a tile',
+	"WATER_TWO_EMERGES": "this body of water has two emerge tiles: %s and %s",
 	"WATER_EMERGE_NOT_FLOOR": "the tile the player emerges on (%s) is not floor",
 	"WATER_NO_WAY_BACK": "after falling into the water there is no way back to the entrance",
 	"WAIVER_UNUSED": "the waiver '%s' matches no fault any more: remove it from rules.cfg",
@@ -94,6 +98,8 @@ const MESSAGES := {
 }
 
 var _plan
+## Water tile -> where whoever falls into it comes back up.
+var _emerge: Dictionary = {}
 var _config
 var _issues: Array = []
 # Directed links that are not a plain step: tile -> Array[Vector3i].
@@ -106,6 +112,7 @@ var _blocked_edges: Dictionary = {}
 ## [DungeonConfig] when it has one.
 func validate(plan, config = null) -> Array:
 	_plan = plan
+	_emerge = WaterBodies.emerge_by_tile(plan.water_tiles, plan.rules)
 	_config = config
 	_issues = plan.issues.duplicate()
 	_links.clear()
@@ -140,6 +147,7 @@ func validate(plan, config = null) -> Array:
 ## count the reachable tiles and to compare the model with the engine's own walk.
 func reachable_from_entrance(plan) -> Dictionary:
 	_plan = plan
+	_emerge = WaterBodies.emerge_by_tile(plan.water_tiles, plan.rules)
 	_links.clear()
 	_blocked_edges.clear()
 	var kept := _issues
@@ -452,21 +460,24 @@ func _check_bridge_ends(p: Dictionary) -> void:
 ## Water is a place to fall into, never to walk into, and it hands the player back on a tile the
 ## level names in `rules.cfg`.
 func _check_water() -> void:
-	if _plan.water_tiles.is_empty():
-		return
-	var emerge = _emerge_tile()
-	if emerge == null:
-		_add("error", "WATER_NO_EMERGE", null)
-	elif not _plan.is_floor(emerge):
-		_add("error", "WATER_EMERGE_NOT_FLOOR", emerge, [_tile_label(emerge)])
-
-
-## `[water] emerge = "F25@0"`: where the player comes back up. Null when absent or unreadable.
-func _emerge_tile():
-	var text = _plan.rule("water", "emerge")
-	if text == null:
-		return null
-	return Kinds.parse_tile(String(text), 0)
+	for body in WaterBodies.bodies(_plan.water_tiles):
+		if not _emerge.has(body[0]):
+			_add("error", "WATER_NO_EMERGE", body[0])
+	for emerge in WaterBodies.emerge_tiles(_plan.rules):
+		if not _plan.water_tiles.is_empty() and not _plan.is_floor(emerge):
+			_add("error", "WATER_EMERGE_NOT_FLOOR", emerge, [_tile_label(emerge)])
+	var written := WaterBodies.written_links(_plan.rules)
+	var linked := {}  # water tile -> the emerge tile its body was given
+	for key in written:
+		var from = Kinds.parse_tile(str(key), 0)
+		var to = Kinds.parse_tile(str(written[key]), 0)
+		if from == null or to == null or not _plan.water_tiles.has(from):
+			_add("error", "WATER_BAD_LINK", from, [str(key), str(written[key])])
+			continue
+		if linked.get(from, to) != to:
+			_add("error", "WATER_TWO_EMERGES", from, [_tile_label(linked[from]), _tile_label(to)])
+		for tile in WaterBodies.body_at(from, _plan.water_tiles):
+			linked[tile] = to
 
 
 ## Where a fall from `tile` ends, or null when it ends nowhere: the floor below, or the emerge
@@ -474,11 +485,11 @@ func _emerge_tile():
 func _fall_end(tile: Vector3i):
 	var landing: Vector3i = _plan.fall_landing(tile)
 	if _plan.water_tiles.has(tile) and landing == tile:
-		return _emerge_tile()  # a plank laid over water of its own tile
+		return _emerge.get(tile)  # a plank laid over water of its own tile
 	if landing == tile:
 		return null
 	if _plan.water_tiles.has(landing):
-		return _emerge_tile()
+		return _emerge.get(landing)
 	return landing
 
 

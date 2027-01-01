@@ -605,7 +605,7 @@ func _use_level_link(link) -> bool:
 
 
 ## A fall from `from_tile`, chosen or not: lands on the floor below and takes the damage. Into
-## water, it surfaces on the dungeon's emerge tile, as the player does. Returns false when the
+## water, it surfaces on that water's emerge tile, as the player does. Returns false when the
 ## rival is devitalised by it, and therefore dissolved.
 func fall_down(from_tile: Vector3i) -> bool:
 	if not _dungeon.layout.has_drop(from_tile):
@@ -625,11 +625,11 @@ func fall_down(from_tile: Vector3i) -> bool:
 ## false when the fall devitalises it.
 ##
 ## `into_water`: `target` is the surface of water, which adds no damage; the rival comes back up
-## on the dungeon's emerge tile instead, or the nearest free one to it, under the same rule.
+## on that water's emerge tile instead, or the nearest free one to it, under the same rule.
 func drop_to(target: Vector3i, levels: int, into_water := false) -> bool:
 	var dest: Vector3i
 	if into_water:
-		dest = _dungeon.emerge_destination(tile)
+		dest = _dungeon.emerge_destination(target, tile)
 	else:
 		dest = _dungeon.tile_search.free_tile_near(target)
 	_dungeon.release(tile)

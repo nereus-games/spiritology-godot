@@ -350,7 +350,7 @@ func _go_through_gate(gate: Node, toward: Vector3i) -> void:
 ## number of levels, then the usual resolution — the tile's mechanisms, then the turn.
 ##
 ## `into_water`: `landing` is the surface of water. The descent and the damage are the same, and
-## water adds nothing; the duo then comes back up on the dungeon's emerge tile (the nearest free
+## water adds nothing; the duo then comes back up on that water's emerge tile (the nearest free
 ## one when it is occupied), where the tile's mechanisms and the turn resolve instead.
 ## `come_up_on` overrides that tile, for a player who surfaces on a rival's.
 ##
@@ -359,7 +359,7 @@ func _go_through_gate(gate: Node, toward: Vector3i) -> void:
 func fall_to(landing: Vector3i, levels: int, into_water := false, come_up_on = null) -> void:
 	var dest := landing
 	if into_water:
-		dest = _dungeon.emerge_destination(tile) if come_up_on == null else come_up_on
+		dest = _dungeon.emerge_destination(landing, tile) if come_up_on == null else come_up_on
 	_dungeon.notify_level_change(self, tile, dest)  # watching rivals can follow
 	tile = landing
 	_busy = true

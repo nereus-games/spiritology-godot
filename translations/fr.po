@@ -757,7 +757,7 @@ msgid "UI_DEV_EDITOR_HINT_ZONE_ERASE"
 msgstr "Cliquer ou glisser pour retirer des cases de la zone choisie."
 
 msgid "UI_DEV_EDITOR_HINT_EMERGE"
-msgstr "Cliquer sur une case : le joueur y ressort après une chute dans l'eau. L'enregistrement ne modifie que cette clé de rules.cfg."
+msgstr "Là où le joueur ressort après une chute dans l'eau. Cliquer sur un plan d'eau (ou sur sa ligne ci-dessous), puis sur la case où il mène. Sans plan d'eau choisi, le clic place la case par défaut, pour tous ceux qui n'ont pas la leur."
 
 msgid "UI_DEV_EDITOR_FACING"
 msgstr "Regard"
@@ -771,8 +771,17 @@ msgstr "Entrée placée en %s."
 msgid "UI_DEV_EDITOR_EMERGE_SET"
 msgstr "Case de sortie de l'eau placée en %s ; rules.cfg est modifié à l'enregistrement."
 
-msgid "UI_DEV_EDITOR_EMERGE_CURRENT"
-msgstr "Case de sortie de l'eau actuelle : %s"
+msgid "UI_DEV_EDITOR_EMERGE_DEFAULT"
+msgstr "Par défaut : %s"
+
+msgid "UI_DEV_EDITOR_EMERGE_BODY"
+msgstr "Eau en %s (%d cases) : %s"
+
+msgid "UI_DEV_EDITOR_EMERGE_AS_DEFAULT"
+msgstr "par défaut"
+
+msgid "UI_DEV_EDITOR_EMERGE_CLEAR"
+msgstr "Réinitialiser"
 
 msgid "UI_DEV_EDITOR_EMERGE_NONE"
 msgstr "aucune"
@@ -1006,7 +1015,13 @@ msgid "UI_DEV_ISSUE_BRIDGE_END_NOT_FLOOR"
 msgstr "le pont mène sur %s, qui n'est ni du sol ni un escalier"
 
 msgid "UI_DEV_ISSUE_WATER_NO_EMERGE"
-msgstr "il y a de l'eau mais pas de case `[water] emerge` dans rules.cfg"
+msgstr "ce plan d'eau n'a pas de case de sortie : en placer une avec l'outil Case de sortie de l'eau"
+
+msgid "UI_DEV_ISSUE_WATER_BAD_LINK"
+msgstr "`emerge_from` relie « %s » à « %s » : le premier doit être de l'eau, le second une case"
+
+msgid "UI_DEV_ISSUE_WATER_TWO_EMERGES"
+msgstr "ce plan d'eau a deux cases de sortie : %s et %s"
 
 msgid "UI_DEV_ISSUE_WATER_EMERGE_NOT_FLOOR"
 msgstr "la case où le joueur ressort (%s) n'est pas du sol"

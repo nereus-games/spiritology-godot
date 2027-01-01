@@ -54,7 +54,7 @@ func _state(m: Model) -> String:
 		zones.append([name, m.plan.zones[name]["tags"], m.plan.zones[name]["props"]])
 	return (
 		"%s\n%s\n%s\n%s"
-		% [Util.canonical(m.plan), str(m.floors), m.plan.rule("water", "emerge", ""), str(zones)]
+		% [Util.canonical(m.plan), str(m.floors), str(m.plan.rules.get("water", {})), str(zones)]
 	)
 
 
@@ -753,6 +753,39 @@ func _check_emerge() -> void:
 		patched == real.replace('emerge="F25@0"', 'emerge="H9@0"'), "...changing only that one line"
 	)
 	_check(m.save() == OK and m.last_written.is_empty(), "and only once")
+	_check_emerge_links(m, patched)
+
+
+## Each body of water its own emerge tile: the river's A2, the small basin M15, the big one.
+func _check_emerge_links(m: Model, before: String) -> void:
+	var basin := Vector3i(12, 0, 14)  # M15
+	_check(m.own_emerge_tile(basin) == null, "the basin has no emerge tile of its own yet")
+	_undoable(
+		m, "link the basin", func(): m.set_emerge(Vector3i(11, 0, 15), basin + Vector3i.RIGHT)
+	)
+	_check(m.own_emerge_tile(basin) == Vector3i(11, 0, 15), "any tile of the basin names it")
+	_check(m.emerge_tile() == Vector3i(7, 0, 8), "the default has not moved")
+	_check(m.own_emerge_tile(Vector3i(0, 0, 8)) == null, "nor has the river's")
+	m.set_emerge(Vector3i(11, 0, 16), basin)
+	_check(m.plan.rules["water"]["emerge_from"].size() == 1, "set again, it replaces the first")
+	_check(m.save() == OK and m.last_written == ["rules.cfg"], "a save writes rules.cfg")
+	var text := FileAccess.get_file_as_string(TEMP + "lake/rules.cfg")
+	_check(
+		text == before.replace("[water]\n", '[water]\nemerge_from={"M15@0":"L17@0"}\n'),
+		"...adding that one line"
+	)
+	var cfg := ConfigFile.new()
+	_check(
+		cfg.parse(text) == OK and cfg.get_value("water", "emerge_from") == {"M15@0": "L17@0"},
+		"which Godot reads back"
+	)
+	var spread := '[water]\nemerge_from={\n"A1": "B1",\n}\nemerge="C1"\n'
+	_check(
+		Writer.patch_water(spread, "emerge_from", "{}") == '[water]\nemerge_from={}\nemerge="C1"\n',
+		"a table written over several lines is replaced whole"
+	)
+	_undoable(m, "give the basin back to the default", func(): m.clear_emerge(basin))
+	_check(m.own_emerge_tile(basin) == null, "it has none of its own again")
 
 
 func _clean_temp() -> void:

@@ -244,12 +244,13 @@ Two details that are easy to get wrong:
   A map file declares its walls and holes, and the validator reports an empty cell it leaves to be
   guessed (`WALL_NOT_DRAWN`). A scenario built in code leaves its outline to `derive_wall_tiles`.
 
-**Water** is a layout declaration too (`mark_water`, `set_emerge_tile`). Nobody walks into it on
+**Water** is a layout declaration too (`mark_water`, `set_emerge_tile`, and
+`set_emerge_tile_of` for a body of water with a way out of its own). Nobody walks into it on
 purpose: a chosen step into water at the same level is blocked like a wall, with no fall and no
 turn. Falling in is the only way — off a ledge or a narrow bridge, or by a step deflected into
 it under disarray — and a fall ends in water like on a floor: normal fall damage for the height
 (a plank laid at the water's own level is height 0), none for the water, and then the faller comes
-back up on the emerge tile (`DungeonManager.emerge_destination`, the nearest free tile when it is
+back up on that water's emerge tile (`DungeonManager.emerge_destination`, the nearest free tile when it is
 occupied), where that tile's mechanisms and the turn resolve. For the rivals, which the design
 doc does not cover, the conservative reading holds: they never step or jump into water on purpose
 (a deflected step into it is a bump, `_open_drop_edge` skips an edge over water, and

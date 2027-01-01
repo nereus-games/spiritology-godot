@@ -19,6 +19,7 @@
 extends RefCounted
 
 const Kinds := preload("res://scripts/dungeon/dungeon_kinds.gd")
+const WaterBodies := preload("res://scripts/dungeon/water_bodies.gd")
 const Parser := preload("res://scripts/dungeon/dungeon_map_parser.gd")
 const Validator := preload("res://scripts/dungeon/dungeon_validator.gd")
 const DevScenarios := preload("res://scripts/dungeon/dev_scenarios.gd")
@@ -106,10 +107,13 @@ static func _lay_out(plan, dm) -> void:
 		dm.layout.declare_wall(tile)
 	for tile in plan.water_tiles:
 		dm.layout.mark_water(tile)
-	# `[water] emerge = "F25@0"`: where whoever falls into the water comes back up.
-	var emerge = Kinds.parse_tile(String(plan.rule("water", "emerge", "")), 0)
+	# Where whoever falls into the water comes back up: the default, then the bodies with their own.
+	var emerge = WaterBodies.default_emerge(plan.rules)
 	if emerge != null:
 		dm.layout.set_emerge_tile(emerge)
+	var own := WaterBodies.links(plan.rules)
+	for anchor in own:
+		dm.layout.set_emerge_tile_of(WaterBodies.body_at(anchor, plan.water_tiles), own[anchor])
 
 
 ## The dungeon's rules: its [DungeonConfig] when it has one, with the map's rival spawn points

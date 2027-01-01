@@ -27,6 +27,7 @@ const Launch := preload("res://scripts/dungeon/editor/dungeon_editor_launch.gd")
 const Texts := preload("res://scripts/dungeon/editor/dungeon_editor_texts.gd")
 const Layout := preload("res://scripts/dungeon/editor/dungeon_editor_layout.gd")
 const ZonePanel := preload("res://scripts/dungeon/editor/dungeon_zone_panel.gd")
+const WaterPanel := preload("res://scripts/dungeon/editor/dungeon_water_panel.gd")
 
 const SCENARIO_SELECT := TransitionManager.SCENARIO_PICKER
 const DIRS: Array[String] = ["N", "E", "S", "W"]
@@ -118,8 +119,9 @@ func select_tool(id: String) -> void:
 	_tool_buttons[id].button_pressed = true
 	_pick = {}
 	view.picking = false
+	view.picked_water = null
 	_rebuild_tool_box()
-	_say(_hint())
+	_say(Texts.tool_hint(tool))
 
 
 ## A field still being typed in is committed to what it was opened on, before anything moves the
@@ -381,9 +383,11 @@ func _on_stroke_began(tile: Vector3i, shift: bool) -> void:
 		"kind":
 			_place_kind(tile)
 		"emerge":
-			model.set_emerge(tile)
+			if model.plan.water_tiles.has(tile) and not model.plan.floor_tiles.has(tile):
+				_pick_water(tile)
+				return
+			model.set_emerge(tile, view.picked_water)
 			_after_op(_t("UI_DEV_EDITOR_EMERGE_SET") % Writer.cell_name(tile.x, tile.z))
-			_rebuild_tool_box()
 
 
 func _on_stroke_moved(tile: Vector3i) -> void:
@@ -573,8 +577,8 @@ func _deliver_pick(tile: Vector3i) -> void:
 func _rebuild_tool_box() -> void:
 	_clear(_tool_box)
 	var kind := _tool_kind()
-	_tool_box.add_child(_heading(_tool_title()))
-	_tool_box.add_child(_wrapped(_hint()))
+	_tool_box.add_child(_heading(Texts.tool_title(tool)))
+	_tool_box.add_child(_wrapped(Texts.tool_hint(tool)))
 	match kind:
 		"entrance":
 			_tool_box.add_child(_dir_row("UI_DEV_EDITOR_FACING", _entrance_facing, "facing"))
@@ -600,29 +604,16 @@ func _rebuild_tool_box() -> void:
 		"zone_paint", "zone_erase":
 			_build_zone_controls()
 		"emerge":
-			var tile = model.emerge_tile()
-			var text: String = (
-				_t("UI_DEV_EDITOR_EMERGE_NONE") if tile == null else Writer.tile_ref(tile, 0)
-			)
-			_tool_box.add_child(_wrapped(_t("UI_DEV_EDITOR_EMERGE_CURRENT") % text))
+			WaterPanel.build(_tool_box, model, view.picked_water, _pick_water, model.clear_emerge)
 
 
-func _tool_title() -> String:
-	var kind := _tool_kind()
-	var id := tool.get_slice(":", 1)
-	match kind:
-		"terrain":
-			return _t("UI_DEV_EDITOR_TERRAIN_" + id.to_upper())
-		"kind":
-			return kind_label(StringName(id))
-	return _t("UI_DEV_EDITOR_TOOL_" + kind.to_upper())
-
-
-func _hint() -> String:
-	var key := "UI_DEV_EDITOR_HINT_" + _tool_kind().to_upper()
-	if _tool_kind() == "kind" and tool.get_slice(":", 1) == "stairs":
-		key = "UI_DEV_EDITOR_HINT_STAIRS"
-	return _t(key)
+## The emerge tool now works on the body of water holding `tile`, or on the default (null).
+func _pick_water(tile: Variant) -> void:
+	view.picked_water = tile
+	if tile != null and tile.y != floor_y:
+		set_floor(tile.y)
+	view.queue_redraw()
+	_rebuild_tool_box.call_deferred()  # a row of that very box may be what was pressed
 
 
 func _template(kind: StringName) -> Dictionary:

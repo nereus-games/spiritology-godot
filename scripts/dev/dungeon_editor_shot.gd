@@ -7,7 +7,8 @@
 ##   godot --path . res://scenes/dev/dungeon_editor_shot.tscn -- <out.png> [floor] [tool] [more]
 ## `more` is any of: `select=AB24` (select that tile), `issue=3` (jump to the third issue),
 ## `size=1600x900` (the window), `edit` (make a few edits first, so the dirty mark and the undo
-## buttons show), `locale=fr`, `slug=<dungeon>`, `zoom=24` and `dim=0` (hide the floor below).
+## buttons show), `locale=fr`, `slug=<dungeon>`, `zoom=24`, `dim=0` (hide the floor below)
+## and `water=M15:L17` (with the `emerge` tool: give that body of water that emerge tile).
 ## It reads the dungeon from `data/` and never writes to it.
 extends Node
 
@@ -54,6 +55,11 @@ func _run() -> void:
 		screen.view.show_below = options["dim"] != "0"
 	if options.has("zoom"):
 		screen.view.zoom = float(options["zoom"])
+	if options.has("water"):
+		var link: PackedStringArray = String(options["water"]).split(":")
+		var water = Model.Kinds.parse_tile(link[0], floor_y)
+		model.set_emerge(Model.Kinds.parse_tile(link[1], floor_y), water)
+		screen._pick_water(water)
 	if options.has("select"):
 		var tile = Model.Kinds.parse_tile(options["select"], floor_y)
 		screen.select_tile(tile)

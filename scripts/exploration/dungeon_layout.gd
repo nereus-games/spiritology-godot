@@ -50,9 +50,11 @@ var _pit: Dictionary = {}
 # plank laid over it, at height 0.
 var _water: Dictionary = {}
 
-# Where whoever fell into water comes back up, declared by level design (`[water] emerge`).
+# Where whoever fell into water comes back up, declared by level design (`[water] emerge`), and the
+# water tiles whose body has an emerge tile of its own (`[water] emerge_from`): tile -> emerge tile.
 var _emerge: Vector3i
 var _has_emerge := false
+var _own_emerge: Dictionary = {}
 
 # Per the design doc ("Dungeons"), you leave a dungeon by reaching an EXIT and interacting
 # with it, and "the dungeon entry counts as an exit point". These tiles are declared by level
@@ -196,7 +198,8 @@ func is_open_water(tile: Vector3i) -> bool:
 	return _water.has(tile) and not _floor.has(tile)
 
 
-## Declares where whoever falls into water comes back up. A floor tile, by level design.
+## Declares where whoever falls into water comes back up, for every body of water that has no
+## emerge tile of its own. A floor tile, by level design.
 func set_emerge_tile(tile: Vector3i) -> void:
 	_emerge = tile
 	_has_emerge = true
@@ -209,6 +212,22 @@ func has_emerge_tile() -> bool:
 ## The emerge tile — Vector3i.ZERO while none has been declared, so check [method has_emerge_tile].
 func emerge_tile() -> Vector3i:
 	return _emerge
+
+
+## Gives the body of water made of `water` (its tiles) an emerge tile of its own.
+func set_emerge_tile_of(water: Array, tile: Vector3i) -> void:
+	for t in water:
+		_own_emerge[t] = tile
+
+
+## Whether whoever falls into the water of `water` has a tile to come back up on.
+func has_emerge_tile_of(water: Vector3i) -> bool:
+	return _has_emerge or _own_emerge.has(water)
+
+
+## The tile one comes back up on from the water of `water`: its body's own, or the default.
+func emerge_tile_of(water: Vector3i) -> Vector3i:
+	return _own_emerge.get(water, _emerge)
 
 
 # --------------------------------------------------------------------------

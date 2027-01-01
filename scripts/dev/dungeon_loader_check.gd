@@ -199,6 +199,17 @@ func _check_water() -> void:
 		"[water] emerge is the layout's emerge tile"
 	)
 	_check(not dm.layout.derive_wall_tiles().has(pond), "...and the water is not walled off")
+	plan.rules = {"water": {"emerge": "B2", "emerge_from": {"C3": "D2"}}}
+	var linked := DungeonManager.new()
+	add_child(linked)
+	Loader.build_plan(plan, linked)
+	_check(
+		(
+			linked.layout.emerge_tile_of(pond) == Vector3i(3, 0, 1)
+			and linked.layout.emerge_tile_of(Vector3i(2, 0, 1)) == Vector3i(3, 0, 1)
+		),
+		"[water] emerge_from gives the whole body its own, the water under the plank included"
+	)
 	var bare := DungeonManager.new()
 	add_child(bare)
 	Loader.build_plan(_plan_of("[floor]\ny = 0\n[grid]\n###\n#E#\n###\n"), bare)

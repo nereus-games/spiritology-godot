@@ -38,7 +38,7 @@ static func render_grid(dm, wall_tiles: Dictionary) -> void:
 			continue  # a wall block serves as the floor, so no slab on top of it
 		var mat := safe_mat if dm.safe_areas.has(tile) else floor_mat
 		var slab := _make_slab(dm, dm.tile_to_world(tile), mat)
-		slab.set_meta(DungeonDarkness.TILE_META, tile)
+		_mark(slab, "floor", tile)
 		dm.add_child(slab)
 
 	# Water: a thin slab like a floor, its top just under the tile's floor level. A plank laid over
@@ -47,7 +47,7 @@ static func render_grid(dm, wall_tiles: Dictionary) -> void:
 	for tile in dm.layout.water_tiles():
 		var pos: Vector3 = dm.tile_to_world(tile) + Vector3(0.0, -dm.WATER_SURFACE_DROP, 0.0)
 		var surface := _make_slab(dm, pos, water_mat)
-		surface.set_meta(DungeonDarkness.TILE_META, tile)
+		_mark(surface, "water", tile)
 		dm.add_child(surface)
 
 	# Pits get a dark bottom slab below them ONLY when there is no real floor further down —
@@ -60,7 +60,7 @@ static func render_grid(dm, wall_tiles: Dictionary) -> void:
 			continue  # the water of its own tile is the bottom
 		var pos: Vector3 = dm.tile_to_world(tile) + Vector3(0.0, -dm.PIT_DEPTH, 0.0)
 		var bottom := _make_slab(dm, pos, pit_mat)
-		bottom.set_meta(DungeonDarkness.TILE_META, tile)
+		_mark(bottom, "pit", tile)
 		dm.add_child(bottom)
 
 	var wall_mat := _material(WALL_COLOR)
@@ -71,7 +71,7 @@ static func render_grid(dm, wall_tiles: Dictionary) -> void:
 			floor_mat if dm.layout.floor_tiles().has(w + Vector3i.UP) else null
 		)
 		var block := _make_wall_block(dm, dm.tile_to_world(w), wall_mat, top_mat)
-		block.set_meta(DungeonDarkness.TILE_META, w)
+		_mark(block, "wall", w)
 		if top_mat != null:
 			block.get_child(0).set_meta(DungeonDarkness.TILE_META, w + Vector3i.UP)
 		dm.add_child(block)
@@ -93,7 +93,15 @@ static func render_exits(dm) -> void:
 		mi.mesh = box
 		mi.material_override = mat
 		mi.position = dm.tile_to_world(tile) + Vector3(0.0, 0.01, 0.0)
+		_mark(mi, "exit", tile)
 		dm.add_child(mi)
+
+
+## Says what a mesh is and which tile it belongs to: for the darkness, and for the level scenes
+## that put a model of their own in its place.
+static func _mark(mesh: MeshInstance3D, piece: String, tile: Vector3i) -> void:
+	mesh.set_meta(DungeonDarkness.TILE_META, tile)
+	mesh.set_meta(DungeonDarkness.PIECE_META, piece)
 
 
 static func _material(color: Color) -> StandardMaterial3D:

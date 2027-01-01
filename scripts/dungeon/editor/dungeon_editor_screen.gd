@@ -85,6 +85,7 @@ func _ready() -> void:
 	TransitionManager.request_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	if model == null:
 		model = Model.new()
+		Launch.read_command_line()
 		if Launch.create:
 			model.new_dungeon(Launch.slug)
 		else:

@@ -2717,3 +2717,145 @@ msgstr "%s s'en prend à %s."
 # The rival, then the object.
 msgid "LOG_DIALOGUE_GIFT"
 msgstr "%s offre : %s."
+
+# The Dungeon Blockout add-on of the Godot editor (addons/dungeon_blockout).
+msgid "UI_DEV_3D_TITLE"
+msgstr "Donjon 3D"
+
+msgid "UI_DEV_3D_HELLO"
+msgstr "Choisis un donjon, puis « Ouvrir en 3D »."
+
+msgid "UI_DEV_3D_OPEN"
+msgstr "Ouvrir en 3D"
+
+msgid "UI_DEV_3D_OPEN_TIP"
+msgstr "Ouvre la scène de niveau du donjon, avec le blockout construit à partir de ses cartes 2D."
+
+msgid "UI_DEV_3D_MAP"
+msgstr "Éditer les cartes 2D"
+
+msgid "UI_DEV_3D_MAP_TIP"
+msgstr "Ouvre le donjon dans l'éditeur 2D. Dès que tu y enregistres, le blockout se met à jour ici tout seul."
+
+msgid "UI_DEV_3D_PLAY"
+msgstr "Jouer"
+
+msgid "UI_DEV_3D_PLAY_TIP"
+msgstr "Enregistre les scènes ouvertes et lance le jeu dans ce donjon."
+
+msgid "UI_DEV_3D_SHOW"
+msgstr "Afficher"
+
+msgid "UI_DEV_3D_LAYER_STRUCTURE"
+msgstr "Blockout"
+
+msgid "UI_DEV_3D_DRESSING"
+msgstr "Level art (ce qui est sous Art)"
+
+msgid "UI_DEV_3D_SEE_THROUGH"
+msgstr "Blockout transparent quand les deux sont affichés"
+
+msgid "UI_DEV_3D_LAYER_MECHANISMS"
+msgstr "Mécanismes"
+
+msgid "UI_DEV_3D_LAYER_LABELS"
+msgstr "Noms des mécanismes"
+
+msgid "UI_DEV_3D_LAYER_POINTS"
+msgstr "Entrée, sorties, rivaux, case de remontée"
+
+msgid "UI_DEV_3D_LAYER_ZONES"
+msgstr "Zones"
+
+msgid "UI_DEV_3D_LAYER_LINKS"
+msgstr "Escaliers, ascenseurs, téléporteurs"
+
+msgid "UI_DEV_3D_LAYER_FALLS"
+msgstr "Chutes"
+
+msgid "UI_DEV_3D_THROUGH_WALLS"
+msgstr "Voir lignes et noms à travers les murs"
+
+msgid "UI_DEV_3D_HEIGHT"
+msgstr "hauteur %d : %d dégâts (%d bords)"
+
+msgid "UI_DEV_3D_BOTTOMLESS"
+msgstr "sans fond (%d bords)"
+
+msgid "UI_DEV_3D_STOREYS"
+msgstr "Étages"
+
+msgid "UI_DEV_3D_BLOCKS"
+msgstr "Modifier des blocs"
+
+msgid "UI_DEV_3D_PICK"
+msgstr "Sélectionner des blocs"
+
+msgid "UI_DEV_3D_PICK_TIP"
+msgstr "Tant que c'est activé, un clic dans la vue 3D sélectionne un bloc du blockout. Maj+clic pour en prendre plusieurs."
+
+msgid "UI_DEV_3D_PICK_OFF"
+msgstr "Active-le, puis clique un bloc dans la vue 3D."
+
+msgid "UI_DEV_3D_PICK_HINT"
+msgstr "Clique un bloc dans la vue 3D. Maj+clic pour plusieurs."
+
+msgid "UI_DEV_3D_PICKED"
+msgstr "%d bloc(s) sélectionné(s). Dernier : %s, étage %d"
+
+msgid "UI_DEV_3D_HIDE"
+msgstr "Masquer : je mets mon modèle à la place"
+
+msgid "UI_DEV_3D_HIDE_TIP"
+msgstr "Le bloc n'est plus dessiné, ni ici ni en jeu. On peut toujours marcher dessus ou buter contre : seule l'apparence change."
+
+msgid "UI_DEV_3D_COPY"
+msgstr "Remplacer par une copie modifiable"
+
+msgid "UI_DEV_3D_COPY_TIP"
+msgstr "Met une copie du bloc sous Art, à déplacer, étirer ou repeindre, et masque l'original."
+
+msgid "UI_DEV_3D_SHOW_REPLACED"
+msgstr "Voir les blocs masqués, en rouge"
+
+msgid "UI_DEV_3D_RESTORE"
+msgstr "Faire revenir les blocs sélectionnés"
+
+msgid "UI_DEV_3D_RESTORE_TIP"
+msgstr "Le bloc généré est de nouveau dessiné. Ce que tu as mis à la place reste sous Art."
+
+msgid "UI_DEV_3D_VALIDATOR"
+msgstr "Validateur"
+
+msgid "UI_DEV_3D_VALIDATE"
+msgstr "Reconstruire et valider"
+
+msgid "UI_DEV_3D_VALIDATE_TIP"
+msgstr "Reconstruit le blockout à partir des cartes et vérifie les règles de level design, dont le fait que le joueur peut toujours ressortir. Se fait tout seul dès que les cartes changent."
+
+msgid "UI_DEV_3D_NO_ISSUE"
+msgstr "Rien à signaler."
+
+msgid "UI_DEV_3D_ISSUES"
+msgstr "%d erreur(s), %d avertissement(s). Clique pour voir où."
+
+msgid "UI_DEV_3D_EMERGE"
+msgstr "case de remontée"
+
+msgid "UI_DEV_3D_BUILDING"
+msgstr "Construction du blockout…"
+
+msgid "UI_DEV_3D_READY"
+msgstr "Blockout à jour avec les cartes 2D."
+
+msgid "UI_DEV_3D_FAILED"
+msgstr "Le blockout n'a pas pu être construit : voir %s"
+
+msgid "UI_DEV_3D_NO_PROCESS"
+msgstr "Impossible de lancer un second Godot."
+
+msgid "UI_DEV_3D_CANNOT_WRITE"
+msgstr "Impossible d'écrire %s"
+
+msgid "UI_DEV_3D_NO_ART"
+msgstr "La scène n'a plus son nœud Art : ajoute un Node3D nommé Art sous la racine."

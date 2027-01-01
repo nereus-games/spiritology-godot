@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/dev/dungeon_blockout.gd" id="1"]
+
+[node name="DungeonBlockout" type="Node"]
+script = ExtResource("1")

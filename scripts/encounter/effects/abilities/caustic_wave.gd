@@ -1,11 +1,11 @@
 ## Caustic Wave — spodra · Toxic · mini · mini (5) · [change weakness, damage]
-## MECHANIC: every rival takes damage; each one hit has an X% chance of its weakness being
+## MECHANIC: every rival takes damage; each one hit has a 60% chance of its weakness being
 ## Toxic next turn.
 extends "res://scripts/encounter/effects/ability_script.gd"
 
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 const OneOffs := preload("res://scripts/encounter/effects/one_off_rules.gd")
-const WEAKNESS_CHANCE := 0.5  ## the design doc's "X %", still to be balanced
+const WEAKNESS_CHANCE := 0.6
 
 
 func targeting() -> Targeting:

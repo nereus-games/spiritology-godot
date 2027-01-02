@@ -46,6 +46,9 @@ enum Kind { DISARRAY, TELEPORT, POISON }
 ## Armed means not yet sprung since the last reset.
 var _active := true
 
+## The ring that marks the rearming version, null on the other.
+var _ring: MeshInstance3D
+
 
 func on_enter(who: Node) -> void:
 	if not _active:
@@ -146,7 +149,35 @@ func _spawn_visual() -> void:
 		mat.emission_enabled = true
 		mat.emission = color
 		mat.emission_energy_multiplier = 0.6
+	if reactivates:
+		_add_ring(color)
 	_show_if_revealed()
+
+
+## The mark of the rearming version, until there is art: a pale ring standing on the plate. A shape
+## and not a colour, which already says the kind. The doc: "These versions can be visually
+## differentiated by the player." A child of the marker, so that it is hidden, flattened and
+## removed along with it.
+func _add_ring(color: Color) -> void:
+	_ring = MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.2
+	torus.outer_radius = 0.32
+	_ring.mesh = torus
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color.lightened(0.7)
+	_ring.material_override = mat
+	_ring.position.y = _marker_height * 0.5
+	_marker.add_child(_ring)
+
+
+## A spent trap's ring goes grey as well, and stays lighter than the plate: the trap will be back.
+func _grey_marker() -> void:
+	super()
+	if is_instance_valid(_ring):
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = SPENT_COLOR.lightened(0.35)
+		_ring.material_override = mat
 
 
 ## A hidden trap is invisible in 3D: the marker only shows once the trap is known.

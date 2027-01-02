@@ -100,6 +100,8 @@ const MESSAGES := {
 	"EXIT_UNREACHABLE": "an exit that cannot be reached from the entrance",
 	"UNREACHABLE": "%d floor tile(s) cannot be reached from the entrance (from %s)",
 	"LIFT_LINKED_SAFE": "a linked lift moves the platform at %s, which serves a safe area",
+	"GATE_BAD_PATTERN":
+	'a gate\'s `pattern` lists `closed` and `open`, one per turn, `open` at least once: "%s"',
 	"GATE_COST_NO_RATE": "a locked gate asks for %s, which has no rate at the %s tier",
 	"GATE_COST_TIER": "a locked gate costs %d, but its tier asks %d",
 	"EVENT_UNDEFINED": "the event area names '%s', which has no [event.%s] in rules.cfg",
@@ -151,6 +153,7 @@ func validate(plan, config = null) -> Array:
 	_check_safe_areas()
 	_check_linked_lifts()
 	_check_gate_costs()
+	_check_gate_patterns()
 	_check_events()
 	_check_entry_rules()
 	_check_arrival_points()
@@ -725,6 +728,21 @@ func _check_gate_costs() -> void:
 				[int(props["cost"]), int(rates[currency])],
 				p["source"]
 			)
+
+
+## A gate's own pattern is made of [constant Gateway.PATTERN_STATES] and opens at some point. The
+## loader leaves a gate whose pattern is not on the default one.
+func _check_gate_patterns() -> void:
+	for p in _plan.placements:
+		if p["kind"] != &"gate" or not p["props"].has("pattern"):
+			continue
+		var pattern: Array = p["props"]["pattern"]
+		if not pattern_ok(pattern):
+			_add("error", "GATE_BAD_PATTERN", p["tile"], [",".join(pattern)], p["source"])
+
+
+static func pattern_ok(pattern: Array) -> bool:
+	return pattern.has("open") and Gateway.PATTERN_STATES.has_all(pattern)
 
 
 ## Every event area names an event `rules.cfg` defines, and waits a whole number of steps.

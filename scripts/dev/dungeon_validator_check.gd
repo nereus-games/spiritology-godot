@@ -33,6 +33,7 @@ func _ready() -> void:
 	_check_cracked_wall_thickness()
 	_check_spawn_places()
 	_check_runtime_guardrails()
+	_check_gate_patterns()
 	_check_committed_dungeons()
 	_finish()
 
@@ -318,6 +319,17 @@ func _check_runtime_guardrails() -> void:
 				text.contains("`%s`" % code) and Validator.MESSAGES.has(code),
 				"%s cites %s, a validator rule" % [path.get_file(), code]
 			)
+
+
+## A gate's own pattern says `closed` or `open`, and opens at some point.
+func _check_gate_patterns() -> void:
+	var gate := "[tiles]\nC2 gate type=automated edge=E%s\n"
+	for pattern in ["", " pattern=closed,open,open", " pattern=open"]:
+		var text := _floor(0, ["#####", "#E..#", "#####"], gate % pattern)
+		_check(not _has([text], "GATE_BAD_PATTERN"), "a gate with%s" % pattern)
+	for pattern in ["closed,ajar,open", "closed,closed", ""]:
+		var text := _floor(0, ["#####", "#E..#", "#####"], gate % (" pattern=" + pattern))
+		_check(_has([text], "GATE_BAD_PATTERN"), "refused: pattern=%s" % pattern)
 
 
 func _check_sound() -> void:

@@ -74,6 +74,11 @@ the wall. Listed on the wall tile itself it would stop the wall from being drawn
 mechanism draws itself), so the validator refuses that (`DECOR_ON_WALL`), and a `wall=` side with
 no plain wall behind it (`DECOR_WALL_MISSING`). The decor drawn at entry hangs on walls too.
 
+A gate that opens on its own (`type=automated` or `teleport`) follows the cycle `closed, closed,
+open`, one state per turn, unless it has its own: `gate type=automated edge=N
+pattern=closed,open,open`. Starting the list elsewhere (`open,closed,closed`) is how two gates are put
+out of step. Any other word, or a gate that would never open, is refused (`GATE_BAD_PATTERN`).
+
 Water is never walked into on purpose; falling into it (off a bridge, or from a floor above)
 ends on the tile `rules.cfg` names for that body of water: its own in `[water] emerge_from`, or the
 default, `[water] emerge = "F25@0"`. A body is the water tiles that touch by a side, under planks

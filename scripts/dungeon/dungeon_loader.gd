@@ -260,6 +260,11 @@ static func _gate_props(props: Dictionary) -> Dictionary:
 		values["arrival_tile"] = props["arrival"]
 	if props.has("two_sided"):
 		values["two_sided"] = props["two_sided"]
+	if Validator.pattern_ok(props.get("pattern", [])):
+		var pattern: Array[bool] = []
+		for state in props["pattern"]:
+			pattern.append(Gateway.PATTERN_STATES[state])
+		values["open_pattern"] = pattern
 	if props.has("currency"):
 		values["cost_currency"] = StringName(props["currency"])
 	if props.has("tier"):

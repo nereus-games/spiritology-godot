@@ -269,6 +269,13 @@ static func _traps(dm) -> Vector3i:
 	Placer.place(dm, Trap, Vector3i(1, 0, 2), {"kind": Trap.Kind.POISON, "revealed": true})
 	Placer.place(dm, Trap, Vector3i(1, 0, 4), {"kind": Trap.Kind.TELEPORT, "revealed": true})
 	Placer.place(dm, Trap, Vector3i(1, 0, 6), {"kind": Trap.Kind.DISARRAY, "revealed": true})
+	# The first one's rearming version beside it, to tell the two apart by eye.
+	Placer.place(
+		dm,
+		Trap,
+		Vector3i(2, 0, 2),
+		{"kind": Trap.Kind.POISON, "revealed": true, "reactivates": true}
+	)
 	# One left HIDDEN, for the reveal phase to find (see reveal_phase_check.gd).
 	Placer.place(dm, Trap, Vector3i(1, 0, 8), {"kind": Trap.Kind.POISON})
 	return Vector3i(1, 0, 0)

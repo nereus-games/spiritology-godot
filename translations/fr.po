@@ -157,6 +157,42 @@ msgstr "Aléatoire : l’énergie de cette Capacité est tirée au sort à chaqu
 msgid "UI_ENERGY_NOW"
 msgstr "Ce tour-ci : %s."
 
+# After an ability's name, beside its ETH: it also destroys an object, or it can be used only
+# once in the encounter.
+msgid "UI_ABILITY_COST_OBJECT"
+msgstr "1 objet"
+
+msgid "UI_ABILITY_SINGLE_USE"
+msgstr "usage unique"
+
+# The sortings of the ability list. The five energies are the TERM_ENERGY_* names. %s = the sorting.
+msgid "UI_SORT_BY"
+msgstr "Tri : %s"
+
+msgid "UI_SORT_ALL"
+msgstr "tout"
+
+msgid "UI_SORT_DAMAGE"
+msgstr "dégâts"
+
+msgid "UI_SORT_RECOVERY"
+msgstr "récupération"
+
+msgid "UI_SORT_ETH_LOSS"
+msgstr "perte d'ETH"
+
+msgid "UI_SORT_ALTERATIONS"
+msgstr "altérations"
+
+msgid "UI_SORT_TALK"
+msgstr "incitations à Parler"
+
+msgid "UI_SORT_RESET"
+msgstr "Annuler filtre de tri"
+
+msgid "UI_SORT_EMPTY"
+msgstr "Aucune Capacité dans ce tri."
+
 # Top-left corner of the encounter screen.
 # The map's menu entry and the encounter's corner button.
 msgid "UI_ACTION_ENCYCLOPAEDIA"

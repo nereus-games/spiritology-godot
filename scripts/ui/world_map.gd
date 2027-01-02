@@ -4,9 +4,12 @@
 ## secondary exit unlocks it.
 ##
 ## Built in code, like the other screens that have no art yet. Reached from the title screen, and
-## from the scenario picker for a dev run; its last button goes back to the title.
+## from the scenario picker for a dev run; its last button goes back to the title. Between two
+## dungeons is where the player saves into a slot: a visit in progress is not saved, nor is a dev
+## run.
 extends Control
 
+const SaveSlotsScreen := preload("res://scripts/ui/save_slots_screen.gd")
 const DungeonCatalog := preload("res://scripts/dungeon/dungeon_catalog.gd")
 const EXPLORATION := "res://scenes/exploration/exploration.tscn"
 const TITLE := "res://scenes/ui/title_screen.tscn"
@@ -15,6 +18,8 @@ const PATH_COLOR := Color(0.68, 0.70, 0.76)
 
 ## The dungeon buttons, by dungeon id.
 var buttons: Dictionary = {}
+## Opens the save slots; null in a dev run.
+var save_button: Button
 
 
 func _ready() -> void:
@@ -47,6 +52,11 @@ func _ready() -> void:
 		if open:
 			_add_paths(box, config)
 
+	if GameSession.saves_on_exit:
+		save_button = Button.new()
+		save_button.text = tr("UI_WORLD_MAP_SAVE")
+		save_button.pressed.connect(open_slots)
+		box.add_child(save_button)
 	var back := Button.new()
 	back.text = tr("UI_WORLD_MAP_BACK")
 	back.pressed.connect(func() -> void: TransitionManager.change_scene(TITLE))
@@ -82,6 +92,13 @@ func _add_paths(box: VBoxContainer, config: DungeonConfig) -> void:
 		label.add_theme_font_size_override("font_size", 12)
 		label.add_theme_color_override("font_color", PATH_COLOR)
 		box.add_child(label)
+
+
+## The save slots, to keep the game in one of them.
+func open_slots() -> Control:
+	var screen := SaveSlotsScreen.new()
+	screen.saving = true
+	return TransitionManager.open_screen(screen)
 
 
 ## Enters a dungeon of the map.

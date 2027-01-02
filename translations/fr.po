@@ -205,7 +205,7 @@ msgid "UI_TITLE_SCENARIOS"
 msgstr "Scénarios de test"
 
 msgid "UI_TITLE_OVERWRITE"
-msgstr "Une partie est sauvegardée. Appuie encore sur Nouvelle partie pour la remplacer."
+msgstr "La sauvegarde automatique sera remplacée. Appuie encore sur Nouvelle partie pour continuer."
 
 msgid "UI_TITLE_LOAD_FAILED"
 msgstr "La sauvegarde n'a pas pu être lue."
@@ -2859,3 +2859,62 @@ msgstr "Impossible d'écrire %s"
 
 msgid "UI_DEV_3D_NO_ART"
 msgstr "La scène n'a plus son nœud Art : ajoute un Node3D nommé Art sous la racine."
+
+# The save slots (title screen, world map).
+
+msgid "UI_TITLE_LOAD"
+msgstr "Charger"
+
+msgid "UI_TITLE_SHARE"
+msgstr "Jouer avec l'encyclopédie que tes autres parties partagent ?"
+
+msgid "UI_TITLE_SHARE_YES"
+msgstr "Avec l'encyclopédie partagée"
+
+msgid "UI_TITLE_SHARE_NO"
+msgstr "Avec une nouvelle encyclopédie"
+
+msgid "UI_TITLE_SHARE_CANCEL"
+msgstr "Annuler"
+
+msgid "UI_WORLD_MAP_SAVE"
+msgstr "Sauvegarder"
+
+msgid "UI_SAVES_TITLE_LOAD"
+msgstr "Charger une partie"
+
+msgid "UI_SAVES_TITLE_SAVE"
+msgstr "Sauvegarder la partie"
+
+msgid "UI_SAVES_SHARED"
+msgstr "Encyclopédie partagée"
+
+msgid "UI_SAVES_SEPARATE"
+msgstr "Encyclopédies séparées"
+
+msgid "UI_SAVES_AUTOSAVE"
+msgstr "Sauvegarde automatique"
+
+msgid "UI_SAVES_SLOT"
+msgstr "Emplacement %d"
+
+msgid "UI_SAVES_EMPTY"
+msgstr "Vide"
+
+msgid "UI_SAVES_UNREADABLE"
+msgstr "Sauvegarde illisible"
+
+msgid "UI_SAVES_DUO"
+msgstr "%s et %s"
+
+msgid "UI_SAVES_DATE"
+msgstr "{day}/{month}/{year}, {hour} h {minute}"
+
+msgid "UI_SAVES_OVERWRITE"
+msgstr "Cet emplacement contient déjà une partie. Appuie encore pour la remplacer."
+
+msgid "UI_SAVES_DONE"
+msgstr "Partie sauvegardée."
+
+msgid "UI_SAVES_FAILED"
+msgstr "La partie n'a pas pu être sauvegardée."

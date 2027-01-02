@@ -197,6 +197,9 @@ var world_run := false
 ## Whether leaving a dungeon saves the game. False for a world run the dev scenario picker started:
 ## that one is not the player's game, and must never be written over it.
 var saves_on_exit := true
+## The group of save slots this game belongs to ([constant SaveSystem.GROUP_SHARED] or
+## [constant SaveSystem.GROUP_SEPARATE]), or "" while it is in neither.
+var save_group: StringName = &""
 
 ## Exploration abilities already spent this dungeon visit. Each is usable ONCE per visit;
 ## the litter's Recycle action refreshes one at random, a refresh crystal refreshes all.
@@ -763,6 +766,7 @@ func reset() -> void:
 	current_dungeon = &""
 	world_run = false
 	saves_on_exit = true
+	save_group = &""
 	used_exploration_abilities.clear()
 	first_encounter_pending = true
 	costume = &""

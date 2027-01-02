@@ -26,7 +26,14 @@ func _ready() -> void:
 	_check_exits()
 	_check_waivers_and_rules()
 	_check_lifts_gates_and_entry()
+	_check_lift_safeguards()
+	_check_above_stairs()
+	_check_deep_bridge()
+	_check_teleport_gate_sides()
+	_check_cracked_wall_thickness()
+	_check_spawn_places()
 	_check_runtime_guardrails()
+	_check_gate_patterns()
 	_check_committed_dungeons()
 	_finish()
 
@@ -125,6 +132,176 @@ func _check_lifts_gates_and_entry() -> void:
 	)
 
 
+## An area reached by lift has another way in, a teleport gate out, or is a safe area.
+func _check_lift_safeguards() -> void:
+	var code := "LIFT_NO_SAFEGUARD"
+	# The area is E2:G2 on floor 1; its west side is a ledge over the hall.
+	var hall := _floor(0, ["########", "#E.....#", "########"], "[tiles]\n%s")
+	var area := _floor(1, ["########", "#___...#", "########"], "%s")
+	var lift := hall % "F2 lift path=F2@1\n"
+	_check(_has([lift, area % ""], code), "an area only one lift reaches")
+	var stairs := hall % "F2 lift path=F2@1\nD2 stairs dir=up face=E\n"
+	_check(not _has([stairs, area % ""], code), "...with stairs to it as well, it is fine")
+	var twin := "[tiles]\nG2 lift path=G2@0%s\n"
+	var linked := hall % "F2 lift path=F2@1 linked=G2@1\n"
+	_check(
+		not _has([linked, area % (twin % " linked=F2@0")], code),
+		"...with a lift linked to it, starting at the other end"
+	)
+	_check(_has([linked, area % (twin % "")], code), "...not when the link is one way")
+	_check(_has([lift, area % (twin % "")], code), "...nor when the two are not linked")
+	var together := "F2 lift path=F2@1 linked=G2\nG2 lift path=G2@1 linked=F2\n"
+	_check(_has([hall % together, area % ""], code), "...nor when both start at the bottom")
+	var gate := "[tiles]\nG2 gate type=teleport edge=E arrival=%s\n"
+	_check(not _has([lift, area % (gate % "C2@0")], code), "...with a teleport gate out of it")
+	_check(_has([lift, area % (gate % "E2")], code), "...not one that stays in the area")
+	var safe := "[zones]\nnook tags=safe rect=%s\n"
+	_check(not _has([lift, area % (safe % "E2:G2")], code), "...as a safe area")
+	_check(_has([lift, area % (safe % "F2:G2")], code), "...not one that is safe only in part")
+	var flat := hall % "C2 lift path=F2\n"
+	_check(not _has([flat], code), "a lift between two tiles one can walk between needs nothing")
+
+
+## The tile over a flight of stairs holds nothing at all, floor or not.
+func _check_above_stairs() -> void:
+	var code := "STAIRS_ABOVE_TAKEN"
+	var lower := _floor(
+		0, ["#######", "#E.^###", "#######"], "[legend]\n^ = stairs dir=up face=E\n"
+	)
+	var upper := ["#######", "#   ..#", "#######"]
+	_check(not _has([lower, _floor(1, upper)], code), "nothing above the stairs")
+	for what in [
+		"decor type=posters", "scenery type=column", "cracked_wall", "stairs dir=down face=E"
+	]:
+		_check(
+			_has([lower, _floor(1, upper, "[tiles]\nD2 %s\n" % what)], code),
+			"above the stairs: %s" % what
+		)
+	for terrain in ["#", "~"]:
+		var row := "#  %s..#" % terrain
+		_check(
+			_has([lower, _floor(1, ["#######", row, "#######"])], code),
+			"above the stairs: %s" % terrain
+		)
+	for what in ["stairs dir=down face=W", "guardrail edge=N", "scenery type=column corner=true"]:
+		_check(
+			not _has([lower, _floor(1, upper, "[tiles]\nD2 %s\n" % what)], code),
+			"...but it may have: %s" % what
+		)
+
+
+## A plan whose falls are followed further down than the engine follows them today.
+class DeepPlan:
+	extends "res://scripts/dungeon/dungeon_plan.gd"
+
+	func fall_landing(tile: Vector3i) -> Vector3i:
+		for level in range(tile.y - 1, tile.y - 40, -1):
+			if floor_tiles.has(Vector3i(tile.x, level, tile.z)):
+				return Vector3i(tile.x, level, tile.z)
+		return tile
+
+
+## A bridge needs no way back up from a fall that devitalises the whole duo at full DEN: 20 storeys
+## (100 DEN), not 19 (95).
+func _check_deep_bridge() -> void:
+	for height in [19, 20]:
+		var plan := DeepPlan.new()
+		var bridge := "[legend]\n= = bridge axis=ew\n"
+		for text in [
+			_floor(0, ["#######", "#.....#", "#######"]),
+			_floor(height, ["#######", "#E===.#", "#######"], bridge)
+		]:
+			Parser.new().read_floor(plan, text, "fixture.map")
+		var stranded := false
+		for issue in Validator.new().validate(plan):
+			stranded = stranded or issue["code"] == "BRIDGE_NO_WAY_BACK"
+		_check(stranded == (height == 19), "a bridge %d storeys up, no way back" % height)
+
+
+## A teleport gate is against a wall, or between two tiles; where it arrives there is no other.
+func _check_teleport_gate_sides() -> void:
+	var gate := "[legend]\n| = gate type=teleport edge=E arrival=F2%s\n"
+	var wall := ["#######", "#E|##.#", "#######"]
+	var open := ["#######", "#E|...#", "#######"]
+	var codes := _codes([_floor(0, wall, gate % "")])
+	for code in ["GATE_NOT_AGAINST_WALL", "GATE_SIDE_NOT_FLOOR", "GATE_ARRIVAL_HAS_GATE"]:
+		_check(not codes.has(code), "a one-sided gate against a wall: no %s" % code)
+	_check(
+		not _has(
+			[_floor(0, ["#######", "#E|__.#", "#######"], gate % "")], "GATE_NOT_AGAINST_WALL"
+		),
+		"...nor against an empty cell the game makes a wall of"
+	)
+	for row in ["#E|...#", "#E|:..#", "#E|~..#"]:
+		_check(
+			_has([_floor(0, ["#######", row, "#######"], gate % "")], "GATE_NOT_AGAINST_WALL"),
+			"a one-sided gate with no wall behind it: %s" % row
+		)
+	var both := _codes([_floor(0, open, gate % " two_sided=true")])
+	_check(
+		not both.has("GATE_NOT_AGAINST_WALL") and not both.has("GATE_SIDE_NOT_FLOOR"),
+		"a two-sided gate between two tiles"
+	)
+	_check(
+		_has([_floor(0, wall, gate % " two_sided=true")], "GATE_SIDE_NOT_FLOOR"),
+		"a two-sided gate against a wall"
+	)
+	var back := "[tiles]\nF2 gate type=%s edge=E arrival=B2\n"
+	_check(
+		_has([_floor(0, wall, gate % "" + back % "teleport")], "GATE_ARRIVAL_HAS_GATE"),
+		"a teleport gate arriving at another one"
+	)
+	_check(
+		not _has([_floor(0, wall, gate % "" + back % "automated")], "GATE_ARRIVAL_HAS_GATE"),
+		"...a sliding door there does not make it a round trip"
+	)
+
+
+func _check_cracked_wall_thickness() -> void:
+	var code := "CRACKED_WALL_THICKNESS"
+	var cracked := "[tiles]\nD2 cracked_wall%s\n"
+	var thin := ["#######", "#E.#..#", "#######"]
+	var thick := ["#######", "#E.##.#", "#######"]
+	_check(not _has([_floor(0, thin, cracked % "")], code), "a cracked wall one tile thick")
+	_check(not _has([_floor(0, thin, cracked % " axis=ew")], code), "...along its axis")
+	_check(_has([_floor(0, thin, cracked % " axis=ns")], code), "...not along the other")
+	_check(_has([_floor(0, thick, cracked % "")], code), "a cracked wall two tiles thick")
+	_check(
+		_has([_floor(0, thick, cracked % "" + "E2 cracked_wall\n")], code),
+		"...even with both of them cracked"
+	)
+
+
+## No rival appears in a safe area, and the Coal Vetch arrives elsewhere than the others.
+func _check_spawn_places() -> void:
+	var grid := ["#######", "#E....#", "#######"]
+	var zone := "[zones]\nnook tags=safe rect=E2:F2\n"
+	for kind in ["rival_spawn", "special_spawn faction=coal_vetch"]:
+		var inside := _floor(0, grid, "[tiles]\nE2 %s\n" % kind + zone)
+		_check(_has([inside], "SPAWN_IN_SAFE_AREA"), "in a safe area: %s" % kind)
+		var outside := _floor(0, grid, "[tiles]\nC2 %s\n" % kind + zone)
+		_check(not _has([outside], "SPAWN_IN_SAFE_AREA"), "...outside it is fine: %s" % kind)
+	var code := "VETCH_ON_SPAWN_POINT"
+	var points := "[tiles]\nC2 rival_spawn\n%s special_spawn faction=coal_vetch\n"
+	_check(_has([_floor(0, grid, points % "C2")], code), "the Coal Vetch on a spawn point")
+	var apart := _floor(0, grid, points % "D2")
+	_check(not _has([apart], code), "...on a tile of its own, it is fine")
+	# The config's points replace the map's, as in the loader.
+	var config := DungeonConfig.new()
+	config.spawn_points = [Vector3i(3, 0, 1)]
+	var codes: Array = []
+	for issue in Validator.new().validate(_plan_of([apart]), config):
+		codes.append(issue["code"])
+	_check(codes.has(code), "...unless it is one of the config's spawn points")
+	var arrival := CoalVetchArrival.new()
+	arrival.tile = Vector3i(4, 0, 1)
+	config.coal_vetch_arrivals = [arrival]
+	codes.clear()
+	for issue in Validator.new().validate(_plan_of([_floor(0, grid, zone)]), config):
+		codes.append(issue["code"])
+	_check(codes.has("SPAWN_IN_SAFE_AREA"), "a config's Coal Vetch arrival in a safe area")
+
+
 ## The three runtime guardrails that once waited for a validator now name its rules: no
 ## `TODO(dungeon checker)` is left, and every code they cite is one the validator reports.
 func _check_runtime_guardrails() -> void:
@@ -142,6 +319,17 @@ func _check_runtime_guardrails() -> void:
 				text.contains("`%s`" % code) and Validator.MESSAGES.has(code),
 				"%s cites %s, a validator rule" % [path.get_file(), code]
 			)
+
+
+## A gate's own pattern says `closed` or `open`, and opens at some point.
+func _check_gate_patterns() -> void:
+	var gate := "[tiles]\nC2 gate type=automated edge=E%s\n"
+	for pattern in ["", " pattern=closed,open,open", " pattern=open"]:
+		var text := _floor(0, ["#####", "#E..#", "#####"], gate % pattern)
+		_check(not _has([text], "GATE_BAD_PATTERN"), "a gate with%s" % pattern)
+	for pattern in ["closed,ajar,open", "closed,closed", ""]:
+		var text := _floor(0, ["#####", "#E..#", "#####"], gate % (" pattern=" + pattern))
+		_check(_has([text], "GATE_BAD_PATTERN"), "refused: pattern=%s" % pattern)
 
 
 func _check_sound() -> void:

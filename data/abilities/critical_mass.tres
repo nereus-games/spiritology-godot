@@ -7,4 +7,5 @@ script = ExtResource("1_lc7sj")
 id = &"critical_mass"
 origin_species = &"gelmi"
 cost = 4
+base_damage = 5
 tags = PackedStringArray("damage", "recover DEN")

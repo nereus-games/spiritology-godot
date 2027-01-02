@@ -400,9 +400,13 @@ func _read_player_affliction():
 ## that the PSY rung 4 refusal ends with it.
 func _on_affliction_noted(_individual: EncounterIndividual, line: String) -> void:
 	_append("    [color=#b9b9c4]%s[/color]" % line)
+	_read_poison_left()
+	_refresh_timeline()
+
+
+func _read_poison_left() -> void:
 	if player_affliction != null:
 		player_poisoned = player_affliction.has_poison()
-	_refresh_timeline()
 
 
 func _on_line_noted(line: String) -> void:
@@ -558,6 +562,7 @@ func _on_turn_taken(
 	for l in lines:
 		_append("    [color=#b9b9c4]%s[/color]" % l)
 	_flush_gains()
+	_read_poison_left()  # a tea drop may have cured it
 	# DEN, ETH, dissolutions and reordering may all have moved.
 	_refresh_timeline()
 	_update_turn_label()

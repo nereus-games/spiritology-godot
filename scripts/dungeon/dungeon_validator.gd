@@ -17,6 +17,7 @@ extends RefCounted
 
 const Kinds := preload("res://scripts/dungeon/dungeon_kinds.gd")
 const WaterBodies := preload("res://scripts/dungeon/water_bodies.gd")
+const LiftSafeguards := preload("res://scripts/dungeon/lift_safeguards.gd")
 const Writer := preload("res://scripts/dungeon/dungeon_map_writer.gd")
 
 const Reactions := preload("res://scripts/moods/reactions.gd")
@@ -25,6 +26,7 @@ const SafeAreas := preload("res://scripts/exploration/safe_areas.gd")
 const Gateway := preload("res://scripts/exploration/mechanisms/gateway.gd")
 const DungeonEntry := preload("res://scripts/exploration/dungeon_entry.gd")
 const DungeonEvents := preload("res://scripts/exploration/dungeon_events.gd")
+const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
 ## The four tiles beside one on the same floor; see [constant DungeonLayout.NEIGHBOURS].
 const NEIGHBOURS := DungeonLayout.NEIGHBOURS
 
@@ -50,6 +52,7 @@ const MESSAGES := {
 	"STAIRS_APPROACH": "the tile before the stairs is not floor",
 	"STAIRS_DESTINATION": "the stairs lead to %s, which is not floor",
 	"STAIRS_ABOVE": "the tile directly above the stairs is floor",
+	"STAIRS_ABOVE_TAKEN": "the tile directly above the stairs is not empty: %s",
 	"STAIRS_FACE": "stairs need `face=N|E|S|W`",
 	"DECOR_ON_WALL": "decor on a wall tile hides the wall: list it on the floor in front, `wall=`",
 	"DECOR_WALL_MISSING": "the decor hangs on its %s side, where there is no wall",
@@ -74,10 +77,18 @@ const MESSAGES := {
 	"BRIDGE_NO_WAY_BACK": "after a fall from this bridge there is no way back to the entrance",
 	"LIFT_NO_PATH": "a lift with no `path`",
 	"LIFT_END_NOT_FLOOR": "the lift's far end %s is not floor",
+	"LIFT_NO_SAFEGUARD":
+	"only this lift reaches %s: add another route, a teleport gate out, or make it a safe area",
 	"GATE_NO_ARRIVAL": "a teleport gate with no `arrival`",
 	"GATE_ARRIVAL_NOT_FLOOR": "the teleport gate arrives on %s, which is not floor",
+	"GATE_ARRIVAL_HAS_GATE":
+	"the teleport gate arrives on %s, which has a teleport gate of its own",
+	"GATE_SIDE_NOT_FLOOR": "the teleport gate is entered from %s, which is not floor",
+	"GATE_NOT_AGAINST_WALL":
+	"a one-sided teleport gate stands against a wall, and %s is none (or `two_sided=true`)",
 	"GATE_NO_EDGE": "a gate or guardrail needs `edge=N|E|S|W`",
 	"TELEPORT_INTO_RESTRICTED": "a teleport lands on %s, in a no_teleport zone",
+	"CRACKED_WALL_THICKNESS": "a cracked wall is one tile thick: no floor on both sides of it",
 	"SAFE_NO_FLOOR": "a safe tile with no floor",
 	"SAFE_HAZARD": "a hazard (%s) in a safe area",
 	"SAFE_LEDGE": "a safe tile has an unrailed ledge towards %s",
@@ -89,11 +100,14 @@ const MESSAGES := {
 	"EXIT_UNREACHABLE": "an exit that cannot be reached from the entrance",
 	"UNREACHABLE": "%d floor tile(s) cannot be reached from the entrance (from %s)",
 	"LIFT_LINKED_SAFE": "a linked lift moves the platform at %s, which serves a safe area",
+	"GATE_BAD_PATTERN":
+	'a gate\'s `pattern` lists `closed` and `open`, one per turn, `open` at least once: "%s"',
 	"GATE_COST_NO_RATE": "a locked gate asks for %s, which has no rate at the %s tier",
 	"GATE_COST_TIER": "a locked gate costs %d, but its tier asks %d",
 	"EVENT_UNDEFINED": "the event area names '%s', which has no [event.%s] in rules.cfg",
 	"EVENT_BAD_STEPS": "the event area's custom.event_steps is not a whole number: %s",
 	"VETCH_TURNS_MISMATCH": "%d Coal Vetch arrival point(s) but %d turn(s) in [coal_vetch]",
+	"VETCH_ON_SPAWN_POINT": "%s: a Coal Vetch arrival point on a normal rival spawn point",
 	"ENTRY_TILES_SHORT": "%d decor and trap(s) to draw at entry but only %d free tile(s)",
 }
 
@@ -104,6 +118,8 @@ var _config
 var _issues: Array = []
 # Directed links that are not a plain step: tile -> Array[Vector3i].
 var _links: Dictionary = {}
+# The same without the lifts, whose platform may be away.
+var _fixed_links: Dictionary = {}
 # Edges (canonical key) -> "block" for a guardrail or a teleport gate.
 var _blocked_edges: Dictionary = {}
 
@@ -129,14 +145,18 @@ func validate(plan, config = null) -> Array:
 	_check_water()
 	_check_bridges()
 	_check_lifts()
+	_check_lift_safeguards()
 	_check_gates()
+	_check_cracked_walls()
 	_check_reachability()
 	_check_exits()
 	_check_safe_areas()
 	_check_linked_lifts()
 	_check_gate_costs()
+	_check_gate_patterns()
 	_check_events()
 	_check_entry_rules()
+	_check_arrival_points()
 	_check_config()
 	_apply_waivers()
 	return _issues
@@ -313,11 +333,6 @@ func _index_edges_and_links() -> void:
 				if props.has("face"):
 					var dy := 1 if props.get("dir", "up") == "up" else -1
 					_link(tile - props["face"], tile + props["face"] + Vector3i(0, dy, 0))
-			&"lift":
-				var path: Array = props.get("path", [])
-				if not path.is_empty():
-					_link(tile, path[-1])
-					_link(path[-1], tile)
 			&"bridge":
 				# A fall off the plank happens in place: to the floor below, or to the emerge tile.
 				var end = _fall_end(tile)
@@ -332,6 +347,10 @@ func _index_edges_and_links() -> void:
 					if axis == "ew" and d.x == 0 or axis == "ns" and d.z == 0:
 						continue
 					_link(tile - d, tile + d)
+	_fixed_links = _links.duplicate(true)
+	for lift in LiftSafeguards.lifts(_plan):
+		_link(lift["tile"], lift["far"])
+		_link(lift["far"], lift["tile"])
 
 
 ## Examinable decor hangs on a wall, seen from the floor in front of it. Placed on the wall tile
@@ -396,6 +415,33 @@ func _check_stairs() -> void:
 		# The block of steps rises a full tile: a floor laid over it would cut straight through.
 		if _plan.is_floor(tile + Vector3i(0, 1, 0)):
 			_add("error", "STAIRS_ABOVE", tile, [], p["source"])
+		elif dy == 1:
+			var above := _above_stairs(tile, props["face"])
+			if above != "":
+				_add("error", "STAIRS_ABOVE_TAKEN", tile, [above], p["source"])
+
+
+## What the tile over stairs going up holds besides floor, or "" when it is empty as it must be.
+## Not counted: the same flight drawn from the storey above (its `dir=down`), and what stands beside
+## the tile rather than on it — a gate or a guardrail is on its border, a `corner` scenery on its
+## corner.
+func _above_stairs(tile: Vector3i, face: Vector3i) -> String:
+	var above := tile + Vector3i.UP
+	if _plan.wall_tiles.has(above):
+		return "wall"
+	if _plan.water_tiles.has(above):
+		return "water"
+	for p in _plan.placements_at(above):
+		var props: Dictionary = p["props"]
+		match p["kind"]:
+			&"gate", &"guardrail":
+				continue
+			&"scenery" when props.get("corner", false):
+				continue
+			&"stairs" when props.get("dir", "up") == "down" and props.get("face") == -face:
+				continue
+		return p["kind"]
+	return ""
 
 
 ## The two directions a bridge is NOT crossed in: across its axis. None without an axis.
@@ -409,7 +455,7 @@ func _across(props: Dictionary) -> Array:
 
 
 ## A narrow bridge runs along an axis, from floor to floor; it spans a drop, and a fall from it
-## must leave a way back.
+## must leave a way back, unless nobody survives it ([method fall_devitalises]).
 func _check_bridges() -> void:
 	var back: Dictionary = {}  # where a fall ends -> bool, so a long bridge walks once per end
 	for p in _plan.placements:
@@ -428,7 +474,7 @@ func _check_bridges() -> void:
 			continue
 		if not back.has(end):
 			back[end] = _plan.has_entrance and _reach(end).has(_plan.entrance)
-		if not back[end]:
+		if not back[end] and not fall_devitalises(tile.y - _plan.fall_landing(tile).y):
 			_add(
 				"error",
 				"WATER_NO_WAY_BACK" if _plan.water_tiles.has(tile) else "BRIDGE_NO_WAY_BACK",
@@ -436,6 +482,17 @@ func _check_bridges() -> void:
 				[],
 				p["source"]
 			)
+
+
+## Whether a fall of `levels` storeys devitalises the duo whatever its state, which is when the doc
+## lets a narrow bridge do without a way back up. "The character" is read as the WHOLE duo at full
+## DEN: one survivor is enough to be stranded below, so the fall must take the most DEN a player
+## character can have. Every species has the same maximum, [constant GameSession.MAX_DEN].
+##
+## Out of reach today: a fall is only looked for 11 storeys down ([method DungeonPlan.fall_landing],
+## as in the engine), and it takes 20. Anything deeper is `BRIDGE_NO_GAP`.
+static func fall_devitalises(levels: int) -> bool:
+	return DungeonManager.fall_damage(levels) >= GameSession.MAX_DEN
 
 
 ## Each end of a bridge, along its axis, is ground to step onto: floor (another plank counts) or
@@ -504,7 +561,18 @@ func _check_lifts() -> void:
 			_add("error", "LIFT_END_NOT_FLOOR", p["tile"], [_tile_label(path[-1])], p["source"])
 
 
+func _check_lift_safeguards() -> void:
+	for lift in LiftSafeguards.missing(_plan, _reach, _fixed_links):
+		var far := _tile_label(lift["far"])
+		_add("error", "LIFT_NO_SAFEGUARD", lift["tile"], [far], lift["source"])
+
+
 func _check_gates() -> void:
+	_check_teleport_sides()
+	var entered := {}
+	for p in LiftSafeguards.teleport_gates(_plan):
+		for side in LiftSafeguards.gate_sides(p):
+			entered[side] = true
 	var restricted: Dictionary = _plan.tiles_with_tag("no_teleport")
 	for p in _plan.placements:
 		if p["kind"] != &"gate" or p["props"].get("type", "automated") != "teleport":
@@ -515,10 +583,45 @@ func _check_gates() -> void:
 		var arrival: Vector3i = p["props"]["arrival"]
 		if not _plan.is_floor(arrival):
 			_add("error", "GATE_ARRIVAL_NOT_FLOOR", p["tile"], [_tile_label(arrival)], p["source"])
+		if entered.has(arrival):
+			_add("error", "GATE_ARRIVAL_HAS_GATE", p["tile"], [_tile_label(arrival)], p["source"])
 		if restricted.has(arrival) or _plan.has_tag(arrival, "no_teleport"):
 			_add(
 				"error", "TELEPORT_INTO_RESTRICTED", p["tile"], [_tile_label(arrival)], p["source"]
 			)
+
+
+## A teleport gate is set against a wall and entered from one side, or stands between two floor
+## tiles and is entered from both.
+func _check_teleport_sides() -> void:
+	var gates := LiftSafeguards.teleport_gates(_plan)
+	var undrawn := undrawn_walls(_plan) if not gates.is_empty() else []
+	for p in gates:
+		for side in LiftSafeguards.gate_sides(p):
+			if not _plan.is_floor(side):
+				_add("error", "GATE_SIDE_NOT_FLOOR", p["tile"], [_tile_label(side)], p["source"])
+		var across: Vector3i = p["tile"] + p["props"]["edge"]
+		var wall: bool = _plan.wall_tiles.has(across) or undrawn.has(across)
+		if not wall and not p["props"].get("two_sided", false):
+			_add("error", "GATE_NOT_AGAINST_WALL", p["tile"], [_tile_label(across)], p["source"])
+
+
+## A cracked wall is exactly one tile thick: floor on both sides of it, along its `axis`, or along
+## one of the two when it names none.
+func _check_cracked_walls() -> void:
+	for p in _plan.placements:
+		if p["kind"] != &"cracked_wall":
+			continue
+		var tile: Vector3i = p["tile"]
+		var axis: String = p["props"].get("axis", "")
+		var ew: bool = (
+			_plan.is_floor(tile + Vector3i.LEFT) and _plan.is_floor(tile + Vector3i.RIGHT)
+		)
+		var ns: bool = (
+			_plan.is_floor(tile + Vector3i.FORWARD) and _plan.is_floor(tile + Vector3i.BACK)
+		)
+		if not (ew and axis != "ns" or ns and axis != "ew"):
+			_add("error", "CRACKED_WALL_THICKNESS", tile, [], p["source"])
 
 
 ## Everything walkable must be reachable, exits included.
@@ -561,7 +664,7 @@ func _check_exits() -> void:
 			_add("warning", "EXIT_EDGE_INSIDE", tile, [_tile_label(n)])
 
 
-## A safe area holds no hazard and no unrailed ledge (`safe_areas.gd`).
+## A safe area holds no hazard, no rival's spawn point and no unrailed ledge (`safe_areas.gd`).
 func _check_safe_areas() -> void:
 	var safe: Dictionary = _plan.tiles_with_tag("safe")
 	for tile in safe:
@@ -571,6 +674,8 @@ func _check_safe_areas() -> void:
 		for p in _plan.placements_at(tile):
 			if Kinds.is_hazard(p["kind"], p["props"]):
 				_add("error", "SAFE_HAZARD", tile, [p["kind"]], p["source"])
+			if p["kind"] == &"rival_spawn" or p["kind"] == &"special_spawn":
+				_add("error", "SPAWN_IN_SAFE_AREA", tile, [_tile_label(tile)], p["source"])
 		for d in NEIGHBOURS:
 			var n: Vector3i = tile + d
 			if _plan.is_floor(n) or _blocked_edges.has(_edge_key(tile, n)):
@@ -625,6 +730,21 @@ func _check_gate_costs() -> void:
 			)
 
 
+## A gate's own pattern is made of [constant Gateway.PATTERN_STATES] and opens at some point. The
+## loader leaves a gate whose pattern is not on the default one.
+func _check_gate_patterns() -> void:
+	for p in _plan.placements:
+		if p["kind"] != &"gate" or not p["props"].has("pattern"):
+			continue
+		var pattern: Array = p["props"]["pattern"]
+		if not pattern_ok(pattern):
+			_add("error", "GATE_BAD_PATTERN", p["tile"], [",".join(pattern)], p["source"])
+
+
+static func pattern_ok(pattern: Array) -> bool:
+	return pattern.has("open") and Gateway.PATTERN_STATES.has_all(pattern)
+
+
 ## Every event area names an event `rules.cfg` defines, and waits a whole number of steps.
 func _check_events() -> void:
 	for name in _plan.zones:
@@ -662,6 +782,33 @@ func _check_entry_rules() -> void:
 			_add("warning", "ENTRY_TILES_SHORT", null, [wanted, free])
 
 
+## The Coal Vetch arrives elsewhere than where rivals normally appear. Each list is the config's
+## when it has one, else the map's, as the loader takes them.
+func _check_arrival_points() -> void:
+	var spawns: Array = []
+	var arrivals: Array = []
+	for p in _plan.placements:
+		if p["kind"] == &"rival_spawn":
+			spawns.append(p["tile"])
+		elif p["kind"] == &"special_spawn" and str(p["props"].get("faction", "")) == "coal_vetch":
+			arrivals.append(p["tile"])
+	if _config != null and not _config.spawn_points.is_empty():
+		spawns = _config.spawn_points
+	if _config != null and not _config.coal_vetch_arrivals.is_empty():
+		arrivals = _config_arrivals()
+	for tile in arrivals:
+		if spawns.has(tile):
+			_add("error", "VETCH_ON_SPAWN_POINT", tile, [_tile_label(tile)])
+
+
+func _config_arrivals() -> Array:
+	var out: Array = []
+	for arrival in _config.coal_vetch_arrivals:
+		if arrival != null:
+			out.append(arrival.tile)
+	return out
+
+
 func _check_config() -> void:
 	# Rules from rules.cfg: a rival cannot appear on a spawn point that does not exist.
 	var wanted: int = int(_plan.rule("spawn_at_entry", "rivals", 0))
@@ -680,6 +827,7 @@ func _check_config() -> void:
 	for group in _config.fixed_groups:
 		if group != null:
 			tiles.append(group.tile)
+	tiles.append_array(_config_arrivals())
 	for point in tiles:
 		if not _plan.is_floor(point):
 			_add("error", "SPAWN_NOT_FLOOR", point, [_tile_label(point)])
@@ -700,15 +848,15 @@ func _check_config() -> void:
 # --------------------------------------------------------------------------
 
 
-## Every tile reachable from `start`.
-func _reach(start: Vector3i) -> Dictionary:
+## Every tile reachable from `start`, through `links` besides the steps and the falls.
+func _reach(start: Vector3i, links := _links) -> Dictionary:
 	var seen := {start: true}
 	var queue: Array[Vector3i] = [start]
 	var head := 0
 	while head < queue.size():
 		var tile := queue[head]
 		head += 1
-		for n in _moves(tile):
+		for n in _moves(tile, links):
 			if not seen.has(n):
 				seen[n] = true
 				queue.append(n)
@@ -741,7 +889,7 @@ func _region(start: Vector3i, seen: Dictionary, reached: Dictionary) -> Array:
 
 
 ## Where one move from `tile` can end: a step, a fall off a ledge, or a link.
-func _moves(tile: Vector3i) -> Array[Vector3i]:
+func _moves(tile: Vector3i, links: Dictionary) -> Array[Vector3i]:
 	var out: Array[Vector3i] = []
 	for d in NEIGHBOURS:
 		var n: Vector3i = tile + d
@@ -761,7 +909,7 @@ func _moves(tile: Vector3i) -> Array[Vector3i]:
 		var end = _fall_end(n)
 		if end != null and not _is_solid_mechanism(n):
 			out.append(end)
-	for target in _links.get(tile, []):
+	for target in links.get(tile, []):
 		if _plan.is_floor(target):
 			out.append(target)
 	return out

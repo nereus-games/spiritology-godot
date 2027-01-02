@@ -270,6 +270,7 @@ cost would *give* ETH back), never a particular balance.
 | `rival_approach_distance` / `rival_approach_rounds` | 2 / 2 | the doc's, "to be tested" there |
 | `rival_flight_distance` / `rival_shadow_distance` / `rival_area_radius` / `rival_wake_distance` / `mechanism_noise_radius` | 5 / 3 / 3 / 2 / 6 | nothing: the doc gives no distance |
 | `coal_vetch_agent_locked` | false | open: the doc says both that an agent's mood is locked on hostile and that it talks half as much as others |
+| `hud_opacity` / `hud_opacity_moving` | 30 % / 5 % | the doc's figures for the exploration HUD, at rest and while moving |
 | `psy_destroy_bonus` | +20 % | "20 % more risk of losing damaged fragments" above PSY 20 |
 | `puzzle_destroy_chance` | 25 % | "X % risk of being destroyed", for an already damaged fragment |
 | `puzzle_stain_rate` / `puzzle_stain_max` | 0.02 per s / 0.85 | "slowly spreads to almost the whole fragment"; a comment asks for a surface per minute |

@@ -75,6 +75,9 @@ const KINDS := {
 			"edge": "dir",
 			"arrival": "tile",
 			"two_sided": "bool",
+			# Automated and teleport: `closed` or `open` for each turn of the cycle, checked by the
+			# validator (`GATE_BAD_PATTERN`). `closed,closed,open` when absent.
+			"pattern": "list",
 			"currency": "str",
 			"tier": "enum:early|late",
 			# Optional, checked against the tier's rate (`GATE_COST_TIER`); the price itself is

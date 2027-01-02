@@ -65,8 +65,7 @@ unblock.
   between visits (see architecture.md, *Leaving, the world map, and coming back*), the title
   screen boot leads to, the pause menu over the map and over encounters, and the screens it opens:
   Objects, Settings, the team view and the dungeon map (see *Decisions taken in code*, *The menu
-  screens*). Left: the personality quiz a new game should start with, and the save slots the doc's
-  drafts imagine. Three dev dungeons and the frozen lake are on the map; a real dungeon joins it by a
+  screens*). Left: the personality quiz a new game should start with. Three dev dungeons and the frozen lake are on the map; a real dungeon joins it by a
   `DungeonConfig` with `on_world_map`. (`title_screen.gd`, `pause_menu.gd`) The dev scenario picker stays reachable from the title screen in a debug
   build only, like F1 to F4 (`dev_keys.gd`). Nothing in the game needs `scripts/dev/` or
   `scenes/dev/` to load (`dev_scenarios.gd` is the one door, held by `dev_boundary_check`), so an
@@ -106,9 +105,11 @@ unblock.
     written anywhere.
   - **Validator rules not written**: that the edge falls drawn on the designers' maps match the
     ledges of the layout (the importer drops them), and the rules a second reading of the doc finds
-    (see *Waiting on Notion*). A linked lift serving a safe area (`LIFT_LINKED_SAFE`), a locked
-    gate's cost against its tier (`GATE_COST_TIER`, with an optional `cost=` on the gate), events
-    and Coal Vetch turns are checked now, and the three old `TODO(dungeon checker)` comments cite
+    (see *Waiting on Notion*). The rules of the doc's "Mechanisms" page on lift safeguards, teleport
+    gates, cracked walls and stairs, and the Coal Vetch's arrival points, are checked. A linked lift
+    serving a safe area (`LIFT_LINKED_SAFE`), a locked gate's cost against its tier
+    (`GATE_COST_TIER`, with an optional `cost=` on the gate), events and Coal Vetch turns are
+    checked now, and the three old `TODO(dungeon checker)` comments cite
     the codes that check them.
   - **The importer is a bootstrap** (`tools/import_mapper.py`): a second run overwrites hand edits;
     it reads stair directions, gate edges, cracked-wall axes and exit lines off the floor images
@@ -122,9 +123,6 @@ unblock.
     (T13 on floor 0, K11 on floor 1 and J19 on floor 2 among the others). The game makes walls of
     them, and the validator says so (`WALL_NOT_DRAWN`): design has to draw each as `#`, a wall, or
     `:`, a hole, once the floors below are finished.
-- **Rivals carrying objects** is built (see *Decisions taken in code*). What is left: a rival's
-  objects are not dropped when it is dissolved, and the design doc says nothing of it.
-  (`encounter_manager.gd`)
 - **Encyclopaedia detail.** The *model* is built (see architecture.md): pages and Forlorn pages
   with their own percentage, fragments (3 IFP: one true, one parasitic), the 99 % cap, the
   assembly API, the 15 / 30 / Forlorn-15 ability thresholds, the starting duo, and persistence.
@@ -158,8 +156,10 @@ unblock.
 - **The exploration HUD's final form** — the functional side is built: the stack of known
   abilities with its USE / CANCEL submenu (`exploration_ability_stack.gd`, drawn by
   `exploration_ability_stack_view.gd`, opened by the action menu's "Abilities" entry), and the
-  encyclopaedia notices (see *Encyclopaedia detail*). What is left is the look: the doc's layout
-  and round icons, which are art. (`hud_exploration.gd`)
+  encyclopaedia notices (see *Encyclopaedia detail*). So is its translucency (`hud_opacity`, 30 %,
+  and `hud_opacity_moving`, 5 %, in `balance.tres`; what stays readable is listed at the top of the
+  script). What is left is the look: the doc's layout and round icons, which are art.
+  (`hud_exploration.gd`)
 - **The Coal Vetch**, a faction with two entrances, both built on a placeholder reading (see
   *Decisions taken in code*). In an encounter, a second Examine of one rival, the duo's first Use
   Ability, or a Steal can call an agent, which joins the rivals as an individual and makes Steal
@@ -184,14 +184,14 @@ unblock.
   encounter, then one action in five (`EncounterManager.enable_refusal`,
   `psy_teammate_refusal_chance`).
   Above 20: damaged fragments are likelier to be destroyed on the assembly desk
-  (`psy_destroy_bonus`), and temporary oddities may begin after an encounter, swapped icons in the
-  encyclopaedia grid being the one so far (`psy_oddity_*`, `GameSession._tick_oddities`), but only
+  (`psy_destroy_bonus`), and temporary oddities may begin after an encounter, the icons of the
+  encyclopaedia grid or of the encounter's Ability list changing for the duo's (`psy_oddity_*`, `GameSession._tick_oddities`, `psy_oddity_icons.gd`), but only
   once the story's event #3 has happened (`psy_oddity_after_event`), which no dungeon plays yet. Above 30:
   one more wrong fragment each time fragments are produced (`psy_extra_parasites`), and wider spawn waves
   (`wave_psy_threshold`, the doc's 30; how many more groups is still a placeholder, section 5). Above 40: poison also forbids
   the encyclopaedia, the dungeon map and the team view (`GameSession.psy_forbids_while_poisoned`,
   asked by each screen on opening), and so does the Objects screen. Still unbuilt: event #3 itself
-  (*Story + Characters / Dissociative Disorders*), and further oddities beyond swapped icons. Dungeons staying dark above 40 is built: see *Dark dungeons*, below. (`game_session.gd`)
+  (*Story + Characters / Dissociative Disorders*), and further oddities beyond these two (the doc's "etc."). Dungeons staying dark above 40 is built: see *Dark dungeons*, below. (`game_session.gd`)
 - **Dark dungeons** ("In the Dark"). The model is built (`DungeonManager.sight`, `dungeon_sight.gd`):
   a dungeon is dark when `DungeonConfig.dark` is set or PSY is above 40; sight is then one tile;
   rivals out of sight are hidden and, within earshot, announced by a message (`UI_DARK_HEARD`);
@@ -275,8 +275,10 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   after event 3": event #3 is the dungeon of doubles in *Dissociative Disorders*, an event of
   `GameSession.fired_events` that no dungeon fires yet, so no oddity happens in a game; the `psy_mid`
   dev scenario marks it as past. Once it has, above PSY 20, each encounter end starts an oddity with chance `psy_oddity_chance` (0.3), chosen in `psy_oddity_ids`, lasting
-  `psy_oddity_encounters` (3) encounters, in memory only (not saved). "Swapped icons" swaps the
-  icons of the grid's cells in pairs (first with second, ...), each with its own page state.
+  `psy_oddity_encounters` (3) encounters, in memory only (not saved). `encyclopaedia_icons`
+  turns every icon of the grid into the main character's or the teammate's, each drawn on its own, once per
+  oddity, and keeps the state (black, gray, colour) of the cell's own page; `ability_icons` turns every
+  energy icon of the encounter's Ability list into the teammate's.
   Poison above PSY 40 closes the encyclopaedia screen on opening, with a notice, reading poison
   from the player node when the screen is not told (`poisoned`).
 - **Slick Merchant's QTE** (`qte.gd`, `qte_*` in `balance.tres`, all placeholders): the doc says
@@ -422,9 +424,12 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   list, after choosing the ability (the doc's "user-picked"); the pick travels as
   `EncounterAction.object_id`, and one the players no longer own destroys nothing. With no pick
   (headless play, a disarray that swaps an action for Altruism) it is the players' most plentiful
-  stack, ties by slug; a rival always pays with its first. A rival's objects are used
-  by `AutoAgent` only when a weight (Misty Secret) wins the draw: it uses its first object on
-  itself, and spends it from its own belongings, never the players' inventory. Dissolving a
+  stack, ties by slug; a rival always pays with its first. A rival uses
+  on itself what would help it now (`rival_tactics.gd`, `_object_options`), drawn against its other
+  actions: a rune stone scores like a healing ability, a tea drop against poison like any useful one,
+  a smoke bomb like running away and only when it is fearful. Under Misty Secret's weight it uses its
+  first object whatever it is. Either way it spends its own belongings, never the players' inventory.
+  It gives an object only as a gift, in a dialogue. Dissolving a
   rival drops nothing, and giving a rival an object does not make it carry it.
 - **Fleeing** takes out only the character who runs, and the rivals stay on their tile; the
   "50 % chance the rival disappears" was dropped on 2026-09-18, because from the map it looked
@@ -513,12 +518,20 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   arrivals restart with each visit. The world map writes each path out of a dungeon under it,
   in place of drawn paths.
 - **The title screen and the pause menu** (`title_screen.gd`, `pause_menu.gd`). The doc names
-  them and lists the pause entries, nothing more. One save slot, written on every exit from a
-  dungeon and when a new game starts; New game over a save asks for a second press. A new game's
+  them and lists the pause entries, nothing more. The autosave is written on every exit
+  from a dungeon and when a new game starts; New game over it asks for a second press. A new game's
   duo is the scenario picker's, ravbak and razél by default, until the quiz exists. Escape opens
   and closes the pause, so it no longer frees the cursor in exploration (the pause does). The
   Monstropaedia entry opens the encyclopaedia. Leave The Gloom goes to the title screen, from an
   encounter too, after a second confirmation, and loses what happened since the last exit.
+- **The save slots** (`save_system.gd`, `save_slots_screen.gd`). The doc gives the seven slots, the two
+  groups and where the autosave stands; the rest is ours. A game is saved by hand from the world map
+  only, a visit in progress not being saved. It stays in its group: one in neither joins the group of
+  the first slot it is saved to, but not the shared one once other games share an encyclopaedia, which
+  its own would replace. Saving by hand writes the autosave too. What is shared is the encyclopaedia's
+  pages and the 15-IFP decor allowance that goes with them, as the last of those games left them; a new
+  game that joins adds its duo's own pages, and still starts without the encyclopaedia in hand. Loading
+  a slot does not warn that the autosave, if it holds another game, will be replaced at the next exit.
 - **The menu screens** (`menu_screen.gd` and its four screens, `TransitionManager.open_screen`).
   The doc lists the pause entries but not the views it forbids under poison; the team view and the
   dungeon map join the exploring pause, between Encyclopaedia and Objects, with keys of their own
@@ -598,7 +611,7 @@ to be seen. The bridge sets the turns there.
 
 **An object that would do nothing is not used up**: a rune stone with both characters at full DEN,
 a tea drop without poison. In an encounter, a rune stone cannot be used on a character at full DEN,
-but can still be given to a rival.
+but can still be given to a rival; the same goes for a tea drop on a character without poison.
 
 "In the Dark", built from the one-line description in the doc:
 
@@ -654,8 +667,9 @@ The exploration HUD's ability stack and notices (`exploration_ability_stack.gd`,
 `encyclopaedia_notices.gd`), where the doc's layout was not available to read:
 
 - **The stack** replaces the one-entry-per-ability lines of the action menu with one "Abilities"
-  entry. Every known ability is listed, a spent one greyed rather than hidden (the doc's rule for
-  unusable encounter actions, extended). An ability is usable if unspent this visit and no Static
+  entry, absent once every known ability is spent (the doc's rule) and back after a refresh. While
+  one is left, every known ability is listed, a spent one greyed rather than hidden (the doc's rule
+  for unusable encounter actions, extended). An ability is usable if unspent this visit and no Static
   Camouflage watch runs. A spent ability's submenu opens with USE greyed and the cursor on CANCEL;
   forcing USE posts the reason. USE closes the whole stack, CANCEL goes back to it. Keys: the
   action menu's (Tab, Shift+Tab, Space/Enter), Backspace or Escape to go back. Poison does not

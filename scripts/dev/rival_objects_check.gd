@@ -10,6 +10,9 @@ const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
 
+const AfflictionState := preload("res://scripts/exploration/mechanisms/affliction_state.gd")
+const Mood := preload("res://scripts/moods/mood.gd")
+const RivalTactics := preload("res://scripts/encounter/agents/rival_tactics.gd")
 const Objects := preload("res://scripts/encounter/encounter_objects.gd")
 const RivalSpawner := preload("res://scripts/exploration/rival_spawner.gd")
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
@@ -39,6 +42,7 @@ func _run_all() -> void:
 	await _check_steal()
 	await _check_altruism()
 	await _check_object_use()
+	await _check_own_initiative()
 	_finish()
 
 
@@ -300,7 +304,7 @@ func _check_object_use() -> void:
 		"...about as often as the weight says (%d of %d, weight %.2f)" % [used, runs, step]
 	)
 
-	# Without the weight a rival never reaches for an object.
+	# Without the weight, a rival at full DEN has no reason to reach for these two.
 	var spent := 0
 	for i in runs:
 		var m := _encounter(3000 + i)
@@ -310,7 +314,7 @@ func _check_object_use() -> void:
 		if r0.carried_objects.size() < 2:
 			spent += 1
 		m.free()
-	_check(spent == 0, "without the weight a rival uses nothing")
+	_check(spent == 0, "without the weight a rival uses nothing that would do nothing")
 
 	# A weight on a rival carrying nothing is recorded and inert.
 	var m := _encounter()
@@ -335,4 +339,62 @@ func _check_object_use() -> void:
 	await m.run(1)
 	_check(r0.carried_objects.size() == 1, "a certain draw spends one of its objects")
 	_check(consumed.is_empty(), "...and touches no inventory")
+	m.free()
+
+
+## The objects `r` would think of using now, by slug.
+func _tempting(r: EncounterIndividual, m: EncounterManager) -> Array:
+	var out: Array = []
+	for o in RivalTactics.options(r, m):
+		if o.action.kind == EncounterAction.Kind.USE_OBJECT:
+			out.append(o.action.object_id)
+	return out
+
+
+## "Rivals can use the following actions: [...] Use / Give Object": what it carries, when it helps.
+func _check_own_initiative() -> void:
+	print("[a rival's own use of its objects]")
+	var m := _encounter()
+	var r0: EncounterIndividual = m.rivals[0]
+	r0.carried_objects.assign([&"rune_stone", &"rune_stone", &"tea_drop", &"smoke_bomb", &"spade"])
+	_check(_tempting(r0, m).is_empty(), "nothing is tempting to a rival that needs nothing")
+	r0.den = 10
+	_check(_tempting(r0, m) == [&"rune_stone"], "low on DEN, its rune stone, once")
+	r0.den = r0.max_den
+	r0.affliction = AfflictionState.new(1)
+	r0.affliction.add_poison(3, 5)
+	_check(_tempting(r0, m) == [&"tea_drop"], "poisoned, its tea drop")
+	r0.affliction = null
+	r0.mood = Mood.new(-3, -3)
+	_check(_tempting(r0, m) == [&"smoke_bomb"], "fearful, its smoke bomb")
+	m.free()
+
+	# Played by the rival itself, over many encounters.
+	var healed := 0
+	var wording := true
+	for i in 40:
+		m = _encounter(5000 + i)
+		r0 = m.rivals[0]
+		r0.den = 5
+		r0.carried_objects.assign([&"rune_stone"])
+		m.set_agent(r0, m.default_agent)
+		var heard := _listen(m)
+		await m.run(1)
+		if r0.carried_objects.is_empty():
+			healed += 1
+			var said: String = _tr("LOG_OBJECT_HEAL_USED").get_slice("%s", 0)
+			wording = wording and heard.any(func(l): return String(l).begins_with(said))
+			wording = wording and r0.den > 5
+		m.free()
+	_check(healed > 0 and healed < 40, "a hurt rival sometimes uses it (%d of 40)" % healed)
+	_check(wording, "...is healed, and the log says it uses it, not gives it")
+
+	m = _encounter()
+	r0 = m.rivals[0]
+	r0.carried_objects.assign([&"smoke_bomb"])
+	var bomb := _kind(EncounterAction.Kind.USE_OBJECT, r0)
+	bomb.object_id = &"smoke_bomb"
+	_play(m, r0, bomb)
+	await m.run(1)
+	_check(r0.departure == EncounterManager.FLED, "a rival's smoke bomb takes it away")
 	m.free()

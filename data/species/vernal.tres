@@ -14,4 +14,4 @@ shunned_by = &"vilgane"
 need = 2
 need_objects = Array[StringName]([&"rune_stone"])
 origin_abilities = Array[StringName]([&"steep_in", &"call_of_the_void", &"anodyne_excess"])
-also_used_abilities = Array[StringName]([&"tumult", &"blockage", &"homeostasis", &"love_bombing", &"sad_song", &"self_disclosure"])
+also_used_abilities = Array[StringName]([&"critical_mass", &"tumult", &"blockage", &"homeostasis", &"love_bombing", &"sad_song", &"self_disclosure"])

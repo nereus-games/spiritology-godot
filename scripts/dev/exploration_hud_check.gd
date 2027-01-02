@@ -1,7 +1,7 @@
 ## Headless check of the exploration HUD's logic: the stack of known abilities with its USE /
 ## CANCEL submenu (which abilities are listed, which are usable, the flow, a spent ability staying
-## greyed), the "Abilities" entry of the action menu, and the encyclopaedia notices that reach the
-## HUD's banner one at a time.
+## greyed), the "Abilities" entry of the action menu, the encyclopaedia notices that reach the
+## HUD's banner one at a time, and the HUD's opacity at rest, in movement and while choosing.
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/exploration_hud_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
@@ -13,6 +13,11 @@ const ExtraActions := preload("res://scripts/exploration/exploration_extra_actio
 const ExplorationContext := preload("res://scripts/exploration/abilities/exploration_context.gd")
 const Notices := preload("res://scripts/ui/encyclopaedia_notices.gd")
 const HUD := preload("res://ui/hud_exploration.tscn")
+const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
+
+## Long enough for any change of opacity to be over, short of the hold of a choice.
+const LONG := 1.0
 
 
 class FakeScouting:
@@ -44,6 +49,7 @@ func _run_all() -> void:
 	_check_entry()
 	_check_notices()
 	await _check_hud()
+	await _check_opacity()
 	Catalog.dev_granted = []
 	_finish()
 
@@ -146,7 +152,7 @@ func _check_stack() -> void:
 
 	print("[No ability known]")
 	Catalog.dev_granted = []
-	_check(not stack.has_abilities() and not stack.open(), "nothing to open")
+	_check(not stack.has_unspent() and not stack.open(), "nothing to open")
 	_free(w)
 
 
@@ -163,12 +169,27 @@ func _check_entry() -> void:
 		if a.id == &"abilities":
 			a.callable.call()
 	_check(extra.stack.is_open(), "choosing it opens the stack")
+	GameSession.mark_exploration_ability_used(&"fog_mantel")
+	_check(_offers_abilities(extra), "still offered with one of the two spent")
+	_check(extra.stack.entries().size() == 2, "...the spent one listed beside the other")
+	GameSession.mark_exploration_ability_used(&"static_camouflage")
+	_check(not _offers_abilities(extra), "absent once every known ability is spent")
+	GameSession.refresh_random_exploration_ability()
+	_check(_offers_abilities(extra), "back after a Recycle, which refreshes one")
+	GameSession.mark_exploration_ability_used(&"fog_mantel")
+	GameSession.mark_exploration_ability_used(&"static_camouflage")
+	GameSession.refresh_all_exploration_abilities()
+	_check(_offers_abilities(extra), "back after a refresh crystal")
 	Catalog.dev_granted = []
-	ids.clear()
-	for a in extra.build():
-		ids.append(a.id)
-	_check(not (&"abilities" in ids), "absent when none is known")
+	_check(not _offers_abilities(extra), "absent when none is known")
 	_free(w)
+
+
+func _offers_abilities(extra) -> bool:
+	for action in extra.build():
+		if action.id == &"abilities":
+			return true
+	return false
 
 
 func _check_notices() -> void:
@@ -219,3 +240,101 @@ func _check_hud() -> void:
 	_check(hud._message_label.text != first, "...then replaces it")
 	hud.queue_free()
 	await get_tree().process_frame
+
+
+## Every change is stepped by hand, never by the frames, so that a slow machine changes nothing.
+func _check_opacity() -> void:
+	print("[The HUD's opacity]")
+	GameSession.reset()
+	ScenarioCatalog.selected_id = &"abilities"
+	var scene = EXPLORATION.instantiate()
+	get_tree().root.add_child(scene)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var hud = scene.get_node("HudExploration")
+	var player = scene.get_node("Player")
+	var rig: Node3D = player.get_node("CameraRig")
+	hud.set_process(false)
+	player.set_process(false)
+	rig.set_process(false)
+	var rest := BalanceData.current().hud_opacity
+	var moving := BalanceData.current().hud_opacity_moving
+	_check(is_equal_approx(rest, 0.3) and is_equal_approx(moving, 0.05), "the doc's 30 % and 5 %")
+
+	hud._update_opacity(LONG)
+	hud._update_opacity(LONG)
+	_check(_shown(hud, [rest, rest, rest, rest]), "at rest, all of it at 30 %")
+	rig.get_node("Camera3D").position.x += 0.01
+	hud._update_opacity(LONG)
+	_check(_shown(hud, [rest, rest, rest, rest]), "the camera swaying on the spot is no movement")
+
+	hud.show_message("probe")
+	player.rotation.y += 0.02
+	hud._update_opacity(0.02)
+	var under_way: float = hud._gauges.modulate.a
+	_check(
+		under_way < rest and under_way > moving, "it fades, rather than jumps (%.2f)" % under_way
+	)
+	player.rotation.y += 0.02
+	hud._update_opacity(LONG)
+	_check(_shown(hud, [moving, moving, moving, rest]), "turning: 5 %, except for the map")
+	_check(hud._message_label.modulate.a == 1.0, "...and the message stays readable")
+	hud._update_opacity(hud.MOVE_SETTLE * 0.5)
+	_check(_shown(hud, [moving, moving, moving, rest]), "a short pause does not bring it back")
+	hud._update_opacity(LONG)
+	_check(_shown(hud, [rest, rest, rest, rest]), "standing still does")
+	rig.set_pitch(-10.0)
+	hud._update_opacity(LONG)
+	_check(_shown(hud, [moving, moving, moving, rest]), "looking down: 5 % too")
+	hud._update_opacity(LONG)
+	player.global_position.x += 0.1
+	hud._update_opacity(LONG)
+	_check(_shown(hud, [moving, moving, moving, rest]), "so does a step")
+	hud._update_opacity(LONG)
+
+	print("[...while choosing]")
+	hud._refresh_actions()
+	for key: StringName in [&"cycle_action", &"cycle_action_reverse"]:
+		_press(hud, key)
+		player.rotation.y += 0.02
+		hud._update_opacity(LONG)
+		_check(_shown(hud, [moving, 1.0, moving, rest]), "%s: the menu in full, and it alone" % key)
+		hud._update_opacity(hud.CHOICE_HOLD)
+		_check(_shown(hud, [rest, rest, rest, rest]), "...for a while")
+	_press(hud, &"cycle_action")
+	player._busy = true
+	player.global_position.x += 0.1
+	hud._update_opacity(LONG)
+	_check(_shown(hud, [moving, moving, moving, rest]), "a step gives the choice up")
+	player._busy = false
+	hud._extra_actions.stack.open()
+	player.global_position.x += 0.1
+	hud._update_opacity(LONG)
+	_check(
+		hud._stack_view.visible and hud._stack_view.modulate.a == 1.0,
+		"the open ability stack stays readable on the move"
+	)
+	hud._extra_actions.stack.close()
+	scene.get_node("DungeonManager").scouting.active = true
+	hud._update_opacity(LONG)
+	_check(_shown(hud, [rest, 1.0, 1.0, rest]), "a watch: its choice and its group in full")
+	scene.get_node("DungeonManager").scouting.active = false
+	scene.queue_free()
+	await get_tree().process_frame
+
+
+## Whether the gauges, the action menu, the status banner and the map are at these opacities.
+func _shown(hud, expected: Array) -> bool:
+	var parts: Array = [hud._gauges, hud._action_menu, hud._status_label, hud._minimap]
+	for i in parts.size():
+		if absf(parts[i].modulate.a - expected[i]) > 0.005:
+			print("       part %d at %.3f, not %.3f" % [i, parts[i].modulate.a, expected[i]])
+			return false
+	return true
+
+
+func _press(hud, action: StringName) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	hud._unhandled_input(event)

@@ -49,6 +49,10 @@ const LOCKED_COSTS := {
 	CostTier.LATE: {&"spade": 4, &"rune_stone": 6},
 }
 
+## The words a map file writes an opening pattern with (`pattern=closed,closed,open`), and the
+## value each has in [member open_pattern].
+const PATTERN_STATES := {"closed": false, "open": true}
+
 @export var kind: Kind = Kind.AUTOMATED
 
 ## The neighbour being barred: the gateway sits on the edge between [member tile] and

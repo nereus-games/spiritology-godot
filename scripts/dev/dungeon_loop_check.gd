@@ -34,6 +34,7 @@ func _run_all() -> void:
 	await get_tree().process_frame
 	await _check_exits()
 	await _check_second_visit()
+	await _check_group_on_the_entrance()
 	await _check_devitalised()
 	await _check_kept_mechanisms()
 	await _check_test_scenario_keeps_nothing()
@@ -224,6 +225,43 @@ func _check_second_visit() -> void:
 	dm = scene.get_node("DungeonManager")
 	_check(dm.rivals().is_empty(), "rivals that disappeared do not come back")
 	_check(_decor_tiles(dm) == moved, "unexamined decor keeps its place")
+	await _close(scene)
+
+
+## Groups left on the entrance tile and around it: on the way back in, the duo has its tile to
+## itself, and every group another one.
+func _check_group_on_the_entrance() -> void:
+	print("— a group left on the entrance —")
+	_new_game()
+	var scene = await _enter(FIRST)
+	var dm = scene.get_node("DungeonManager")
+	var group = dm.rivals()[0]
+	dm.release(group.tile)
+	group.tile = ENTRANCE
+	dm.reserve(ENTRANCE, group)
+	await _leave(scene, ENTRANCE)
+	var saved: Dictionary = GameSession.dungeon_states[String(FIRST)]
+	# Every tile beside the entrance taken twice over: whichever group is moved, the next one's
+	# nearest free tile may be the entrance.
+	for side in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1)]:
+		for i in 2:
+			var another: Dictionary = saved.groups[0].duplicate(true)
+			var at: Vector3i = ENTRANCE + side
+			another.tile = [at.x, at.y, at.z]
+			saved.groups.append(another)
+
+	scene = await _enter(FIRST)
+	dm = scene.get_node("DungeonManager")
+	var held := {}
+	for rival in dm.rivals():
+		if dm.occupant_at(rival.tile) == rival:
+			held[rival.tile] = true
+	_check(dm.rivals().size() == 7, "every group is back (%d)" % dm.rivals().size())
+	_check(held.size() == 7, "...each on a tile of its own (%s)" % [held.keys()])
+	_check(
+		not held.has(ENTRANCE) and scene.get_node("Player").tile == ENTRANCE,
+		"...and none on the entrance, where the duo stands"
+	)
 	await _close(scene)
 
 

@@ -678,10 +678,10 @@ static func _dark(dm) -> Vector3i:
 
 ## PSY 35: the rungs above 10, 20 and 30 in one room (the rival dungeon, `dev_rivals`). Flight
 ## lands you off with the group facing you; every rival's Talker chance is lowered; the density of
-## a rival is hidden in the turn order; after an encounter an oddity may begin (swapped icons in
-## the encyclopaedia: event #3 is marked as past, since no dungeon plays it yet); fragments are
-## likelier to be lost on the assembly desk and one more wrong one comes with each batch. The
-## dungeon is NOT dark yet: that is above 40.
+## a rival is hidden in the turn order; after an encounter an oddity may begin (the icons of the
+## encyclopaedia, or of the encounter's Ability list, change: event #3 is marked as past, since no
+## dungeon plays it yet); fragments are likelier to be lost on the assembly desk and one more wrong
+## one comes with each batch. The dungeon is NOT dark yet: that is above 40.
 static func _psy_mid(dm) -> Vector3i:
 	var start := _rivals(dm)
 	GameSession.psy_score = 35

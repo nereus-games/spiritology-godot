@@ -182,14 +182,14 @@ unblock.
   encounter, then one action in five (`EncounterManager.enable_refusal`,
   `psy_teammate_refusal_chance`).
   Above 20: damaged fragments are likelier to be destroyed on the assembly desk
-  (`psy_destroy_bonus`), and temporary oddities may begin after an encounter, swapped icons in the
-  encyclopaedia grid being the one so far (`psy_oddity_*`, `GameSession._tick_oddities`), but only
+  (`psy_destroy_bonus`), and temporary oddities may begin after an encounter, the icons of the
+  encyclopaedia grid or of the encounter's Ability list changing for the duo's (`psy_oddity_*`, `GameSession._tick_oddities`, `psy_oddity_icons.gd`), but only
   once the story's event #3 has happened (`psy_oddity_after_event`), which no dungeon plays yet. Above 30:
   one more wrong fragment each time fragments are produced (`psy_extra_parasites`), and wider spawn waves
   (`wave_psy_threshold`, the doc's 30; how many more groups is still a placeholder, section 5). Above 40: poison also forbids
   the encyclopaedia, the dungeon map and the team view (`GameSession.psy_forbids_while_poisoned`,
   asked by each screen on opening), and so does the Objects screen. Still unbuilt: event #3 itself
-  (*Story + Characters / Dissociative Disorders*), and further oddities beyond swapped icons. Dungeons staying dark above 40 is built: see *Dark dungeons*, below. (`game_session.gd`)
+  (*Story + Characters / Dissociative Disorders*), and further oddities beyond these two (the doc's "etc."). Dungeons staying dark above 40 is built: see *Dark dungeons*, below. (`game_session.gd`)
 - **Dark dungeons** ("In the Dark"). The model is built (`DungeonManager.sight`, `dungeon_sight.gd`):
   a dungeon is dark when `DungeonConfig.dark` is set or PSY is above 40; sight is then one tile;
   rivals out of sight are hidden and, within earshot, announced by a message (`UI_DARK_HEARD`);
@@ -273,8 +273,10 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   after event 3": event #3 is the dungeon of doubles in *Dissociative Disorders*, an event of
   `GameSession.fired_events` that no dungeon fires yet, so no oddity happens in a game; the `psy_mid`
   dev scenario marks it as past. Once it has, above PSY 20, each encounter end starts an oddity with chance `psy_oddity_chance` (0.3), chosen in `psy_oddity_ids`, lasting
-  `psy_oddity_encounters` (3) encounters, in memory only (not saved). "Swapped icons" swaps the
-  icons of the grid's cells in pairs (first with second, ...), each with its own page state.
+  `psy_oddity_encounters` (3) encounters, in memory only (not saved). `encyclopaedia_icons`
+  turns every icon of the grid into the main character's or the teammate's, each drawn on its own, once per
+  oddity, and keeps the state (black, gray, colour) of the cell's own page; `ability_icons` turns every
+  energy icon of the encounter's Ability list into the teammate's.
   Poison above PSY 40 closes the encyclopaedia screen on opening, with a notice, reading poison
   from the player node when the screen is not told (`poisoned`).
 - **Slick Merchant's QTE** (`qte.gd`, `qte_*` in `balance.tres`, all placeholders): the doc says

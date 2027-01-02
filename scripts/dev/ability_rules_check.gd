@@ -365,7 +365,7 @@ func _weak_to_heat(m: EncounterManager) -> Array:
 	var out: Array = []
 	for i in 4:
 		var f = m.timeline.order[i]
-		if f._weakness_override and f._weakness_energy == HEAT:
+		if f.weakness_overridden and f._weakness_energy == HEAT:
 			out.append(i)
 	return out
 
@@ -503,7 +503,7 @@ func _check_placebo_sprinkle() -> void:
 		var m := _encounter(seed, [&"kalilk", &"fliritus"], [&"ravbak", &"skorpis"], false)
 		_cast(m, m.players[0], _ability(&"placebo_sprinkle"))
 		_next_round(m)
-		picked += 1 if m.players[0]._weakness_override else 0
+		picked += 1 if m.players[0].weakness_overridden else 0
 		_done(m)
 	_check(picked > 4 and picked < 16, "the user is picked about half the time (%d of 20)" % picked)
 

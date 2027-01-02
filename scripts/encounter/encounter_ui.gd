@@ -39,6 +39,8 @@ const ActionMenu := preload("res://scripts/ui/encounter_action_menu.gd")
 
 ## How far a hurt rival's artwork shakes, in pixels.
 const HURT_SHAKE := 14.0
+## Between the duo's portraits and the rivals', in pixels, while the turn order is hidden.
+const SIDES_GAP := 48.0
 ## Width of the docked log in the debug view.
 const DEBUG_LOG_WIDTH := 380.0
 ## DEV: where F4 leaves an encounter for, in the debug view, and how long the second press
@@ -91,6 +93,8 @@ var _timeline_build := 0
 ## When each individual last lost DEN, in msec: what a part of the screen rebuilt since picks the
 ## shake up from.
 var _hurt_at: Dictionary = {}
+## Whether the screen is laid out upside down (Tumult); see `encounter_layout.gd`.
+var _screen_troubled := false
 ## When F4 was last pressed, in msec; a second press soon after leaves the encounter.
 var _leave_asked_at := -100000
 
@@ -331,13 +335,15 @@ func _slide_moved_cells(old_centres: Dictionary) -> void:
 ## Rebuilds the turn order display. Called after every turn, because the order itself can
 ## change mid-encounter. When it has, the cells that moved slide from where they were.
 func _refresh_timeline() -> void:
+	# Before the row is emptied: moved while empty, it would keep that size and hang off the screen.
+	_trouble_screen()
 	var old_centres := _cell_centres.duplicate()
 	for c in _timeline_row.get_children():
 		# Out of the row at once: freed only at the end of the frame, an old cell would still be
 		# laid out beside the new ones and show for a frame.
 		_timeline_row.remove_child(c)
 		c.queue_free()
-	var order: Array = _manager.timeline.order if _manager.timeline else []
+	var order := _portraits()
 	var reordered := not _shown_order.is_empty() and order != _shown_order
 	_shown_order = order.duplicate()
 	# A reordered row is hidden for the frame it takes to lay out, so that the moved cells are
@@ -345,18 +351,14 @@ func _refresh_timeline() -> void:
 	_timeline_row.modulate.a = 0.0 if reordered else 1.0
 	for i in order.size():
 		var individual: EncounterIndividual = order[i]
+		if not _sees_order() and i > 0 and order[i - 1].is_player and not individual.is_player:
+			var gap := Control.new()  # two groups, not a line to read from left to right
+			gap.custom_minimum_size.x = SIDES_GAP
+			_timeline_row.add_child(gap)
 		var entry := TimelineEntry.new()
 		entry.set_meta("individual", individual)
 		_timeline_row.add_child(entry)
-		var position := _manager.timeline.position_of(individual)
-		entry.setup(
-			individual,
-			_knows(individual),
-			individual == _acting_individual,
-			individual.active_weakness(position),
-			_debug_view,
-			_hides_den(individual)
-		)
+		entry.setup(individual, _shown(individual))
 		if individual.is_player:
 			_play_hurt(individual, entry)
 	if reordered:
@@ -372,16 +374,69 @@ func _refresh_timeline() -> void:
 			art.modulate.a = 0.0 if rival.has_left() else (0.25 if rival.is_dissolved() else 1.0)
 
 
-## Whether the species is in the encyclopaedia at all, which is what the doc makes the
-## display of a rival's density and weakness depend on. The debug view lifts the veil.
+## What the players see of an individual. Their own characters' DEN and ETH, always; a rival's once
+## its species is in the encyclopaedia ("rival's density and weakness aren't shown in timeline if
+## they aren't in the encyclopaedia (yet)"), and its DEN no more above PSY rung 3. On top of that
+## comes what abilities hide, on either side (`encounter_sight.gd`). The debug view lifts all of it.
+func _sees_den(individual: EncounterIndividual) -> bool:
+	if _debug_view:
+		return true
+	if not individual.is_player and GameSession.psy_above(3):
+		return false
+	return _knows(individual) and _manager.sight.sees_den(true, individual)
+
+
+func _sees_eth(individual: EncounterIndividual) -> bool:
+	return _debug_view or (_knows(individual) and _manager.sight.sees_eth(true, individual))
+
+
+## A "weakness resulting from an Ability remain[s] visible" on a rival the encyclopaedia does not
+## know, since the players saw it set.
+func _sees_weakness(individual: EncounterIndividual) -> bool:
+	if _debug_view:
+		return true
+	return (
+		(_knows(individual) or individual.weakness_overridden)
+		and _manager.sight.sees_weakness(true, individual, _weakness_of(individual))
+	)
+
+
 func _knows(individual: EncounterIndividual) -> bool:
-	return _debug_view or individual.is_player or GameSession.knows_species(individual.species_id())
+	return individual.is_player or GameSession.knows_species(individual.species_id())
 
 
-## PSY rung 3 (PSY above 30): a rival's density is no longer shown in encounters. The debug
-## view lifts it, like the encyclopaedia veil.
-func _hides_den(individual: EncounterIndividual) -> bool:
-	return not _debug_view and not individual.is_player and GameSession.psy_above(3)
+func _weakness_of(individual: EncounterIndividual) -> GameEnums.Energy:
+	return individual.active_weakness(_manager.timeline.position_of(individual))
+
+
+func _shown(individual: EncounterIndividual) -> TimelineEntry.Shown:
+	var shown := TimelineEntry.Shown.new()
+	shown.active = individual == _acting_individual
+	shown.named = _debug_view
+	shown.den = _sees_den(individual)
+	shown.eth = _sees_eth(individual)
+	shown.weakness = _sees_weakness(individual)
+	shown.energy = _weakness_of(individual)
+	if individual.is_player:
+		shown.den_secret = not _manager.sight.sees_den(false, individual)
+		shown.weakness_secret = not _manager.sight.sees_weakness(false, individual, shown.energy)
+	return shown
+
+
+## Whether the row of portraits is the turn order, or only says who is there.
+func _sees_order() -> bool:
+	return _debug_view or _manager.sight.sees_order(true)
+
+
+## Everyone in the turn order. In that order, or in the one they came into the encounter in while
+## the players cannot see it: the duo, then the rivals.
+func _portraits() -> Array:
+	if _manager.timeline == null:
+		return []
+	var order: Array = _manager.timeline.order
+	if _sees_order():
+		return order
+	return (_manager.all_players + _manager.all_rivals).filter(func(i): return order.has(i))
 
 
 ## PSY rung 4: is the player poisoned, read from the exploration actor the encounter opened
@@ -476,7 +531,14 @@ func _apply_debug_view() -> void:
 
 func _lay_out() -> void:
 	var reserved := DEBUG_LOG_WIDTH if _debug_view and _log_panel.visible else 0.0
-	Layout.apply($Root, _debug_view, reserved)
+	Layout.apply($Root, _debug_view, reserved, _screen_troubled)
+
+
+## Tumult: turns the screen upside down, or back, when that has changed.
+func _trouble_screen() -> void:
+	if _manager.sight.screen_troubled() != _screen_troubled:
+		_screen_troubled = not _screen_troubled
+		_lay_out()
 
 
 func _toggle_debug_view() -> void:
@@ -498,10 +560,10 @@ func _on_choice_requested(individual: EncounterIndividual, manager: EncounterMan
 
 
 ## A target as the lists show it: its name, which a number tells from its namesakes, and its DEN
-## where the turn order shows it too (a rival in the encyclopaedia, PSY not above rung 3).
+## where the turn order shows it too ([method _sees_den]).
 func _target_label(target: EncounterIndividual) -> String:
 	var label := target.display_name()
-	if _knows(target) and not _hides_den(target):
+	if _sees_den(target):
 		label += " — %s %d/%d" % [tr("TERM_DEN"), target.den, target.max_den]
 	return label
 
@@ -681,6 +743,7 @@ func _on_ended(result: StringName) -> void:
 	# and exploration only gets the report once the player has closed the screen.
 	_rival_report = _manager.rival_report()
 	_close_menu()
+	_manager.sight.clear()  # every trouble lasts until the encounter's end at most
 	# The FDE counter — the hidden "murderous spree". Dissolving EVERY rival increments it; any
 	# other outcome resets it, a rival that fled or was pacified included.
 	GameSession.register_encounter_end(

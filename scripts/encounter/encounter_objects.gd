@@ -61,12 +61,13 @@ static func resolve_use(m, individual: EncounterIndividual, action: EncounterAct
 		GameEnums.ObjectEffect.HEAL_DEN:
 			var before := target.den
 			target.recover_den(obj.heal_amount())
-			lines.append(
-				(
-					m._tr("LOG_OBJECT_HEAL_GIVEN" if given else "LOG_OBJECT_HEAL_USED")
-					% [m.tr(obj.name_key()), target.display_name(), before, target.den]
-				)
+			var line: String = (
+				m._tr("LOG_OBJECT_HEAL_GIVEN" if given else "LOG_OBJECT_HEAL_USED")
+				% [m.tr(obj.name_key()), target.display_name(), before, target.den]
 			)
+			if not m.sight.sees_den(true, target):
+				line = m._tr("LOG_DEN_RECOVERED") % [target.display_name(), target.den - before]
+			lines.append(line)
 		GameEnums.ObjectEffect.CURE_POISON when helps(obj, target):
 			# The duo is poisoned as one, and so cured as one; each rival has its own.
 			target.affliction.cure_poison()

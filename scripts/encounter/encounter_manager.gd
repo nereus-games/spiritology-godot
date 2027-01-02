@@ -129,12 +129,11 @@ const FLED := &"fled"
 ## ...or it was talked out of the encounter, satisfied: see [method pacify].
 const PACIFIED := &"pacified"
 
-## Resolves a talent to its script. Reached by preload rather than by name: neither
-## [TalentCatalog] nor [TalentScript] declares a `class_name`, because only the editor
-## regenerates the global class cache and this game is launched from the command line.
+## Resolves a talent to its script.
 const TalentCatalog := preload("res://scripts/encounter/talents/talent_catalog.gd")
 const EncounterEvent := preload("res://scripts/encounter/encounter_event.gd")
 const EncounterHistory := preload("res://scripts/encounter/encounter_history.gd")
+const EncounterSight := preload("res://scripts/encounter/encounter_sight.gd")
 const ExamineYield := preload("res://scripts/encounter/effects/examine_yield.gd")
 const Afflictions := preload("res://scripts/encounter/encounter_afflictions.gd")
 const Objects := preload("res://scripts/encounter/encounter_objects.gd")
@@ -195,6 +194,8 @@ var _action_damage := 0
 
 ## Who did what to whom so far, turn by turn. Read by the abilities, through their context.
 var history := EncounterHistory.new()
+## What each side sees of the other, and of the turn order.
+var sight := EncounterSight.new()
 
 ## The teammate that may refuse to act (PSY above rung 4), and whether its next action is the
 ## one it always refuses. Armed by [method enable_refusal]; nobody refuses by default.
@@ -266,12 +267,11 @@ func setup(
 	_agents.clear()
 	EncounterIndividual.tag_namesakes(all_players + all_rivals)
 	timeline = EncounterTimeline.new()
-	# "Turn order is defined at random when the encounter begins". Not cosmetic: position
-	# decides which weakness each individual exposes, so a fixed order would freeze the
-	# weaknesses too. Drawn from the seeded rng above — different every encounter, and
-	# reproducible for a given seed.
+	# "Turn order is defined at random when the encounter begins". Not cosmetic: position decides
+	# which weakness each individual exposes. Drawn from the seeded rng above, so reproducible.
 	timeline.setup(players + rivals, rng)
 	history = EncounterHistory.new(all_players, all_rivals)
+	sight = EncounterSight.new()
 	_collect_talents()
 
 
@@ -331,9 +331,8 @@ func psy_above(rung: int) -> bool:
 ## Every line this class logs goes through here, so that none of them is ever written out
 ## in one language. See the LOG_* block in `translations/en.po`.
 ##
-## A thin wrapper over `tr()` on purpose: [EncounterContext] and [TalentScript] are
-## RefCounted and have no `tr()`, so they carry the same `_tr` over
-## `TranslationServer.translate`. One name to grep for, across all three.
+## A thin wrapper over `tr()` on purpose: [EncounterContext] and [TalentScript], which have no
+## `tr()`, carry the same `_tr`. One name to grep for, across all three.
 func _tr(key: String) -> String:
 	return tr(key)
 
@@ -928,6 +927,7 @@ func _make_context(
 		ability_energy(ability, individual) if ability != null else _round_energy
 	)
 	ctx.history = history
+	ctx.sight = sight
 	ctx.inventory_view = inventory_view
 	ctx.page_percent = page_percent
 	ctx.recorded_abilities = recorded_abilities

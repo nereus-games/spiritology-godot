@@ -26,7 +26,8 @@ func execute(ctx: EncounterContext) -> void:
 	var count := 0
 	for f in ctx.others():
 		var w := ctx.weakness_of(f)
-		if w != uw or w == GameEnums.Energy.NONE or f.weakness_hidden:
+		var unseen := ctx.sight.hides_weakness(ctx.user.is_player, f, w)
+		if w != uw or w == GameEnums.Energy.NONE or unseen:
 			count += 1
 	ctx.recover_eth(ctx.user, ctx.dmg(&"small") * count)
 	ctx.request_ui(&"hide_turn_order_bar", {})

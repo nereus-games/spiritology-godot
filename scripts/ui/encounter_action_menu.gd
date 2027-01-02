@@ -134,6 +134,8 @@ func show_actions(individual: EncounterIndividual, manager: EncounterManager) ->
 				)
 		)
 
+	if manager.sight.screen_troubled():
+		panel.reverse_bar()
 	var first := panel.first_enabled_bar_action()
 	if first == null:
 		# "If for some reason no action is available (not even Meditate), a '…' action is
@@ -187,7 +189,7 @@ func show_abilities(individual: EncounterIndividual, manager: EncounterManager) 
 		var ability: AbilityData = a
 		# Random and Variable count as the energy they take right now: the round's, or the user's
 		# weakness. The label still says which kind they are.
-		var energy := manager.ability_energy(ability, individual)
+		var energy := _energy_seen(ability, individual, manager)
 		if not AbilityFilter.keeps(_filter, ability, energy):
 			continue
 		shown += 1
@@ -211,6 +213,16 @@ func show_abilities(individual: EncounterIndividual, manager: EncounterManager) 
 	# Every ability, the reset and Back: the longest the list gets.
 	panel.finish_sorted_list(abilities.size() + 2)
 	panel.focus_first_option()
+
+
+## The ability's energy now, as far as the players can tell: a Variable one's is its user's
+## weakness, and giving it would give that away while they cannot see it.
+func _energy_seen(
+	ability: AbilityData, individual: EncounterIndividual, manager: EncounterManager
+) -> GameEnums.Energy:
+	if ability.energy == GameEnums.Energy.VARIABLE and not ui._sees_weakness(individual):
+		return GameEnums.Energy.NONE
+	return manager.ability_energy(ability, individual)
 
 
 ## The sortings over the ability list.

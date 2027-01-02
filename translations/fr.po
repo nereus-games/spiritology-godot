@@ -1546,6 +1546,29 @@ msgstr "%s et %s échangent leur faiblesse."
 msgid "LOG_WEAKNESS_HIDDEN"
 msgstr "la faiblesse de %s est masquée."
 
+msgid "LOG_DEN_HIDDEN"
+msgstr "la DEN de %s est masquée."
+
+# What an ability does to its user's sight, or to the screen, until someone Meditates; then how each
+# one ends. %s = the user.
+msgid "LOG_SIGHT_ORDER_LOST"
+msgstr "jusqu'à sa Méditation, %s ne voit plus l'ordre du tour."
+
+msgid "LOG_SIGHT_ORDER_BACK"
+msgstr "%s voit de nouveau l'ordre du tour."
+
+msgid "LOG_SIGHT_STATS_LOST"
+msgstr "jusqu'à sa Méditation, %s ne voit plus la DEN ni l'ETH de ses rivaux."
+
+msgid "LOG_SIGHT_STATS_BACK"
+msgstr "%s voit de nouveau la DEN et l'ETH de ses rivaux."
+
+msgid "LOG_SCREEN_TROUBLED"
+msgstr "l'écran est sens dessus dessous, jusqu'à ce qu'un personnage du duo Médite."
+
+msgid "LOG_SCREEN_BACK"
+msgstr "l'écran redevient normal."
+
 # Immunities. %s = who, %s = the energies, comma-separated.
 msgid "LOG_IMMUNITY"
 msgstr "%s devient immunisé (%s)."
@@ -1790,6 +1813,10 @@ msgstr "[debug] F4 encore pour revenir aux scénarios (la rencontre est abandonn
 # Meditate. %d = ETH before, %d = ETH after, %d = the damage bonus in per cent.
 msgid "LOG_MEDITATE"
 msgstr "médite : ETH %d -> %d, dégâts +%d %% au prochain tour."
+
+# The same for a rival whose ETH the players cannot see.
+msgid "LOG_MEDITATE_UNSEEN"
+msgstr "médite : dégâts +%d %% au prochain tour."
 
 msgid "LOG_TALK_NO_TARGET"
 msgstr "parle dans le vide."

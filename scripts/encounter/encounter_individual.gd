@@ -96,7 +96,8 @@ var energy_damage_factor: Dictionary = {}
 ## Takes half of the damage and sends the attacker the other half (Reflux).
 var reflect_to_attacker := false
 var weakness_locked := false  ## Weakness cannot be changed (Isotropy)
-var weakness_hidden := false  ## Weakness concealed from the rivals (UI only)
+## What it conceals, and from which side: "weakness:players", "den:rivals"... See [method conceal].
+var concealed: Dictionary = {}
 ## The last RIVAL that cost this individual DEN or ETH (Cold Wave). What it lost to itself or to
 ## its own side does not count; who did what, and when, is in `encounter_history.gd`.
 var last_damager: EncounterIndividual = null
@@ -267,9 +268,14 @@ func lock_weakness(anchor: EncounterIndividual = null, turns := UNTIL_NEXT_TURN)
 	_arm("weakness_locked", anchor, turns)
 
 
-func hide_weakness(anchor: EncounterIndividual = null, turns := UNTIL_NEXT_TURN) -> void:
-	weakness_hidden = true
-	_arm("weakness_hidden", anchor, turns)
+## Conceals its "weakness" or its "den" from one side: the players', or the rivals'. That side may
+## be its own (Gaslighting). What sees through it is `encounter_sight.gd`'s business.
+func conceal(
+	what: String, from_players: bool, anchor: EncounterIndividual = null, turns := UNTIL_NEXT_TURN
+) -> void:
+	var key := "%s:%s" % [what, "players" if from_players else "rivals"]
+	concealed[key] = true
+	_arm("concealed:" + key, anchor, turns)
 
 
 func add_immunity(
@@ -632,6 +638,9 @@ func _expire_extra(key: String) -> bool:
 	if key.begins_with("eth_from:"):
 		eth_from_energies.erase(int(key.get_slice(":", 1)))
 		return true
+	if key.begins_with("concealed:"):
+		concealed.erase(key.trim_prefix("concealed:"))
+		return true
 	if key.begins_with("doubling:"):
 		doubling_chances.erase(int(key.get_slice(":", 1)))
 		return true
@@ -684,8 +693,6 @@ func _expire(key: String) -> void:
 			weakness_overridden = false
 		"weakness_locked":
 			weakness_locked = false
-		"weakness_hidden":
-			weakness_hidden = false
 		"immune_all_except":
 			immune_all_except = GameEnums.Energy.NONE
 		"fully_immune":

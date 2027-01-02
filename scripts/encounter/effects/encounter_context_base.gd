@@ -11,6 +11,7 @@ const _EncounterTimeline := preload("res://scripts/encounter/encounter_timeline.
 
 const EncounterEvent := preload("res://scripts/encounter/encounter_event.gd")
 const EncounterHistory := preload("res://scripts/encounter/encounter_history.gd")
+const EncounterSight := preload("res://scripts/encounter/encounter_sight.gd")
 
 ## The amount [method recover_actions] is given for "all their actions".
 const ALL_ACTIONS := 99
@@ -21,10 +22,6 @@ const ALL_ACTIONS := 99
 static func _modifier_per_condition() -> float:
 	return BalanceData.current().modifier_per_condition
 
-
-## Asks the UI for something only it can do — Tumult moving its elements, Anodyne Excess
-## hiding the rivals' stats.
-signal ui_requested(kind: StringName, data: Dictionary)
 
 var ability: AbilityData
 var user  ## The EncounterIndividual using the ability
@@ -95,6 +92,8 @@ var reactions_noted: Array = []
 ## Abilities query it directly (`ctx.history.times_used(...)`): this class has no room left for a
 ## method per question. A context built by hand, as the checks do, has an empty one.
 var history := EncounterHistory.new()
+## What each side sees of the encounter, the manager's own too: "whose weakness they can't see".
+var sight := EncounterSight.new()
 
 
 func note(line: String) -> void:

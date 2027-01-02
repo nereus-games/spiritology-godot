@@ -22,7 +22,17 @@ func set_weakness(
 			return
 		if energy != GameEnums.Energy.NONE:
 			_hindered(target)
+		if _unseen(target):
+			return
 	note(_tr("LOG_WEAKNESS_SET") % [_name(target), _energy_name(energy)])
+
+
+## The log is the players': it only says that a weakness they cannot see has changed, not into what.
+func _unseen(target: _EncounterIndividual) -> bool:
+	if not sight.hides_weakness(true, target, weakness_of(target)):
+		return false
+	note(_tr("LOG_WEAKNESS_CHANGED") % _name(target))
+	return true
 
 
 func remove_weakness(target, turns := _EncounterIndividual.THIS_TURN, anchor = null) -> void:
@@ -37,6 +47,8 @@ func reset_weakness(target) -> void:
 			note(_tr("LOG_WEAKNESS_LOCKED") % _name(target))
 			return
 		target.reset_weakness()
+		if _unseen(target):
+			return
 	note(_tr("LOG_WEAKNESS_RESET") % _name(target))
 
 
@@ -62,11 +74,22 @@ func lock_weakness(target) -> void:
 		target.lock_weakness(_anchor(null))
 
 
+## "Rivals can't see its weakness": the user's rivals, whichever side `target` is on.
 func hide_weakness(target, turns := _EncounterIndividual.UNTIL_NEXT_TURN) -> void:
+	_conceal(target, "weakness", turns)
+	note(_tr("LOG_WEAKNESS_HIDDEN") % _name(target))
+
+
+## The same for its DEN (Gray-Gray).
+func hide_den(target, turns := _EncounterIndividual.UNTIL_NEXT_TURN) -> void:
+	_conceal(target, "den", turns)
+	note(_tr("LOG_DEN_HIDDEN") % _name(target))
+
+
+func _conceal(target, what: String, turns: int) -> void:
 	reached.append(target)
 	if target is _EncounterIndividual:
-		target.hide_weakness(_anchor(null), turns)
-	note(_tr("LOG_WEAKNESS_HIDDEN") % _name(target))
+		target.conceal(what, not _user_is_player(), _anchor(null), turns)
 
 
 # --- Immunities and locks ---

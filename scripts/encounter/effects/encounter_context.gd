@@ -129,6 +129,7 @@ func _reaction_context(owner, reacting: AbilityData, actor) -> EncounterContext:
 	c.resolved_energy = resolved_energy
 	c.in_reaction = true
 	c.history = history
+	c.sight = sight
 	return c
 
 
@@ -320,11 +321,13 @@ func move_to_first(target) -> void:
 	note(_tr("LOG_MOVED_FIRST") % _name(target))
 
 
-## Plumbing towards the UI, and deliberately silent: the effect calling it has already
-## logged whatever the player should read. Logging the internal tag and its dictionary
-## only cluttered the encounter log.
-func request_ui(kind: StringName, data: Dictionary = {}) -> void:
-	ui_requested.emit(kind, data)
+## The doc's "UI effect" on what the user's side sees, or on the screen: `kind` is one of
+## `encounter_sight.gd`'s, which also holds how each one ends.
+func request_ui(kind: StringName, _data: Dictionary = {}) -> void:
+	if user is EncounterIndividual:
+		var line := sight.begin(kind, user, _effective_energy())
+		if line != "":
+			note(line)
 
 
 # --- Writing the encounter history ---

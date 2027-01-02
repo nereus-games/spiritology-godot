@@ -130,6 +130,12 @@ More pieces let the other abilities say what the doc says:
   exposed — each real DEN loss, and each recovery or object given to someone else. "Usable only
   if…" abilities override `AbilityScript.is_usable(ctx)`; `EncounterManager.can_play` applies
   it, so the menu greys them out and `AutoAgent` leaves them alone.
+- **Who sees what.** `EncounterManager.sight` (`encounter_sight.gd`, handed to every context as
+  `ctx.sight`) answers, for one side or the other, whether it sees the turn order and someone's DEN,
+  ETH or weakness. `ctx.hide_weakness` and `ctx.hide_den` hide the target's from the user's rivals;
+  `ctx.request_ui` starts one of the three abilities that trouble sight or the screen, until the
+  encounter ends or someone Meditates. The screen reads it for the players, `rival_tactics.gd` for
+  the rivals.
 - **Recurring effects.** `AbilityScript.recur(ctx)` runs at the start of each of its bearer's
   turns, and `on_meditated(ctx)` lets the bearer shake it off by Meditating (Self-Denial).
 - **How long an effect lasts.** Every timed effect on an `EncounterIndividual` counts either rounds

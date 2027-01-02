@@ -331,15 +331,6 @@ func _take_stairs(stairs: Node, delta: Vector3i) -> bool:
 	var dest: Vector3i = stairs.stairs_destination(tile, delta)
 	if delta != stairs.face_dir or not _dungeon.is_floor(dest):
 		return false
-	# Someone waiting at the other end: the duo still climbs all the way up to them, and the
-	# encounter starts there — staying at the foot of the stairs looked as if the rival had
-	# been met from two tiles away. Contact costs no turn, so none passes: the rival stays put
-	# for the encounter rather than taking a turn on a tile it now shares.
-	var waiting := _dungeon.occupant_at(dest)
-	if waiting != null:
-		await _climb(dest)
-		_dungeon.request_encounter(waiting, false)
-		return true
 	await climb_to(dest)
 	return true
 
@@ -470,7 +461,17 @@ func teleport_to(to_tile: Vector3i) -> void:
 
 ## Takes a staircase: a SMOOTH climb or descent to `dest`, another floor two tiles away, then
 ## the usual resolution — the tile's mechanisms, then the turn.
+##
+## Someone waiting at the other end: the duo still climbs all the way up to them, and the
+## encounter starts there — staying at the foot of the stairs looked as if the rival had
+## been met from two tiles away. Contact costs no turn, so none passes: the rival stays put
+## for the encounter rather than taking a turn on a tile it now shares.
 func climb_to(dest: Vector3i) -> void:
+	var waiting := _dungeon.occupant_at(dest)
+	if waiting != null:
+		await _climb(dest)
+		_dungeon.request_encounter(waiting, false)
+		return
 	if dest.y != tile.y:
 		_dungeon.notify_level_change(self, tile, dest)  # watching rivals can follow
 	await _climb(dest)

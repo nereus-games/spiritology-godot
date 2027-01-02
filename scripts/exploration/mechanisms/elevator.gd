@@ -164,11 +164,15 @@ func _carry(who: Node, from: Vector3i, dest: Vector3i, route: Array, per_segment
 	)
 
 
-## The player has been carried onto a rival's tile: contact, as at the top of a staircase. Asked
-## once the platform is there, the turn being over by then: the rival may have moved off, or onto
-## the tile, while the turn played.
+## The player has been carried onto a rival's tile, or a rival onto the player's: contact, as at the
+## top of a staircase. Asked once the platform is there, the turn being over by then: whoever was
+## waiting may have moved off, or onto the tile, in the meantime.
 func _meet_on_arrival(who: Node, dest: Vector3i) -> void:
-	if not _dungeon.is_player(who) or who.tile != dest:
+	if who.tile != dest:
+		return
+	if not _dungeon.is_player(who):
+		if who.has_method("meet_duo"):
+			who.meet_duo()
 		return
 	var occupant := _dungeon.occupant_at(dest)
 	if occupant != null:

@@ -41,6 +41,7 @@ func _run_all() -> void:
 	await _check_linked(ctx.dm, ctx.player)
 	await _check_rider_onto_occupied(ctx.dm)
 	await _check_player_onto_occupied(ctx.dm, ctx.player)
+	await _check_rival_onto_player(ctx.dm, ctx.player)
 	print("[teleport gates]")
 	await _check_wall_gate(ctx.dm, ctx.player)
 	await _check_two_sided_gate(ctx.dm, ctx.player)
@@ -215,6 +216,43 @@ func _check_player_onto_occupied(dm, player) -> void:
 			)
 			waiting.remove_from_dungeon()
 		lift.rider_segment_duration = 0.0
+		await get_tree().process_frame
+
+
+## The other way round: a rival's platform brings it up to the duo.
+func _check_rival_onto_player(dm, player) -> void:
+	for case in ["stays", "leaves", "veiled"]:
+		var lift = null
+		for m in dm.get_children():
+			if m.has_method("ride") and m.linked.is_empty() and not dm.safe_areas.has(m.far_end()):
+				lift = m
+		lift.segment_duration = 0.1
+		var start: Vector3i = lift.tile
+		var far: Vector3i = lift.far_end()
+		player.teleport_to(far)
+		player.unpursued_moves = 3 if case == "veiled" else 0
+		var rider := _spawn_rival(dm, start)
+		await get_tree().process_frame
+		_encounters.clear()
+		dm.notify_entered(start, rider)
+		_check(_encounters.is_empty(), "a rival rides towards the duo: nothing until it arrives")
+		if case == "leaves":
+			player.teleport_to(start)
+		await get_tree().create_timer(0.1 * (lift.path.size() + 3)).timeout
+		_check(rider.tile == far, "it arrives")
+		if case == "stays":
+			_check(_encounters == [[rider, true]], "...on the duo: an encounter, by the rival")
+		else:
+			_check(
+				_encounters.is_empty(),
+				(
+					"...no encounter when the duo %s"
+					% ("is veiled" if case == "veiled" else "has left")
+				)
+			)
+		player.unpursued_moves = 0
+		rider.remove_from_dungeon()
+		lift.segment_duration = 0.0
 		await get_tree().process_frame
 
 

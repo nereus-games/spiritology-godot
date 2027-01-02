@@ -479,8 +479,12 @@ func fall_time_left() -> float:
 
 
 ## Instant relocation onto a tile (the teleport trap). Occupancy is handled by
-## [method DungeonManager.teleport_actor].
+## [method DungeonManager.teleport_actor]. A fall still being drawn is cut short.
 func teleport_to(to_tile: Vector3i) -> void:
+	if _falling:
+		_move_tween.kill()
+		_busy = false
+		_falling = false
 	tile = to_tile
 	global_position = _dungeon.tile_to_world(to_tile)
 
@@ -656,9 +660,8 @@ func fall_down(from_tile: Vector3i) -> bool:
 ## tile invariant holds across the whole grid, and a fall is no reason to bend it. Returns
 ## false when the fall devitalises it.
 ##
-## The player occupies no tile, so a rival can come down right on theirs: whoever survives the
-## fall then starts an encounter, whatever the group's conduct, since it did not choose to. Only a
-## torment veil holds it off, and a trap on the tile that carries it away first.
+## Whoever survives a fall that ends on the duo meets it ([method meet_duo]), unless a trap on the
+## tile carries the group away first.
 ##
 ## `into_water`: `target` is the surface of water, which adds no damage; the rival comes back up
 ## on that water's emerge tile instead, or the nearest free one to it, under the same rule.
@@ -689,12 +692,22 @@ func drop_to(target: Vector3i, levels: int, into_water := false) -> bool:
 	if not apply_map_damage(_DungeonManager.fall_damage(levels)):
 		return false
 	_dungeon.notify_entered(dest, self)
-	if tile == dest and dest == _dungeon.player_tile() and not is_held_off():
-		if _dungeon.is_narrow_bridge(dest):
-			_dungeon.request_bridge_collision(self, dest)
-		else:
-			_dungeon.request_encounter(self, true)
+	if tile == dest:
+		meet_duo()
 	return true
+
+
+## The group has ended up on `tile` by something else than a step of its own: a fall, a teleport
+## trap, a lift. The player occupies no tile, so it may be theirs: that is an encounter (or, on a
+## plank, a fall for both), whatever the group's conduct, since it did not choose to. Only a torment
+## veil holds it off.
+func meet_duo() -> void:
+	if _dungeon == null or not _dungeon.is_duo_on(tile) or is_held_off():
+		return
+	if _dungeon.is_narrow_bridge(tile):
+		_dungeon.request_bridge_collision(self, tile)
+	else:
+		_dungeon.request_encounter(self, true)
 
 
 ## Applies damage taken ON THE MAP, from a fall or from poison. It is the whole group's, so

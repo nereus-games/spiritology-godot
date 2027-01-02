@@ -426,12 +426,13 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   by `AutoAgent` only when a weight (Misty Secret) wins the draw: it uses its first object on
   itself, and spends it from its own belongings, never the players' inventory. Dissolving a
   rival drops nothing, and giving a rival an object does not make it carry it.
-- **Falling onto someone** (`RivalBehavior.drop_to`, `PlayerController.fall_to`, `elevator.gd`).
-  The doc: a rival group that falls onto the player starts an encounter unless it is entirely
-  devitalised. Ours: so does one that comes up out of water on the duo's tile, whatever its
-  behaviour, but not under a torment veil; the duo falling onto a group, or carried onto one by a
-  lift, meets it too, and that contact takes the place of the fall's turn, as on stairs. A trap on
-  the tile springs first. A duo devitalised by the fall meets nobody.
+- **A group and the duo on one tile** is an encounter (`RivalBehavior.meet_duo`,
+  `PlayerController.fall_to`, `elevator.gd`). The doc says so of a rival group that falls onto the
+  player, unless it is entirely devitalised. Ours: so is a group that comes up out of water, is
+  dropped by a teleport trap or rides a lift onto the duo, whatever its behaviour, but not under a
+  torment veil; and the duo falling onto a group, or carried onto one by a lift. Falling onto a
+  group takes the place of the turn, as on stairs. A trap on the tile springs first. A duo
+  devitalised by the fall meets nobody.
 - **Disarray on a rival's moves**: a deflected step past an unprotected edge is a fall, as for the
   duo, and into a bottomless hole the end of the group; over water (an open question) or a safe
   area it stays a bump.

@@ -9,10 +9,12 @@ const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const Guardrail := preload("res://scripts/exploration/mechanisms/guardrail.gd")
 const Mood := preload("res://scripts/moods/mood.gd")
+const NarrowBridge := preload("res://scripts/exploration/mechanisms/narrow_bridge.gd")
 const Placer := preload("res://scripts/exploration/mechanism_placer.gd")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const Stairs := preload("res://scripts/exploration/mechanisms/stairs.gd")
 const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
 
 ## Added to the "movement" scenario, away from its room: a lone tile two storeys above open floor,
@@ -42,6 +44,8 @@ func _run_all() -> void:
 	await get_tree().process_frame
 	await _check_rival_falls_on_duo()
 	await _check_duo_falls_on_rival()
+	await _check_teleported_onto_the_duo()
+	await _check_plank_into_stairs()
 	await _check_plank_collision()
 	await _check_poison()
 	await _check_poison_on_the_contact_turn()
@@ -210,6 +214,71 @@ func _check_duo_falls_on_rival() -> void:
 	await _player._step(Vector3i(1, 0, 0), false)
 	_check(_met.is_empty(), "a duo devitalised by the fall meets nobody")
 	await _tear_down()
+
+
+## The teleport trap's destination is drawn at random: here the duo's tile is the only one left.
+func _check_teleported_onto_the_duo() -> void:
+	print("[a teleport trap drops a rival group on the duo]")
+	await _set_up()
+	for t in _dm.layout.floor_tiles().keys():
+		if not t in [LEDGE, BELOW, FAR]:
+			_dm.layout.remove_floor(t)
+	_player.teleport_to(FAR)
+	_dm.tile_search.forbid_teleport_to([LEDGE])
+	for veiled in [false, true]:
+		var trap := _trap(BELOW, Trap.Kind.TELEPORT)
+		_player.unpursued_moves = 3 if veiled else 0
+		var group = _group(LEDGE, [50])
+		group.fall_down(OFF)
+		_check(group.tile == FAR and _dm.occupant_at(FAR) == group, "it lands on the duo's tile")
+		if veiled:
+			_check(_met.is_empty(), "...under a torment veil, with no encounter")
+		else:
+			_check(_met == [[group, true]], "...and starts one encounter (%s)" % [_met])
+		await get_tree().create_timer(0.5).timeout
+		_check(
+			group.global_position.is_equal_approx(_dm.tile_to_world(FAR)),
+			"...drawn there, the fall that took it to the trap cut short"
+		)
+		trap.queue_free()
+		await _remove(group)
+	_player.unpursued_moves = 0
+	_trap(BELOW, Trap.Kind.TELEPORT)
+	var dead = _group(LEDGE, [DungeonManager.fall_damage(2)])
+	dead.fall_down(OFF)
+	_check(_met.is_empty(), "a group the fall devitalised springs no trap, and meets nobody")
+	await _remove(dead)
+	await _tear_down()
+
+
+## A plank may end against stairs, taken straight from it.
+func _check_plank_into_stairs() -> void:
+	print("[a plank leading into stairs, a rival group at the top]")
+	for waiting in [true, false]:
+		await _set_up()
+		var plank := Vector3i(30, 1, 20)
+		var stairs := plank + Vector3i(0, 0, 1)
+		var top := plank + Vector3i(0, 1, 2)
+		_dm.layout.add_floor(plank)
+		_dm.layout.add_floor(plank - Vector3i(0, 1, 0))
+		_dm.layout.add_floor(top)
+		Placer.place(_dm, NarrowBridge, plank)
+		Placer.place(_dm, Stairs, stairs, {"level_delta": 1, "face_dir": Vector3i(0, 0, 1)})
+		var group = _group(top, [50]) if waiting else null
+		_player.teleport_to(plank)
+		_scene.bridge.from_tile = plank
+		_scene.bridge.direction = Vector3i(0, 0, 1)
+		var turns: int = _dm.turn_count
+		await _scene.bridge._leave_plank(_player, stairs)
+		_check(_player.tile == top, "the duo climbs to the top")
+		if waiting:
+			_check(
+				_met == [[group, false]] and _dm.turn_count == turns,
+				"...and meets the group there, in place of the turn (%s)" % [_met]
+			)
+		else:
+			_check(_met.is_empty() and _dm.turn_count == turns + 1, "...for a turn, nobody there")
+		await _tear_down()
 
 
 ## A collision on a plank keeps its own encounter: one, with the rival of the collision, which

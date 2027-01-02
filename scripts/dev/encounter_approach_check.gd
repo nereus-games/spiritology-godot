@@ -31,6 +31,7 @@ func _run_all() -> void:
 	await _check_rival_comes(Vector3i(1, 0, 0), false)
 	await _check_from_another_floor()
 	await _check_same_tile()
+	await _check_falling_onto_the_duo()
 	await _check_wiped_out_meanwhile()
 	ScenarioCatalog.reset_session()
 	_finish()
@@ -152,6 +153,28 @@ func _check_same_tile() -> void:
 	_check(seen["flood"] > 0.5, "the screen goes black (%.2f)" % seen["flood"])
 	_check(ctx.player.facing_delta() == Vector3i(0, 0, -1), "the view stays where it was")
 	_check(TransitionManager._encounter != null, "and the encounter opens")
+	await _teardown(ctx)
+
+
+## A rival that falls onto the duo is drawn all the way down before the screen goes black.
+func _check_falling_onto_the_duo() -> void:
+	print("[a rival falling onto the duo]")
+	var ctx := await _setup()
+	var edge := HERE + Vector3i(0, 2, 0)
+	var rival := _rival(ctx.dm, edge + Vector3i(1, 0, 0))
+	rival.fall_down(edge)
+	_check(ctx.player.is_held_by(HOLDER), "the controls are held from the fall on")
+	var dark_in_the_air := false
+	var heights := {}
+	while ctx.player.is_held_by(HOLDER):
+		var height: float = rival.global_position.y
+		heights[snappedf(height, 0.01)] = true
+		if height > 0.05 and TransitionManager.flood_amount() > 0.0:
+			dark_in_the_air = true
+		await get_tree().process_frame
+	_check(heights.size() > 3, "it is seen falling (%d heights)" % heights.size())
+	_check(not dark_in_the_air, "...and the screen only darkens once it is down")
+	_check(TransitionManager._encounter != null, "then the encounter opens")
 	await _teardown(ctx)
 
 

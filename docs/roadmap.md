@@ -172,8 +172,8 @@ unblock.
 - **PSY's consequences.** Built so far (`GameSession.psy_above`): the IFP bands, the narrow
   bridge, the width of spawn waves, rivals spawned by examined decor, and parts of every rung.
   At or under 10: a group fled from gives the duo up half the time, and walks away from it for
-  `flee_withdraw_turns` (8, simulated) turns instead of resting (`RivalBehavior.withdraw`). Above 10: the group never gives up, the duo lands 2 to 3 walkable steps off on a
-  tile with no trap and no rival on it, facing the group (`psy_flee_*` in `balance.tres`), and
+  `flee_withdraw_turns` (8, simulated) turns instead of resting (`RivalBehavior.withdraw`). Above 10: the group never gives up, the duo lands 2 to 3 walkable steps off,
+  facing the group (`psy_flee_*` in `balance.tres`), and
   every rival's Talker chance is 10 % lower, relatively (`psy_talker_malus`,
   `EncounterManager.talker_chance`; "global", 2026-12-08). Each rival also starts one step less
   willing to listen (`mood_psy_listening`).
@@ -426,7 +426,19 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   by `AutoAgent` only when a weight (Misty Secret) wins the draw: it uses its first object on
   itself, and spends it from its own belongings, never the players' inventory. Dissolving a
   rival drops nothing, and giving a rival an object does not make it carry it.
-- **Fleeing** takes out only the character who runs, and the rivals stay on their tile; the
+- **Falling onto someone** (`RivalBehavior.drop_to`, `PlayerController.fall_to`, `elevator.gd`).
+  The doc: a rival group that falls onto the player starts an encounter unless it is entirely
+  devitalised. Ours: so does one that comes up out of water on the duo's tile, whatever its
+  behaviour, but not under a torment veil; the duo falling onto a group, or carried onto one by a
+  lift, meets it too, and that contact takes the place of the fall's turn, as on stairs. A trap on
+  the tile springs first. A duo devitalised by the fall meets nobody.
+- **Disarray on a rival's moves**: a deflected step past an unprotected edge is a fall, as for the
+  duo, and into a bottomless hole the end of the group; over water (an open question) or a safe
+  area it stays a bump.
+- **Poison on a rival group** takes its DEN from every member, each turn, as from both of the duo.
+- **Fleeing** never lands the duo on a tile with a trap or a rival, whatever the PSY; with none
+  available in range, it lands closer. It
+  takes out only the character who runs, and the rivals stay on their tile; the
   "50 % chance the rival disappears" was dropped on 2026-09-18, because from the map it looked
   exactly like the whole group being devitalised. What came back on 2026-12-08, at or under PSY
   10, is a group that walks away in sight and stops chasing for a while (`exploration.gd`,

@@ -385,9 +385,16 @@ func _go_through_gate(gate: Node, toward: Vector3i) -> void:
 ## one when it is occupied), where the tile's mechanisms and the turn resolve instead.
 ## `come_up_on` overrides that tile, for a player who surfaces on a rival's.
 ##
+## Landing on a rival is contact ([method _meet_occupant]): the encounter takes the place of the
+## turn, as it does at the top of a staircase. Not for a duo the fall devitalises, nor for one a
+## trap on the tile has just carried off. `meets` false leaves it to the caller, who has an
+## encounter of its own to open.
+##
 ## Public because the narrow-bridge driver ([code]exploration.gd[/code]) uses it to make a fall
 ## off a bridge exactly an ordinary fall: same depth, same damage, same turn.
-func fall_to(landing: Vector3i, levels: int, into_water := false, come_up_on = null) -> void:
+func fall_to(
+	landing: Vector3i, levels: int, into_water := false, come_up_on = null, meets := true
+) -> void:
 	var dest := landing
 	if into_water:
 		dest = _dungeon.emerge_destination(landing, tile) if come_up_on == null else come_up_on
@@ -398,12 +405,27 @@ func fall_to(landing: Vector3i, levels: int, into_water := false, come_up_on = n
 	tween.tween_property(self, "global_position", _dungeon.tile_to_world(landing), 0.35)
 	await tween.finished
 	_busy = false
-	GameSession.hurt_duo(DungeonManager.fall_damage(levels))
+	var devitalised := GameSession.hurt_duo(DungeonManager.fall_damage(levels))
 	if dest != landing:
 		teleport_to(dest)  # back up out of the water
 	tick_hidden_on_move()
 	_dungeon.notify_entered(tile, self)
+	if meets and not devitalised and tile == dest and _meet_occupant():
+		return
 	_dungeon.advance_turn()
+
+
+## Contact with whoever stands on the tile the duo has just come down on: an encounter, or, on a
+## plank, a fall for both. False when nobody does.
+func _meet_occupant() -> bool:
+	var occupant := _dungeon.occupant_at(tile)
+	if occupant == null:
+		return false
+	if _dungeon.is_narrow_bridge(tile):
+		_dungeon.request_bridge_collision(occupant, tile)
+	else:
+		_dungeon.request_encounter(occupant, false)
+	return true
 
 
 ## A BOTTOMLESS fall, into an outright hole left by level design: the duo falls out of the

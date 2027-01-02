@@ -167,9 +167,9 @@ func _on_encounter_requested(rival: Node, initiated_by_rival: bool) -> void:
 ## the black. Whoever made contact, and however (see `encounter_approach.gd`).
 func _approach_then_open(rival: Node, initiated_by_rival: bool) -> void:
 	var player := get_node_or_null("Player")
-	if player != null and not _leaving and is_instance_valid(rival):
+	if player != null and not _leaving and _still_there(rival):
 		await EncounterApproach.play(player, rival)
-	if is_instance_valid(rival):
+	if _still_there(rival):
 		_open_encounter(rival, initiated_by_rival)
 	else:
 		_pending_rival = null
@@ -178,8 +178,13 @@ func _approach_then_open(rival: Node, initiated_by_rival: bool) -> void:
 		player.unlock_input(APPROACH)
 
 
+## Whether the group of a contact is still on the map: poison may dissolve it as the turn ends.
+func _still_there(rival) -> bool:
+	return is_instance_valid(rival) and not rival.is_queued_for_deletion()
+
+
 func _open_encounter(rival: Node, initiated_by_rival: bool) -> void:
-	if _leaving or not is_instance_valid(rival):
+	if _leaving or not _still_there(rival):
 		_pending_rival = null
 		return
 	# An encounter breaks the fog mantel. A torment veil lasts its moves, and a costume is worn
@@ -253,8 +258,7 @@ func _on_encounter_finished(result: StringName, rivals: Array) -> void:
 ## [member BalanceData.flee_withdraw_turns] turns instead of resting (design doc, "Rivals").
 ##
 ## Above that rung the duo lands closer, only [member BalanceData.psy_flee_distance_min] to _max
-## steps off, on a tile with no trap and no rival on it, turned to face the group; and the group
-## never gives it up.
+## steps off, turned to face the group; and the group never gives it up.
 ##
 ## The design doc was once read as adding "a 50 % chance the rival disappears"; that was dropped
 ## (2026-09-18) — a group vanishing looked exactly like every rival in it being devitalised. What
@@ -267,7 +271,7 @@ func _run_away(group: Node) -> void:
 		var dest: Vector3i = player.tile
 		if shaken:
 			dest = flight_destination(
-				player.tile, balance.psy_flee_distance_min, balance.psy_flee_distance_max, true
+				player.tile, balance.psy_flee_distance_min, balance.psy_flee_distance_max
 			)
 		else:
 			dest = flight_destination(player.tile)
@@ -283,18 +287,13 @@ func _run_away(group: Node) -> void:
 		group.rest(balance.rival_rest_turns)
 
 
-## Where a duo running away from `from` lands: a random tile between
-## [member BalanceData.flee_distance_min] and _max walkable steps away, preferring one with no
-## mechanism on it and no rival next to it — running away onto a trap, or into the next
-## group, would not be much of an escape. When nothing that far is reachable, the farthest
-## reachable tile; `from` itself when there is none.
-##
-## `strict` (above the first PSY rung) turns the preference into a rule: only a tile with no
-## trap and nobody on it will do (stairs, chests and decor are fine), and the farthest such tile
-## when none is in range. Walkability comes from the search itself, so a hole is never picked.
-func flight_destination(
-	from: Vector3i, min_steps := -1, max_steps := -1, strict := false
-) -> Vector3i:
+## Where a duo running away from `from` lands: a random available tile, with no rival and no trap
+## on it, between [member BalanceData.flee_distance_min] and _max walkable steps away (or between
+## `min_steps` and `max_steps`). One with no mechanism at all and no rival next to it is preferred,
+## though stairs, chests and decor will do. When none is in range, the farthest available tile
+## short of it; `from` itself when there is none. Walkability comes from the search itself, so a
+## hole is never picked.
+func flight_destination(from: Vector3i, min_steps := -1, max_steps := -1) -> Vector3i:
 	var balance := BalanceData.current()
 	if min_steps < 0:
 		min_steps = balance.flee_distance_min
@@ -306,7 +305,7 @@ func flight_destination(
 	var farthest := from
 	for t in steps:
 		var tile: Vector3i = t
-		if strict and (_dungeon.occupant_at(tile) != null or _has_trap(tile)):
+		if _dungeon.occupant_at(tile) != null or _has_trap(tile):
 			continue
 		if steps[tile] > steps[farthest]:
 			farthest = tile

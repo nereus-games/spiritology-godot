@@ -294,7 +294,7 @@ moves and decides as one. A rival placed with only `species_id` and `max_den` is
 one, which is what hand-built scenarios rely on.
 
 **Going in**, exploration hands the encounter every member with its current state, so damage
-taken on the map — a fall — is still there. **Coming back**, the encounter hands exploration
+taken on the map — a fall, poison — is still there. **Coming back**, the encounter hands exploration
 a report, one entry per member (`EncounterManager.rival_report`), and the group takes it:
 dissolved members are gone, the others keep the DEN and ETH they came out with. A member can be
 its species' **Forlorn** variant (`RivalMember.forlorn`, rolled by `RivalSpawner`): the flag rides
@@ -330,7 +330,7 @@ that is given afterwards what it asked for; the debug view's F2 calls it too. Th
 outcomes follow: `victory` (every rival dissolved, the only one the FDE counter rewards),
 `defeat`, `fled`, `pacified`, `rivals_fled`, `timeout`.
 
-When the duo has fled, it lands 3 to 5 walkable steps away, and the rivals still in the
+When the duo has fled, it lands 3 to 5 walkable steps away, never on a trap or a rival, and the rivals still in the
 encounter stay on their tile. (A "50 % chance the rival disappears" was dropped: it looked
 exactly like the whole group being devitalised.) A group still on the map after any encounter rests a few turns, or it would open the
 next one straight away. The figures are in `data/balance.tres`.

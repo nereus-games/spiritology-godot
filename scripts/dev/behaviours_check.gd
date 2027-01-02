@@ -257,10 +257,13 @@ func _check_shadowing() -> void:
 	_check(g.tile == Vector3i(7, 0, 10), "it comes within three tiles, no nearer (%s)" % g.tile)
 	await _turns(g, Vector3i(8, 0, 10), 3)
 	_check(_away(g.tile, Vector3i(8, 0, 10)) == 3, "...and draws back when the duo comes to it")
-	# Disarray throws it about at random, the duo right beside it at every turn.
+	# Disarray throws it about at random, the duo right beside it at every turn. The pursuer does
+	# not see the duo: it would mean to walk into it, and a deflected move is never the one meant.
 	for reaction in [GameEnums.RivalReaction.SHADOWING, GameEnums.RivalReaction.PURSUIT]:
 		g = await _group(Vector3i(10, 0, 10), GameEnums.RivalActivity.WANDERING, reaction)
 		g.affliction.add_disarray(200)
+		if reaction == GameEnums.RivalReaction.PURSUIT:
+			g.vision_range = 0
 		for i in 60:
 			await g.take_turn(g.tile + Vector3i(1, 0, 0))
 		var none: bool = reaction == GameEnums.RivalReaction.SHADOWING

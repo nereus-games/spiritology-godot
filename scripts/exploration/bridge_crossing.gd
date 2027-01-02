@@ -211,10 +211,11 @@ func on_collision(rival, tile: Vector3i) -> void:
 	# come back up together: the rival on the emerge tile (or the free one nearest), and the player
 	# on the rival's tile, for the encounter.
 	var rival_alive: bool = rival.drop_to(landing, levels, water)
+	# The encounter is with the rival of the collision, whoever else stands down there.
 	if water and rival_alive and is_instance_valid(rival):
-		await player.fall_to(landing, levels, true, rival.tile)
+		await player.fall_to(landing, levels, true, rival.tile, false)
 	else:
-		await player.fall_to(landing, levels, water)
+		await player.fall_to(landing, levels, water, null, not rival_alive)
 	if rival_alive and is_instance_valid(rival):
 		_dungeon.request_encounter(rival, true)
 

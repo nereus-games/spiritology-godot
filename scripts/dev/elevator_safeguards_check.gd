@@ -40,6 +40,7 @@ func _run_all() -> void:
 	print("[linked elevators]")
 	await _check_linked(ctx.dm, ctx.player)
 	await _check_rider_onto_occupied(ctx.dm)
+	await _check_player_onto_occupied(ctx.dm, ctx.player)
 	print("[teleport gates]")
 	await _check_wall_gate(ctx.dm, ctx.player)
 	await _check_two_sided_gate(ctx.dm, ctx.player)
@@ -181,6 +182,40 @@ func _check_rider_onto_occupied(dm) -> void:
 	waiting.remove_from_dungeon()
 	rider.remove_from_dungeon()
 	await get_tree().process_frame
+
+
+## The player's platform does leave for a far end that is taken: arriving is contact. It waits for
+## the platform to be there, and only counts if the rival still is.
+func _check_player_onto_occupied(dm, player) -> void:
+	var lift = null
+	for m in dm.get_children():
+		if m.has_method("ride") and m.linked.is_empty() and not dm.safe_areas.has(m.far_end()):
+			lift = m
+	for leaves in [false, true]:
+		lift.rider_segment_duration = 0.1
+		var far: Vector3i = lift.far_end()
+		var waiting := _spawn_rival(dm, far)
+		await get_tree().process_frame
+		_encounters.clear()
+		await _step_on(dm, player, lift.tile)
+		_check(
+			_encounters.is_empty() and player.is_held_by(&"elevator"),
+			"carried towards a rival: nothing until the platform arrives"
+		)
+		if leaves:
+			waiting.remove_from_dungeon()
+		while player.is_held_by(&"elevator"):
+			await get_tree().process_frame
+		_check(player.tile == far, "the player arrives")
+		if leaves:
+			_check(_encounters.is_empty(), "a rival gone by then is not met")
+		else:
+			_check(
+				_encounters == [[waiting, false]], "...on the rival: an encounter, by the player"
+			)
+			waiting.remove_from_dungeon()
+		lift.rider_segment_duration = 0.0
+		await get_tree().process_frame
 
 
 ## Sets a gate open or closed by ticking it on a turn of the pattern that gives that state.

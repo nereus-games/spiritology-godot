@@ -1104,6 +1104,9 @@ msgstr "a locked gate asks for %s, which has no rate at the %s tier"
 msgid "UI_DEV_ISSUE_GATE_COST_TIER"
 msgstr "a locked gate costs %d, but its tier asks %d"
 
+msgid "UI_DEV_ISSUE_GATE_BAD_PATTERN"
+msgstr "a gate's `pattern` lists `closed` and `open`, one per turn, `open` at least once: “%s”"
+
 msgid "UI_DEV_ISSUE_EVENT_UNDEFINED"
 msgstr "the event area names '%s', which has no [event.%s] in rules.cfg"
 
@@ -1149,7 +1152,7 @@ msgid "SCENARIO_TRAPS_TITLE"
 msgstr "Traps (poison · teleport · disarray)"
 
 msgid "SCENARIO_TRAPS_DESC"
-msgstr "Step on the plates. Purple = poison (DEN drops every turn). Blue = teleport (you change tile). Orange = disarray (your next steps sometimes set off sideways). A fourth trap is HIDDEN at the far end: invisible, unless razél is in the duo (Reveal Traps shows it from the start)."
+msgstr "Step on the plates. Purple = poison (DEN drops every turn). Blue = teleport (you change tile). Orange = disarray (your next steps sometimes set off sideways). The plate with a RING is the version that rearms between visits; the others work once. One more trap is HIDDEN at the far end: invisible, unless razél is in the duo (Reveal Traps shows it from the start)."
 
 msgid "SCENARIO_GATES_TITLE"
 msgstr "Gates (automatic · locked · meditation)"

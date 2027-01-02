@@ -25,6 +25,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_check_stairs_headroom()
 	_check_layout_and_mechanisms()
+	_check_gate_patterns()
 	_check_walls_and_teleports()
 	_check_water()
 	await _check_the_frozen_lake()
@@ -143,6 +144,28 @@ func _check_layout_and_mechanisms() -> void:
 		elevators[0].path == [Vector3i(3, 1, 1)] or elevators[1].path == [Vector3i(3, 1, 1)],
 		"a lift's path is in tiles"
 	)
+
+
+## A gate follows the `pattern` the map gives it, turn after turn, and the default without one.
+func _check_gate_patterns() -> void:
+	var text := (
+		"[floor]\ny = 0\n[grid]\n######\n#E...#\n######\n[tiles]\n"
+		+ "B2 gate type=automated edge=E\nC2 gate type=automated edge=E pattern=open,closed\n"
+		+ "D2 gate type=automated edge=E pattern=ajar,closed\n"
+	)
+	var gates := _mechanisms(_build(text)["dm"], Gateway)
+	_check(gates.size() == 3, "three automated gates")
+	var default: Array = [false, false, true, false, false, true]
+	for pair in [
+		[gates[0], default, "no pattern: the default one"],
+		[gates[1], [true, false, true, false, true, false], "pattern=open,closed"],
+		[gates[2], default, "an unreadable pattern: the default one"],
+	]:
+		var seen: Array = [pair[0].is_open()]
+		for turn in range(1, 6):
+			pair[0].on_turn(turn)
+			seen.append(pair[0].is_open())
+		_check(seen == pair[1], "%s (%s)" % [pair[2], seen])
 
 
 func _check_walls_and_teleports() -> void:

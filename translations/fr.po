@@ -1107,6 +1107,9 @@ msgstr "une porte verrouillée demande %s, qui n'a pas de tarif au palier %s"
 msgid "UI_DEV_ISSUE_GATE_COST_TIER"
 msgstr "une porte verrouillée coûte %d, mais son palier demande %d"
 
+msgid "UI_DEV_ISSUE_GATE_BAD_PATTERN"
+msgstr "le `pattern` d'une porte énumère `closed` et `open`, un par tour, avec au moins un `open` : « %s »"
+
 msgid "UI_DEV_ISSUE_EVENT_UNDEFINED"
 msgstr "la zone d'événement nomme « %s », sans [event.%s] dans rules.cfg"
 
@@ -1152,7 +1155,7 @@ msgid "SCENARIO_TRAPS_TITLE"
 msgstr "Pièges (poison · téléport · disarray)"
 
 msgid "SCENARIO_TRAPS_DESC"
-msgstr "Marche sur les plaques. Violet = poison (le DEN baisse chaque tour). Bleu = téléport (tu changes de case). Orange = disarray (tes pas suivants partent parfois de travers). Un quatrième piège est CACHÉ au fond : invisible, sauf si razél est dans le duo (Reveal Traps le montre dès le départ)."
+msgstr "Marche sur les plaques. Violet = poison (le DEN baisse chaque tour). Bleu = téléport (tu changes de case). Orange = disarray (tes pas suivants partent parfois de travers). La plaque qui porte un ANNEAU est la version qui se réarme d'une visite à l'autre ; les autres ne servent qu'une fois. Un dernier piège est CACHÉ au fond : invisible, sauf si razél est dans le duo (Reveal Traps le montre dès le départ)."
 
 msgid "SCENARIO_GATES_TITLE"
 msgstr "Portes (auto · verrouillée · méditation)"

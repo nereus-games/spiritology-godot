@@ -10,6 +10,7 @@
 extends "res://scripts/encounter/effects/ability_script.gd"
 
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const OneOffs := preload("res://scripts/encounter/effects/one_off_rules.gd")
 const ExamineYield := preload("res://scripts/encounter/effects/examine_yield.gd")
 
 ## Placeholder: the doc gives no figure.
@@ -20,7 +21,14 @@ func targeting() -> Targeting:
 	return Targeting.AUTO
 
 
+func is_usable(ctx: EncounterContext) -> bool:
+	return OneOffs.past_first_turn(ctx)
+
+
 func execute(ctx: EncounterContext) -> void:
+	if not is_usable(ctx):
+		OneOffs.note_unmet(ctx)
+		return
 	var seen: Dictionary = {}
 	for f in ctx.all_individuals:
 		if f.is_dissolved() or seen.has(f.species_id()):

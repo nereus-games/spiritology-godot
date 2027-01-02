@@ -1,6 +1,7 @@
 ## Headless check of rules the ability sheets of the design doc state and that used to be read
-## loosely: how long and how often an effect bites, whom it counts, what it rounds. One short case
-## per ability, its effect run on a hand-driven encounter; the phrases quoted are the sheets'.
+## loosely: how long and how often an effect bites, whom it counts, what it rounds, and the
+## condition some are only usable under. One short case per ability, its effect run on a hand-driven
+## encounter; the phrases quoted are the sheets'.
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/ability_rules_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
@@ -45,6 +46,10 @@ func _run_all() -> void:
 	_check_cold_wave()
 	_check_placebo_sprinkle()
 	_check_reflux()
+	_check_conditions_on_the_past()
+	_check_growth_mindset_condition()
+	_check_conditions_on_weaknesses()
+	_check_docking_condition()
 	_finish()
 
 
@@ -501,3 +506,148 @@ func _check_placebo_sprinkle() -> void:
 		picked += 1 if m.players[0]._weakness_override else 0
 		_done(m)
 	_check(picked > 4 and picked < 16, "the user is picked about half the time (%d of 20)" % picked)
+
+
+# --------------------------------------------------------------------------
+# Usage conditions
+# --------------------------------------------------------------------------
+
+
+func _act(m: EncounterManager, who, kind: EncounterAction.Kind, target = null) -> void:
+	var action := EncounterAction.of_kind(kind, [target if target != null else who])
+	m.history.record_turn(who, action, 0, m._weakness_now(who))
+
+
+func _usable(m: EncounterManager, id: StringName, label: String) -> void:
+	_check(m.can_play(m.players[0], _ability(id)), "%s: usable %s" % [id, label])
+
+
+## The first player cannot play the ability, and played regardless it changes nothing.
+func _unusable(m: EncounterManager, id: StringName, label: String) -> void:
+	_check(not m.can_play(m.players[0], _ability(id)), "%s: not usable %s" % [id, label])
+	var ctx := m._make_context(m.players[0], _ability(id), [])
+	var before := _state(m)
+	EffectCatalog.script_for(ctx.ability).execute(ctx)
+	_check(
+		_state(m) == before and ctx.departures.is_empty() and ctx.examines.is_empty(),
+		"%s: ...and without effect" % id
+	)
+
+
+func _state(m: EncounterManager) -> Array:
+	return m.timeline.order.map(
+		func(f): return [f.den, f.eth, m._weakness_now(f), f.den_locked, f.weakness_hidden]
+	)
+
+
+func _check_conditions_on_the_past() -> void:
+	print("[conditions on what came before]")
+	var talk := EncounterAction.Kind.TALK
+	var m := _encounter()
+	var p0 = m.players[0]
+	var r0 = m.rivals[0]
+	for f in m.timeline.order:
+		f.den = 50
+		f.eth = 30
+	for id in [&"shadow_work", &"reappraisal", &"reactive_depreciation", &"halo_effect"]:
+		_unusable(m, id, "in the first turn")
+	_unusable(m, &"ghosting", "without a Talk")
+	_act(m, p0, talk, r0)
+	_act(m, r0, talk, p0)
+	_unusable(m, &"ghosting", "in the turn of the Talk")
+	_next_round(m)
+	for id in [&"shadow_work", &"reappraisal", &"reactive_depreciation"]:
+		_usable(m, id, "in the second")
+	_unusable(m, &"halo_effect", "while nobody repeats itself")
+	_act(m, r0, talk, p0)
+	_usable(m, &"halo_effect", "once a rival has")
+	_usable(m, &"ghosting", "the turn after the Talk")
+	_check(
+		m.candidate_targets(p0, _ability(&"ghosting")) == [r0], "ghosting: ...on that rival alone"
+	)
+	m.withdraw(r0, EncounterManager.FLED)
+	_unusable(m, &"ghosting", "once that rival is gone")
+	_done(m)
+
+	m = _encounter()
+	_act(m, m.players[0], talk, m.rivals[0])
+	_act(m, m.players[1], talk, m.rivals[1])
+	_next_round(m)
+	_act(m, m.players[0], EncounterAction.Kind.PASS)
+	_next_round(m)
+	_unusable(m, &"ghosting", "two turns after the Talk")
+	_done(m)
+
+	m = _encounter()
+	_act(m, m.players[0], EncounterAction.Kind.PASS)
+	_act(m, m.rivals[0], talk, m.players[0])
+	_next_round(m)
+	_unusable(m, &"reactive_depreciation", "by one that only passed")
+	_unusable(m, &"ghosting", "after a Talk the rival opened")
+	_done(m)
+
+	m = _encounter()
+	for id in [&"warning", &"barrier"]:
+		_cast(m, m.players[0], _ability(id), m.players[0])
+	_cast(m, m.players[1], _ability(&"warning"), m.players[0])
+	for f in m.timeline.order:
+		f.eth = 20
+	_usable(m, &"self_disclosure", "after two different abilities")
+	_cast(m, m.players[0], _ability(&"warning"), m.players[0])
+	_unusable(m, &"self_disclosure", "after the same one twice")
+	_done(m)
+
+
+func _check_growth_mindset_condition() -> void:
+	print("[growth mindset: lost 'due to another individual's action, this turn or last turn']")
+	var growth := &"growth_mindset"
+	for case in ["DEN to a rival", "ETH to a rival", "DEN to its teammate"]:
+		var m := _encounter()
+		var p0 = m.players[0]
+		_strike(m, p0, p0, HEAT)
+		p0.den = 50
+		_unusable(m, growth, "after losing DEN to itself")
+		if case.begins_with("ETH"):
+			m._make_context(m.rivals[0], null, []).drain_eth(p0, 5)
+		else:
+			_strike(m, m.players[1] if case.ends_with("teammate") else m.rivals[0], p0, HEAT)
+		_usable(m, growth, "after losing %s" % case)
+		_next_round(m)
+		_usable(m, growth, "...the next turn too")
+		_next_round(m)
+		p0.den = 50
+		_unusable(m, growth, "...later on")
+		_done(m)
+
+
+func _check_conditions_on_weaknesses() -> void:
+	print("[conditions on weaknesses]")
+	var m := _encounter()
+	var all: Array = m.timeline.order
+	for f in all:
+		f.den = 50
+		f.eth = 20
+	_unusable(m, &"denial_driven_fantasy", "without a weakness")
+	_unusable(m, &"appeal_to_popularity", "when nobody has one")
+	_usable(m, &"liminal_ritual", "when some have none")
+	var energies := [HEAT, FLUID, ARCANE, TOXIC]
+	for i in 4:
+		all[i].override_weakness(energies[i], all[i], EncounterIndividual.FOR_ENCOUNTER)
+	_usable(m, &"denial_driven_fantasy", "with one")
+	_unusable(m, &"appeal_to_popularity", "when no two are the same")
+	_unusable(m, &"liminal_ritual", "when everyone has one")
+	all[3].override_weakness(ARCANE, all[3], EncounterIndividual.FOR_ENCOUNTER)
+	_usable(m, &"appeal_to_popularity", "when two are")
+	_done(m)
+
+
+func _check_docking_condition() -> void:
+	print("[docking: 'a rival must come just before or just after user']")
+	var m := _encounter()
+	var all: Array = m.timeline.order.duplicate()
+	_unusable(m, &"docking", "next to a teammate alone")
+	m.timeline.order = [all[0], all[2], all[1], all[3]]
+	_usable(m, &"docking", "before a rival")
+	m.timeline.order = [all[2], all[0], all[1], all[3]]
+	_usable(m, &"docking", "after one")
+	_done(m)

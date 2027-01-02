@@ -6,16 +6,15 @@
 ## player, found by [method TileSearch.shortest_path], across floors by staircase. It sees through
 ## stealth (fog mantel, torment veil, a costume): it is not a spirimonster hunting by sight.
 ##
-## Meeting the player ends the chase rather than opening an encounter, since an agent is no
-## species and there is no encounter to open: see [method DungeonManager.agent_reached_player].
+## Meeting the player opens an encounter, as with any rival group; the agent is a group of one, its
+## member drawn as an agent called into an encounter is (`coal_vetch.gd`). What the encounter
+## leaves of it goes on as a rival group would: it rests, or gives the duo up for a while, then
+## hunts again.
 ## Nothing bars it but walls, closed gateways, a rival in the way (it waits a turn), and safe
 ## areas, which keep it out like any rival; with no path it waits where it stands.
 ##
 ## No `class_name` (the CLI class-cache trap): preloaded. It extends [RivalBehavior] by path.
 extends "res://scripts/exploration/rival_behavior.gd"
-
-## The species slug of its single stand-in member. It is no species, and has no data.
-const IDENTITY := &"coal_vetch"
 
 ## An agent that has just arrived does not move on the turn of its arrival.
 var _fresh := true
@@ -30,6 +29,19 @@ func _ready() -> void:
 ## ([method DungeonManager.rivals]).
 func is_coal_vetch_agent() -> bool:
 	return true
+
+
+## A torment veil does not stop it: it sees through stealth.
+func is_held_off() -> bool:
+	return false
+
+
+## Its member enters the encounter as the Coal Vetch's agent.
+func encounter_states() -> Array:
+	var states := super()
+	for state in states:
+		state["coal_vetch_agent"] = true
+	return states
 
 
 ## A dark red post, until the agents have art.
@@ -53,18 +65,20 @@ func take_turn(player_tile: Vector3i) -> void:
 	if _fresh:
 		_fresh = false
 		return
+	if await _pauses(player_tile):
+		return
 	if tile == player_tile:
-		_dungeon.agent_reached_player(self)
+		_make_contact(tile)
 		return
 	var path := _dungeon.tile_search.shortest_path(tile, player_tile, true)
 	if path.size() < 2:
 		return
 	var next := path[1]
+	if next == player_tile:
+		_make_contact(next)
+		return
 	var delta := next - tile
 	if delta.y == 0 and absi(delta.x) + absi(delta.z) == 1:
-		if next == player_tile:
-			_dungeon.agent_reached_player(self)
-			return
 		if _dungeon.move_occupant(tile, next, self):
 			await _step_to(next)
 			if _dungeon == null:

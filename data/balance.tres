@@ -95,7 +95,6 @@ coal_vetch_agent_species = Array[StringName]([&"akturlin", &"fonechal", &"gelmi"
 coal_vetch_delay_turns = 20
 coal_vetch_bribe_base = 1
 coal_vetch_bribe_step = 1
-coal_vetch_catch_den = 20
 mood_axis_max = 4
 mood_range_from = 2
 mood_psy_listening = -1

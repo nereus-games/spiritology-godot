@@ -167,7 +167,7 @@ unblock.
   take the shortest path to the player, and a corruptible agent delays them for a price that rises
   (`coal_vetch.gd`). The price now carries over between visits; the arrivals restart with each
   visit, the time "too long" being counted from the visit's start. What is left: the agent has no
-  art of its own, and meeting one on the map opens no encounter; the bribe has no screen to choose
+  art of its own, its mood is an open question; the bribe has no screen to choose
   the objects paid with; the lake's arrival turns are placeholders.
 - **PSY's consequences.** Built so far (`GameSession.psy_above`): the IFP bands, the narrow
   bridge, the width of spawn waves, rivals spawned by examined decor, and parts of every rung.
@@ -470,12 +470,16 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   the nearest free one, and does not move the turn it arrives. It takes one step a turn along the
   shortest path (`TileSearch.shortest_path`), across floors by staircase and not by elevator or
   fall, sees through stealth, and respects safe areas; with no path or a rival in the way it waits.
-  Reaching the player opens no encounter (an agent is no species): it takes 20 DEN from each of the
-  duo, never below 1, and leaves. The corruption price is objects (1, then 1 more each time), taken
-  from the biggest stacks unless the caller names them; a bribe delays every arrival still to come
-  by 20 turns, not the agents already walking. It is offered next to the corruptible agent while an
-  arrival is pending. Where the doc is silent on the currency, the effect of arriving or the delay,
-  these are placeholders to change.
+  Reaching the player opens an encounter (the doc: agents "search for the player's characters to
+  attack them"), on a plank a fall for both first, as with a rival group. Ours: the agent is drawn
+  when it arrives, as one called into an encounter is, with the maximums of a rival then on the map
+  (the base ones if there is none); while it is there no other is called, and Steal can fail;
+  afterwards it is a group like another, gone if devitalised or pacified, else resting or giving the
+  duo up, then hunting again; two agents make two encounters. It leaves with the visit. The
+  corruption price is objects (1, then 1 more each time), taken from the biggest stacks unless the
+  caller names them; a bribe delays every arrival still to come by 20 turns, not the agents already
+  walking. It is offered next to the corruptible agent while an arrival is pending. Where the
+  doc is silent on the currency or the delay, these are placeholders to change.
 - **Reading an encounter.** Individuals of one variety are told apart by a number (ravbak 1,
   ravbak 2, player characters first), no turn-order number is written beside names, and the target lists show a rival's DEN only where the turn order does (known to the
   encyclopaedia, PSY not above 30). A rival not in the encyclopaedia still shows a weakness an

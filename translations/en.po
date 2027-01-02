@@ -483,10 +483,6 @@ msgstr "Professor Shadako hands you the encyclopaedia."
 msgid "UI_VETCH_ARRIVES"
 msgstr "An agent of the Coal Vetch has arrived."
 
-# %d = DEN taken from each of the duo.
-msgid "UI_VETCH_CAUGHT"
-msgstr "An agent of the Coal Vetch caught up with you and took %d DEN."
-
 # %d = the price in objects.
 msgid "UI_VETCH_BRIBE_POOR"
 msgstr "The agent wants %d object(s)."
@@ -1335,7 +1331,7 @@ msgid "SCENARIO_COAL_VETCH_TITLE"
 msgstr "The Coal Vetch in a dungeon"
 
 msgid "SCENARIO_COAL_VETCH_DESC"
-msgstr "A corridor 20 tiles long. An agent arrives at the far end on turn 8, another on turn 20, and each walks the shortest path to you and takes 20 DEN from each of the duo. The corruptible agent stands by the corridor: face it to pay objects and delay the agents still to come; the price rises by one each time. In an encounter, Examine one rival repeatedly: an agent may appear, halving your Examine yield, and Steal can fail."
+msgstr "A corridor 20 tiles long. An agent arrives at the far end on turn 8, another on turn 20, and each walks the shortest path to you, then opens an encounter. The corruptible agent stands by the corridor: face it to pay objects and delay the agents still to come; the price rises by one each time. In an encounter, Examine one rival repeatedly: an agent may appear, and Steal can fail."
 
 msgid "SCENARIO_WORLD_FIRST_TITLE"
 msgstr "World map: first dungeon"

@@ -44,7 +44,7 @@ static func _play_qte(m, individual: EncounterIndividual) -> bool:
 static func report(m) -> Array:
 	var out: Array = []
 	for rival in m.all_rivals:
-		if rival.is_coal_vetch_agent:
+		if rival.called_in:
 			continue
 		var outcome := &"stayed"
 		if rival.is_dissolved():

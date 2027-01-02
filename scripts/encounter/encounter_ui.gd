@@ -171,6 +171,7 @@ func begin(
 			individual.max_eth = map_max_eth
 			individual.eth = map_max_eth
 		individual.affliction = state.get("affliction", null)
+		individual.is_coal_vetch_agent = bool(state.get("coal_vetch_agent", false))
 		if state.get("mood") != null:
 			individual.mood = state["mood"]
 		else:

@@ -47,6 +47,7 @@ func _run_all() -> void:
 	_check_placebo_sprinkle()
 	_check_reflux()
 	_check_conditions_on_the_past()
+	_check_reactive_depreciation()
 	_check_growth_mindset_condition()
 	_check_conditions_on_weaknesses()
 	_check_docking_condition()
@@ -600,6 +601,61 @@ func _check_conditions_on_the_past() -> void:
 	_cast(m, m.players[0], _ability(&"warning"), m.players[0])
 	_unusable(m, &"self_disclosure", "after the same one twice")
 	_done(m)
+
+
+## Uses the ability for real, energy recorded included.
+func _play(m: EncounterManager, who, id: StringName, target) -> void:
+	var action := EncounterAction.use_ability(_ability(id), [target])
+	m._resolve_ability(who, action)
+	m.history.record_turn(who, action, 0, NONE)
+
+
+func _check_reactive_depreciation() -> void:
+	print("[reactive depreciation: 'the last rival to have used' something else than the user]")
+	var talk := EncounterAction.Kind.TALK
+	var examine := EncounterAction.Kind.EXAMINE
+	# What the user did, what each rival did after it, and which of them loses ETH (-1: nobody).
+	var cases := [
+		["the last of two", talk, [examine, examine], 1],
+		["not one that did the same", talk, [examine, talk], 0],
+		["not one that passed", talk, [examine, EncounterAction.Kind.PASS], 0],
+		["an ability of another energy", &"thermal_beam", [&"caustic_wave", &"thermal_beam"], 0],
+		["nobody when all did the same", talk, [talk, talk], -1],
+	]
+	for case in cases:
+		for seed in 4:  # never by chance
+			var m := _encounter(seed + 1)
+			var who = m.players[0]
+			for step in [[who, case[1]], [m.rivals[0], case[2][0]], [m.rivals[1], case[2][1]]]:
+				var target = m.rivals[0] if step[0] == who else who
+				if step[1] is StringName:
+					_play(m, step[0], step[1], target)
+				else:
+					_act(m, step[0], step[1], target)
+			_next_round(m)
+			_check(_depreciated(m) == case[3], "%s (seed %d)" % [case[0], seed + 1])
+			_done(m)
+
+	var m := _encounter()
+	_act(m, m.players[0], talk, m.rivals[0])
+	_act(m, m.rivals[0], examine, m.players[0])
+	_act(m, m.rivals[1], examine, m.players[0])
+	_next_round(m)
+	m.withdraw(m.rivals[1], EncounterManager.FLED)
+	_check(_depreciated(m) == 0, "one that left is passed over")
+	_next_round(m)
+	_check(_depreciated(m) == -1, "two turns later it is forgotten")
+	_done(m)
+
+
+## The rival Reactive Depreciation makes lose ETH, by its place among them at the start, or -1.
+func _depreciated(m: EncounterManager) -> int:
+	for f in m.all_rivals:
+		f.eth = 30
+	var ctx := m._make_context(m.players[0], _ability(&"reactive_depreciation"), [])
+	EffectCatalog.script_for(ctx.ability).execute(ctx)
+	var hit := m.all_rivals.filter(func(f): return f.eth < 30)
+	return m.all_rivals.find(hit[0]) if hit.size() == 1 else -1
 
 
 func _check_growth_mindset_condition() -> void:

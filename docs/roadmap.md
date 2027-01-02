@@ -542,8 +542,7 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   agent is not asked, disarray does not deflect it, and it overrides restrictions and bans, since
   Giving the Floor both restricts everyone and forces a Talk. A forbidden action submitted anyway
   costs the turn. The menu greys a forbidden action, the automatic agent never picks one, and
-  disarray never swaps to one. Reactive Depreciation still reads "the last rival that acted
-  differently" as a random rival.
+  disarray never swaps to one.
 - **The rival's reaction to an Examine** (`examine_reaction_chance`, 0.25, a placeholder). After a
   player character's Examine, the examined rival reacts on its next turn, in place of its usual
   choice (2026-12-11: at once gave it two turns in a row): it Talks to the examiner on its own

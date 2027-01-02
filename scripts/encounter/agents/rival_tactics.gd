@@ -23,12 +23,19 @@ const Mood := preload("res://scripts/moods/mood.gd")
 
 ## The chance the rival opens a dialogue this turn, before any ability's weighting: the default
 ## chance plus a share of its Talker chance ([method EncounterManager.talker_chance]), all of it
-## multiplied by its mood: open twice as much, closed never ([method Mood.talk_factor]).
+## multiplied by its mood: open twice as much, closed never ([method Mood.talk_factor]). The talents
+## of the other side then have their say (Slick Merchant), except on a closed rival.
 static func talk_chance(individual: EncounterIndividual, manager: EncounterManager) -> float:
 	var b := BalanceData.current()
 	var talker := manager.talker_chance(individual)
 	var factor := individual.mood.talk_factor() if individual.mood != null else 1.0
-	return clampf((b.rival_talk_chance_base + talker * b.rival_talker_weight) * factor, 0.0, 1.0)
+	if factor <= 0.0:
+		return 0.0
+	var chance := (b.rival_talk_chance_base + talker * b.rival_talker_weight) * factor
+	for t in manager._talents:
+		if t.owner.is_player != individual.is_player and not t.owner.has_left():
+			chance = t.modify_rival_talk_chance(manager, individual, chance)
+	return clampf(chance, 0.0, 1.0)
 
 
 ## How many times likelier the rival's mood makes this action ("Choosing an action"): hostile

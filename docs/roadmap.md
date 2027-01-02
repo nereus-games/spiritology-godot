@@ -314,7 +314,9 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
 
 - **"Origin"** (Business Card, One's Ethos) is read as the species' Spiricosm, and **"X % more
   often"** as percentage points added to the chance of the action that turn, drawn before the
-  rival's usual choice.
+  rival's usual choice. Slick Merchant's "15 % more likely to Talk" is read the same way: 15 points
+  per bearer on a rival's own chance of Talking, whatever its mood except closed, which never
+  Talks. A rival bearer does nothing for its own side.
 - **Rival decisions** (`scripts/encounter/agents/rival_tactics.gd`). The doc gives a default
   Talk chance raised by the variety's Talker chance, and how often each ability is played:
   natives "commonly", abilities learned from other varieties "sometimes", an ordinary rival's
@@ -675,7 +677,9 @@ The encyclopaedia, built on 2026-10-22 from the "Encyclopaedia" page, which leav
   only and only when the bearer is a player character, so a teammate as the other individual, or
   a rival bearing the talent, earns nothing. Examine's info bonuses do not scale it, it does not
   count as an Examine, and the weakness is not exposed on the encyclopaedia side. Each ability
-  that strikes an exposed weakness gives it once per such target.
+  that strikes an exposed weakness gives it once per such target, chosen or found by the ability
+  itself, going by the weaknesses exposed before it took effect. What an ability does later (a
+  reaction, a drain on a later turn) gives none.
 - **Abilities and the starting duo.** The data lists a species' encyclopaedia and Forlorn
   abilities among its origin abilities too, so a player character's list is the native ones
   minus the gated ones, plus those revealed; rivals keep all of them. A starting character's 15

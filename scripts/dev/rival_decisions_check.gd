@@ -34,6 +34,7 @@ func _run_all() -> void:
 	await get_tree().process_frame
 	_check_variety()
 	_check_talk()
+	_check_slick_merchant()
 	_check_meditate()
 	_check_weakness()
 	_check_native_and_repeat()
@@ -112,6 +113,57 @@ func _check_talk() -> void:
 		"with no Talker chance, about the default chance (%d, expected %d)" % [low, expected]
 	)
 	m.free()
+
+
+## Slick Merchant: "for each encounter's first 3 turns, rivals are 15% more likely to Talk" — 15
+## points on the rival's own chance, one helping per bearer on the other side.
+func _check_slick_merchant() -> void:
+	print("[Slick Merchant makes rivals Talk]")
+	var plain_m := _encounter([&"skorpis"], 11)
+	var plain := RivalTactics.talk_chance(plain_m.rivals[0], plain_m)
+	plain_m.round_number = 1
+	var plain_talks: int = _tally(plain_m, plain_m.rivals[0]).get("TALK", 0)
+	plain_m.free()
+	for bearers in [1, 2]:
+		var m := _merchants([&"fopin", &"fopin" if bearers == 2 else &"razel"], &"skorpis")
+		var r: EncounterIndividual = m.rivals[0]
+		for round_number in [1, 3]:
+			m.round_number = round_number
+			_check(
+				is_equal_approx(RivalTactics.talk_chance(r, m), plain + 0.15 * bearers),
+				"%d bearer(s), round %d: +%d points" % [bearers, round_number, 15 * bearers]
+			)
+		var talks: int = _tally(m, r).get("TALK", 0)
+		_check(talks > plain_talks, "it Talks more often (%d vs %d)" % [talks, plain_talks])
+		_check(
+			is_equal_approx(m.talker_chance(r), r.species.talker_chance),
+			"the chance that the bearer's own Talk works is left alone"
+		)
+		m.round_number = 4
+		_check(is_equal_approx(RivalTactics.talk_chance(r, m), plain), "round 4: nothing more")
+		m.round_number = 1
+		r.mood.shift(Vector2i(-8, 0))
+		_check(RivalTactics.talk_chance(r, m) == 0.0, "a closed rival still never Talks")
+		m.free()
+	# Carried by a rival, it is its own rivals, the player characters, that it speaks of.
+	var theirs := _merchants([&"ravbak", &"razel"], &"fopin")
+	theirs.round_number = 1
+	var with_it := RivalTactics.talk_chance(theirs.rivals[0], theirs)
+	theirs.round_number = 4
+	_check(
+		is_equal_approx(with_it, RivalTactics.talk_chance(theirs.rivals[0], theirs)),
+		"a rival bearer is not made likelier to Talk itself"
+	)
+	theirs.free()
+
+
+func _merchants(player_ids: Array, rival_id: StringName) -> EncounterManager:
+	var ps: Array = []
+	for id in player_ids:
+		ps.append(EncounterManager.make_individual(id, true))
+	var m := EncounterManager.new()
+	m.setup(ps, [EncounterManager.make_individual(rival_id, false)], 11)
+	return m
 
 
 func _check_meditate() -> void:

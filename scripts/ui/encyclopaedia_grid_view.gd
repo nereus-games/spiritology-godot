@@ -9,6 +9,7 @@ extends VBoxContainer
 
 const GridLogic := preload("res://scripts/ui/encyclopaedia_grid_logic.gd")
 const Art := preload("res://scripts/ui/encyclopaedia_art.gd")
+const OddityIcons := preload("res://scripts/ui/psy_oddity_icons.gd")
 
 const CELL := 84
 const GAP := 6
@@ -75,6 +76,11 @@ func _build() -> void:
 	grid.add_theme_constant_override("v_separation", GAP)
 	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	add_child(grid)
+	var own: Array[StringName] = []
+	for sp: SpeciesData in _species:
+		own.append(sp.id)
+	# A PSY oddity may change the picture. Its state (none, black, gray, colour) stays the page's own.
+	var shown := OddityIcons.grid_species(own)
 	for i in _species.size():
 		var sp: SpeciesData = _species[i]
 		var cell := Control.new()
@@ -104,11 +110,8 @@ func _build() -> void:
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		var shown: SpeciesData = sp
-		if GameSession.oddity_active(&"swapped_icons"):
-			shown = _species[GridLogic.swapped_icon_cell(i, _species.size())]
-		icon.texture = Art.icon(shown.id)
-		Art.apply_state(icon, GridLogic.icon_state(GameSession.page_ifp(shown.id)))
+		icon.texture = Art.icon(shown[i])
+		Art.apply_state(icon, GridLogic.icon_state(GameSession.page_ifp(sp.id)))
 		cell.add_child(icon)
 		_icons.append(icon)
 

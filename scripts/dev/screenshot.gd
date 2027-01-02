@@ -1,7 +1,8 @@
 ## Screenshot of an exploration scenario without going through the editor — a quick visual check
 ## on scale, walls and gateways from the command line.
 ##
-## Run with: Godot --path . res://scenes/dev/screenshot.tscn -- <scenario> <path.png> [view]
+## Run with:
+##   Godot --path . res://scenes/dev/screenshot.tscn -- <scenario> <path.png> [view] [teammate]
 ## `scenario` is a test scenario, or `dungeon:<id>` for a dungeon built from its maps.
 ## `view` is optional:
 ##   - `top`        : an overhead camera instead of the first-person view;
@@ -9,11 +10,14 @@
 ##                    then capture their first-person view;
 ##   - `menu:<name>`: open a screen over the dungeon first — `pause`, `objects`, `settings`,
 ##                    `team` or `map` — and capture it. `objects` lends the duo a few objects.
+## `teammate` is optional too: the species to give the duo, to see what its talent shows. Pass "" as
+## the view to keep the first-person one.
 ## No --headless: a rendering context is needed, so a window opens briefly.
 extends Node
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
+const StartingDuo := preload("res://scripts/exploration/starting_duo.gd")
 
 
 func _ready() -> void:
@@ -28,6 +32,8 @@ func _run() -> void:
 		ScenarioCatalog.selected_dungeon = StringName(String(id).trim_prefix("dungeon:"))
 	else:
 		ScenarioCatalog.selected_id = id
+	if args.size() > 3:
+		StartingDuo.teammate_species = StringName(args[3])
 	await get_tree().process_frame  # let the root finish installing its children
 	var scene = EXPLORATION.instantiate()
 	get_tree().root.add_child(scene)

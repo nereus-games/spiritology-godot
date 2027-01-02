@@ -151,10 +151,12 @@ var psy_score: int = 0:
 		psy_score = value
 		psy_changed.emit(psy_score)
 
-## The oddity in force ("swapped_icons", ...), or an empty name. Temporary: it is not saved,
+## The oddity in force ("encyclopaedia_icons", ...), or an empty name. Temporary: it is not saved,
 ## and ends after [member BalanceData.psy_oddity_encounters] encounters.
 var active_oddity: StringName = &""
 var _oddity_left: int = 0
+## Drawn when an oddity begins, for what it changes at random: the same as long as it lasts.
+var oddity_seed: int = 0
 ## Draws whether an oddity begins; seed it for a reproducible run.
 var oddity_rng := RandomNumberGenerator.new()
 
@@ -197,6 +199,9 @@ var world_run := false
 ## Whether leaving a dungeon saves the game. False for a world run the dev scenario picker started:
 ## that one is not the player's game, and must never be written over it.
 var saves_on_exit := true
+## The group of save slots this game belongs to ([constant SaveSystem.GROUP_SHARED] or
+## [constant SaveSystem.GROUP_SEPARATE]), or "" while it is in neither.
+var save_group: StringName = &""
 
 ## Exploration abilities already spent this dungeon visit. Each is usable ONCE per visit;
 ## the litter's Recycle action refreshes one at random, a refresh crystal refreshes all.
@@ -285,6 +290,7 @@ func _tick_oddities() -> void:
 		var pick := oddity_rng.randi_range(0, balance.psy_oddity_ids.size() - 1)
 		active_oddity = StringName(balance.psy_oddity_ids[pick])
 		_oddity_left = maxi(balance.psy_oddity_encounters, 1)
+		oddity_seed = oddity_rng.randi()
 
 
 ## Has this species been entered in the encyclopaedia at all?
@@ -588,11 +594,11 @@ func _is_party_wiped() -> bool:
 
 
 ## `amount` DEN off both characters — the player on the map is the whole duo — then the wipe
-## rule if that devitalised them both: a fall, poison, the dieverting.
-func hurt_duo(amount: int) -> void:
+## rule if that devitalised them both: a fall, poison, the dieverting. Returns whether it did.
+func hurt_duo(amount: int) -> bool:
 	apply_den_damage(PartySlot.MAIN, amount)
 	apply_den_damage(PartySlot.TEAMMATE, amount)
-	resolve_party_wipe()
+	return resolve_party_wipe()
 
 
 ## Applies the wipe rule: each member back to 1 DEN, then [signal party_wiped] so that
@@ -763,6 +769,7 @@ func reset() -> void:
 	current_dungeon = &""
 	world_run = false
 	saves_on_exit = true
+	save_group = &""
 	used_exploration_abilities.clear()
 	first_encounter_pending = true
 	costume = &""

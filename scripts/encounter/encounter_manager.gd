@@ -861,10 +861,8 @@ func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) 
 		_emit_turn(individual, action, [_tr("LOG_ABILITY_NOT_FOUND")])
 		return
 	var ability := action.ability
-	# Which targets have their exposed weakness struck — captured BEFORE the effect runs,
-	# since the effect may change weaknesses on its way through. Feeds Examine Weakness.
-	var energy := ability_energy(ability, individual)
-	var touched := EncounterIndividual.weakness_struck(energy, action.targets, timeline)
+	# Captured BEFORE the effect runs, since it may change weaknesses on its way through.
+	var exposed := EncounterIndividual.exposed_weaknesses(timeline)
 	# Paid BEFORE the effect, so that an ability which restores ETH cannot refund itself.
 	# Agents only ever offer what is affordable; pay_eth clamps at 0 regardless.
 	var free := individual.consume_free_ability()
@@ -890,8 +888,9 @@ func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) 
 					_tr("LOG_TALENT_REUSE") % [individual.display_name(), tr(ability.name_key())]
 				)
 				break
-	# Examine Weakness (gélmi): information gleaned whenever a weakness is struck.
-	for target in touched:
+	# Examine Weakness (gélmi): a weakness was struck, of a chosen target or of one the ability found.
+	var hit: Array = action.targets + ctx.reached
+	for target in EncounterIndividual.weakness_struck(ctx.energy(), hit, exposed):
 		for t in _talents:
 			t.on_weakness_touched(self, individual, target, ability)
 	for l in ctx.log_lines:

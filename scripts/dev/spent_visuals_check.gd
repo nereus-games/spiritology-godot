@@ -9,6 +9,7 @@ extends "res://scripts/dev/check_harness.gd"
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
+const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
 const DungeonMechanism := preload("res://scripts/exploration/mechanisms/dungeon_mechanism.gd")
 
 
@@ -143,7 +144,39 @@ func _check_trap() -> void:
 		not trap.is_spent() and _is_active_looking(trap),
 		"rearming version: armed again AND coloured again"
 	)
+	_check_trap_versions(ctx.dm)
 	await _teardown(ctx)
+
+
+## The doc: the two versions of a trap "can be visually differentiated by the player". The rearming
+## one carries a ring, which shows, greys and hides with the trap itself.
+func _check_trap_versions(dm) -> void:
+	var once := _mech_at(dm, Vector3i(1, 0, 4), "kind")
+	var rearming := _mech_at(dm, Vector3i(2, 0, 2), "kind")
+	_check(once._marker.get_child_count() == 0, "a trap that works once: a bare plate")
+	var ring: MeshInstance3D = rearming._ring
+	_check(ring != null and ring.is_visible_in_tree(), "a rearming trap: a ring on its plate")
+	_check(ring.mesh.get_class() != once._marker.mesh.get_class(), "...told by its shape")
+	rearming.revealed = false
+	_check(not ring.is_visible_in_tree(), "hidden, its ring is hidden too")
+	rearming.revealed = true
+	var armed: Color = ring.material_override.albedo_color
+	rearming._active = false
+	rearming._mark_spent()
+	var spent: Color = ring.material_override.albedo_color
+	_check(ring.is_visible_in_tree() and spent.s < 0.2, "spent, it keeps its ring, greyed")
+	_check(not spent.is_equal_approx(armed), "...which is no longer the armed one")
+	rearming.reset_between_visits()
+	_check(
+		rearming._ring != null and rearming._ring.material_override.albedo_color == armed,
+		"rearmed, its ring is back as it was"
+	)
+	# Built hidden, as level design places them.
+	var hidden := Trap.new()
+	hidden.reactivates = true
+	hidden.position = dm.tile_to_world(Vector3i(0, 0, 4))
+	dm.add_child(hidden)
+	_check(not hidden._ring.is_visible_in_tree(), "a rearming trap not yet found shows nothing")
 
 
 # --------------------------------------------------------------------------

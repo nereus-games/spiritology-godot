@@ -245,18 +245,17 @@ static func _restore_group(dm, entry: Dictionary, entrance: Vector3i) -> void:
 			member.mood = Mood.unpack(saved.mood)
 		DuoLook.show_to(member)
 		members.append(member)
-	var tile := _unpack(entry.tile)
+	var tile: Vector3i = dm.tile_search.free_tile_near(_unpack(entry.tile))
 	if tile == entrance:
-		for near in dm.tile_search.free_tiles_near(entrance, 3):
-			if near != entrance:
-				tile = near
-				break
+		var around: Array[Vector3i] = dm.tile_search.free_tiles_for_rivals_near(entrance, 3)
+		if not around.is_empty():
+			tile = around[0]
 	var group = RIVAL_SCENE.instantiate()
 	group.members = members
 	group.bridge_fall_chance = float(entry.fall_chance)
 	if entry.has("conduct"):  # absent from a save made before the behaviours
 		group.conduct = RivalConduct.unpack(entry.conduct)
-	group.position = dm.tile_to_world(dm.tile_search.free_tile_near(tile))
+	group.position = dm.tile_to_world(tile)
 	dm.add_child(group)
 
 

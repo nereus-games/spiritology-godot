@@ -35,6 +35,14 @@ const MAX_REACH := 2.5
 ## Plays the approach of `rival` and returns once the screen is black. The caller holds the
 ## player's input meanwhile, and lifts the black ([method TransitionManager.lift_flood]).
 static func play(player: Node3D, rival: Node3D) -> void:
+	# A group falling onto the duo is seen to land first. Timed on the player: see the tween below.
+	var falling: float = rival.fall_time_left()
+	if falling > 0.0:
+		var landing := player.create_tween()
+		landing.tween_interval(falling)
+		await landing.finished
+		if not is_instance_valid(rival):
+			return
 	rival.finish_move()
 	if not is_instance_valid(rival) or rival.is_queued_for_deletion():
 		return

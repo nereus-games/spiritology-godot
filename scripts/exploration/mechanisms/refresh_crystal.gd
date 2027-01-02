@@ -2,7 +2,8 @@
 ##
 ## From the design doc ("Mechanisms / Refresh Crystal"). An INDESTRUCTIBLE obstacle found around
 ## the midpoint of the larger dungeons. With the player adjacent AND facing it, every exploration
-## ability already spent becomes usable again. Once per dungeon visit.
+## ability already spent becomes usable again. Once per dungeon visit. With Restore in the duo, it
+## also gives both characters all their ETH back.
 ##
 ## No `class_name`: `extends` by path. References the GameSession autoload.
 extends "res://scripts/exploration/mechanisms/dungeon_mechanism.gd"
@@ -39,12 +40,15 @@ func is_spent() -> bool:
 	return _used
 
 
-## Refreshes every spent exploration ability. Once per visit.
+## Refreshes every spent exploration ability, and the duo's ETH when one of them has Restore
+## ("Refresh crystals restore 100 % ETH"). Once per visit.
 func refresh() -> void:
 	if _used:
 		return
 	_used = true
 	GameSession.refresh_all_exploration_abilities()
+	if GameSession.party_has_talent(&"restore"):
+		GameSession.restore_party_eth()
 	# Dead but still there: it is an indestructible obstacle, so grey it out WITHOUT flattening
 	# it — flattening would suggest you can walk through.
 	_grey_marker()

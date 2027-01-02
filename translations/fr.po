@@ -157,6 +157,42 @@ msgstr "Aléatoire : l’énergie de cette Capacité est tirée au sort à chaqu
 msgid "UI_ENERGY_NOW"
 msgstr "Ce tour-ci : %s."
 
+# After an ability's name, beside its ETH: it also destroys an object, or it can be used only
+# once in the encounter.
+msgid "UI_ABILITY_COST_OBJECT"
+msgstr "1 objet"
+
+msgid "UI_ABILITY_SINGLE_USE"
+msgstr "usage unique"
+
+# The sortings of the ability list. The five energies are the TERM_ENERGY_* names. %s = the sorting.
+msgid "UI_SORT_BY"
+msgstr "Tri : %s"
+
+msgid "UI_SORT_ALL"
+msgstr "tout"
+
+msgid "UI_SORT_DAMAGE"
+msgstr "dégâts"
+
+msgid "UI_SORT_RECOVERY"
+msgstr "récupération"
+
+msgid "UI_SORT_ETH_LOSS"
+msgstr "perte d'ETH"
+
+msgid "UI_SORT_ALTERATIONS"
+msgstr "altérations"
+
+msgid "UI_SORT_TALK"
+msgstr "incitations à Parler"
+
+msgid "UI_SORT_RESET"
+msgstr "Annuler filtre de tri"
+
+msgid "UI_SORT_EMPTY"
+msgstr "Aucune Capacité dans ce tri."
+
 # Top-left corner of the encounter screen.
 # The map's menu entry and the encounter's corner button.
 msgid "UI_ACTION_ENCYCLOPAEDIA"
@@ -205,7 +241,7 @@ msgid "UI_TITLE_SCENARIOS"
 msgstr "Scénarios de test"
 
 msgid "UI_TITLE_OVERWRITE"
-msgstr "Une partie est sauvegardée. Appuie encore sur Nouvelle partie pour la remplacer."
+msgstr "La sauvegarde automatique sera remplacée. Appuie encore sur Nouvelle partie pour continuer."
 
 msgid "UI_TITLE_LOAD_FAILED"
 msgstr "La sauvegarde n'a pas pu être lue."
@@ -987,6 +1023,9 @@ msgstr "l'escalier mène en %s, qui n'est pas du sol"
 msgid "UI_DEV_ISSUE_STAIRS_ABOVE"
 msgstr "la case juste au-dessus de l'escalier est du sol"
 
+msgid "UI_DEV_ISSUE_STAIRS_ABOVE_TAKEN"
+msgstr "la case juste au-dessus de l'escalier n'est pas vide : %s"
+
 msgid "UI_DEV_ISSUE_STAIRS_FACE"
 msgstr "un escalier a besoin de `face=N|E|S|W`"
 
@@ -1056,17 +1095,32 @@ msgstr "un ascenseur sans `path`"
 msgid "UI_DEV_ISSUE_LIFT_END_NOT_FLOOR"
 msgstr "l'autre bout de l'ascenseur (%s) n'est pas du sol"
 
+msgid "UI_DEV_ISSUE_LIFT_NO_SAFEGUARD"
+msgstr "seul cet ascenseur mène en %s : ajouter un autre chemin, une porte de téléportation pour en sortir, ou en faire une zone sûre"
+
 msgid "UI_DEV_ISSUE_GATE_NO_ARRIVAL"
 msgstr "une porte de téléportation sans `arrival`"
 
 msgid "UI_DEV_ISSUE_GATE_ARRIVAL_NOT_FLOOR"
 msgstr "la porte de téléportation arrive en %s, qui n'est pas du sol"
 
+msgid "UI_DEV_ISSUE_GATE_ARRIVAL_HAS_GATE"
+msgstr "la porte de téléportation arrive en %s, qui a sa propre porte de téléportation"
+
+msgid "UI_DEV_ISSUE_GATE_SIDE_NOT_FLOOR"
+msgstr "on entre dans la porte de téléportation depuis %s, qui n'est pas du sol"
+
+msgid "UI_DEV_ISSUE_GATE_NOT_AGAINST_WALL"
+msgstr "une porte de téléportation à une face s'adosse à un mur, et %s n'en est pas un (ou `two_sided=true`)"
+
 msgid "UI_DEV_ISSUE_GATE_NO_EDGE"
 msgstr "une porte ou un garde-corps a besoin de `edge=N|E|S|W`"
 
 msgid "UI_DEV_ISSUE_TELEPORT_INTO_RESTRICTED"
 msgstr "une téléportation arrive en %s, dans une zone no_teleport"
+
+msgid "UI_DEV_ISSUE_CRACKED_WALL_THICKNESS"
+msgstr "un mur fissuré fait une case d'épaisseur : il n'y a pas de sol des deux côtés"
 
 msgid "UI_DEV_ISSUE_SAFE_NO_FLOOR"
 msgstr "une case sûre sans sol"
@@ -1107,6 +1161,9 @@ msgstr "une porte verrouillée demande %s, qui n'a pas de tarif au palier %s"
 msgid "UI_DEV_ISSUE_GATE_COST_TIER"
 msgstr "une porte verrouillée coûte %d, mais son palier demande %d"
 
+msgid "UI_DEV_ISSUE_GATE_BAD_PATTERN"
+msgstr "le `pattern` d'une porte énumère `closed` et `open`, un par tour, avec au moins un `open` : « %s »"
+
 msgid "UI_DEV_ISSUE_EVENT_UNDEFINED"
 msgstr "la zone d'événement nomme « %s », sans [event.%s] dans rules.cfg"
 
@@ -1115,6 +1172,9 @@ msgstr "le custom.event_steps de la zone d'événement n'est pas un nombre entie
 
 msgid "UI_DEV_ISSUE_VETCH_TURNS_MISMATCH"
 msgstr "%d point(s) d'arrivée de la Coal Vetch mais %d tour(s) dans [coal_vetch]"
+
+msgid "UI_DEV_ISSUE_VETCH_ON_SPAWN_POINT"
+msgstr "%s : un point d'arrivée de la Coal Vetch sur un point d'apparition normal de rivaux"
 
 msgid "UI_DEV_ISSUE_ENTRY_TILES_SHORT"
 msgstr "%d décor(s) et piège(s) à tirer à l'entrée mais seulement %d case(s) libre(s)"
@@ -1152,7 +1212,7 @@ msgid "SCENARIO_TRAPS_TITLE"
 msgstr "Pièges (poison · téléport · disarray)"
 
 msgid "SCENARIO_TRAPS_DESC"
-msgstr "Marche sur les plaques. Violet = poison (le DEN baisse chaque tour). Bleu = téléport (tu changes de case). Orange = disarray (tes pas suivants partent parfois de travers). Un quatrième piège est CACHÉ au fond : invisible, sauf si razél est dans le duo (Reveal Traps le montre dès le départ)."
+msgstr "Marche sur les plaques. Violet = poison (le DEN baisse chaque tour). Bleu = téléport (tu changes de case). Orange = disarray (tes pas suivants partent parfois de travers). La plaque qui porte un ANNEAU est la version qui se réarme d'une visite à l'autre ; les autres ne servent qu'une fois. Un dernier piège est CACHÉ au fond : invisible, sauf si razél est dans le duo (Reveal Traps le montre dès le départ)."
 
 msgid "SCENARIO_GATES_TITLE"
 msgstr "Portes (auto · verrouillée · méditation)"
@@ -1254,7 +1314,7 @@ msgid "SCENARIO_PSY_MID_TITLE"
 msgstr "PSY 35 : l'échelle jusqu'à 30"
 
 msgid "SCENARIO_PSY_MID_DESC"
-msgstr "La salle des rivaux avec un PSY forcé à 35. La fuite te dépose plus loin, le groupe en face, et sa chance de Parler baisse ; la densité d'un rival est cachée dans l'ordre des tours. Après une rencontre, une étrangeté peut commencer (icônes échangées dans l'encyclopédie, depuis le menu) ; sur le bureau d'assemblage, les fragments abîmés cassent plus souvent et chaque lot apporte un faux fragment de plus. Le donjon n'est pas sombre : c'est au-dessus de 40."
+msgstr "La salle des rivaux avec un PSY forcé à 35. La fuite te dépose plus loin, le groupe en face, et sa chance de Parler baisse ; la densité d'un rival est cachée dans l'ordre des tours. Après une rencontre, une étrangeté peut commencer (les icônes de l'encyclopédie, depuis le menu, deviennent celles du duo, ou celles de la liste des Capacités en rencontre deviennent celle de ton équipier) ; sur le bureau d'assemblage, les fragments abîmés cassent plus souvent et chaque lot apporte un faux fragment de plus. Le donjon n'est pas sombre : c'est au-dessus de 40."
 
 msgid "SCENARIO_PSY_HIGH_TITLE"
 msgstr "PSY 45 : tout ce qui dépasse 40"
@@ -1679,6 +1739,12 @@ msgstr "utilise %s sur %s : DEN %d -> %d."
 
 msgid "LOG_OBJECT_HEAL_GIVEN"
 msgstr "donne %s à %s : DEN %d -> %d."
+
+msgid "LOG_OBJECT_CURE_USED"
+msgstr "utilise %s sur %s : plus de poison."
+
+msgid "LOG_OBJECT_CURE_GIVEN"
+msgstr "donne %s à %s : plus de poison."
 
 # %s = the object, then the character it sends running.
 msgid "LOG_OBJECT_FLEE_USED"
@@ -2881,3 +2947,62 @@ msgstr "Impossible d'écrire %s"
 
 msgid "UI_DEV_3D_NO_ART"
 msgstr "La scène n'a plus son nœud Art : ajoute un Node3D nommé Art sous la racine."
+
+# The save slots (title screen, world map).
+
+msgid "UI_TITLE_LOAD"
+msgstr "Charger"
+
+msgid "UI_TITLE_SHARE"
+msgstr "Jouer avec l'encyclopédie que tes autres parties partagent ?"
+
+msgid "UI_TITLE_SHARE_YES"
+msgstr "Avec l'encyclopédie partagée"
+
+msgid "UI_TITLE_SHARE_NO"
+msgstr "Avec une nouvelle encyclopédie"
+
+msgid "UI_TITLE_SHARE_CANCEL"
+msgstr "Annuler"
+
+msgid "UI_WORLD_MAP_SAVE"
+msgstr "Sauvegarder"
+
+msgid "UI_SAVES_TITLE_LOAD"
+msgstr "Charger une partie"
+
+msgid "UI_SAVES_TITLE_SAVE"
+msgstr "Sauvegarder la partie"
+
+msgid "UI_SAVES_SHARED"
+msgstr "Encyclopédie partagée"
+
+msgid "UI_SAVES_SEPARATE"
+msgstr "Encyclopédies séparées"
+
+msgid "UI_SAVES_AUTOSAVE"
+msgstr "Sauvegarde automatique"
+
+msgid "UI_SAVES_SLOT"
+msgstr "Emplacement %d"
+
+msgid "UI_SAVES_EMPTY"
+msgstr "Vide"
+
+msgid "UI_SAVES_UNREADABLE"
+msgstr "Sauvegarde illisible"
+
+msgid "UI_SAVES_DUO"
+msgstr "%s et %s"
+
+msgid "UI_SAVES_DATE"
+msgstr "{day}/{month}/{year}, {hour} h {minute}"
+
+msgid "UI_SAVES_OVERWRITE"
+msgstr "Cet emplacement contient déjà une partie. Appuie encore pour la remplacer."
+
+msgid "UI_SAVES_DONE"
+msgstr "Partie sauvegardée."
+
+msgid "UI_SAVES_FAILED"
+msgstr "La partie n'a pas pu être sauvegardée."

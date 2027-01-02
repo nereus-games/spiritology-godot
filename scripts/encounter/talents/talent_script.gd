@@ -46,10 +46,10 @@ func on_encounter_end(_manager, _result: StringName) -> void:
 # --- Talk ---
 
 
-## Adjusts how likely a Talk is to be effective. Called for every talent on the speaker's
-## side, with the base chance — which is itself a proxy, see
-## [method EncounterManager._resolve_talk]. Return the adjusted value.
-func modify_talk_chance(_manager, _speaker, _target, base: float) -> float:
+## Adjusts how likely `rival`, an individual of the OTHER side, is to Talk this turn (see
+## `rival_tactics.gd`, `talk_chance`). `base` is the chance so far, its mood included; return the
+## adjusted value. Not asked about a rival whose mood is closed, which never Talks.
+func modify_rival_talk_chance(_manager, _rival, base: float) -> float:
 	return base
 
 

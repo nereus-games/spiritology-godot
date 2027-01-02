@@ -19,6 +19,9 @@
 ## starts "next turn" waits in [member next_round].
 extends RefCounted
 
+## It has just lost DEN. For the screen, which shows it; the rules go through the encounter history.
+signal hurt(individual)
+
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 const Mood := preload("res://scripts/moods/mood.gd")
 
@@ -152,7 +155,8 @@ var recurring: Dictionary = {}
 var next_round: Array = []
 
 var _used_single: Dictionary = {}  ## ability id -> true, once its single use is spent
-var _weakness_override := false
+## Whether the weakness exposed is one an ability gave, rather than that of its position.
+var weakness_overridden := false
 var _weakness_energy := GameEnums.Energy.NONE  ## The weakness forced for now
 ## Timers of the timed state: key (see [method _expire]) -> [anchor instance id, turns left].
 ## An instance id rather than the anchor itself, so that no reference cycle can form; 0, which is no
@@ -229,7 +233,7 @@ func has_left() -> bool:
 
 ## The weakness currently exposed: the one for this position, unless overridden.
 func active_weakness(position: GameEnums.TurnPosition) -> GameEnums.Energy:
-	if _weakness_override:
+	if weakness_overridden:
 		return _weakness_energy
 	return species.weakness_for(position) if species else GameEnums.Energy.NONE
 
@@ -245,7 +249,7 @@ func override_weakness(
 ) -> bool:
 	if weakness_locked and not through_lock:
 		return false
-	_weakness_override = true
+	weakness_overridden = true
 	_weakness_energy = energy
 	_arm("weakness", anchor, turns)
 	return true
@@ -676,7 +680,7 @@ func _expire(key: String) -> void:
 		return
 	match key:
 		"weakness":
-			_weakness_override = false
+			weakness_overridden = false
 		"weakness_locked":
 			weakness_locked = false
 		"weakness_hidden":
@@ -705,6 +709,7 @@ func apply_damage(amount: int) -> void:
 	var before := den
 	den = maxi(den - amount, 0)
 	if den < before:
+		hurt.emit(self)
 		_feel_damage()
 
 
@@ -809,17 +814,22 @@ static func tag_namesakes(everyone: Array) -> void:
 			group[n].name_tag = str(n + 1) if group.size() > 1 else ""
 
 
-## The `targets` whose exposed weakness is `energy`, at their place in `timeline`. Best-effort:
-## an energy override applied inside an effect is not seen. Enough for Examine Weakness.
-static func weakness_struck(energy: GameEnums.Energy, targets: Array, timeline) -> Array:
+## The weakness everyone still standing in `timeline` exposes now, by individual.
+static func exposed_weaknesses(timeline) -> Dictionary:
+	var out := {}
+	for individual in timeline.living():
+		out[individual] = individual.active_weakness(timeline.position_of(individual))
+	return out
+
+
+## Those of `targets` whose weakness, as [method exposed_weaknesses] gave it, is `energy`; each of
+## them once, however often it was hit.
+static func weakness_struck(energy: GameEnums.Energy, targets: Array, exposed: Dictionary) -> Array:
 	var out: Array = []
 	if energy == GameEnums.Energy.NONE:
 		return out
 	for target in targets:
-		if (
-			not target.is_dissolved()
-			and energy == target.active_weakness(timeline.position_of(target))
-		):
+		if exposed.get(target) == energy and not out.has(target):
 			out.append(target)
 	return out
 

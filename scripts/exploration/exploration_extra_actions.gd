@@ -44,8 +44,9 @@ func combine(contextual: Array) -> Array:
 	return actions
 
 
-## Builds the action list: Meditate, always on offer, then "Abilities" when the duo knows any
-## exploration ability (it opens [member stack], where the spent ones show greyed), then the
+## Builds the action list: Meditate, always on offer, then "Abilities" while the duo has an
+## exploration ability left to use (it opens [member stack], where the spent ones show greyed; the
+## doc: "if all already used, the action button icon doesn't appear"), then the
 ## usable objects. `gateway_meditation` is the facing meditation gateway's own Meditate action, if
 ## there is one: choosing Meditate then also counts towards opening that gateway.
 func build(gateway_meditation = null) -> Array:
@@ -56,7 +57,7 @@ func build(gateway_meditation = null) -> Array:
 			Callable(self, "_run_meditate").bind(gateway_meditation)
 		)
 	]
-	if stack.has_abilities():
+	if stack.has_unspent():
 		actions.append(
 			ExplorationAction.new(
 				&"abilities", "UI_ACTION_ABILITIES", Callable(self, "_open_stack"), false
@@ -79,13 +80,15 @@ func _open_stack() -> void:
 
 
 ## Meditate: the duo recovers [member BalanceData.meditate_eth] ETH each, the rivals are shown for
-## a few moves in a dark dungeon and, when facing a meditation gateway, the meditation counts
-## towards opening it. False when it is refused.
+## a few moves in a dark dungeon, the traps around come to light with Serene Waves and, when facing
+## a meditation gateway, the meditation counts towards opening it. False when it is refused.
 func _run_meditate(gateway_meditation) -> bool:
 	if _refused():
 		return false
 	_ctx.recover_duo_eth(BalanceData.current().meditate_eth)
 	_ctx.reveal_rivals()
+	if GameSession.party_has_talent(&"serene_waves"):
+		_ctx.reveal_traps_within(BalanceData.current().serene_waves_trap_range)
 	if gateway_meditation != null and gateway_meditation.callable.is_valid():
 		gateway_meditation.callable.call()
 	return true

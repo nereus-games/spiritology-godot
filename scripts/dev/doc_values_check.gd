@@ -41,6 +41,7 @@ func _run_all() -> void:
 	await _check_denial_of_choice()
 	await _check_insatiability()
 	await _check_strict_audit()
+	_check_ability_values()
 	_check_talker_bonus()
 	await _check_talker_bonus_from_the_map()
 	_finish()
@@ -263,3 +264,24 @@ func _check_talker_bonus_from_the_map() -> void:
 		ui.queue_free()
 	scene.queue_free()
 	await get_tree().process_frame
+
+
+## Cost, energy and damage as the abilities' pages give them.
+func _check_ability_values() -> void:
+	print("[ability values]")
+	var e := GameEnums.Energy
+	var c := GameEnums.Cost
+	var expected := {
+		&"critical_mass": [c.A_LOT, e.NONE, 5],
+		&"squall": [c.MEDIUM, e.HEAT, 7],
+		&"role_model": [c.NORMAL, e.FLUID, -1],
+		&"strong_gust": [c.NORMAL, e.HEAT, 10],
+		&"strict_audit": [c.NORMAL, e.ARCANE, 10],
+		&"spirit_searching": [c.NORMAL, e.VARIABLE, -1],
+	}
+	for id in expected:
+		var a := _ability(id)
+		_check([a.cost, a.energy, a.base_damage] == expected[id], "%s: as its page says" % id)
+	for id in [&"lulupea", &"vernal"]:
+		var species: SpeciesData = load("res://data/species/%s.tres" % id)
+		_check(species.also_used_abilities.has(&"critical_mass"), "%s uses Critical Mass" % id)

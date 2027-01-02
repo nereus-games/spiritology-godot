@@ -83,7 +83,9 @@ static func talk(
 	if exchange != null:
 		effective = exchange.is_effective()
 	else:
-		effective = m.rng.randf() < talk_chance(m, individual, target)
+		# A PLACEHOLDER for the dialogues still to be written: the Talker chance says how likely the
+		# RIVAL is to open a conversation, not how one goes. See docs/roadmap.md.
+		effective = m.rng.randf() < m.talker_chance(target)
 		if with_opponent:
 			Moods.talked(rival, effective)
 	m.last_talk_effective = effective and with_opponent
@@ -115,25 +117,6 @@ static func talk(
 			t.on_talk_resolved(m, individual, target, effective)
 	if exchange != null:
 		Dialogues.settle(m, exchange, rival)
-
-
-## The chance that a Talk from `individual` to `target` is effective, when no dialogue is written
-## that the two could have.
-##
-## A PLACEHOLDER for the dialogues still to be written: the species' talker_chance, which actually
-## describes how likely the RIVAL is to open a conversation. A proxy, not the rule. See
-## docs/roadmap.md.
-static func talk_chance(
-	m: EncounterManager, individual: EncounterIndividual, target: EncounterIndividual
-) -> float:
-	var chance: float = m.talker_chance(target)
-	# Talents on the speaker's side may adjust it — Slick Merchant adds 15 % over the first
-	# three turns, applied to that same proxy.
-	var speaker_team := m.allies_of(individual)
-	for t in m._talents:
-		if speaker_team.has(t.owner):
-			chance = t.modify_talk_chance(m, individual, target, chance)
-	return chance
 
 
 ## Examine: "gets info on rival; reveals objects they carry; rival may react with Talk or

@@ -33,9 +33,12 @@ const Qte := preload("res://scripts/encounter/qte.gd")
 const DuoLook := preload("res://scripts/moods/duo_look.gd")
 const Mood := preload("res://scripts/moods/mood.gd")
 const Layout := preload("res://scripts/ui/encounter_layout.gd")
+const HurtFeedback := preload("res://scripts/ui/hurt_feedback.gd")
 const DevKeys := preload("res://scripts/ui/dev_keys.gd")
 const ActionMenu := preload("res://scripts/ui/encounter_action_menu.gd")
 
+## How far a hurt rival's artwork shakes, in pixels.
+const HURT_SHAKE := 14.0
 ## Width of the docked log in the debug view.
 const DEBUG_LOG_WIDTH := 380.0
 ## DEV: where F4 leaves an encounter for, in the debug view, and how long the second press
@@ -56,6 +59,7 @@ var _debug_view: bool = DevKeys.enabled()
 @onready var _prompt: Label = $Root/Bottom/Prompt
 @onready var _description: Label = $Root/Bottom/Description
 @onready var _action_bar: HBoxContainer = $Root/Bottom/ActionBar
+@onready var _filters: HFlowContainer = $Root/Bottom/Filters
 @onready var _options: VBoxContainer = $Root/Bottom/Options
 @onready var _log_panel: PanelContainer = $Root/LogPanel
 @onready var _turn_label: Label = $Root/LogPanel/VBox/TurnLabel
@@ -84,6 +88,9 @@ var _shown_order: Array = []
 var _cell_centres: Dictionary = {}
 ## Counts rebuilds, so that a record of the centres waiting for a layout knows it is stale.
 var _timeline_build := 0
+## When each individual last lost DEN, in msec: what a part of the screen rebuilt since picks the
+## shake up from.
+var _hurt_at: Dictionary = {}
 ## When F4 was last pressed, in msec; a second press soon after leaves the encounter.
 var _leave_asked_at := -100000
 
@@ -102,7 +109,7 @@ var talker_chance_bonus := 0.0
 
 
 func _ready() -> void:
-	_menu = MenuPanel.new(_prompt, _description, _action_bar, _options)
+	_menu = MenuPanel.new(_prompt, _description, _action_bar, _filters, _options)
 	_actions = ActionMenu.new(self, _menu)
 	_dialogue = DialogueView.new(_menu)
 	$Root/Bottom.add_child(_dialogue)
@@ -238,6 +245,8 @@ func begin(
 	_menu_button.focus_mode = Control.FOCUS_NONE
 	_menu_button.pressed.connect(func() -> void: TransitionManager.open_pause())
 
+	for individual in player_side:
+		individual.hurt.connect(_on_hurt)
 	_apply_debug_view()
 	_build_rival_art(rival_side)
 	_refresh_timeline()
@@ -264,6 +273,30 @@ func _build_rival_art(rivals: Array) -> void:
 			art.texture = load(path)
 		art.set_meta("individual", individual)
 		_rivals_row.add_child(art)
+		if not individual.hurt.is_connected(_on_hurt):
+			individual.hurt.connect(_on_hurt)
+		_play_hurt(individual, art)
+
+
+## An individual lost DEN: its artwork shakes if it is a rival, its cell in the turn order if it is
+## a player character.
+func _on_hurt(individual: EncounterIndividual) -> void:
+	_hurt_at[individual] = Time.get_ticks_msec()
+	var row := _timeline_row if individual.is_player else _rivals_row
+	for part in row.get_children():
+		if not part.is_queued_for_deletion() and part.get_meta("individual", null) == individual:
+			_play_hurt(individual, part)
+
+
+## Plays on `part` what is left of the individual's last hit, if anything is.
+func _play_hurt(individual: EncounterIndividual, part: Control) -> void:
+	if not _hurt_at.has(individual):
+		return
+	var elapsed: float = (Time.get_ticks_msec() - _hurt_at[individual]) / 1000.0
+	if individual.is_player:
+		part.play_hurt(elapsed)
+	else:
+		HurtFeedback.play(part, &"self_modulate", HURT_SHAKE, elapsed)
 
 
 ## The turn order changed: once the new row is laid out, each cell that changed place slides
@@ -323,6 +356,8 @@ func _refresh_timeline() -> void:
 			_debug_view,
 			_hides_den(individual)
 		)
+		if individual.is_player:
+			_play_hurt(individual, entry)
 	if reordered:
 		_slide_moved_cells(old_centres)
 	_timeline_build += 1
@@ -367,9 +402,13 @@ func _read_player_affliction():
 ## that the PSY rung 4 refusal ends with it.
 func _on_affliction_noted(_individual: EncounterIndividual, line: String) -> void:
 	_append("    [color=#b9b9c4]%s[/color]" % line)
+	_read_poison_left()
+	_refresh_timeline()
+
+
+func _read_poison_left() -> void:
 	if player_affliction != null:
 		player_poisoned = player_affliction.has_poison()
-	_refresh_timeline()
 
 
 func _on_line_noted(line: String) -> void:
@@ -525,6 +564,7 @@ func _on_turn_taken(
 	for l in lines:
 		_append("    [color=#b9b9c4]%s[/color]" % l)
 	_flush_gains()
+	_read_poison_left()  # a tea drop may have cured it
 	# DEN, ETH, dissolutions and reordering may all have moved.
 	_refresh_timeline()
 	_update_turn_label()

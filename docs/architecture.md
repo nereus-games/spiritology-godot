@@ -295,7 +295,7 @@ moves and decides as one. A rival placed with only `species_id` and `max_den` is
 one, which is what hand-built scenarios rely on.
 
 **Going in**, exploration hands the encounter every member with its current state, so damage
-taken on the map — a fall — is still there. **Coming back**, the encounter hands exploration
+taken on the map — a fall, poison — is still there. **Coming back**, the encounter hands exploration
 a report, one entry per member (`EncounterManager.rival_report`), and the group takes it:
 dissolved members are gone, the others keep the DEN and ETH they came out with. A member can be
 its species' **Forlorn** variant (`RivalMember.forlorn`, rolled by `RivalSpawner`): the flag rides
@@ -331,7 +331,7 @@ that is given afterwards what it asked for; the debug view's F2 calls it too. Th
 outcomes follow: `victory` (every rival dissolved, the only one the FDE counter rewards),
 `defeat`, `fled`, `pacified`, `rivals_fled`, `timeout`.
 
-When the duo has fled, it lands 3 to 5 walkable steps away, and the rivals still in the
+When the duo has fled, it lands 3 to 5 walkable steps away, never on a trap or a rival, and the rivals still in the
 encounter stay on their tile. (A "50 % chance the rival disappears" was dropped: it looked
 exactly like the whole group being devitalised.) A group still on the map after any encounter rests a few turns, or it would open the
 next one straight away. The figures are in `data/balance.tres`.
@@ -366,10 +366,18 @@ says which. `dungeon_catalog.gd` lists them. The game never preloads anything fr
 or `scenes/dev/`: `dev_scenarios.gd` loads the scenarios by path, where they exist, and
 `dev_boundary_check` keeps it so.
 
-**Title screen and pause.** Boot leads to `scenes/ui/title_screen.tscn`: Continue loads the one
-save, New game starts one with the picker's duo, and a dev entry reaches the scenario picker. The
+**Title screen and pause.** Boot leads to `scenes/ui/title_screen.tscn`: Continue loads the
+autosave, Load opens the slots, New game starts one with the picker's duo, and a dev entry reaches the
+scenario picker. The
 `pause` key (Escape) or a MENU button opens `pause_menu.gd` through `TransitionManager.open_pause`,
 over the map or the encounter, which stop beneath it as they do under the encyclopaedia.
+
+**The save slots.** `SaveSystem` writes one file per slot: three in the `shared` group, three in the
+`separate` one, and the autosave, written on every exit from a dungeon. `GameSession.save_group` says
+which group the game being played belongs to, or "" while it is in neither. The games of the shared
+group read and write one encyclopaedia, in a file of its own (`shared_encyclopaedia_path`), a copy of
+which stays in each slot. `save_slots_screen.gd` shows the seven, to load from the title screen or to
+save from the world map, and lines the autosave up with its game's group. `save_slots_check` covers it.
 
 **The screens over the game.** The encyclopaedia, Objects, Settings, the team view and the
 dungeon map open full screen through one door, `TransitionManager.open_screen`: one at a time,

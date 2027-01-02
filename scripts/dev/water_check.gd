@@ -13,6 +13,7 @@ extends "res://scripts/dev/check_harness.gd"
 const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const StartingDuo := preload("res://scripts/exploration/starting_duo.gd")
 const WaterBodies := preload("res://scripts/dungeon/water_bodies.gd")
 const Placer := preload("res://scripts/exploration/mechanism_placer.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
@@ -39,6 +40,8 @@ func _ready() -> void:
 
 func _run_all() -> void:
 	await get_tree().process_frame
+	# Not ravbak: Reconnaissance Glide would spare the duo the damage of its falls.
+	StartingDuo.main_species = &"erzelak"
 	_check_layout_model()
 	await _check_scenario_shape()
 	await _check_voluntary_step()
@@ -50,6 +53,7 @@ func _run_all() -> void:
 	await _check_emerge_occupied()
 	await _check_emerge_mechanism()
 	await _check_rivals()
+	await _check_surfacing_on_the_duo()
 	_finish()
 
 
@@ -550,4 +554,21 @@ func _check_rivals() -> void:
 		"two rivals meeting on a plank over water come up apart"
 	)
 	_check(a.den == a.max_den and b.den == b.max_den, "...at height 0, so unharmed")
+	await _teardown(ctx)
+
+
+## The player occupies no tile, so a rival comes up on the emerge tile the duo stands on: contact.
+func _check_surfacing_on_the_duo() -> void:
+	var ctx := await _setup()
+	var dm = ctx.dm
+	var met: Array = []
+	dm.encounter_requested.disconnect(ctx.scene._on_encounter_requested)
+	dm.encounter_requested.connect(func(r, by) -> void: met.append([r, by]))
+	ctx.player.teleport_to(EMERGE)
+	var faller = _rival(dm, OVER_POND)
+	faller.fall_down(OVER_POND + Vector3i(0, 0, -1))
+	_check(
+		faller.tile == EMERGE and met == [[faller, true]],
+		"a rival coming up where the duo stands starts an encounter (%s)" % [met]
+	)
 	await _teardown(ctx)

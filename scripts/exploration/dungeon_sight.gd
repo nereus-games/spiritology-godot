@@ -21,6 +21,10 @@
 ## - Meditate's reveal lasts [member BalanceData.dark_reveal_moves] player moves, counted down by
 ##   [method DungeonManager.advance_turn], the turn spent meditating not included; meditating
 ##   again restarts the count;
+## - Serene Waves' marks (below) are positions the player KNOWS, not rivals it sees: a mark stays
+##   put while its group moves, and only follows it while the player has it in view: on the same
+##   floor, with a clear line, in the quarter the player faces, and not hidden by the dark. The map
+##   draws them by the rule it draws everything by, so the dark hides those out of sight;
 ## - a lit area stays lit: tiles in it are fully seen, and rivals standing on them too. It is kept
 ##   from one visit to the next (`dungeon_state.gd`).
 ##
@@ -38,6 +42,10 @@ var reveal_moves_left := 0
 
 ## Whether the reveal began this very turn, which then does not count.
 var _reveal_fresh := false
+
+## Where each marked rival group was last known to stand: instance id -> tile:Vector3i. For this
+## visit only: the next one marks the groups again, where they were left.
+var _marks: Dictionary = {}
 
 ## The rivals that were audible at the last [method heard_message], so a cue is not repeated.
 var _was_heard: Dictionary = {}
@@ -194,3 +202,53 @@ static func direction_name(offset: Vector3i) -> String:
 
 static func _manhattan(a: Vector3i, b: Vector3i) -> int:
 	return absi(a.x - b.x) + absi(a.z - b.z)
+
+
+# --------------------------------------------------------------------------
+# Marks: Serene Waves
+# --------------------------------------------------------------------------
+
+
+## Marks every rival group standing on floor `level` where it is now.
+func mark_rivals(level: int) -> void:
+	for rival in _dungeon.rivals():
+		if is_instance_valid(rival) and rival.tile.y == level:
+			_marks[rival.get_instance_id()] = rival.tile
+
+
+## The player meets `rival`: its mark, if it has one, comes where it stands.
+func note_seen(rival: Node) -> void:
+	if _marks.has(rival.get_instance_id()):
+		_marks[rival.get_instance_id()] = rival.tile
+
+
+## Brings the mark of every marked group the player has in view where that group stands.
+func update_marks() -> void:
+	if _marks.is_empty():
+		return
+	for rival in _dungeon.rivals():
+		if is_instance_valid(rival) and _marks.has(rival.get_instance_id()) and _in_view(rival):
+			note_seen(rival)
+
+
+## The tiles marked, one for each marked group still in the dungeon.
+func marked_tiles() -> Array[Vector3i]:
+	var out: Array[Vector3i] = []
+	if _marks.is_empty():
+		return out
+	for rival in _dungeon.rivals():
+		if is_instance_valid(rival) and _marks.has(rival.get_instance_id()):
+			out.append(_marks[rival.get_instance_id()])
+	return out
+
+
+## Whether the player is looking at `rival`, with nothing in between. In a lit dungeon every rival
+## is drawn ([method rival_visible]), walls or not, which is not the same thing.
+func _in_view(rival: Node) -> bool:
+	var here: Vector3i = _dungeon.player_tile()
+	if not rival_visible(rival) or not rival.in_view_from(here):
+		return false
+	var facing: Vector3i = _dungeon.player_facing()
+	var off: Vector3i = rival.tile - here
+	var along := off.x * facing.x + off.z * facing.z
+	return absi(off.x * facing.z) + absi(off.z * facing.x) <= along

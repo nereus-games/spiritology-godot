@@ -644,7 +644,7 @@ func _check_talents() -> void:
 		# Every hook, in the order the loop calls them. Talents that are still stubs must stay
 		# no-op: doing nothing is a valid answer, failing is not.
 		script.on_encounter_start(m)
-		script.modify_talk_chance(m, owner, other, 0.3)
+		script.modify_rival_talk_chance(m, other, 0.3)
 		script.on_talk_resolved(m, owner, other, true)
 		script.allows_ally_talk(m)
 		script.wants_reuse(m, owner, sample)

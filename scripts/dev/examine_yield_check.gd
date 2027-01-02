@@ -210,6 +210,46 @@ func _check_examine_weakness() -> void:
 	_check(seen == [&"skorpis"], "striking a rival's weakness announces info on it (%s)" % [seen])
 	m.free()
 
+	# An ability that finds its own targets is given none: those it reached count.
+	# [ability, the energy it strikes with, what is announced]: the first rival in the order, any
+	# two rivals drawn (each once, however often drawn), every rival.
+	for entry in [
+		[&"dance_battle", GameEnums.Energy.HEAT, 1],
+		[&"broad_assault", GameEnums.Energy.ARCANE, 2],
+		[&"caustic_wave", GameEnums.Energy.TOXIC, 2],
+	]:
+		for matching in [true, false]:
+			m = _encounter(&"gelmi")
+			seen = _record_weakness(m)
+			# Broad Assault's energy is its user's own weakness.
+			m.players[0].override_weakness(GameEnums.Energy.ARCANE, m.players[0], 5)
+			for rival in m.rivals:
+				rival.override_weakness(
+					entry[1] if matching else GameEnums.Energy.CRYSTAL, rival, 5
+				)
+			_play(m, m.players[0], [EncounterAction.use_ability(_ability(entry[0]), [])])
+			await m.run(1)
+			var most: int = entry[2] if matching else 0
+			_check(
+				seen.size() <= most and seen.is_empty() != matching,
+				(
+					"%s, %s: info %d time(s)"
+					% [entry[0], "struck" if matching else "missed", seen.size()]
+				)
+			)
+			if entry[0] != &"broad_assault":
+				_check(seen.size() == most, "...exactly")
+			m.free()
+	# The same against the bearer, by a rival.
+	m = _encounter(&"gelmi")
+	seen = _record_weakness(m)
+	m.players[0].override_weakness(GameEnums.Energy.TOXIC, m.players[0], 5)
+	m.players[1].override_weakness(GameEnums.Energy.CRYSTAL, m.players[1], 5)
+	_play(m, m.rivals[0], [EncounterAction.use_ability(_ability(&"caustic_wave"), [])])
+	await m.run(1)
+	_check(seen == [&"skorpis"], "struck by one that hits everybody: info on its user")
+	m.free()
+
 	# The weakness is not struck: nothing.
 	m = _encounter(&"gelmi")
 	seen = _record_weakness(m)

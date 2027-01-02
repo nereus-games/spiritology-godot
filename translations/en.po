@@ -158,6 +158,42 @@ msgstr "Random: this ability's energy is drawn anew each turn, the same for ever
 msgid "UI_ENERGY_NOW"
 msgstr "This turn: %s."
 
+# After an ability's name, beside its ETH: it also destroys an object, or it can be used only
+# once in the encounter.
+msgid "UI_ABILITY_COST_OBJECT"
+msgstr "1 object"
+
+msgid "UI_ABILITY_SINGLE_USE"
+msgstr "single use"
+
+# The sortings of the ability list. The five energies are the TERM_ENERGY_* names. %s = the sorting.
+msgid "UI_SORT_BY"
+msgstr "Sorting: %s"
+
+msgid "UI_SORT_ALL"
+msgstr "all"
+
+msgid "UI_SORT_DAMAGE"
+msgstr "damage"
+
+msgid "UI_SORT_RECOVERY"
+msgstr "recovery"
+
+msgid "UI_SORT_ETH_LOSS"
+msgstr "ETH loss"
+
+msgid "UI_SORT_ALTERATIONS"
+msgstr "alterations"
+
+msgid "UI_SORT_TALK"
+msgstr "Talk encouragements"
+
+msgid "UI_SORT_RESET"
+msgstr "Reset sorting"
+
+msgid "UI_SORT_EMPTY"
+msgstr "No ability in this sorting."
+
 # Top-left corner of the encounter screen.
 # The map's menu entry and the encounter's corner button.
 msgid "UI_ACTION_ENCYCLOPAEDIA"

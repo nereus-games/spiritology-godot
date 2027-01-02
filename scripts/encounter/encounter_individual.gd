@@ -19,6 +19,9 @@
 ## starts "next turn" waits in [member next_round].
 extends RefCounted
 
+## It has just lost DEN. For the screen, which shows it; the rules go through the encounter history.
+signal hurt(individual)
+
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 const Mood := preload("res://scripts/moods/mood.gd")
 
@@ -137,7 +140,8 @@ var recurring: Dictionary = {}
 var next_round: Array = []
 
 var _used_single: Dictionary = {}  ## ability id -> true, once its single use is spent
-var _weakness_override := false
+## Whether the weakness exposed is one an ability gave, rather than that of its position.
+var weakness_overridden := false
 var _weakness_energy := GameEnums.Energy.NONE  ## The weakness forced for now
 ## Timers of the timed state: key (see [method _expire]) -> [anchor instance id, turns left].
 ## An instance id rather than the anchor itself, so that no reference cycle can form; 0, which is no
@@ -214,7 +218,7 @@ func has_left() -> bool:
 
 ## The weakness currently exposed: the one for this position, unless overridden.
 func active_weakness(position: GameEnums.TurnPosition) -> GameEnums.Energy:
-	if _weakness_override:
+	if weakness_overridden:
 		return _weakness_energy
 	return species.weakness_for(position) if species else GameEnums.Energy.NONE
 
@@ -227,7 +231,7 @@ func override_weakness(
 ) -> bool:
 	if weakness_locked:
 		return false
-	_weakness_override = true
+	weakness_overridden = true
 	_weakness_energy = energy
 	_arm("weakness", anchor, turns)
 	return true
@@ -645,7 +649,7 @@ func _expire(key: String) -> void:
 		return
 	match key:
 		"weakness":
-			_weakness_override = false
+			weakness_overridden = false
 		"weakness_locked":
 			weakness_locked = false
 		"weakness_hidden":
@@ -674,6 +678,7 @@ func apply_damage(amount: int) -> void:
 	var before := den
 	den = maxi(den - amount, 0)
 	if den < before:
+		hurt.emit(self)
 		_feel_damage()
 
 

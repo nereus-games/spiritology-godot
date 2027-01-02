@@ -21,11 +21,15 @@ const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
 
+const AbilityFilter := preload("res://scripts/ui/encounter_ability_filter.gd")
 const MenuPanel := preload("res://scripts/ui/encounter_menu_panel.gd")
 
 ## The encounter screen, for what only it can do: submit, refuse, label and highlight targets.
 var ui
 var panel: MenuPanel
+## The sorting of the ability list. It lasts while a turn's choice goes from the abilities to the
+## targets and back; the action bar puts it back to all, so that no later list opens cut short.
+var _filter := AbilityFilter.Filter.ALL
 
 
 func _init(p_ui, p_panel: MenuPanel) -> void:
@@ -42,6 +46,7 @@ func show_actions(individual: EncounterIndividual, manager: EncounterManager) ->
 			% [individual.display_name(), individual.eth, individual.max_eth]
 		)
 	)
+	_filter = AbilityFilter.Filter.ALL
 	panel.clear_options()
 	panel.clear_bar()
 	panel.set_description("")
@@ -171,22 +176,61 @@ func show_abilities(individual: EncounterIndividual, manager: EncounterManager) 
 		)
 	)
 	panel.begin_submenu()
+	_add_filters(individual, manager)
+	var abilities := manager.encounter_abilities(individual)
+	var shown := 0
 	# Unaffordable abilities stay visible and greyed: the player should see what their ETH
 	# is costing them, not infer it from a list that quietly shrinks.
-	for a in manager.encounter_abilities(individual):
+	for a in abilities:
 		var ability: AbilityData = a
+		# Random and Variable count as the energy they take right now: the round's, or the user's
+		# weakness. The label still says which kind they are.
+		var energy := manager.ability_energy(ability, individual)
+		if not AbilityFilter.keeps(_filter, ability, energy):
+			continue
+		shown += 1
 		# The mockup's "ability description text area": the description follows the focus.
 		var btn := panel.add_described_option(
 			ability_label(ability),
-			ability_description(ability, manager.ability_energy(ability, individual)),
+			ability_description(ability, energy),
 			func(): _on_ability_chosen(individual, manager, ability)
 		)
-		# Random and Variable show the energy they take right now: the round's, or the user's
-		# weakness. The label still says which kind they are.
-		panel.set_energy_icon(btn, manager.ability_energy(ability, individual))
+		panel.set_energy(btn, energy)
 		btn.disabled = not manager.can_play(individual, ability)
+	if shown == 0:
+		panel.add_note(tr("UI_SORT_EMPTY"))
+	if _filter != AbilityFilter.Filter.ALL:
+		panel.add_option(
+			tr("UI_SORT_RESET"),
+			func(): _sort_abilities(AbilityFilter.Filter.ALL, individual, manager)
+		)
 	panel.add_option(tr("UI_ENCOUNTER_BACK"), func(): show_actions(individual, manager))
+	# Every ability, the reset and Back: the longest the list gets.
+	panel.finish_sorted_list(abilities.size() + 2)
 	panel.focus_first_option()
+
+
+## The sortings over the ability list.
+func _add_filters(individual: EncounterIndividual, manager: EncounterManager) -> void:
+	for key in AbilityFilter.LABELS:
+		var filter: AbilityFilter.Filter = key
+		var label := tr(AbilityFilter.LABELS[filter])
+		panel.add_filter(
+			label,
+			AbilityFilter.ENERGIES.get(filter, GameEnums.Energy.NONE),
+			tr("UI_SORT_BY") % label,
+			filter == _filter,
+			func(): _sort_abilities(filter, individual, manager)
+		)
+
+
+## Lists the abilities again under another sorting, the focus staying on the sortings.
+func _sort_abilities(
+	filter: AbilityFilter.Filter, individual: EncounterIndividual, manager: EncounterManager
+) -> void:
+	_filter = filter
+	show_abilities(individual, manager)
+	panel.focus_current_filter()
 
 
 ## The inventory, in an encounter. The target may be oneself or the teammate ("Use") or a
@@ -297,6 +341,7 @@ const _ENERGY_TERMS := {
 }
 
 
+## The ability's name and everything it costs: ETH, an object, its only use.
 func ability_label(ability: AbilityData) -> String:
 	var name := tr(ability.name_key())
 	# Energies with no icon are named in the label instead, so the energy is never a
@@ -305,9 +350,14 @@ func ability_label(ability: AbilityData) -> String:
 		name += " " + tr("UI_ENERGY_RANDOM")
 	elif ability.energy == GameEnums.Energy.VARIABLE:
 		name += " " + tr("UI_ENERGY_VARIABLE")
-	if ability.eth_cost() == 0:
-		return name
-	return "%s — %s %d" % [name, tr("TERM_ETH"), ability.eth_cost()]
+	var costs: Array[String] = []
+	if ability.eth_cost() > 0:
+		costs.append("%s %d" % [tr("TERM_ETH"), ability.eth_cost()])
+	if EffectCatalog.script_for(ability).picks_object():
+		costs.append(tr("UI_ABILITY_COST_OBJECT"))
+	if ability.single_use:
+		costs.append(tr("UI_ABILITY_SINGLE_USE"))
+	return name if costs.is_empty() else "%s — %s" % [name, " · ".join(costs)]
 
 
 func _on_ability_chosen(

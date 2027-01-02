@@ -458,12 +458,21 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   these are placeholders to change.
 - **Reading an encounter.** Individuals of one variety are told apart by a number (ravbak 1,
   ravbak 2, player characters first), no turn-order number is written beside names, and the target lists show a rival's DEN only where the turn order does (known to the
-  encyclopaedia, PSY not above 30).
+  encyclopaedia, PSY not above 30). A rival not in the encyclopaedia still shows a weakness an
+  ability gave it, or took from it, for as long as that lasts.
 - **The encounter screen around its log** (`encounter_layout.gd`). Docked (the debug view), the
   log keeps a strip down the right edge and the turn order, the rivals and the bottom panel are
   centred in what is left. Opened by the player, it stops above the bottom panel, and gets shorter
   as a list gets longer. The lists of sub-choices are a centred column (460 px at least) and the
   description under the prompt a centred 720 px.
+- **Sorting the abilities** (`encounter_ability_filter.gd`). The doc lists the sortings, not how they
+  are told apart or shown. Each one is a filter: an energy (Random and Variable under the one they
+  have right now) or the abilities' `tags`, "alterations" covering weakness, turn order, limited or
+  regained actions, damage reduction or immunity and redirected damage. "Gives info/Examine bonus"
+  fits none of them, so such an ability is found under its energy. A sorting lasts through the
+  targets and Back, and the action bar drops it.
+- **Losing DEN on screen** (`hurt_feedback.gd`): half a second, several hits of one turn showing as
+  one, and no turn waits for it.
 - **Restrictions, bans, lost actions, forced Talk** (`action_rules.gd`). A rule names base
   actions, abilities by energy, or abilities by id, and either permits only those or forbids them.
   Passing ("…") is never forbidden. A restriction that names only abilities ("only Fluid

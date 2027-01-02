@@ -6,5 +6,7 @@
 script = ExtResource("1_4weo7")
 id = &"spirit_searching"
 origin_species = &"sopiark"
+energy = 6
+cost = 2
 single_use = true
 tags = PackedStringArray("limit actions")

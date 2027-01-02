@@ -121,9 +121,6 @@ unblock.
     (T13 on floor 0, K11 on floor 1 and J19 on floor 2 among the others). The game makes walls of
     them, and the validator says so (`WALL_NOT_DRAWN`): design has to draw each as `#`, a wall, or
     `:`, a hole, once the floors below are finished.
-- **Rivals carrying objects** is built (see *Decisions taken in code*). What is left: a rival's
-  objects are not dropped when it is dissolved, and the design doc says nothing of it.
-  (`encounter_manager.gd`)
 - **Encyclopaedia detail.** The *model* is built (see architecture.md): pages and Forlorn pages
   with their own percentage, fragments (3 IFP: one true, one parasitic), the 99 % cap, the
   assembly API, the 15 / 30 / Forlorn-15 ability thresholds, the starting duo, and persistence.
@@ -421,9 +418,12 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   list, after choosing the ability (the doc's "user-picked"); the pick travels as
   `EncounterAction.object_id`, and one the players no longer own destroys nothing. With no pick
   (headless play, a disarray that swaps an action for Altruism) it is the players' most plentiful
-  stack, ties by slug; a rival always pays with its first. A rival's objects are used
-  by `AutoAgent` only when a weight (Misty Secret) wins the draw: it uses its first object on
-  itself, and spends it from its own belongings, never the players' inventory. Dissolving a
+  stack, ties by slug; a rival always pays with its first. A rival uses
+  on itself what would help it now (`rival_tactics.gd`, `_object_options`), drawn against its other
+  actions: a rune stone scores like a healing ability, a tea drop against poison like any useful one,
+  a smoke bomb like running away and only when it is fearful. Under Misty Secret's weight it uses its
+  first object whatever it is. Either way it spends its own belongings, never the players' inventory.
+  It gives an object only as a gift, in a dialogue. Dissolving a
   rival drops nothing, and giving a rival an object does not make it carry it.
 - **Fleeing** takes out only the character who runs, and the rivals stay on their tile; the
   "50 % chance the rival disappears" was dropped on 2026-09-18, because from the map it looked
@@ -596,7 +596,7 @@ to be seen. The bridge sets the turns there.
 
 **An object that would do nothing is not used up**: a rune stone with both characters at full DEN,
 a tea drop without poison. In an encounter, a rune stone cannot be used on a character at full DEN,
-but can still be given to a rival.
+but can still be given to a rival; the same goes for a tea drop on a character without poison.
 
 "In the Dark", built from the one-line description in the doc:
 

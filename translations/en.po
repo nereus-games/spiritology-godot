@@ -1654,6 +1654,12 @@ msgstr "uses %s on %s: DEN %d -> %d."
 msgid "LOG_OBJECT_HEAL_GIVEN"
 msgstr "gives %s to %s: DEN %d -> %d."
 
+msgid "LOG_OBJECT_CURE_USED"
+msgstr "uses %s on %s: no more poison."
+
+msgid "LOG_OBJECT_CURE_GIVEN"
+msgstr "gives %s to %s: no more poison."
+
 # %s = the object, then the character it sends running.
 msgid "LOG_OBJECT_FLEE_USED"
 msgstr "uses %s: %s runs away."

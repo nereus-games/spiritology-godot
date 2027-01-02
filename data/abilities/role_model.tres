@@ -7,4 +7,5 @@ script = ExtResource("1_imngr")
 id = &"role_model"
 origin_species = &"fopin"
 energy = 1
+cost = 2
 tags = PackedStringArray("force Talk")

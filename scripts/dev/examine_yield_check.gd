@@ -427,11 +427,12 @@ func _check_examine_abilities() -> void:
 	m.free()
 
 	# Shadow Work: one Examine per species, with its bonus; two rivals of one species count once.
+	# Not usable the first turn.
 	var shadow := snappedf(1.0 + 2 * step, 0.0001)
 	m = _encounter(&"spodra")
 	seen = _record(m)
-	_play(m, m.players[0], [_use(&"shadow_work", m.players[0])])
-	await m.run(1)
+	_play(m, m.players[0], [_pass(m.players[0]), _use(&"shadow_work", m.players[0])])
+	await m.run(2)
 	_check(
 		_factors(seen) == [shadow],
 		(
@@ -442,8 +443,8 @@ func _check_examine_abilities() -> void:
 	m.free()
 	m = _encounter(&"spodra", &"mastel")
 	seen = _record(m)
-	_play(m, m.players[0], [_use(&"shadow_work", m.players[0])])
-	await m.run(1)
+	_play(m, m.players[0], [_pass(m.players[0]), _use(&"shadow_work", m.players[0])])
+	await m.run(2)
 	_check(
 		_factors(seen) == [shadow, shadow], "...two species, two Examines (%s)" % [_factors(seen)]
 	)
@@ -451,8 +452,8 @@ func _check_examine_abilities() -> void:
 	m = _encounter(&"spodra", &"mastel")
 	seen = _record(m)
 	m.rivals[1].den = 0
-	_play(m, m.players[0], [_use(&"shadow_work", m.players[0])])
-	await m.run(1)
+	_play(m, m.players[0], [_pass(m.players[0]), _use(&"shadow_work", m.players[0])])
+	await m.run(2)
 	_check(
 		_factors(seen) == [shadow], "...a dissolved rival is not examined (%s)" % [_factors(seen)]
 	)

@@ -18,4 +18,4 @@ func execute(ctx: EncounterContext) -> void:
 	var chance := 0.5 if ctx.weakness_of(ctx.user) == GameEnums.Energy.TOXIC else 1.0 / 3.0
 	if ctx.rng.randf() < chance:
 		ctx.set_energy(GameEnums.Energy.TOXIC)
-		ctx.deal_damage(ctx.user, ctx.dmg(&"small"))
+		ctx.deal_damage(ctx.user, ctx.base_damage())

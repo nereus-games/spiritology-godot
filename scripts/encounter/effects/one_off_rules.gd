@@ -13,15 +13,15 @@ const EncounterContext := preload("res://scripts/encounter/effects/encounter_con
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 
 
-## Shuffle: throws the turn order into disarray, and every living individual ends up with the ETH
-## of whoever stood where it will stand. The trade is made at once, with the ETH everyone has
-## now, while the new order only takes hold at the end of the round.
+## Shuffle: throws the turn order into disarray, everyone changing place, and every living
+## individual ends up with the ETH of whoever stood where it will stand. The trade is made at once,
+## with the ETH everyone has now, while the new order only takes hold at the end of the round.
 static func shuffle_trading_eth(ctx: EncounterContext) -> void:
 	if ctx.timeline == null or ctx.rng == null:
 		ctx.change_turn_order()
 		return
 	var before: Array = ctx.timeline.living()
-	var ahead: Array = ctx.timeline.request_shuffle(ctx.rng)
+	var ahead: Array = ctx.timeline.request_derangement(ctx.rng)
 	var after: Array = []
 	for f in ahead:
 		if not f.is_dissolved():
@@ -59,10 +59,17 @@ static func convert_damage_to_eth(ctx: EncounterContext, target, energies: Array
 
 
 ## Self-Denial: from now on, [method AbilityScript.recur] runs at the start of each of the
-## target's turns, until [method AbilityScript.on_meditated] ends it.
-static func recur_each_turn(ctx: EncounterContext, target) -> void:
+## target's turns, until [method AbilityScript.on_meditated] ends it. `kept` is the ability's own
+## bookkeeping, read back with [method kept_by].
+static func recur_each_turn(ctx: EncounterContext, target, kept := {}) -> void:
 	if target is EncounterIndividual and ctx.ability != null:
-		target.add_recurring(ctx.ability, ctx.user)
+		target.add_recurring(ctx.ability, ctx.user, kept)
+
+
+## What the ability keeps about its recurring effect on `bearer`, to be read and written; empty
+## when the effect is not running.
+static func kept_by(ctx: EncounterContext, bearer: EncounterIndividual) -> Dictionary:
+	return bearer.recurring[ctx.ability.id][2] if bearer.recurring.has(ctx.ability.id) else {}
 
 
 ## "Next turn": [method AbilityScript.next_turn] runs as the next round begins, with those of
@@ -84,6 +91,16 @@ static func is_first_of_team(ctx: EncounterContext) -> bool:
 		if ctx.is_ally(f) and not f.is_dissolved():
 			return false
 	return true
+
+
+## "Not usable the first turn of an encounter" (Shadow Work, Reappraisal).
+static func past_first_turn(ctx: EncounterContext) -> bool:
+	return ctx.history.completed_rounds() > 0
+
+
+## The line of an ability used without the condition the doc gives it.
+static func note_unmet(ctx: EncounterContext) -> void:
+	ctx.note(_tr("LOG_CONDITION_UNMET"))
 
 
 static func _tr(key: String) -> String:

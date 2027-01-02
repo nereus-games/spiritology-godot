@@ -14,6 +14,7 @@
 ## [EncounterIndividual].
 extends "res://scripts/encounter/effects/encounter_context_status.gd"
 
+const DamageRules := preload("res://scripts/encounter/effects/damage_rules.gd")
 const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
@@ -27,7 +28,7 @@ func deal_damage(target, base_amount: int) -> void:
 	base_amount = _stepped_up(base_amount)
 	var victim = target
 	if victim is EncounterIndividual:
-		victim = victim.take_redirection()
+		victim = DamageRules.receiver(self, victim.take_redirection())
 	reached.append(victim)
 	if victim is EncounterIndividual and victim.is_immune_to(_effective_energy()):
 		note(_tr("LOG_IMMUNE") % _name(victim))
@@ -40,9 +41,13 @@ func deal_damage(target, base_amount: int) -> void:
 				* victim.next_damage_factor
 				* victim.energy_damage_factor.get(_effective_energy(), 1.0)
 				* _weakness_amplification(victim)
+				* DamageRules.factor(self, victim, _effective_energy())
 			)
 		)
 		victim.next_damage_factor = 1.0
+		# Reflux: half is taken, half goes back, "both halves are rounded down".
+		if victim.reflect_to_attacker:
+			amount = floori(amount / 2.0)
 		if _converted_to_eth(victim, amount):
 			return
 		# A locked or frozen DEN takes nothing, and then there is nothing to count, reflect or
@@ -53,9 +58,8 @@ func deal_damage(target, base_amount: int) -> void:
 		_hurt(victim, user, amount)
 		damage_dealt += amount
 		if user is EncounterIndividual and amount > 0:
-			victim.last_damager = user
 			if victim.reflect_to_attacker and user != victim:
-				_hurt(user, victim, amount)  # Reflux: as much goes back to the attacker
+				_hurt(user, victim, amount)  # Reflux: the other half goes back to the attacker
 	note(_tr("LOG_DAMAGE") % [amount, _name(victim)])
 	if victim is EncounterIndividual and amount > 0 and not in_reaction:
 		fire(EncounterEvent.damaged(victim, user if user is EncounterIndividual else null, amount))
@@ -121,6 +125,7 @@ func _reaction_context(owner, reacting: AbilityData, actor) -> EncounterContext:
 	c.rng = rng
 	c.completed_species = completed_species
 	c.page_percent = page_percent
+	c.recorded_abilities = recorded_abilities
 	c.resolved_energy = resolved_energy
 	c.in_reaction = true
 	c.history = history
@@ -156,9 +161,9 @@ func drain_eth(target, amount: int) -> void:
 	if target is EncounterIndividual:
 		var before: int = target.eth
 		target.drain_eth(amount)
-		if user is EncounterIndividual and user != target:
-			target.last_damager = user
+		history.record_eth_loss(target, user, before - target.eth)
 		if target.eth < before:
+			_blame(target, user)
 			_hindered(target)
 	note(_tr("LOG_ETH_DRAINED") % [_name(target), amount])
 
@@ -222,12 +227,13 @@ func recover_eth(target, amount: int) -> void:
 	note(_tr("LOG_ETH_RECOVERED") % [_name(target), amount])
 
 
-## Swaps the target's exposed weakness for another, at random — never the same one.
-func change_weakness(target, turns := EncounterIndividual.THIS_TURN) -> void:
+## Swaps the target's exposed weakness for another, at random — never the same one. With
+## `through_lock`, even if its weakness is locked (Social Capital); the lock stays on.
+func change_weakness(target, turns := EncounterIndividual.THIS_TURN, through_lock := false) -> void:
 	reached.append(target)
 	if target is EncounterIndividual:
 		var energy := _random_energy_other_than(weakness_of(target))
-		if not target.override_weakness(energy, _anchor(null), turns):
+		if not target.override_weakness(energy, _anchor(null), turns, through_lock):
 			note(_tr("LOG_WEAKNESS_LOCKED") % _name(target))
 			return
 		_hindered(target)
@@ -330,8 +336,15 @@ func _hurt(victim, attacker, amount: int) -> void:
 	victim.apply_damage(amount)
 	history.record_hurt(victim, attacker, before - victim.den)
 	if victim.den < before and _against(attacker, victim):
+		_blame(victim, attacker)
 		attacker.feel(&"deals_damage")
 		_upset_group_of(victim)
+
+
+## `culprit` cost `victim` DEN or ETH: remembered if it is one of its rivals.
+func _blame(victim, culprit) -> void:
+	if _against(culprit, victim):
+		victim.last_damager = culprit
 
 
 ## The user's recovery of `target` was help, if it was someone else's and gained anything.

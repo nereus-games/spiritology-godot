@@ -46,6 +46,14 @@ var page_percent: Callable = Callable()
 ## Forced energy, for abilities that take on the user's own weakness. NONE means off.
 var energy_override := GameEnums.Energy.NONE
 
+## How many abilities the players' encyclopaedia has revealed (Tiresome Listing); see
+## [member EncounterManager.recorded_abilities]. Empty Callable when the encounter was given none.
+var recorded_abilities: Callable = Callable()
+
+## Whether the damage dealt escapes Dodge Blur's halving, which spares the ability's own: it is
+## "all OTHER damages" that are halved.
+var spares_turn_factor := false
+
 ## Individuals the effect made flee. The manager takes them out of the encounter once the
 ## turn is over; the context only collects them, since it cannot reach the manager.
 var departures: Array = []

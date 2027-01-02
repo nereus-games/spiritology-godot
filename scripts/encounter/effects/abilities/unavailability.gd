@@ -4,7 +4,9 @@
 ## the user among its targets; an ability that simply hits everyone does not.
 extends "res://scripts/encounter/effects/ability_script.gd"
 
+const DamageRules := preload("res://scripts/encounter/effects/damage_rules.gd")
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 const EthLossEffect := preload("res://scripts/encounter/effects/eth_loss_effect.gd")
 
 
@@ -13,9 +15,7 @@ func targeting() -> Targeting:
 
 
 func execute(ctx: EncounterContext) -> void:
-	var pool := ctx.others()
-	if not pool.is_empty():
-		ctx.redirect_next_damage(ctx.user, ctx.random_of(pool))
+	DamageRules.redirect_every_hit(ctx, EncounterIndividual.Redirect.ANYONE)
 	ctx.watch_reactions()
 
 

@@ -211,6 +211,8 @@ func begin(
 	# nothing in the encounter can change the inventory other than through object_consumed.
 	_manager.inventory_view = func() -> Dictionary: return GameSession.inventory.duplicate()
 	_manager.page_percent = func(id: StringName) -> int: return GameSession.page_ifp(id)
+	_manager.recorded_abilities = func() -> int:
+		return GameSession.encyclopaedia.recorded_abilities(GameData.all_species())
 	# A negative `seed` means an ordinary encounter, with the turn order drawn at random.
 	# Fixing it makes the whole encounter reproducible, which is what the screenshot scene
 	# needs for one version to be comparable with the next.

@@ -180,12 +180,17 @@ extends Resource
 @export var dark_hearing_range: int = 4
 @export var dark_reveal_moves: int = 2
 
+## Tiresome Listing: "damage for every X Ability recorded in the encyclopaedia". The doc gives no X.
+## A complete page reveals 2 abilities and so does the duo's start, which makes 2 one hit per
+## complete page, and one at the start.
+@export_range(1, 100) var listing_abilities_per_hit: int = 2
+
 ## Serene Waves: Meditating in a dungeon "reveals traps at X tiles or less". PLACEHOLDER: the doc
 ## gives no X.
 @export var serene_waves_trap_range: int = 4
 
 ## Hardening: "info penalty on Talk". The doc gives no figure; the penalty reuses the step the
-## game already applies per condition, so a hardened individual's Talk yields
+## game already applies per condition, so the Talks of the user's team yield
 ## (1 - hardening_talk_penalty) of the IFP it would. Between 0 (no penalty) and 1 (nothing).
 @export_range(0.0, 1.0) var hardening_talk_penalty: float = 0.36
 

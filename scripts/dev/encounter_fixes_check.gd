@@ -35,7 +35,7 @@ func _ready() -> void:
 
 func _run_all() -> void:
 	await get_tree().process_frame
-	await _check_redirect_is_spent()
+	await _check_redirect_covers_every_hit()
 	await _check_redirect_runs_out()
 	await _check_departure_forgotten()
 	await _check_teammate_talk()
@@ -116,12 +116,12 @@ func _on_turn_den(actor, _action, _lines, watched, dens: Dictionary) -> void:
 
 
 # --------------------------------------------------------------------------
-# Redirection: Victimism sends ONE hit to the teammate, and only until its user's next turn
+# Redirection: Victimism sends every hit to the teammate, and only until the turn ends
 # --------------------------------------------------------------------------
 
 
-func _check_redirect_is_spent() -> void:
-	print("[a redirection is spent by the hit it redirects]")
+func _check_redirect_covers_every_hit() -> void:
+	print("[every hit of the turn is redirected]")
 	var m := _encounter()
 	var p0: EncounterIndividual = m.players[0]
 	var p1: EncounterIndividual = m.players[1]
@@ -130,16 +130,15 @@ func _check_redirect_is_spent() -> void:
 	_play(m, p0, [_use(load(ABILITY_DIR + "victimism.tres"), p0)])
 	_play(m, r0, [_use(_hit(), p0)])
 	_play(m, r1, [_use(_hit(), p0)])
-	var p1_before := p1.den
-	var dens := _den_after_turns(m, p0)
+	var dens := _den_after_turns(m, p1)
 	await m.run(1)
-	_check(p1.den < p1_before, "the first hit lands on the teammate")
-	_check(dens[r1][0] < dens[r0][0], "the second lands on the user (%s)" % [dens.values()])
+	_check(dens[r0][0] < p1.max_den, "the first hit lands on the teammate")
+	_check(dens[r1][0] < dens[r0][0], "...and so does the second (%s)" % [dens.values()])
 	m.free()
 
 
 func _check_redirect_runs_out() -> void:
-	print("[an unused redirection runs out at its user's next turn]")
+	print("[a redirection runs out with the turn]")
 	var m := _encounter()
 	var p0: EncounterIndividual = m.players[0]
 	var p1: EncounterIndividual = m.players[1]

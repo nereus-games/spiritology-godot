@@ -30,6 +30,10 @@ var round_number := 0
 
 var _turns: Array = []
 var _hurts: Array = []
+## ETH lost to an ability, as [Hurt]s: apart, since "damage" is DEN.
+var _eth_losses: Array = []
+## How many individuals each side began the encounter with: is_player -> count.
+var _side_sizes: Dictionary = {}
 var _aids: Array = []
 ## Whom the ability being resolved reached, until its turn is recorded.
 var _held_reached: Array = []
@@ -83,6 +87,10 @@ class Aid:
 	var amount := 0
 
 
+func _init(players: Array = [], rivals: Array = []) -> void:
+	_side_sizes = {true: players.size(), false: rivals.size()}
+
+
 # --- Recording ---
 
 
@@ -118,6 +126,14 @@ func record_turn(
 
 
 func record_hurt(victim, actor, amount: int) -> void:
+	_record_loss(_hurts, victim, actor, amount)
+
+
+func record_eth_loss(victim, actor, amount: int) -> void:
+	_record_loss(_eth_losses, victim, actor, amount)
+
+
+func _record_loss(list: Array, victim, actor, amount: int) -> void:
 	if not (victim is EncounterIndividual) or amount <= 0:
 		return
 	var h := Hurt.new()
@@ -125,7 +141,7 @@ func record_hurt(victim, actor, amount: int) -> void:
 	h.victim = victim
 	h.actor = actor if actor is EncounterIndividual else null
 	h.amount = amount
-	_hurts.append(h)
+	list.append(h)
 
 
 ## Only a recovery by someone else counts as help: an individual recovering by itself is not
@@ -145,6 +161,46 @@ func record_aid(helper, recipient, kind: AidKind, amount: int) -> void:
 
 
 # --- Turns and abilities ---
+
+
+## How many turns everyone has finished playing.
+func completed_rounds() -> int:
+	return maxi(round_number - 1, 0)
+
+
+## How many rivals `who` had when the encounter began, whoever has left or come in since.
+func rivals_at_start(who: EncounterIndividual) -> int:
+	return _side_sizes[not who.is_player]
+
+
+## Whether `who` has taken any action so far. Passing is none.
+func has_acted(who) -> bool:
+	return _turns.any(func(t): return t.actor == who and t.kind != EncounterAction.Kind.PASS)
+
+
+## The individual `who` Talked to in the round before this one, or null if it did something else.
+func talked_to_last_round(who) -> EncounterIndividual:
+	var t := previous_turn(who)
+	if t == null or t.round_number != round_number - 1 or t.targets.is_empty():
+		return null
+	return t.targets[0] if t.kind == EncounterAction.Kind.TALK else null
+
+
+## The round in which someone last used the ability on `target`, or 0.
+func last_round_used_on(target, ability_id: StringName) -> int:
+	for i in range(_turns.size() - 1, -1, -1):
+		var t: Turn = _turns[i]
+		if t.ability_id == ability_id and t.targets.has(target):
+			return t.round_number
+	return 0
+
+
+## Whether `who` has used one same ability twice in the encounter so far: Self-Disclosure's
+## condition.
+func repeated_an_ability(who) -> bool:
+	return _turns.any(
+		func(t): return t.actor == who and t.ability_id != &"" and times_used(who, t.ability_id) > 1
+	)
 
 
 ## How many times `who` used the ability, in the encounter so far.
@@ -259,6 +315,17 @@ func hurt_recently(who) -> bool:
 func hurt_recently_by_teammate(who) -> bool:
 	for h in _hurts:
 		if h.victim == who and _is_recent(h.round_number) and h.by_teammate():
+			return true
+	return false
+
+
+## Whether `who` lost DEN or ETH to another individual in that time, on whichever side; to `culprit`
+## in particular, if one is given.
+func cost_recently(who, culprit = null) -> bool:
+	for h in _hurts + _eth_losses:
+		if h.victim != who or h.actor == null or h.actor == who or not _is_recent(h.round_number):
+			continue
+		if culprit == null or h.actor == culprit:
 			return true
 	return false
 

@@ -90,6 +90,8 @@ var inventory_view: Callable = Callable()
 
 ## A species' encyclopaedia percentage, by its id; injected likewise (Absorption Guard).
 var page_percent: Callable = Callable()
+## How many abilities the encyclopaedia has revealed; injected likewise (Tiresome Listing).
+var recorded_abilities: Callable = Callable()
 
 ## Reveals one hidden thing on the exploration map the encounter was entered from, and
 ## returns whether it found anything. Injected like [member object_provider], for the same
@@ -269,7 +271,7 @@ func setup(
 	# weaknesses too. Drawn from the seeded rng above — different every encounter, and
 	# reproducible for a given seed.
 	timeline.setup(players + rivals, rng)
-	history = EncounterHistory.new()
+	history = EncounterHistory.new(all_players, all_rivals)
 	_collect_talents()
 
 
@@ -401,9 +403,8 @@ func usable_abilities(individual: EncounterIndividual) -> Array:
 func can_play(individual: EncounterIndividual, ability: AbilityData) -> bool:
 	if not individual.can_use(ability):
 		return false
-	if not ActionRules.allows(
-		individual, EncounterAction.Kind.ABILITY, ability, ability_energy(ability, individual)
-	):
+	var energy := ability_energy(ability, individual)
+	if not ActionRules.allows(individual, EncounterAction.Kind.ABILITY, ability, energy):
 		return false
 	return EffectCatalog.script_for(ability).is_usable(_make_context(individual, ability, []))
 
@@ -434,12 +435,8 @@ func _weakness_now(individual: EncounterIndividual) -> GameEnums.Energy:
 ## [method can_play]'s business, and an ability played without them still runs (and says so).
 func action_allowed(individual: EncounterIndividual, action: EncounterAction) -> bool:
 	if action.kind == EncounterAction.Kind.ABILITY and action.ability != null:
-		return ActionRules.allows(
-			individual,
-			EncounterAction.Kind.ABILITY,
-			action.ability,
-			ability_energy(action.ability, individual)
-		)
+		var energy := ability_energy(action.ability, individual)
+		return ActionRules.allows(individual, EncounterAction.Kind.ABILITY, action.ability, energy)
 	return ActionRules.allows(individual, action.kind)
 
 
@@ -469,23 +466,23 @@ func candidate_targets(individual: EncounterIndividual, ability: AbilityData) ->
 		func(f): return f != individual and not f.is_dissolved()
 	)
 	var foes := living_opponents(individual)
-	match EffectCatalog.script_for(ability).targeting():
-		AbilityScript.Targeting.AUTO:
-			return []
+	var script := EffectCatalog.script_for(ability)
+	var pool: Array = []
+	match script.targeting():
 		AbilityScript.Targeting.RIVAL:
-			return foes
+			pool = foes
 		AbilityScript.Targeting.TEAM:
-			return [individual] + allies
+			pool = [individual] + allies
 		AbilityScript.Targeting.TEAMMATE:
-			return allies
+			pool = allies
 		AbilityScript.Targeting.OTHER:
-			return allies + foes
+			pool = allies + foes
 		AbilityScript.Targeting.ANYONE:
-			return [individual] + allies + foes
-	# TAGS: the scaffold of an ability not written yet.
-	if is_offensive(ability):
-		return foes
-	return [individual]
+			pool = [individual] + allies + foes
+		AbilityScript.Targeting.TAGS:  # the scaffold of an ability not written yet
+			pool = foes if is_offensive(ability) else [individual]
+	var ctx := _make_context(individual, ability, [])
+	return pool.filter(func(f): return script.can_target(ctx, f))
 
 
 func opponents_of(individual: EncounterIndividual) -> Array:
@@ -933,6 +930,7 @@ func _make_context(
 	ctx.history = history
 	ctx.inventory_view = inventory_view
 	ctx.page_percent = page_percent
+	ctx.recorded_abilities = recorded_abilities
 	return ctx
 
 

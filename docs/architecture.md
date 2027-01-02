@@ -113,7 +113,8 @@ reactions.
 `AbilityScript.targeting()` says whether the player picks nobody (the ability finds its own
 targets, like Sneak Attack's last rival in the order), a rival, a member of the team, a teammate
 only, anyone else, or anyone; `target_count()` asks for several picks (Thermal Beam's three, made
-one at a time, Back undoing one). `EncounterManager.candidate_targets` reads it for the menu and
+one at a time, Back undoing one), and `can_target()` rules some of them out for a while
+(Self-Denial). `EncounterManager.candidate_targets` reads it for the menu and
 for the automatic agents alike, and `targeting_check.gd` fails on an implemented script that does
 not declare it. Only the scaffold of an unimplemented ability still guesses from the tags.
 
@@ -199,8 +200,8 @@ More pieces let the other abilities say what the doc says:
   examiner or an ability on it. Never at once, which would give it two turns in a row. It has
   its own dice (`_reaction_rng`), so an encounter where nobody Examines replays as before.
 
-Some rules are static helpers in `effects/` (`action_weights.gd`, `next_turn_modifiers.gd`,
-`one_off_rules.gd`) rather than methods of the context, from when the context had no room left
+Some rules are static helpers in `effects/` (`action_weights.gd`, `damage_rules.gd`,
+`next_turn_modifiers.gd`, `one_off_rules.gd`) rather than methods of the context, from when the context had no room left
 for them. Meditate, Talk and Examine are resolved in `encounter_base_actions.gd`, beside
 `encounter_objects.gd` and `encounter_afflictions.gd`: static functions on the manager handed
 in, which keep the manager itself to the loop.

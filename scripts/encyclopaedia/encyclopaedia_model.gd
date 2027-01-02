@@ -167,6 +167,15 @@ func unlocked_abilities(species: SpeciesData) -> Array[StringName]:
 	return out
 
 
+## How many different abilities the pages of `all_species` have revealed, Forlorn pages included.
+func recorded_abilities(all_species: Array) -> int:
+	var seen := {}
+	for species in all_species:
+		for aid in unlocked_abilities(species):
+			seen[aid] = true
+	return seen.size()
+
+
 ## Every ability the player may use as this species: its origin and also-used abilities, minus
 ## the ones the encyclopaedia gates (its [member SpeciesData.encyclopaedia_abilities] and its
 ## [member SpeciesData.forlorn_ability], which the data lists among the origin abilities too)

@@ -4,16 +4,22 @@
 extends "res://scripts/encounter/effects/ability_script.gd"
 
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const OneOffs := preload("res://scripts/encounter/effects/one_off_rules.gd")
 
 
 func targeting() -> Targeting:
 	return Targeting.AUTO
 
 
+func is_usable(ctx: EncounterContext) -> bool:
+	return ctx.weakness_of(ctx.user) != GameEnums.Energy.NONE
+
+
 func execute(ctx: EncounterContext) -> void:
-	var uw := ctx.weakness_of(ctx.user)
-	if uw == GameEnums.Energy.NONE:
+	if not is_usable(ctx):
+		OneOffs.note_unmet(ctx)
 		return
+	var uw := ctx.weakness_of(ctx.user)
 	# An explicit loop rather than a filter() with a multi-line lambda: gdformat breaks the latter
 	# when it is chained (.others().filter(...).size()), and the result no longer compiles. Same
 	# meaning, and easier to read.

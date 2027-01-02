@@ -7,8 +7,8 @@
 ## exposing now the one it exposed on its previous turn; "took the same action" is having done,
 ## this round, what it did on its previous turn — so an individual that has not acted yet this
 ## round can only qualify by its weakness. Passing is not an action, and having no weakness is not
-## a weakness. The user cannot pick itself; it picks at random among those that qualify, and when
-## none does, nothing happens at all, ETH included.
+## a weakness. The user cannot pick itself; it picks at random among those that qualify. When none
+## does the ability is not usable, and used regardless it does nothing at all, ETH included.
 ##
 ## The Examine is a real one (see `examine_yield.gd`): when a player character uses this on a
 ## rival, the rival's species yields the Examine's IFP times the bonus, `BONUS_PER_CRITERION`
@@ -28,18 +28,22 @@ func targeting() -> Targeting:
 	return Targeting.AUTO
 
 
+func is_usable(ctx: EncounterContext) -> bool:
+	return not _candidates(ctx).is_empty()
+
+
 func execute(ctx: EncounterContext) -> void:
-	var picks: Array = []
-	for other in ctx.others():
-		if _criteria_met(ctx, other) > 0:
-			picks.append(other)
-	var t = ctx.random_of(picks)
+	var t = ctx.random_of(_candidates(ctx))
 	if t == null:
 		ctx.note(String(TranslationServer.translate("LOG_HISTORY_NOBODY_REPEATS")))
 		return
 	ExamineYield.examine(ctx, t, BONUS_PER_CRITERION * _criteria_met(ctx, t))
 	ctx.recover_eth(ctx.user, ctx.dmg(&"small"))
 	ctx.recover_eth(t, ctx.dmg(&"small"))
+
+
+func _candidates(ctx: EncounterContext) -> Array:
+	return ctx.others().filter(func(f): return _criteria_met(ctx, f) > 0)
 
 
 ## How many of the two criteria `who` meets: 0, 1 or 2. Both compare with a previous turn, so

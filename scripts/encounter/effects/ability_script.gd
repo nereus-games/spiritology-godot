@@ -43,6 +43,13 @@ func targeting() -> Targeting:
 	return Targeting.TAGS
 
 
+## Override for an ability the doc forbids on some of the targets [method targeting] gives it
+## (Self-Denial, for a while, on one it was already used on). Those are not offered to the player
+## nor to the agents. An ability that may be left with no target says so in [method is_usable].
+func can_target(_ctx: _EncounterContext, _target) -> bool:
+	return true
+
+
 ## How many picks the player makes, repeats allowed — Thermal Beam's three. The menu asks for them
 ## one at a time; with a single candidate it asks nothing and aims every pick at it.
 func target_count() -> int:

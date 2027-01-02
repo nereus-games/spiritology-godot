@@ -233,7 +233,8 @@ pages the doc has not given yet.
   abilities the doc gives no figure for, Radiant Secret, Hyping Up and Giving the Floor. One's
   Ethos has its 5 % (`ethos_talk_bonus`) and Business Card its 25 %, to be tested
   (`business_card_talk_bonus`). Hardening's Talk penalty is `hardening_talk_penalty`,
-  0.36, the per-condition step borrowed. All in `data/balance.tres`.
+  0.36, the per-condition step borrowed. Tiresome Listing hits once for every 2 abilities the
+  encyclopaedia has revealed (`listing_abilities_per_hit`), and once at least. All in `data/balance.tres`.
 - Whether those three add up with themselves: the doc only rules it out for Misty Secret ("perhaps
   a good idea"). In code none of the four does, since each lasts to the end of the encounter.
 - The worth of "more info": one point of info bonus is +10 % of an Examine's IFP
@@ -379,9 +380,13 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   until an individual's own next turn is always written out: "until their next turn" is the
   target's when the sentence is about the target. "During next turn" (Business Card, Caustic Wave,
   Cold Wave, Placebo Sprinkle) is the whole next round and nothing before it. "In following turns"
-  (Misty Secret, Radiant Secret, Hyping Up, Giving the Floor) is from next turn to the end of the
-  encounter, unless another effect changes it. "Until their next turn"
+  (Misty Secret, Radiant Secret, Hyping Up, Giving the Floor, Hardening's Talk penalty) is from
+  next turn to the end of the encounter, unless another effect changes it. "Until their next turn"
   is the target's in Warning, the user's in Gray-Gray, Fake News and Self-Forgiveness.
+- **Effects counted in turns**: Self-Denial's "for as many turns as they had rivals" counts the turn
+  it is used in, for the drain as for the bar on using it again; Anodyne Excess draws its weaknesses
+  anew every turn, each for that turn; Barrier's halved hit waits however long it takes. Hardening's
+  "except if they used Active Listening" spares the one Talk that ability turns into an Examine.
 - **Effort of Neutrality**: the teammate keeps its weakness until it has acted, and loses it from
   then if the action dealt no damage, until its own next turn.
 - **Trick to Reveal** reveals the closest hidden chest or trap to the player after an effective

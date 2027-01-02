@@ -13,6 +13,7 @@ extends RefCounted
 
 var order: Array = []  ## The EncounterIndividuals, in turn order
 var _pending: Variant = null  ## The last reordering asked for this turn; last wins
+var _held: Array = []  ## Those who keep their place next turn, whatever is asked (Homeostasis)
 
 
 ## Sets the initial order. Pass the manager's seeded `rng` to draw it at random as the doc
@@ -22,6 +23,7 @@ func setup(individuals: Array, rng: RandomNumberGenerator = null) -> void:
 	if rng != null:
 		_shuffle(order, rng)
 	_pending = null
+	_held.clear()
 
 
 ## Fisher-Yates in place, driven by a seeded rng and therefore reproducible.
@@ -58,8 +60,41 @@ func request_move_first(individual) -> void:
 	_pending = o
 
 
-## Requests a reshuffle — Shuffle, Tumult. Returns the order asked for, which only takes
-## effect at the end of the turn, and not at all if a later request replaces it.
+## `individual` keeps its place next turn: no reordering asked for this turn, before or after,
+## moves it.
+func hold_place(individual) -> void:
+	if not _held.has(individual):
+		_held.append(individual)
+
+
+## Requests a reshuffle in which everyone standing changes place (Shuffle), bar those who keep
+## theirs and the dissolved. Each such order is as likely as any other. With a single individual
+## free to move there is none, and nothing moves. Returns the order asked for, as
+## [method request_shuffle].
+func request_derangement(rng: RandomNumberGenerator) -> Array:
+	var places: Array = []
+	for i in order.size():
+		if not order[i].is_dissolved() and not _held.has(order[i]):
+			places.append(i)
+	var drawn := places.duplicate()
+	while places.size() > 1 and _keeps_a_place(places, drawn):
+		_shuffle(drawn, rng)
+	var out := order.duplicate()
+	for i in places.size():
+		out[places[i]] = order[drawn[i]]
+	_pending = out
+	return out.duplicate()
+
+
+static func _keeps_a_place(places: Array, drawn: Array) -> bool:
+	for i in places.size():
+		if places[i] == drawn[i]:
+			return true
+	return false
+
+
+## Requests a reshuffle, where anyone may end up in place. Returns the order asked for, which only
+## takes effect at the end of the turn, and not at all if a later request replaces it.
 func request_shuffle(rng: RandomNumberGenerator) -> Array:
 	var shuffled := order.duplicate()
 	_shuffle(shuffled, rng)
@@ -69,10 +104,17 @@ func request_shuffle(rng: RandomNumberGenerator) -> Array:
 
 ## Applies whatever reordering is pending. True if the order actually changed.
 func apply_pending() -> bool:
+	var held := order.filter(func(f): return _held.has(f))  # in the order of their places
+	_held.clear()
 	if _pending == null:
 		return false
-	order = _pending
+	var next: Array = _pending
 	_pending = null
+	for f in held:
+		next.erase(f)
+	for f in held:
+		next.insert(mini(order.find(f), next.size()), f)
+	order = next
 	return true
 
 

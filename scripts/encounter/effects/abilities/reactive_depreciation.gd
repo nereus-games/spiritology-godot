@@ -1,8 +1,8 @@
 ## Reactive Depreciation — fonéchal · normal · [ETH loss, limit actions]
 ## MECHANIC: requires a turn to have passed and the user to have already acted. The last rival
-## that used an action or energy different from the user's loses X ETH, and if it is then out of
-## ETH it loses an action next turn. Picking that rival from history is approximated by a random
-## one. Passing is no action.
+## that, this turn or the one before, took another kind of action than the user's last one, or used
+## an ability of another energy, loses X ETH; if it is then out of ETH it loses an action next turn.
+## Passing is no action. When no rival still there did, nothing happens.
 extends "res://scripts/encounter/effects/ability_script.gd"
 
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
@@ -21,8 +21,9 @@ func execute(ctx: EncounterContext) -> void:
 	if not is_usable(ctx):
 		OneOffs.note_unmet(ctx)
 		return
-	var t = ctx.random_opponent()
+	var t := ctx.history.last_to_differ(ctx.user, ctx.opponents())
 	if t == null:
+		ctx.note(ctx._tr("LOG_HISTORY_NOBODY_DIFFERED"))
 		return
 	ctx.drain_eth(t, ctx.dmg(&"small"))
 	if t.eth == 0:

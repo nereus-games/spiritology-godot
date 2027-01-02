@@ -1720,6 +1720,9 @@ msgid "LOG_HISTORY_NOBODY_REPEATS"
 msgstr "personne ne se répète."
 
 # An ability the doc makes usable only under a condition was used without it.
+msgid "LOG_HISTORY_NOBODY_DIFFERED"
+msgstr "aucun rival n'a agi autrement récemment."
+
 msgid "LOG_CONDITION_UNMET"
 msgstr "la condition de cette capacité n'est pas remplie."
 

@@ -855,7 +855,7 @@ func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) 
 		ctx.note(_tr("LOG_ABILITY_FREE"))
 	EffectCatalog.script_for(ability).execute(ctx)
 	_action_damage = ctx.damage_dealt
-	history.hold_reached(ctx.reached)
+	history.hold_ability(ctx.reached, ctx.energy())
 	BaseActions.carry_out_examines(self, individual, ctx)
 	for object_id in ctx.destroyed_objects:
 		object_consumed.emit(object_id)

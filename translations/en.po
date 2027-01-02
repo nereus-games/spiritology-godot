@@ -1716,6 +1716,9 @@ msgid "LOG_HISTORY_NOBODY_REPEATS"
 msgstr "nobody is repeating itself."
 
 # An ability the doc makes usable only under a condition was used without it.
+msgid "LOG_HISTORY_NOBODY_DIFFERED"
+msgstr "no rival has acted differently lately."
+
 msgid "LOG_CONDITION_UNMET"
 msgstr "the condition for this ability is not met."
 

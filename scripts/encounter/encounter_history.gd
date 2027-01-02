@@ -35,8 +35,9 @@ var _eth_losses: Array = []
 ## How many individuals each side began the encounter with: is_player -> count.
 var _side_sizes: Dictionary = {}
 var _aids: Array = []
-## Whom the ability being resolved reached, until its turn is recorded.
+## Whom the ability being resolved reached, and its energy, until its turn is recorded.
 var _held_reached: Array = []
+var _held_energy := GameEnums.Energy.NONE
 
 
 ## One individual's turn: what it did, to whom, how much damage that dealt, and the weakness it
@@ -48,6 +49,8 @@ class Turn:
 	var kind := EncounterAction.Kind.PASS
 	## The ability's id for [constant EncounterAction.Kind.ABILITY], otherwise &"".
 	var ability_id := &""
+	## The energy that ability had then: a Random or Variable one's changes.
+	var energy := GameEnums.Energy.NONE
 	var targets: Array = []
 	## Everyone its ability acted on, aimed at or not: many abilities name no target.
 	var reached: Array = []
@@ -62,6 +65,10 @@ class Turn:
 			and kind == other.kind
 			and (ability_id == other.ability_id)
 		)
+
+	## Another kind of action, or an ability of another energy. Passing is no action.
+	func differs_from(other: Turn) -> bool:
+		return kind != EncounterAction.Kind.PASS and (kind != other.kind or energy != other.energy)
 
 
 ## DEN lost: `victim` was hurt by `actor` (null when nobody is to blame).
@@ -98,9 +105,10 @@ func begin_round(number: int) -> void:
 	round_number = number
 
 
-## Keeps whom the ability being resolved reached, for the turn about to be recorded.
-func hold_reached(reached: Array) -> void:
+## Keeps whom the ability being resolved reached, and its energy, for the turn about to be recorded.
+func hold_ability(reached: Array, energy: GameEnums.Energy) -> void:
 	_held_reached = reached.duplicate()
+	_held_energy = energy
 
 
 ## Records a resolved turn. An object handed to someone else is an aid as well.
@@ -118,6 +126,8 @@ func record_turn(
 	t.targets = action.targets.duplicate()
 	t.reached = _held_reached
 	_held_reached = []
+	t.energy = _held_energy
+	_held_energy = GameEnums.Energy.NONE
 	t.damage_dealt = damage_dealt
 	t.weakness = weakness
 	_turns.append(t)
@@ -266,6 +276,24 @@ func previous_turn(who) -> Turn:
 		var t: Turn = _turns[i]
 		if t.actor == who and t.round_number < round_number:
 			return t
+	return null
+
+
+## Who among `others` was the last, this round or the one before, to act differently from `who`'s
+## own last action: see [method Turn.differs_from]. Null when none did, or `who` never acted.
+func last_to_differ(who, others: Array) -> EncounterIndividual:
+	var own: Turn = null
+	for t in _turns:
+		if t.actor == who and t.kind != EncounterAction.Kind.PASS:
+			own = t
+	if own == null:
+		return null
+	for i in range(_turns.size() - 1, -1, -1):
+		var t: Turn = _turns[i]
+		if not _is_recent(t.round_number):
+			return null
+		if others.has(t.actor) and t.differs_from(own):
+			return t.actor
 	return null
 
 

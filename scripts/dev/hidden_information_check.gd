@@ -506,6 +506,7 @@ func _encounter() -> EncounterManager:
 	m.setup(players, rivals, 5)
 	m.timeline.order = players + rivals
 	m.round_number = 2
+	m.history.begin_round(2)  # some abilities are not for the first turn
 	return m
 
 

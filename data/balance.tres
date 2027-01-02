@@ -61,6 +61,7 @@ psy_teammate_refusal_chance = 0.2
 dark_sight_range = 1
 dark_hearing_range = 4
 dark_reveal_moves = 2
+serene_waves_trap_range = 4
 hardening_talk_penalty = 0.36
 puzzle_destroy_chance = 0.25
 puzzle_stain_rate = 0.02

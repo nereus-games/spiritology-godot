@@ -13,6 +13,7 @@ extends "res://scripts/dev/check_harness.gd"
 const DungeonManager := preload("res://scripts/exploration/dungeon_manager.gd")
 
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
+const StartingDuo := preload("res://scripts/exploration/starting_duo.gd")
 const WaterBodies := preload("res://scripts/dungeon/water_bodies.gd")
 const Placer := preload("res://scripts/exploration/mechanism_placer.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
@@ -39,6 +40,8 @@ func _ready() -> void:
 
 func _run_all() -> void:
 	await get_tree().process_frame
+	# Not ravbak: Reconnaissance Glide would spare the duo the damage of its falls.
+	StartingDuo.main_species = &"erzelak"
 	_check_layout_model()
 	await _check_scenario_shape()
 	await _check_voluntary_step()

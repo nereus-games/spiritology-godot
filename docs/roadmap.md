@@ -620,6 +620,12 @@ but can still be given to a rival.
   from afar only along an open line, and an unlit wall, pillar or closed gateway masks it. The
   same goes for a rival Meditate reveals: it is drawn where it stands, behind walls if any are
   in the way.
+- **Serene Waves' marks** (`dungeon_sight.gd`) are known positions, one per group of the entry
+  floor, the Coal Vetch's agents left out. A mark moves only while the player has the group in view:
+  same floor, clear line, in the quarter they face, not hidden by the dark; or on meeting it. The
+  map shows a mark only where it shows the tile, so the dark hides it. Marks last one visit: the
+  next one marks the groups afresh, where they were left. Its Meditate reveals the traps within 4
+  steps on the same floor (`serene_waves_trap_range`, a placeholder for the doc's X).
 - **The dark falling mid-visit** (PSY passing 40, an encounter's doing) applies as soon as the
   dungeon is back on screen, rivals included, without waiting for a turn; likewise when it lifts.
 - **Afflictions in encounters** (`encounter_afflictions.gd`, `disarrayed` and `tick`;

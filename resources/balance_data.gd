@@ -180,6 +180,10 @@ extends Resource
 @export var dark_hearing_range: int = 4
 @export var dark_reveal_moves: int = 2
 
+## Serene Waves: Meditating in a dungeon "reveals traps at X tiles or less". PLACEHOLDER: the doc
+## gives no X.
+@export var serene_waves_trap_range: int = 4
+
 ## Hardening: "info penalty on Talk". The doc gives no figure; the penalty reuses the step the
 ## game already applies per condition, so a hardened individual's Talk yields
 ## (1 - hardening_talk_penalty) of the IFP it would. Between 0 (no penalty) and 1 (nothing).

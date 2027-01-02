@@ -398,7 +398,8 @@ func fall_to(landing: Vector3i, levels: int, into_water := false, come_up_on = n
 	tween.tween_property(self, "global_position", _dungeon.tile_to_world(landing), 0.35)
 	await tween.finished
 	_busy = false
-	GameSession.hurt_duo(DungeonManager.fall_damage(levels))
+	if not GameSession.party_has_talent(&"reconnaissance_glide"):  # no fall hurts either of them
+		GameSession.hurt_duo(DungeonManager.fall_damage(levels))
 	if dest != landing:
 		teleport_to(dest)  # back up out of the water
 	tick_hidden_on_move()

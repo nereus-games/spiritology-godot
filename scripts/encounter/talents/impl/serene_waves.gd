@@ -4,9 +4,11 @@
 ## their weakness for the ongoing turn" — gives the teammate Y DEN back and strips its weakness
 ## for the current turn.
 ##
-## The EXPLORATION halves are NOT handled here and wait on the dungeon mechanism framework:
-## revealing the individuals' positions on the entry floor, and "meditating in a dungeon reveals
-## traps at X tiles or less".
+## The EXPLORATION halves live on the dungeon side, read with [method GameSession.party_has_talent]:
+##  - "when entering a dungeon, reveals the initial position of individuals in the entry / ground
+##    level" is asked by `exploration.gd` and kept by `dungeon_sight.gd`, for the map to draw;
+##  - "Meditating in a dungeon reveals traps at X tiles or less" is in
+##    `exploration_extra_actions.gd`, through the dungeon's reveal phase.
 ##
 ## Talk targets only RIVALS by default; this talent extends it to the TEAMMATE through
 ## [method allows_ally_talk] — the menu then adds the allies to Talk's targets, see

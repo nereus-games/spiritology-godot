@@ -7,8 +7,8 @@
 ## duo (two akturlin) falls out naturally: one [TalentScript] per bearer, so the hook runs once
 ## per copy.
 ##
-## The "refresh crystals restore 100% ETH" half belongs to EXPLORATION — refresh crystals are a
-## dungeon mechanism — and so is outside the encounter, and not handled here.
+## The "refresh crystals restore 100% ETH" half belongs to EXPLORATION: see `refresh_crystal.gd`,
+## which reads the talent with [method GameSession.party_has_talent].
 extends "res://scripts/encounter/talents/talent_script.gd"
 
 ## PLACEHOLDERS: the design doc writes "X % DEN / Y % ETH" without giving numbers (same status as

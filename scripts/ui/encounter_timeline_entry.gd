@@ -6,11 +6,15 @@
 ## The concealment rule: "rival's density and weakness aren't shown in timeline if they
 ## aren't in the encyclopaedia (yet)". An unknown rival therefore shows the `unknown`
 ## weakness icon and NO numbers — but keeps its strip, so the cell does not change size
-## the moment the species becomes known mid-encounter.
+## the moment the species becomes known mid-encounter. One exception: a "weakness resulting from
+## an Ability remain[s] visible", since the players saw it set.
 ##
 ## A cell whose individual has just changed place in the order SLIDES from where it was
 ## ([method slide_from]). The cell itself keeps its slot in the row; what moves is its body,
 ## which is not laid out by a container and so can be offset freely.
+##
+## The name over the active cell slowly fades in and out, and a player character's cell shakes and
+## flashes when it loses DEN ([method play_hurt]).
 ##
 ## Under the strip, a badge says when an ability has made the individual likelier to Talk or
 ## Meditate (Hyping Up, Radiant Secret, One's Ethos...), and by how much.
@@ -22,11 +26,17 @@ extends Control
 
 const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const HurtFeedback := preload("res://scripts/ui/hurt_feedback.gd")
 
 ## How long a cell takes to slide to its new place in the order, in seconds.
 const SLIDE_TIME := 0.45
 ## The tint a cell flashes as it slides, fading back to normal.
 const SLIDE_FLASH := Color(1.6, 1.5, 0.9)
+## How long the active name takes to fade out and back, in seconds, and how faint it gets.
+const NAME_FADE_PERIOD := 3.0
+const NAME_FADE_LOW := 0.35
+## How far a hurt cell shakes, in pixels.
+const HURT_SHAKE := 6.0
 const COLOR_WEIGHT := Color(0.98, 0.86, 0.45)
 
 const SIZE_IDLE := 72.0
@@ -242,6 +252,20 @@ func is_sliding() -> bool:
 	return _slide != null and _slide.is_running()
 
 
+## Shakes and flashes the cell. `elapsed` is how long ago the hit was: the row is rebuilt after
+## every turn, and the new cell picks the movement up where the old one left it. The frame alone
+## moves, and the slide moves the body, so that the two can play together.
+func play_hurt(elapsed := 0.0) -> void:
+	HurtFeedback.play(_frame, &"modulate", HURT_SHAKE, elapsed)
+
+
+## Only runs on the active cell. Read off the clock, so that a rebuilt row does not start the
+## fade over.
+func _process(_delta: float) -> void:
+	var turn := Time.get_ticks_msec() / 1000.0 / NAME_FADE_PERIOD * TAU
+	_name_label.modulate.a = lerpf(NAME_FADE_LOW, 1.0, (cos(turn) + 1.0) * 0.5)
+
+
 func _fill(
 	individual: EncounterIndividual,
 	known: bool,
@@ -268,6 +292,8 @@ func _fill(
 
 	_name_label.visible = named or active
 	_name_label.text = individual.display_name() if _name_label.visible else ""
+	_name_label.modulate.a = 1.0
+	set_process(active)
 
 	# A player's numbers are always readable; a rival's depend on the encyclopaedia. The
 	# badges stay, empty, so that the cell does not shift when they appear.
@@ -277,9 +303,10 @@ func _fill(
 	_eth_label.text = str(individual.eth) if show_numbers else ""
 
 	# `unknown` when the weakness is hidden (Anodyne Excess) OR the rival is not in the
-	# encyclopaedia yet; otherwise the energy's icon, or `none` when this position exposes
-	# no weakness at all this turn.
-	var show_weakness := (individual.is_player or known) and not individual.weakness_hidden
+	# encyclopaedia yet and no ability set it; otherwise the energy's icon, or `none` when no
+	# weakness at all is exposed this turn.
+	var revealed := individual.is_player or known or individual.weakness_overridden
+	var show_weakness := revealed and not individual.weakness_hidden
 	if not show_weakness:
 		_weakness_icon.texture = load(ICON_UNKNOWN)
 	elif WEAKNESS_ICONS.has(weakness):

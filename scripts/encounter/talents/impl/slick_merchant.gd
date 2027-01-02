@@ -4,9 +4,9 @@
 ##  - "Talking to a target changes its Weakness for this character's current one" — handled here
 ##    through [method on_talk_resolved]: a Talk from the bearer to a rival sets the rival's
 ##    weakness to the bearer's current one.
-##  - "Rivals are 15 % more likely to Talk" — handled here through [method modify_talk_chance].
-##    Note that in the current model a Talk's "effectiveness" is a proxy on talker_chance (see
-##    EncounterManager._resolve_talk), so the +15% lands there. A deliberate approximation.
+##  - "Rivals are 15 % more likely to Talk" — handled here through
+##    [method modify_rival_talk_chance]: 15 points added to each rival's chance of Talking on its
+##    turn, as One's Ethos and Business Card read "X % more often". Two bearers add up.
 ##
 ## The MENU half: "on turn 1, and when this character has 10 % DEN or less, it can't Use
 ## Ability, but gets an extra action: Run Away, which costs 10 ETH" — [method modify_menu] and
@@ -22,10 +22,8 @@ const RUN_AWAY_ETH := 10
 const LOW_DEN_FRACTION := 0.1  ## "10 % DEN or less"
 
 
-func modify_talk_chance(manager, _speaker, _target, base: float) -> float:
-	if manager.round_number <= EARLY_TURNS:
-		return clampf(base + TALK_CHANCE_BONUS, 0.0, 1.0)
-	return base
+func modify_rival_talk_chance(manager, _rival, base: float) -> float:
+	return base + TALK_CHANCE_BONUS if manager.round_number <= EARLY_TURNS else base
 
 
 func on_talk_resolved(manager, speaker, target, _effective: bool) -> void:

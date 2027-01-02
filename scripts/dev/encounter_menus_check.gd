@@ -6,6 +6,7 @@
 ## As a start scene rather than --script; see geometry_check.gd.
 extends "res://scripts/dev/check_harness.gd"
 
+const AfflictionState := preload("res://scripts/exploration/mechanisms/affliction_state.gd")
 const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
 const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
@@ -461,7 +462,14 @@ func _check_objects(ui) -> void:
 		var give_to := tr("UI_ENCOUNTER_GIVE_TO") % ui._target_label(ui._manager.rivals[0])
 		_check(_option(ui, use_on) != null, "it can be used on the character itself")
 		_check(_option(ui, give_to) != null, "or given to a rival")
-		_check(not _option(ui, use_on).disabled, "a tea drop, at full DEN or not")
+		_check(_option(ui, use_on).disabled, "a tea drop cures nothing without poison")
+		_check(not _option(ui, give_to).disabled, "...but may be given to a rival")
+		var affliction_before = who.affliction
+		who.affliction = AfflictionState.new(1)
+		who.affliction.add_poison(2, 5)
+		ui._actions._show_object_targets(who, ui._manager, tea)
+		_check(not _option(ui, use_on).disabled, "...and may be used by a poisoned character")
+		who.affliction = affliction_before
 		var stone := GameData.object(&"rune_stone")
 		for missing in [0, 1]:
 			who.den = who.max_den - missing

@@ -148,6 +148,10 @@ func _ready() -> void:
 			_vetch.bribes = int(_dungeon.visit.get("vetch_bribes", 0))
 			_dungeon.coal_vetch = _vetch
 			_vetch.populate()
+	# Serene Waves (spodra): "when entering a dungeon, reveals the initial position of individuals in
+	# the entry / ground level". Once every group is where this visit finds it.
+	if GameSession.party_has_talent(&"serene_waves"):
+		_dungeon.sight.mark_rivals(start.y)
 
 
 func _on_encounter_requested(rival: Node, initiated_by_rival: bool) -> void:

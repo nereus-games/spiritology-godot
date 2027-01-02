@@ -14,5 +14,5 @@ shunned_by = &"oleni"
 need = 1
 need_objects = Array[StringName]([&"tea_drop"])
 origin_abilities = Array[StringName]([&"homeostasis", &"liminal_ritual", &"commendation"])
-also_used_abilities = Array[StringName]([&"glaciation", &"prohibition", &"self_denial"])
+also_used_abilities = Array[StringName]([&"critical_mass", &"glaciation", &"prohibition", &"self_denial"])
 loot = Array[StringName]([&"tea_drop"])

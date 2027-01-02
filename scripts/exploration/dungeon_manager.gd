@@ -262,6 +262,13 @@ func is_duo_on(tile: Vector3i) -> bool:
 	)
 
 
+## The way the player faces, as a tile delta; ZERO without a player that faces any.
+func player_facing() -> Vector3i:
+	if _player == null or not _player.has_method("facing_delta"):
+		return Vector3i.ZERO
+	return _player.facing_delta()
+
+
 ## For mechanisms that only apply to the player — chest loot, dieverting.
 func is_player(who: Node) -> bool:
 	return who != null and who == _player
@@ -342,6 +349,7 @@ func refresh_sight() -> void:
 	for rival in _rivals:
 		if is_instance_valid(rival):
 			rival.visible = sight.rival_visible(rival)
+	sight.update_marks()
 
 
 ## Meditate in the dark: shows every rival for the next few moves.
@@ -357,6 +365,12 @@ func request_trap_reveal(count: int, from_tile: Vector3i) -> void:
 	_reveal_requests.append({"count": count, "from": from_tile})
 
 
+## The same for EVERY unrevealed trap within `tiles` of `from_tile` on its floor, counted in steps
+## (Manhattan).
+func request_trap_reveal_within(tiles: int, from_tile: Vector3i) -> void:
+	_reveal_requests.append({"count": _mechanisms.size(), "from": from_tile, "within": tiles})
+
+
 ## The reveal phase: resolves every pending [method request_trap_reveal], in order, and returns
 ## the traps that came to light. Called by [method advance_turn] after the player and before the
 ## rivals; also called directly on entering a level, so that what Reveal Traps shows is on the
@@ -366,7 +380,7 @@ func run_reveal_phase() -> Array:
 	var requests := _reveal_requests.duplicate()
 	_reveal_requests.clear()
 	for req in requests:
-		revealed.append_array(_reveal_nearest_traps(req.count, req.from))
+		revealed.append_array(_reveal_nearest_traps(req.count, req.from, req.get("within", -1)))
 	if not revealed.is_empty():
 		post_message(tr("UI_TRAPS_REVEALED") % revealed.size())
 	return revealed
@@ -374,10 +388,14 @@ func run_reveal_phase() -> Array:
 
 ## Reveals the `count` closest traps to `from_tile` that are not known yet, and returns them.
 ## Closest in a straight line, floors included; ties go to the lower tile, which keeps the
-## choice deterministic.
-func _reveal_nearest_traps(count: int, from_tile: Vector3i) -> Array:
+## choice deterministic. With `within` 0 or more, only those that many steps away or less, on the
+## same floor.
+func _reveal_nearest_traps(count: int, from_tile: Vector3i, within := -1) -> Array:
 	var candidates: Array = []
 	for tile in _mechanisms:
+		var gap: Vector3i = (tile - from_tile).abs()
+		if within >= 0 and (gap.y != 0 or gap.x + gap.z > within):
+			continue
 		for m in _mechanisms[tile]:
 			if is_instance_valid(m) and m.is_floor_trap() and not m.revealed:
 				var d: Vector3i = tile - from_tile
@@ -445,6 +463,7 @@ func request_encounter(rival: Node, initiated_by_rival: bool) -> void:
 	if _is_agent(rival):
 		agent_caught_player.emit(rival)
 		return
+	sight.note_seen(rival)
 	encounter_requested.emit(rival, initiated_by_rival)
 
 

@@ -131,7 +131,7 @@ func _watch(m: EncounterManager, rounds: int, read: Callable) -> Dictionary:
 func _forced(who: Array) -> Array:
 	var out: Array = []
 	for f in who:
-		out.append(f._weakness_energy if f._weakness_override else null)
+		out.append(f._weakness_energy if f.weakness_overridden else null)
 	return out
 
 

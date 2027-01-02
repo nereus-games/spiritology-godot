@@ -49,10 +49,11 @@ var ability_ids: Array[StringName] = []
 ## Spent on the next hit.
 var next_damage_factor := 1.0
 
-## Whether it is the Coal Vetch's agent, come into the encounter after it began (see
-## `encounter_coal_vetch.gd`). An ordinary rival of its variety, page and IFP included, which
-## only talks less.
+## Whether it is the Coal Vetch's agent (see `encounter_coal_vetch.gd`). An ordinary rival of
+## its variety, page and IFP included, which only talks less.
 var is_coal_vetch_agent := false
+## Whether that agent was called in after the encounter began, rather than met on the map.
+var called_in := false
 ## The lingering afflictions (poison, disarray) carried in from the map, or null. Duck-typed: the
 ## encounter only calls `has_poison`, `tick_poison`, `has_disarray` and `consume_move`, and knows
 ## nothing of where it comes from. It is the SAME object as the one on the map — every member

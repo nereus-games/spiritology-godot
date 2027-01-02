@@ -180,11 +180,11 @@ More pieces let the other abilities say what the doc says:
   the bearer is a player character. The runner is a bridge, like `object_provider`: the encounter
   screen sets one that shows `encounter_qte_overlay.gd`, and where it is invalid, as in every
   check, the QTE is skipped and passed.
-- **The Coal Vetch in an encounter.** Not an individual: `EncounterManager.coal_vetch_present`, a
-  flag with no turn and no DEN, set by `agent_appeared` when repeated Examines of one rival (or
-  Steal's risk) call an agent. It lives on its own dice (`_vetch_rng`), so an encounter replays
-  the same whether an agent could come or not. While it is there, a player character's Examine
-  yields less and Steal can fail.
+- **The Coal Vetch in an encounter.** A rival individual (`is_coal_vetch_agent`), called in by
+  repeated Examines of one rival, a first Use Ability or Steal's risk (`called_in`), or met on
+  the map and there from the start. The calls have their own dice (`_vetch_rng`), so an encounter
+  replays the same whether an agent could come or not. While one is there
+  (`EncounterManager.coal_vetch_present`), Steal can fail and no other comes.
 - **What an individual may do** (`action_rules.gd`). Restrictions ("can only use Meditate"), bans
   ("can no longer use Examine") and lost actions are rules on the individual
   (`EncounterIndividual.action_rules`), timed like its other effects, or for the encounter, or
@@ -270,9 +270,10 @@ occupancy rule.
 dungeon lists arrivals (`DungeonConfig.coal_vetch_arrivals`, each a tile and a turn). On a turn
 it brings an agent (`coal_vetch_agent.gd`, a `RivalBehavior` that decides differently) in; the
 agent registers as a rival, so it occupies a tile and takes its turn, but `DungeonManager.rivals()`
-leaves it out (`agents()` has them) and meeting it emits `agent_caught_player` instead of opening
-an encounter. Its path is `TileSearch.shortest_path`, across floors by staircase. The corruptible
-agent is a mechanism (`mechanisms/corruptible_agent.gd`) that asks the director to `pay`.
+leaves it out (`agents()` has them). Meeting it opens an encounter like any group: its one member is
+drawn on arrival by `encounter_coal_vetch.gd`'s `make_agent`, and its state says it is an agent.
+Its path is `TileSearch.shortest_path`, across floors by staircase. The corruptible agent is a
+mechanism (`mechanisms/corruptible_agent.gd`) that asks the director to `pay`.
 
 Drawing is separate: `DungeonRenderer` turns the grid into meshes and reads the dungeon only
 through its public API, so anything the drawing needs, the model has to name.

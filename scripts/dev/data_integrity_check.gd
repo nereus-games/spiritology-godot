@@ -312,12 +312,7 @@ func _check_balance() -> void:
 	]:
 		if int(b.get(field)) < 1:
 			bad.append("%s = %s (must be >= 1)" % [field, b.get(field)])
-	for field in [
-		"coal_vetch_bribe_step",
-		"coal_vetch_catch_den",
-		"dialogue_belittling_psy",
-		"dialogue_second_chances"
-	]:
+	for field in ["coal_vetch_bribe_step", "dialogue_belittling_psy", "dialogue_second_chances"]:
 		if int(b.get(field)) < 0:
 			bad.append("%s = %s (must be >= 0)" % [field, b.get(field)])
 	# A HUD at 0 would be gone rather than translucent, and it fades when moving, not the reverse.

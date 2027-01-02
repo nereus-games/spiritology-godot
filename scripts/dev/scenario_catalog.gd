@@ -748,8 +748,8 @@ static func _forlorn_objects(dm) -> Vector3i:
 
 
 ## The Coal Vetch in a dungeon (`dev_coal_vetch`): a corridor 20 tiles long. An agent arrives at
-## the far end on turn 8, another on turn 20, and each walks the shortest path to you; reaching
-## you costs 20 DEN each. The corruptible agent stands at the side of the corridor: face it to
+## the far end on turn 8, another on turn 20, and each walks the shortest path to you and opens
+## an encounter. The corruptible agent stands at the side of the corridor: face it to
 ## pay objects and delay the agents still to come, the price rising by one each time.
 static func _coal_vetch(dm) -> Vector3i:
 	_floor_rect(dm, 0, 0, 3, 20)

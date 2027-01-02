@@ -13,11 +13,13 @@
 ## carries that is not the duo. Which objects is not asked: the most plentiful stack goes first, the
 ## identifier breaking ties. A screen to choose would call [method pay] with its own choice.
 ##
-## What an agent does on reaching the player is the exploration scene's business; this class only
-## brings the agents in. No `class_name` (the CLI class-cache trap): preloaded.
+## An agent that reaches the player opens an encounter, like a rival group; this class only brings
+## the agents in. No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
 
 const Agent := preload("res://scripts/exploration/coal_vetch_agent.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const EncounterVetch := preload("res://scripts/encounter/encounter_coal_vetch.gd")
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 const CorruptibleAgent := preload("res://scripts/exploration/mechanisms/corruptible_agent.gd")
 
@@ -32,6 +34,7 @@ var bribes := 0
 var arrived := 0
 
 var _dungeon
+var _rng := RandomNumberGenerator.new()
 ## Arrivals still to come: {tile, due}, `due` being the turn they happen on, delays included.
 var _pending: Array[Dictionary] = []
 
@@ -39,6 +42,7 @@ var _pending: Array[Dictionary] = []
 func _init(p_config: DungeonConfig, dungeon) -> void:
 	config = p_config
 	_dungeon = dungeon
+	_rng.randomize()
 	for arrival in config.coal_vetch_arrivals:
 		if arrival != null:
 			_pending.append({"tile": arrival.tile, "due": arrival.turn})
@@ -84,26 +88,32 @@ func next_due() -> int:
 
 func _arrive(at: Vector3i) -> Node:
 	var agent := Agent.new()
-	agent.members = [RivalMember.new(Agent.IDENTITY, 1, 0)]
+	var member := _new_member()
+	if member != null:
+		agent.members = [member]
 	agent.position = _dungeon.tile_to_world(_dungeon.tile_search.free_tile_near(at))
 	_dungeon.add_child(agent)
 	arrived += 1
 	return agent
 
 
-## An agent has reached the player: it takes [member BalanceData.coal_vetch_catch_den] DEN from each
-## member of the duo, never taking one below 1, and leaves the map. Returns the largest amount
-## actually taken.
-func catch_player(agent: Node) -> int:
-	var taken := 0
-	for slot in [GameSession.PartySlot.MAIN, GameSession.PartySlot.TEAMMATE]:
-		var toll := mini(BalanceData.current().coal_vetch_catch_den, GameSession.get_den(slot) - 1)
-		toll = maxi(toll, 0)
-		GameSession.apply_den_damage(slot, toll)
-		taken = maxi(taken, toll)
-	if is_instance_valid(agent):
-		agent.remove_from_dungeon()
-	return taken
+## Who the agent is, drawn by the same rule as one called into an encounter
+## ([method EncounterVetch.make_agent]): its variety, its mood, and the maximums of one of the
+## rivals on the map, if there is any.
+func _new_member() -> RivalMember:
+	var present: Array = []
+	for group in _dungeon.rivals():
+		for rival in group.members:
+			var model := EncounterIndividual.new(rival.species(), false)
+			model.max_den = rival.max_den
+			model.max_eth = rival.max_eth
+			present.append(model)
+	var drawn := EncounterVetch.make_agent(present, _rng)
+	if drawn == null:
+		return null
+	var member := RivalMember.new(drawn.species_id(), drawn.max_den, drawn.max_eth)
+	member.mood = drawn.mood
+	return member
 
 
 # --- The corruptible agent ---

@@ -265,12 +265,9 @@ var psy_oddity_ids: PackedStringArray = PackedStringArray(["encyclopaedia_icons"
 ## The Coal Vetch in a dungeon. A corruptible agent delays every agent still to arrive by
 ## [member coal_vetch_delay_turns] turns; the price is a number of objects, [member
 ## coal_vetch_bribe_base] the first time and [member coal_vetch_bribe_step] more each time after.
-## An agent that reaches the player takes [member coal_vetch_catch_den] DEN from each member of the
-## duo, never below 1, and leaves.
 @export var coal_vetch_delay_turns: int = 20
 @export var coal_vetch_bribe_base: int = 1
 @export var coal_vetch_bribe_step: int = 1
-@export var coal_vetch_catch_den: int = 20
 
 @export_group("Moods")
 

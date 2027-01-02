@@ -316,7 +316,9 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
 
 - **"Origin"** (Business Card, One's Ethos) is read as the species' Spiricosm, and **"X % more
   often"** as percentage points added to the chance of the action that turn, drawn before the
-  rival's usual choice.
+  rival's usual choice. Slick Merchant's "15 % more likely to Talk" is read the same way: 15 points
+  per bearer on a rival's own chance of Talking, whatever its mood except closed, which never
+  Talks. A rival bearer does nothing for its own side.
 - **Rival decisions** (`scripts/encounter/agents/rival_tactics.gd`). The doc gives a default
   Talk chance raised by the variety's Talker chance, and how often each ability is played:
   natives "commonly", abilities learned from other varieties "sometimes", an ordinary rival's
@@ -631,6 +633,12 @@ but can still be given to a rival; the same goes for a tea drop on a character w
   from afar only along an open line, and an unlit wall, pillar or closed gateway masks it. The
   same goes for a rival Meditate reveals: it is drawn where it stands, behind walls if any are
   in the way.
+- **Serene Waves' marks** (`dungeon_sight.gd`) are known positions, one per group of the entry
+  floor, the Coal Vetch's agents left out. A mark moves only while the player has the group in view:
+  same floor, clear line, in the quarter they face, not hidden by the dark; or on meeting it. The
+  map shows a mark only where it shows the tile, so the dark hides it. Marks last one visit: the
+  next one marks the groups afresh, where they were left. Its Meditate reveals the traps within 4
+  steps on the same floor (`serene_waves_trap_range`, a placeholder for the doc's X).
 - **The dark falling mid-visit** (PSY passing 40, an encounter's doing) applies as soon as the
   dungeon is back on screen, rivals included, without waiting for a turn; likewise when it lifts.
 - **Afflictions in encounters** (`encounter_afflictions.gd`, `disarrayed` and `tick`;
@@ -689,7 +697,9 @@ The encyclopaedia, built on 2026-10-22 from the "Encyclopaedia" page, which leav
   only and only when the bearer is a player character, so a teammate as the other individual, or
   a rival bearing the talent, earns nothing. Examine's info bonuses do not scale it, it does not
   count as an Examine, and the weakness is not exposed on the encyclopaedia side. Each ability
-  that strikes an exposed weakness gives it once per such target.
+  that strikes an exposed weakness gives it once per such target, chosen or found by the ability
+  itself, going by the weaknesses exposed before it took effect. What an ability does later (a
+  reaction, a drain on a later turn) gives none.
 - **Abilities and the starting duo.** The data lists a species' encyclopaedia and Forlorn
   abilities among its origin abilities too, so a player character's list is the native ones
   minus the gated ones, plus those revealed; rivals keep all of them. A starting character's 15

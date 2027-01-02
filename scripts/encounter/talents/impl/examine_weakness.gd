@@ -3,7 +3,8 @@
 ## Ability that touches their current weakness, they get a little info on the Ability's user."
 ##
 ## The manager calls [method on_weakness_touched] whenever an ability touches an active weakness
-## the bearer is involved in, as attacker OR as target. "A little info" is one info fragment
+## the bearer is involved in, as attacker OR as target: a target chosen for the ability, or one it
+## found by itself (Dance Battle, Broad Assault, Caustic Wave). "A little info" is one info fragment
 ## (3 IFP, [constant GameEnums.IfpAction.WEAKNESS_INFO]) on the other individual, announced
 ## through [method EncounterManager.gather_weakness_info] and so [signal
 ## EncounterManager.ifp_earned], like an Examine's. It goes to a rival's species only, and only

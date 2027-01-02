@@ -80,13 +80,15 @@ func _open_stack() -> void:
 
 
 ## Meditate: the duo recovers [member BalanceData.meditate_eth] ETH each, the rivals are shown for
-## a few moves in a dark dungeon and, when facing a meditation gateway, the meditation counts
-## towards opening it. False when it is refused.
+## a few moves in a dark dungeon, the traps around come to light with Serene Waves and, when facing
+## a meditation gateway, the meditation counts towards opening it. False when it is refused.
 func _run_meditate(gateway_meditation) -> bool:
 	if _refused():
 		return false
 	_ctx.recover_duo_eth(BalanceData.current().meditate_eth)
 	_ctx.reveal_rivals()
+	if GameSession.party_has_talent(&"serene_waves"):
+		_ctx.reveal_traps_within(BalanceData.current().serene_waves_trap_range)
 	if gateway_meditation != null and gateway_meditation.callable.is_valid():
 		gateway_meditation.callable.call()
 	return true

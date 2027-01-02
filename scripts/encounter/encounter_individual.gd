@@ -778,17 +778,22 @@ static func tag_namesakes(everyone: Array) -> void:
 			group[n].name_tag = str(n + 1) if group.size() > 1 else ""
 
 
-## The `targets` whose exposed weakness is `energy`, at their place in `timeline`. Best-effort:
-## an energy override applied inside an effect is not seen. Enough for Examine Weakness.
-static func weakness_struck(energy: GameEnums.Energy, targets: Array, timeline) -> Array:
+## The weakness everyone still standing in `timeline` exposes now, by individual.
+static func exposed_weaknesses(timeline) -> Dictionary:
+	var out := {}
+	for individual in timeline.living():
+		out[individual] = individual.active_weakness(timeline.position_of(individual))
+	return out
+
+
+## Those of `targets` whose weakness, as [method exposed_weaknesses] gave it, is `energy`; each of
+## them once, however often it was hit.
+static func weakness_struck(energy: GameEnums.Energy, targets: Array, exposed: Dictionary) -> Array:
 	var out: Array = []
 	if energy == GameEnums.Energy.NONE:
 		return out
 	for target in targets:
-		if (
-			not target.is_dissolved()
-			and energy == target.active_weakness(timeline.position_of(target))
-		):
+		if exposed.get(target) == energy and not out.has(target):
 			out.append(target)
 	return out
 

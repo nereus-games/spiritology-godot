@@ -122,6 +122,13 @@ func reveal_rivals() -> void:
 		dungeon.reveal_rivals()
 
 
+## Meditate with Serene Waves: the traps within `tiles` of the player come to light in the reveal
+## phase of the turn it takes.
+func reveal_traps_within(tiles: int) -> void:
+	if dungeon != null and player != null and dungeon.has_method("request_trap_reveal_within"):
+		dungeon.request_trap_reveal_within(tiles, player.tile)
+
+
 ## Whether the player is free to act: no step is under way.
 func can_act() -> bool:
 	return player == null or not player.has_method("is_at_rest") or player.is_at_rest()

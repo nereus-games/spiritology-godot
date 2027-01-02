@@ -11,6 +11,16 @@
 ## action menu; its logic is `exploration_ability_stack.gd`, drawn by
 ## `exploration_ability_stack_view.gd`. Encyclopaedia notices (a page progressing, an ability
 ## revealed) arrive through `encyclopaedia_notices.gd` and share the one-off message banner.
+##
+## Opacity ([method _update_opacity]). The doc: "By default, HUD is translucent (30% opacity).
+## During movement (character movement or camera rotation), HUD is almost transparent (5% opacity),
+## except for the map." Our reading of what is NOT that passive HUD, and so is shown in full:
+## - the message banner, which keeps its own fade;
+## - the action menu while the player cycles through it ([constant CHOICE_HOLD] seconds from the
+##   last key, or until a step), and for the whole of Static Camouflage's watch, whose group is
+##   described in the status banner: that banner too, then;
+## - the stack of exploration abilities, which is only there while it is open;
+## - the balance bar, which is played rather than consulted.
 ## TODO, from the design doc's "User Interface": the final look (round icons, art).
 extends CanvasLayer
 
@@ -62,6 +72,20 @@ var _minimap: Control
 const MESSAGE_HOLD := 4.0
 const MESSAGE_FADE := 1.0
 
+## How long the action menu stays readable after the last cycling key, in seconds.
+const CHOICE_HOLD := 3.0
+## How long the view must have been still for the HUD to come back, in seconds: between two steps of
+## a walk, or two moves of the mouse, it would flicker otherwise.
+const MOVE_SETTLE := 0.25
+## Time constant of the change of opacity, in seconds: nearly all of it is done in three of these.
+const OPACITY_EASE := 0.08
+
+var _gauges: Control
+var _choice_left := 0.0
+var _still_for := MOVE_SETTLE
+## Where the player's head was on the last frame, or null before the first one.
+var _last_view: Variant = null
+
 
 func _ready() -> void:
 	layer = 10  # above the 3D, below the encounter overlay (TransitionManager)
@@ -85,6 +109,8 @@ func _ready() -> void:
 	# Connected NOW when the dungeon is already in the tree, as it is in exploration.tscn: the
 	# messages posted while the level is being entered (Reveal Traps) come before the first frame.
 	_resolve_dungeon()
+	for part in [_gauges, _action_menu, _status_label, _minimap]:
+		part.modulate.a = BalanceData.current().hud_opacity
 
 
 ## Builds the UI tree: the DEN/ETH gauges side by side, bottom-centre, as the design doc wants.
@@ -93,6 +119,7 @@ func _build() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+	_gauges = root
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
@@ -226,6 +253,37 @@ func _process(delta: float) -> void:
 	if _player.is_at_rest():
 		_refresh_actions()
 	_update_status()
+	_update_opacity(delta)
+
+
+## Eases each part of the HUD towards its opacity of the moment; the rules are at the top.
+func _update_opacity(delta: float) -> void:
+	_still_for = 0.0 if _view_moved() else _still_for + delta
+	_choice_left = maxf(0.0, _choice_left - delta)
+	if not _player.is_at_rest():
+		_choice_left = 0.0  # a step: the choice was given up
+	var balance := BalanceData.current()
+	var passive := balance.hud_opacity_moving if _still_for < MOVE_SETTLE else balance.hud_opacity
+	var watching: bool = _dungeon.scouting.active
+	var targets := {
+		_gauges: passive,
+		_minimap: balance.hud_opacity,
+		_status_label: 1.0 if watching else passive,
+		_action_menu: 1.0 if watching or _choice_left > 0.0 else passive,
+	}
+	var share := 1.0 - exp(-delta / OPACITY_EASE)
+	for part: Control in targets:
+		part.modulate.a = lerpf(part.modulate.a, targets[part], share)
+
+
+## Whether the player's head has moved or turned since the last call. The CameraRig's, not the
+## camera's own: that one sways on the spot when nothing happens.
+func _view_moved() -> bool:
+	var rig := _player.get_node_or_null("CameraRig") as Node3D
+	var view: Transform3D = (rig if rig != null else _player).global_transform
+	var moved: bool = _last_view != null and not view.is_equal_approx(_last_view)
+	_last_view = view
+	return moved
 
 
 ## Rebuilds the menu: the mechanisms' actions, for the current tile and the one being faced, plus
@@ -426,9 +484,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	# the Shift key, and the forward one picks up the rest.
 	if event.is_action_pressed("cycle_action_reverse", false, true):
 		_action_menu.cycle(-1)
+		_choice_left = CHOICE_HOLD
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("cycle_action"):
 		_action_menu.cycle(1)
+		_choice_left = CHOICE_HOLD
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("interact"):
 		_action_menu.confirm()

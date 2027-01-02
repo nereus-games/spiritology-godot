@@ -44,8 +44,9 @@ func combine(contextual: Array) -> Array:
 	return actions
 
 
-## Builds the action list: Meditate, always on offer, then "Abilities" when the duo knows any
-## exploration ability (it opens [member stack], where the spent ones show greyed), then the
+## Builds the action list: Meditate, always on offer, then "Abilities" while the duo has an
+## exploration ability left to use (it opens [member stack], where the spent ones show greyed; the
+## doc: "if all already used, the action button icon doesn't appear"), then the
 ## usable objects. `gateway_meditation` is the facing meditation gateway's own Meditate action, if
 ## there is one: choosing Meditate then also counts towards opening that gateway.
 func build(gateway_meditation = null) -> Array:
@@ -56,7 +57,7 @@ func build(gateway_meditation = null) -> Array:
 			Callable(self, "_run_meditate").bind(gateway_meditation)
 		)
 	]
-	if stack.has_abilities():
+	if stack.has_unspent():
 		actions.append(
 			ExplorationAction.new(
 				&"abilities", "UI_ACTION_ABILITIES", Callable(self, "_open_stack"), false

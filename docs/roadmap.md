@@ -154,8 +154,10 @@ unblock.
 - **The exploration HUD's final form** — the functional side is built: the stack of known
   abilities with its USE / CANCEL submenu (`exploration_ability_stack.gd`, drawn by
   `exploration_ability_stack_view.gd`, opened by the action menu's "Abilities" entry), and the
-  encyclopaedia notices (see *Encyclopaedia detail*). What is left is the look: the doc's layout
-  and round icons, which are art. (`hud_exploration.gd`)
+  encyclopaedia notices (see *Encyclopaedia detail*). So is its translucency (`hud_opacity`, 30 %,
+  and `hud_opacity_moving`, 5 %, in `balance.tres`; what stays readable is listed at the top of the
+  script). What is left is the look: the doc's layout and round icons, which are art.
+  (`hud_exploration.gd`)
 - **The Coal Vetch**, a faction with two entrances, both built on a placeholder reading (see
   *Decisions taken in code*). In an encounter, a second Examine of one rival, the duo's first Use
   Ability, or a Steal can call an agent, which joins the rivals as an individual and makes Steal
@@ -652,8 +654,9 @@ The exploration HUD's ability stack and notices (`exploration_ability_stack.gd`,
 `encyclopaedia_notices.gd`), where the doc's layout was not available to read:
 
 - **The stack** replaces the one-entry-per-ability lines of the action menu with one "Abilities"
-  entry. Every known ability is listed, a spent one greyed rather than hidden (the doc's rule for
-  unusable encounter actions, extended). An ability is usable if unspent this visit and no Static
+  entry, absent once every known ability is spent (the doc's rule) and back after a refresh. While
+  one is left, every known ability is listed, a spent one greyed rather than hidden (the doc's rule
+  for unusable encounter actions, extended). An ability is usable if unspent this visit and no Static
   Camouflage watch runs. A spent ability's submenu opens with USE greyed and the cursor on CANCEL;
   forcing USE posts the reason. USE closes the whole stack, CANCEL goes back to it. Keys: the
   action menu's (Tab, Shift+Tab, Space/Enter), Backspace or Escape to go back. Poison does not

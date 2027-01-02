@@ -333,7 +333,8 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   dissolve the target; a recovery scores the missing share of its gauge; anything that hinders
   or protects scores a flat 0.6; the ability played last turn ×0.5; Meditate 0.2 plus the
   missing share of ETH. Every figure is in `data/balance.tres`
-  (`rival_*`). Player characters played headless keep the old first-ability rule.
+  (`rival_*`). Player characters played headless keep the old first-ability rule. A rival does not
+  guess what it cannot see: a hidden weakness or DEN simply adds nothing to a hit's score.
 - **Moods** (`scripts/moods/mood.gd`, `mood_*` in `balance.tres`). Ours, where the doc is silent:
   a "condition" that closes a rival is an action lost or forbidden, or a weakness changed, by a
   player character's ability; the "sympathetic abilities" still to be listed are, so far, whatever
@@ -494,6 +495,19 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   centred in what is left. Opened by the player, it stops above the bottom panel, and gets shorter
   as a list gets longer. The lists of sub-choices are a centred column (460 px at least) and the
   description under the prompt a centred 720 px.
+- **What each side sees** (`encounter_sight.gd`). Ours, where the doc is silent:
+  - Denial-Driven Fantasy and Anodyne Excess trouble the sight of their user's side. Used by a
+    rival, they leave the screen alone, and it is the rivals who decide without the weaknesses (and
+    the DEN, for the second). Tumult turns the one screen there is upside down whoever uses it;
+  - Gaslighting and Emotional Blackmail hide a weakness for as long as they change it, this turn.
+    What a rival hides with them is hidden from the players, on their own character too;
+  - with the turn order hidden, the portraits stand in two groups, the duo and the rivals, and every
+    weakness is unknown, since it follows from the place in the order. So is the energy of a
+    Variable ability. The log still tells who has played;
+  - Anodyne Excess has no energy yet: until it does, no weakness corresponds to it and it hides them
+    all;
+  - a small crossed-out eye marks what the rivals cannot see of the duo. The log does not say what a
+    weakness hidden from the players becomes. The debug view lifts all of it, but not Tumult.
 - **Sorting the abilities** (`encounter_ability_filter.gd`). The doc lists the sortings, not how they
   are told apart or shown. Each one is a filter: an energy (Random and Variable under the one they
   have right now) or the abilities' `tags`, "alterations" covering weakness, turn order, limited or

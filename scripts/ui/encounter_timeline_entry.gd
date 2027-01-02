@@ -3,11 +3,9 @@
 ## Follows the design doc's mockup: a framed portrait with a [DEN] – [weakness] – [ETH]
 ## strip under it. The cell whose turn it is grows, and carries the individual's name above.
 ##
-## The concealment rule: "rival's density and weakness aren't shown in timeline if they
-## aren't in the encyclopaedia (yet)". An unknown rival therefore shows the `unknown`
-## weakness icon and NO numbers — but keeps its strip, so the cell does not change size
-## the moment the species becomes known mid-encounter. One exception: a "weakness resulting from
-## an Ability remain[s] visible", since the players saw it set.
+## What is not shown ([class Shown], which the screen fills in) leaves the `unknown` weakness icon
+## and empty badges: the strip stays, so that the cell does not change size when it comes back. A
+## player character's value that the rivals cannot see is marked with a crossed-out eye.
 ##
 ## A cell whose individual has just changed place in the order SLIDES from where it was
 ## ([method slide_from]). The cell itself keeps its slot in the row; what moves is its body,
@@ -26,6 +24,7 @@ extends Control
 
 const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
+const ConcealedMark := preload("res://scripts/ui/concealed_mark.gd")
 const HurtFeedback := preload("res://scripts/ui/hurt_feedback.gd")
 
 ## How long a cell takes to slide to its new place in the order, in seconds.
@@ -69,6 +68,24 @@ const WEAKNESS_ICONS := {
 const ICON_NONE := TL_DIR + "none.png"
 const ICON_UNKNOWN := TL_DIR + "unknown.png"
 
+
+## What a cell shows of its individual.
+class Shown:
+	## Whether it is this individual's turn.
+	var active := false
+	## Set in the debug view, where EVERY cell carries its name: testing needs the whole order
+	## readable at a glance. In game only the active one does, as in the mockup.
+	var named := false
+	var den := true
+	var eth := true
+	var weakness := true
+	## The weakness it exposes, NONE included.
+	var energy := GameEnums.Energy.NONE
+	## The values of a player character that the rivals cannot see.
+	var den_secret := false
+	var weakness_secret := false
+
+
 var _body: VBoxContainer
 var _name_label: Label
 var _frame: PanelContainer
@@ -78,6 +95,8 @@ var _initial: Label
 var _den_label: Label
 var _eth_label: Label
 var _weakness_icon: TextureRect
+var _den_mark: ConcealedMark
+var _weakness_mark: ConcealedMark
 var _weight_label: Label
 var _mood_label: Label
 var _slide: Tween
@@ -116,6 +135,9 @@ func _init() -> void:
 	stats.add_theme_constant_override("separation", 2)
 	_den_label = _make_pill(COLOR_DEN)
 	stats.add_child(_den_label)
+	_den_mark = ConcealedMark.new()
+	_den_mark.position = Vector2(-9, -8)
+	_den_label.add_child(_den_mark)
 
 	# The weakness is ALWAYS an icon badge, never absent — one of the five energies,
 	# `none`, or `unknown`.
@@ -126,6 +148,9 @@ func _init() -> void:
 	_weakness_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_weakness_icon.set_anchors_preset(Control.PRESET_FULL_RECT)
 	badge.add_child(_weakness_icon)
+	_weakness_mark = ConcealedMark.new()
+	_weakness_mark.position = Vector2(17, -5)
+	badge.add_child(_weakness_mark)
 	stats.add_child(badge)
 
 	_eth_label = _make_pill(COLOR_ETH)
@@ -162,26 +187,13 @@ func _make_pill(color: Color) -> Label:
 	return l
 
 
-## Fills the cell in. `known` means the species is in the encyclopaedia; `active` means it
-## is this individual's turn.
-##
-## `hide_den` blanks the DEN badge: see [method EncounterUI._hides_den].
-##
-## `named` is set in the debug view, where EVERY cell carries its name: testing needs the whole
-## order readable at a glance. In game only the active one does, as in the mockup. No place in
-## the order is written: the row shows it, and a number belongs to the name ("ravbak 2").
-func setup(
-	individual: EncounterIndividual,
-	known: bool,
-	active: bool,
-	weakness: GameEnums.Energy,
-	named: bool = false,
-	hide_den: bool = false
-) -> void:
-	_fill(individual, known, active, weakness, named, hide_den)
+## Fills the cell in. No place in the order is written: the row shows it, and a number belongs to
+## the name ("ravbak 2").
+func setup(individual: EncounterIndividual, shown: Shown) -> void:
+	_fill(individual, shown)
 	_weight_label.text = weight_text(individual)
-	_mood_label.visible = named
-	_mood_label.text = mood_text(individual) if named else ""
+	_mood_label.visible = shown.named
+	_mood_label.text = mood_text(individual) if shown.named else ""
 	# The cell takes the room its body needs; the body sits at its top left unless sliding.
 	custom_minimum_size = _body.get_combined_minimum_size()
 	_body.size = custom_minimum_size
@@ -266,14 +278,8 @@ func _process(_delta: float) -> void:
 	_name_label.modulate.a = lerpf(NAME_FADE_LOW, 1.0, (cos(turn) + 1.0) * 0.5)
 
 
-func _fill(
-	individual: EncounterIndividual,
-	known: bool,
-	active: bool,
-	weakness: GameEnums.Energy,
-	named: bool,
-	hide_den: bool
-) -> void:
+func _fill(individual: EncounterIndividual, shown: Shown) -> void:
+	var active := shown.active
 	var side := SIZE_ACTIVE if active else SIZE_IDLE
 	_portrait.custom_minimum_size = Vector2(side, side)
 	_portrait.texture = _portrait_texture(individual)
@@ -290,29 +296,25 @@ func _fill(
 	frame_box.set_corner_radius_all(4)
 	_frame.add_theme_stylebox_override("panel", frame_box)
 
-	_name_label.visible = named or active
+	_name_label.visible = shown.named or active
 	_name_label.text = individual.display_name() if _name_label.visible else ""
 	_name_label.modulate.a = 1.0
 	set_process(active)
 
-	# A player's numbers are always readable; a rival's depend on the encyclopaedia. The
-	# badges stay, empty, so that the cell does not shift when they appear.
-	var show_numbers := individual.is_player or known
-	# `hide_den` is PSY rung 3: a rival's density is no longer shown at all, even if known.
-	_den_label.text = str(individual.den) if show_numbers and not hide_den else ""
-	_eth_label.text = str(individual.eth) if show_numbers else ""
+	# The badges stay, empty, so that the cell does not shift when the numbers appear.
+	_den_label.text = str(individual.den) if shown.den else ""
+	_eth_label.text = str(individual.eth) if shown.eth else ""
+	_den_mark.visible = shown.den_secret
+	_weakness_mark.visible = shown.weakness_secret
 
-	# `unknown` when the weakness is hidden (Anodyne Excess) OR the rival is not in the
-	# encyclopaedia yet and no ability set it; otherwise the energy's icon, or `none` when no
-	# weakness at all is exposed this turn.
-	var revealed := individual.is_player or known or individual.weakness_overridden
-	var show_weakness := revealed and not individual.weakness_hidden
-	if not show_weakness:
+	# `unknown` when the weakness is not for the players to see; otherwise the energy's icon, or
+	# `none` when no weakness at all is exposed this turn.
+	if not shown.weakness:
 		_weakness_icon.texture = load(ICON_UNKNOWN)
-	elif WEAKNESS_ICONS.has(weakness):
-		_weakness_icon.texture = load(WEAKNESS_ICONS[weakness])
+	elif WEAKNESS_ICONS.has(shown.energy):
+		_weakness_icon.texture = load(WEAKNESS_ICONS[shown.energy])
 	else:
-		_weakness_icon.texture = load(ICON_NONE)  # no weakness at this position this turn
+		_weakness_icon.texture = load(ICON_NONE)
 
 
 ## A square portrait cropped from the TOP of the artwork, where the head is, rather than

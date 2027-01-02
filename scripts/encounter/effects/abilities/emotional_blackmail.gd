@@ -6,6 +6,7 @@
 extends "res://scripts/encounter/effects/ability_script.gd"
 
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
+const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 
 
 func targeting() -> Targeting:
@@ -17,5 +18,5 @@ func execute(ctx: EncounterContext) -> void:
 	if t:
 		ctx.deal_damage(t, ctx.base_damage())  # what happens when it refuses
 	for m in ctx.team():
-		ctx.hide_weakness(m)
+		ctx.hide_weakness(m, EncounterIndividual.THIS_TURN)  # as long as the change
 		ctx.change_weakness(m)

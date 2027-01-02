@@ -151,6 +151,12 @@ func move_bar_action_first(btn: Button) -> void:
 	_action_bar.move_child(btn, 0)
 
 
+## Tumult: each action is where another should be.
+func reverse_bar() -> void:
+	for c in _action_bar.get_children():
+		_action_bar.move_child(c, 0)
+
+
 ## First clickable button on the BAR, as opposed to the sub-choice list.
 func first_enabled_bar_action() -> Button:
 	return first_enabled(_action_bar)

@@ -35,5 +35,7 @@ func execute(ctx: EncounterContext) -> void:
 			continue
 		seen[f.species_id()] = true
 		ExamineYield.examine(ctx, f, EXAMINE_BONUS_POINTS)
-	if ctx.weakness_of(ctx.user) == GameEnums.Energy.ARCANE or ctx.user.weakness_hidden:
+	var weakness := ctx.weakness_of(ctx.user)
+	var unseen := ctx.sight.hides_weakness(not ctx.user.is_player, ctx.user, weakness)
+	if weakness == GameEnums.Energy.ARCANE or unseen:
 		ctx.recover_eth(ctx.user, ctx.dmg(&"normal"))

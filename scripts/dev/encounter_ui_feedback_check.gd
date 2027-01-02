@@ -131,7 +131,6 @@ func _check_forced_weakness(ui) -> void:
 	var rival: EncounterIndividual = m.rivals[0]
 	GameSession.reset()
 	ui._debug_view = false
-	rival.weakness_hidden = false
 	rival.reset_weakness()
 	ui._refresh_timeline()
 	_check(_icon_of(ui, rival) == TimelineEntry.ICON_UNKNOWN, "its own weakness is not shown")
@@ -145,10 +144,10 @@ func _check_forced_weakness(ui) -> void:
 	_check(
 		_icon_of(ui, rival) == TimelineEntry.ICON_NONE, "a weakness an ability removed shows too"
 	)
-	rival.hide_weakness()
+	rival.conceal("weakness", true)
 	ui._refresh_timeline()
 	_check(_icon_of(ui, rival) == TimelineEntry.ICON_UNKNOWN, "a hidden weakness stays hidden")
-	rival.weakness_hidden = false
+	rival.concealed.clear()
 	rival.reset_weakness()
 	ui._refresh_timeline()
 	_check(_icon_of(ui, rival) == TimelineEntry.ICON_UNKNOWN, "unknown again once it wears off")

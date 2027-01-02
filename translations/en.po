@@ -1542,6 +1542,29 @@ msgstr "%s and %s trade weaknesses."
 msgid "LOG_WEAKNESS_HIDDEN"
 msgstr "%s's weakness is concealed."
 
+msgid "LOG_DEN_HIDDEN"
+msgstr "%s's DEN is concealed."
+
+# What an ability does to its user's sight, or to the screen, until someone Meditates; then how each
+# one ends. %s = the user.
+msgid "LOG_SIGHT_ORDER_LOST"
+msgstr "until it Meditates, %s no longer sees the turn order."
+
+msgid "LOG_SIGHT_ORDER_BACK"
+msgstr "%s sees the turn order again."
+
+msgid "LOG_SIGHT_STATS_LOST"
+msgstr "until it Meditates, %s no longer sees its rivals' DEN and ETH."
+
+msgid "LOG_SIGHT_STATS_BACK"
+msgstr "%s sees its rivals' DEN and ETH again."
+
+msgid "LOG_SCREEN_TROUBLED"
+msgstr "the screen is upside down, until a player character Meditates."
+
+msgid "LOG_SCREEN_BACK"
+msgstr "the screen is back to normal."
+
 # Immunities. %s = who, %s = the energies, comma-separated.
 msgid "LOG_IMMUNITY"
 msgstr "%s becomes immune (%s)."
@@ -1786,6 +1809,10 @@ msgstr "[debug] F4 again to go back to the scenarios (the encounter is dropped).
 # Meditate. %d = ETH before, %d = ETH after, %d = the damage bonus in per cent.
 msgid "LOG_MEDITATE"
 msgstr "meditates: ETH %d -> %d, damage +%d %% next turn."
+
+# The same for a rival whose ETH the players cannot see.
+msgid "LOG_MEDITATE_UNSEEN"
+msgstr "meditates: damage +%d %% next turn."
 
 msgid "LOG_TALK_NO_TARGET"
 msgstr "talks to thin air."

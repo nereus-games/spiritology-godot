@@ -64,7 +64,7 @@ func _run() -> void:
 		await get_tree().process_frame
 
 	# The active name fades in and out with the clock: shown in full, for two shots to compare.
-	for cell in ui._timeline_row.get_children():
+	for cell in ui._timeline_row.get_children().filter(func(c): return c.has_meta("individual")):
 		cell.set_process(false)
 		cell._name_label.modulate.a = 1.0
 	await get_tree().process_frame

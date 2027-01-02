@@ -270,7 +270,7 @@ static func ability_score(
 
 ## Damage, relative to an ordinary hit, raised by the conditions the doc rewards (the target's
 ## exposed weakness, a shared Spiricosm, the same variety), and more when it would finish the
-## target off.
+## target off. A weakness or a DEN the individual cannot see counts for nothing: it does not guess.
 static func _damage_score(
 	individual: EncounterIndividual,
 	ability: AbilityData,
@@ -283,7 +283,12 @@ static func _damage_score(
 	var pos := GameEnums.TurnPosition.MIDDLE
 	if manager.timeline:
 		pos = manager.timeline.position_of(target)
-	if ability.energy != GameEnums.Energy.NONE and ability.energy == target.active_weakness(pos):
+	var weakness := target.active_weakness(pos)
+	if (
+		ability.energy != GameEnums.Energy.NONE
+		and ability.energy == weakness
+		and manager.sight.sees_weakness(individual.is_player, target, weakness)
+	):
 		conditions += 1
 	if individual.species and target.species:
 		if individual.species.spiricosm == target.species.spiricosm:
@@ -292,7 +297,7 @@ static func _damage_score(
 			conditions += 1
 	var expected := base * (1.0 + b.modifier_per_condition * conditions)
 	var score := expected / float(b.damage_normal)
-	if expected >= target.den:
+	if expected >= target.den and manager.sight.sees_den(individual.is_player, target):
 		score *= 1.0 + b.rival_finish_bonus
 	return score
 

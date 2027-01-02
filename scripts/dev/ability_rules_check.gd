@@ -536,7 +536,7 @@ func _unusable(m: EncounterManager, id: StringName, label: String) -> void:
 
 func _state(m: EncounterManager) -> Array:
 	return m.timeline.order.map(
-		func(f): return [f.den, f.eth, m._weakness_now(f), f.den_locked, f.weakness_hidden]
+		func(f): return [f.den, f.eth, m._weakness_now(f), f.den_locked, f.concealed.duplicate()]
 	)
 
 

@@ -43,9 +43,11 @@ static func meditate(
 	var damage_bonus: float = balance.meditate_damage_bonus * boost
 	individual.recover_eth(ceili(balance.meditate_eth * boost))
 	individual.grant_next_turn_damage_bonus(damage_bonus)
-	var lines: Array = [
-		m._tr("LOG_MEDITATE") % [before, individual.eth, roundi(damage_bonus * 100.0)]
-	]
+	var percent := roundi(damage_bonus * 100.0)
+	var lines: Array = [m._tr("LOG_MEDITATE") % [before, individual.eth, percent]]
+	if not m.sight.sees_eth(true, individual):
+		lines = [m._tr("LOG_MEDITATE_UNSEEN") % percent]
+	lines.append_array(m.sight.meditated(individual))
 	lines.append_array(Recurring.shake_off(m, individual))
 	Moods.meditated(m, individual)
 	# Troublesome Secret, Numbing Secret: their bans last "until it Meditates".

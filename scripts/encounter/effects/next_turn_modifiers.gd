@@ -53,6 +53,14 @@ static func scale_talk_info(
 	ctx.note(_tr("LOG_TALK_INFO_FACTOR") % [_name(target), factor])
 
 
+## Multiplies the IFP of the target's Talks for the rest of the encounter, those made with Active
+## Listening excepted (Hardening).
+static func penalize_talks(ctx: EncounterContext, target, factor: float) -> void:
+	if target is EncounterIndividual:
+		target.talk_penalty_factor = factor
+	ctx.note(_tr("LOG_TALK_INFO_FACTOR") % [_name(target), factor])
+
+
 static func _name(target) -> String:
 	return target.display_name() if target is EncounterIndividual else str(target)
 

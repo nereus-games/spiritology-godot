@@ -1452,6 +1452,28 @@ msgstr "the Talk of %s yields ×%.2f IFP."
 msgid "LOG_WEAKNESS_DAMAGE_AMPLIFIED"
 msgstr "damage that matches a weakness ×%.2f for everyone."
 
+# Victimism, Unavailability, Barrier, Commendation, Dodge Blur: %s = who takes the damage.
+msgid "LOG_HITS_TO_ANYONE"
+msgstr "all damage aimed at %s goes to someone else, at random."
+
+msgid "LOG_HITS_TO_TEAMMATE"
+msgstr "all damage aimed at %s goes to one of its teammates."
+
+# %s = the energies, comma-separated, %s = who takes it, %.2f = the multiplier.
+msgid "LOG_NEXT_HIT_OF"
+msgstr "the next damage of these energies (%s) on %s ×%.2f."
+
+# %s = the energies, comma-separated, %s = who takes it, %d = the chance.
+msgid "LOG_MAY_DOUBLE"
+msgstr "damage of these energies (%s) on %s has a %d%% chance of being doubled."
+
+msgid "LOG_TURN_DAMAGE_FACTOR"
+msgstr "all damage ×%.2f until the turn ends."
+
+# Homeostasis. %s = who.
+msgid "LOG_PLACE_HELD"
+msgstr "%s will keep its place in the turn order next turn."
+
 msgid "LOG_WEAKNESS_RESET"
 msgstr "weakness of %s restored."
 

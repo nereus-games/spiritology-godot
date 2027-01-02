@@ -233,8 +233,8 @@ func _check_protections() -> void:
 	m = _encounter()
 	all = m.timeline.order.duplicate()
 	_play(m, all[2], [_use(&"dodge_blur", all[2])])
-	seen = await _watch(m, 2, func(): return all[2].energy_damage_factor.size())
-	_check(seen["1:3"] > 0 and seen["2:0"] == 0, "dodge blur: halved before the turn ends")
+	seen = await _watch(m, 2, func(): return all[2].turn_damage_factor)
+	_check(seen["1:3"] == 0.5 and seen["2:0"] == 1.0, "dodge blur: halved before the turn ends")
 	m.free()
 
 	m = _encounter()
@@ -373,7 +373,7 @@ func _check_placebo_sprinkle() -> void:
 			_check(false, "during the next turn only (%s)" % [seen])
 		freed += seen["2:0"]
 		m.free()
-	_check(freed > 0 and freed < 24, "some individuals have no weakness next turn (%d)" % freed)
+	_check(freed > 0 and freed < 32, "some individuals have no weakness next turn (%d)" % freed)
 
 
 # --------------------------------------------------------------------------

@@ -65,8 +65,9 @@ var affliction = null
 var carried_objects: Array[StringName] = []
 ## Whether an Examine has revealed [member carried_objects] to the players.
 var objects_known := false
-## When set, the next damage taken goes to this individual instead (Victimism, Unavailability).
+## When set, the next damage taken goes to this individual instead (the generic redirection).
 ## Timed like any other effect, and spent by the hit it redirects; see [method redirect_damage].
+## Victimism and Unavailability redirect EVERY hit: [member redirect_pool].
 var redirect_to: EncounterIndividual = null
 
 ## A timed effect lasts until its anchor's next turn begins. See the class description.
@@ -88,11 +89,12 @@ var den_frozen := false  ## Can neither lose nor gain DEN (Isotropy)
 var eth_locked := false  ## Cannot lose ETH
 ## Per-energy damage multipliers for this turn (Warning, Glaciation).
 var energy_damage_factor: Dictionary = {}
-## Sends the attacker as much damage as was taken (Reflux).
+## Takes half of the damage and sends the attacker the other half (Reflux).
 var reflect_to_attacker := false
 var weakness_locked := false  ## Weakness cannot be changed (Isotropy)
 var weakness_hidden := false  ## Weakness concealed from the rivals (UI only)
-## Whoever last cost this individual DEN or ETH (Cold Wave, Growth Mindset).
+## The last RIVAL that cost this individual DEN or ETH (Cold Wave). What it lost to itself or to
+## its own side does not count; who did what, and when, is in `encounter_history.gd`.
 var last_damager: EncounterIndividual = null
 ## Bonus on damage this individual DEALS (Meditate). Added alongside the per-condition
 ## modifiers in [method EncounterContext._apply_modifiers].
@@ -118,6 +120,19 @@ var action_weights: Array = []
 ## and in exploration it carries on with it.
 var departure := &""
 
+# --- What a few abilities do to the damage it takes: set and read by `damage_rules.gd` ---
+
+## Who takes every hit aimed at it in its place, drawn anew each time.
+enum Redirect { NOBODY, ANYONE, TEAMMATE }
+var redirect_pool := Redirect.NOBODY
+## Multiplier on all the damage it takes this turn (Dodge Blur sets it on everyone).
+var turn_damage_factor := 1.0
+## Energy -> multiplier on the next hit of one of these energies, which spends them all (Barrier).
+## Like [member next_damage_factor], it waits for that hit however long it takes.
+var next_energy_factors: Dictionary = {}
+## Energy -> the chance that each of its hits is doubled (Commendation).
+var doubling_chances: Dictionary = {}
+
 # --- Deflection, Tactical Retreat, Self-Denial ---
 
 ## Multiplier on the damage it takes whose energy matches its own exposed weakness (Deflection
@@ -126,9 +141,9 @@ var weakness_damage_factor := 1.0
 ## Energies whose damage it turns into ETH instead of taking it (Tactical Retreat).
 var eth_from_energies: Array = []
 ## Effects that act at the start of each of its turns until something clears them (Self-Denial's
-## drain): ability id -> [the AbilityData, instance id of whoever applied it]. An instance id and
-## not the individual, so that no reference cycle can form. They are never timed: what ends one is
-## [method AbilityScript.on_meditated], or the end of the encounter.
+## drain): ability id -> [the AbilityData, instance id of whoever applied it, what the ability
+## keeps]. An instance id and not the individual, so that no reference cycle can form. They are
+## never timed: what ends one is [method AbilityScript.on_meditated], or the end of the encounter.
 var recurring: Dictionary = {}
 
 ## What it used that only takes effect as the next round begins ("next turn", Business Card), one
@@ -220,12 +235,15 @@ func active_weakness(position: GameEnums.TurnPosition) -> GameEnums.Energy:
 
 
 ## Forces the exposed weakness, anchored to `anchor` (itself when null) for `turns` of the
-## anchor's turns. Refused while the weakness is locked (Isotropy). NONE means "no weakness at
-## all". True if it took.
+## anchor's turns. Refused while the weakness is locked (Isotropy), unless `through_lock` (Social
+## Capital), which leaves the lock on. NONE means "no weakness at all". True if it took.
 func override_weakness(
-	energy: GameEnums.Energy, anchor: EncounterIndividual = null, turns := UNTIL_NEXT_TURN
+	energy: GameEnums.Energy,
+	anchor: EncounterIndividual = null,
+	turns := UNTIL_NEXT_TURN,
+	through_lock := false
 ) -> bool:
-	if weakness_locked:
+	if weakness_locked and not through_lock:
 		return false
 	_weakness_override = true
 	_weakness_energy = energy
@@ -356,8 +374,11 @@ var talk_as_examine := false
 ## How many damage tiers up what it DEALS goes (Priming). Applied by
 ## [method EncounterContext.deal_damage].
 var damage_tier_steps := 0
-## Multiplier on the IFP its Talk yields (Hardening's penalty). 1.0 means no change.
+## Multiplier on the IFP its Talk yields (Bystander Effect). 1.0 means no change.
 var talk_info_factor := 1.0
+## The same for the rest of the encounter, except on a Talk made with Active Listening: Hardening's
+## penalty. Set rather than multiplied, so that using it again adds nothing.
+var talk_penalty_factor := 1.0
 ## How many steps stronger its next Meditate is (Catatonia): more ETH, a larger damage bonus.
 ## Spent by [method consume_meditate_boost].
 var meditate_boost_steps := 0
@@ -592,9 +613,10 @@ func converts_to_eth(energy: GameEnums.Energy) -> bool:
 	return eth_from_energies.has(energy)
 
 
-## Starts a recurring effect, applied by `source`. One per ability: using it again refreshes it.
-func add_recurring(ability: AbilityData, source: EncounterIndividual) -> void:
-	recurring[ability.id] = [ability, source.get_instance_id() if source != null else 0]
+## Starts a recurring effect, applied by `source`, with what the ability needs to keep about it.
+## One per ability: using it again refreshes it.
+func add_recurring(ability: AbilityData, source: EncounterIndividual, kept := {}) -> void:
+	recurring[ability.id] = [ability, source.get_instance_id() if source != null else 0, kept]
 
 
 ## Puts back a field of the block above whose timer ran out. True if `key` was one of theirs.
@@ -605,10 +627,19 @@ func _expire_extra(key: String) -> bool:
 	if key.begins_with("eth_from:"):
 		eth_from_energies.erase(int(key.get_slice(":", 1)))
 		return true
-	if key == "weakness_damage_factor":
-		weakness_damage_factor = 1.0
+	if key.begins_with("doubling:"):
+		doubling_chances.erase(int(key.get_slice(":", 1)))
 		return true
-	return false
+	match key:
+		"weakness_damage_factor":
+			weakness_damage_factor = 1.0
+		"turn_damage_factor":
+			turn_damage_factor = 1.0
+		"redirect_pool":
+			redirect_pool = Redirect.NOBODY
+		_:
+			return false
+	return true
 
 
 func _arm(key: String, anchor: EncounterIndividual, turns: int) -> void:

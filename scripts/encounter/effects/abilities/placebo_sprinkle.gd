@@ -1,6 +1,6 @@
 ## Placebo Sprinkle — matzal · Fluid · mini · mini (5) · [change weakness, damage, recover actions]
-## MECHANIC: everyone takes damage; next turn, random individuals lose their weakness and get
-## all their actions and abilities back.
+## MECHANIC: everyone takes damage; next turn, random individuals, the user among them, lose their
+## weakness and get all their actions and abilities back.
 ##
 ## "All their actions and abilities back" lifts every restriction, ban and lost action on them
 ## (`action_rules.gd`) as the next turn begins, those that were to weigh on it included.
@@ -18,7 +18,8 @@ func execute(ctx: EncounterContext) -> void:
 	for f in ctx.all_individuals:
 		if not f.is_dissolved():
 			ctx.deal_damage(f, ctx.base_damage())
-	OneOffs.at_next_turn(ctx, ctx.others().filter(func(_f): return ctx.rng.randf() < 0.5))
+	var standing := ctx.all_individuals.filter(func(f): return not f.is_dissolved())
+	OneOffs.at_next_turn(ctx, standing.filter(func(_f): return ctx.rng.randf() < 0.5))
 
 
 func next_turn(ctx: EncounterContext, _kept) -> void:

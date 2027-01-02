@@ -241,11 +241,13 @@ static func _talk_yield(
 	m: EncounterManager, individual: EncounterIndividual, effective: bool
 ) -> TalkYield:
 	var out := TalkYield.new()
+	out.factor = individual.talk_info_factor
 	if individual.consume_talk_as_examine():
 		out.lines.append(m._tr("LOG_TALK_YIELDS_EXAMINE"))
 		if effective:
 			out.ifp_action = GameEnums.IfpAction.EXAMINE_RIVAL
-	out.factor = individual.talk_info_factor
+	else:
+		out.factor *= individual.talk_penalty_factor  # Hardening's, which Active Listening escapes
 	if not is_equal_approx(out.factor, 1.0):
 		out.lines.append(m._tr("LOG_TALK_INFO_PENALIZED") % out.factor)
 	return out

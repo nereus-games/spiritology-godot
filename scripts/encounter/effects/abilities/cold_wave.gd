@@ -1,7 +1,7 @@
 ## Cold Wave — draka · Heat · normal · mini (5) · [ETH loss, change weakness, damage]
-## MECHANIC: the last rival to have cost the user DEN or ETH loses all its ETH, and takes damage
-## if its weakness is Heat; the user picks its own next-turn weakness from Fluid, Heat and its
-## current one.
+## MECHANIC: the last rival to have cost the user DEN or ETH, this turn or the previous one, loses
+## all its ETH, and takes damage if its weakness is Heat; the user picks its own next-turn weakness
+## from Fluid, Heat and its current one.
 extends "res://scripts/encounter/effects/ability_script.gd"
 
 const EncounterContext := preload("res://scripts/encounter/effects/encounter_context.gd")
@@ -14,7 +14,7 @@ func targeting() -> Targeting:
 
 func execute(ctx: EncounterContext) -> void:
 	var r = ctx.user.last_damager
-	if r and not r.is_dissolved() and not r.has_left() and r.is_player != ctx.user.is_player:
+	if r and not r.is_dissolved() and not r.has_left() and ctx.history.cost_recently(ctx.user, r):
 		ctx.drain_eth(r, r.eth)  # all of its ETH
 		if ctx.weakness_of(r) == GameEnums.Energy.HEAT:
 			ctx.deal_damage(r, ctx.base_damage())

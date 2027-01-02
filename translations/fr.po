@@ -1456,6 +1456,28 @@ msgstr "le Parler de %s rapporte ×%.2f IFP."
 msgid "LOG_WEAKNESS_DAMAGE_AMPLIFIED"
 msgstr "les dégâts qui touchent une faiblesse ×%.2f pour tout le monde."
 
+# Victimism, Unavailability, Barrier, Commendation, Dodge Blur: %s = who takes the damage.
+msgid "LOG_HITS_TO_ANYONE"
+msgstr "tous les dégâts visant %s vont à quelqu'un d'autre, au hasard."
+
+msgid "LOG_HITS_TO_TEAMMATE"
+msgstr "tous les dégâts visant %s vont à l'un de ses coéquipiers."
+
+# %s = the energies, comma-separated, %s = who takes it, %.2f = the multiplier.
+msgid "LOG_NEXT_HIT_OF"
+msgstr "prochains dégâts de ces énergies (%s) sur %s ×%.2f."
+
+# %s = the energies, comma-separated, %s = who takes it, %d = the chance.
+msgid "LOG_MAY_DOUBLE"
+msgstr "les dégâts de ces énergies (%s) sur %s ont %d%% de chances d'être doublés."
+
+msgid "LOG_TURN_DAMAGE_FACTOR"
+msgstr "tous les dégâts ×%.2f jusqu'à la fin du tour."
+
+# Homeostasis. %s = who.
+msgid "LOG_PLACE_HELD"
+msgstr "%s gardera sa place dans l'ordre du prochain tour."
+
 msgid "LOG_WEAKNESS_RESET"
 msgstr "faiblesse de %s rétablie."
 

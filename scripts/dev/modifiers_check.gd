@@ -319,17 +319,20 @@ func _check_hardening() -> void:
 	var p0: EncounterIndividual = m.players[0]
 	var p1: EncounterIndividual = m.players[1]
 	var r0: EncounterIndividual = m.rivals[0]
-	_play(m, p0, [_use(_ability(&"hardening"), p0), _talk(r0), _talk(r0)])
-	_play(m, p1, [_pass(p1), _talk(r0)])
+	_play(m, p0, [_use(_ability(&"hardening"), p0), _talk(r0)])
+	_play(
+		m, p1, [_talk(r0), _talk(r0), _use(_ability(&"active_listening"), p1), _talk(r0), _talk(r0)]
+	)
 	var seen := _record_ifp(m)
-	await m.run(3)
-	# Announced in turn order: round 2 p0 then p1, round 3 p0.
-	_check(seen.size() == 3, "three Talks were awarded (%d)" % seen.size())
-	if seen.size() == 3:
-		_check(is_equal_approx(seen[0][1], factor), "the hardened individual's Talk yields less")
-		_check(is_equal_approx(seen[1][1], 1.0), "a teammate's Talk is untouched")
-		_check(is_equal_approx(seen[2][1], 1.0), "...and the hardened one's, once it has run out")
-	_check(is_equal_approx(p0.talk_info_factor, 1.0), "the factor is back to 1 afterwards")
+	await m.run(5)
+	# Announced in turn order: round 1 p1, round 2 p0 then p1, rounds 4 and 5 p1.
+	_check(seen.size() == 5, "five Talks were awarded (%d)" % seen.size())
+	if seen.size() == 5:
+		_check(is_equal_approx(seen[0][1], 1.0), "nothing changes this turn")
+		_check(is_equal_approx(seen[1][1], factor), "the user's Talk yields less next turn")
+		_check(is_equal_approx(seen[2][1], factor), "...and so does its teammate's")
+		_check(is_equal_approx(seen[3][1], 1.0), "...except with Active Listening")
+		_check(is_equal_approx(seen[4][1], factor), "...and once that is spent, less again")
 	_restore_dialogue(saved)
 	m.free()
 

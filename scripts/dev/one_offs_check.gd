@@ -268,11 +268,14 @@ func _check_self_denial() -> void:
 	var eth := r0.eth
 	await m.run(3)
 	_check(
-		r0.eth == eth - small - 3 * small,
-		"the rival loses ETH when hit and at the start of each of its turns (%d)" % r0.eth
+		r0.eth == eth - 2 * small,
+		"the rival, which had 2 rivals, loses ETH for 2 turns, this one included (%d)" % r0.eth
 	)
 	_check(r1.eth == r1.max_eth, "...a rival that was not targeted loses none")
-	_check(heard.size() == 3 and heard[0] == [r0, &"self_denial"], "...and each drain is announced")
+	_check(
+		heard.size() == 1 and heard[0] == [r0, &"self_denial"],
+		"...and the drain of its own turn is announced"
+	)
 	_check(
 		(
 			r0.active_weakness(GameEnums.TurnPosition.FIRST)
@@ -282,16 +285,17 @@ func _check_self_denial() -> void:
 	)
 	m.free()
 
+	# Meditating this very turn, before the second drain.
 	m = _encounter()
 	p0 = m.players[0]
 	r0 = m.rivals[0]
 	_play(m, p0, [_use(_ability(&"self_denial"), r0)])
-	_play(m, r0, [_pass(r0), _meditate(r0)])
+	_play(m, r0, [_meditate(r0)])
 	eth = r0.eth
 	await m.run(3)
 	var meditate := BalanceData.current().meditate_eth
 	_check(
-		r0.eth == eth - small - 2 * small + meditate,
+		r0.eth == mini(eth - small + meditate, r0.max_eth),
 		"Meditating ends the drain: nothing more is lost afterwards (%d)" % r0.eth
 	)
 	var back := true

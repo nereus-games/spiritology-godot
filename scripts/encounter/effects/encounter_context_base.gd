@@ -63,6 +63,12 @@ var inventory_view: Callable = Callable()
 ## picked: see [method AbilityScript.picks_object].
 var chosen_object := &""
 
+## What the user chose among the ability's options, null when it chose nothing; read through
+## `ability_choices.gd`.
+var choice = null
+## What "randomly preselected" options are drawn from: one value for each ability, user and round.
+var choice_seed := 0
+
 ## Objects of the players' inventory this effect destroyed. Like [member departures], only
 ## collected: the manager announces them once the effect is over, and the UI removes them.
 var destroyed_objects: Array[StringName] = []

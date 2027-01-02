@@ -439,6 +439,13 @@ Decisions taken in code, where the doc has to catch up — or say otherwise:
   first object whatever it is. Either way it spends its own belongings, never the players' inventory.
   It gives an object only as a gift, in a dialogue. Dissolving a
   rival drops nothing, and giving a rival an object does not make it carry it.
+- **What an ability asks its user.** Ours, where the sheets are silent: preselected weaknesses never
+  include the current one (Retroflection only says "3 Weaknesses"), unless the user's side cannot
+  see it, as leaving it out would give it away; Dark Gambit and Dark Caroussel
+  may take the user itself as a target; Sublimation's "after all allies" is right after the last of
+  them, and is not offered without one. Rivals choose at random, but go first with Sublimation and
+  Keep the Distance. Emotional Blackmail asks for a Talk or an object and is always refused, until
+  the doc gives the chance of refusal.
 - **A group and the duo on one tile** is an encounter (`RivalBehavior.meet_duo`,
   `PlayerController.fall_to`, `elevator.gd`). The doc says so of a rival group that falls onto the
   player, unless it is entirely devitalised. Ours: so is a group that comes up out of water, is

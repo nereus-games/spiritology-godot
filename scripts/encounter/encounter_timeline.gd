@@ -60,6 +60,26 @@ func request_move_first(individual) -> void:
 	_pending = o
 
 
+## Requests that `individual` go right after the last of `others` next turn.
+func request_move_after(individual, others: Array) -> void:
+	var o: Array = (_pending if _pending != null else order).duplicate()
+	o.erase(individual)
+	var at := 0
+	for i in o.size():
+		if others.has(o[i]):
+			at = i + 1
+	o.insert(at, individual)
+	_pending = o
+
+
+## Who goes first next turn as things stand, `individual` and the dissolved left out; else null.
+func next_first_besides(individual):
+	for f in _pending if _pending != null else order:
+		if f != individual and not f.is_dissolved():
+			return f
+	return null
+
+
 ## `individual` keeps its place next turn: no reordering asked for this turn, before or after,
 ## moves it.
 func hold_place(individual) -> void:

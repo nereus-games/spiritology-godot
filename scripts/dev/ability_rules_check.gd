@@ -453,7 +453,11 @@ func _check_social_capital() -> void:
 	var m := _encounter()
 	var p1 = m.players[1]
 	p1.lock_weakness(p1, EncounterIndividual.FOR_ENCOUNTER)
-	_cast(m, m.players[0], _ability(&"social_capital"), p1)
+	var ability := _ability(&"social_capital")
+	var ctx := m._make_context(m.players[0], ability, [p1])
+	var script := EffectCatalog.script_for(ability)
+	ctx.choice = script.choices(ctx)[-1].value  # a new weakness, not the one it has
+	script.execute(ctx)
 	_check(p1.active_weakness(m.timeline.position_of(p1)) != NONE, "its weakness is changed")
 	_check(p1.weakness_locked, "...and the immunity goes on")
 	_done(m)

@@ -7,8 +7,8 @@
 ## exposing now the one it exposed on its previous turn; "took the same action" is having done,
 ## this round, what it did on its previous turn — so an individual that has not acted yet this
 ## round can only qualify by its weakness. Passing is not an action, and having no weakness is not
-## a weakness. The user cannot pick itself; it picks at random among those that qualify. When none
-## does the ability is not usable, and used regardless it does nothing at all, ETH included.
+## a weakness. The user cannot pick itself; played without a pick, it takes one at random. When none
+## qualifies the ability is not usable, and used regardless it does nothing at all, ETH included.
 ##
 ## The Examine is a real one (see `examine_yield.gd`): when a player character uses this on a
 ## rival, the rival's species yields the Examine's IFP times the bonus, `BONUS_PER_CRITERION`
@@ -25,7 +25,11 @@ const BONUS_PER_CRITERION := 2
 
 
 func targeting() -> Targeting:
-	return Targeting.AUTO
+	return Targeting.OTHER
+
+
+func can_target(ctx: EncounterContext, target) -> bool:
+	return _criteria_met(ctx, target) > 0
 
 
 func is_usable(ctx: EncounterContext) -> bool:
@@ -33,7 +37,9 @@ func is_usable(ctx: EncounterContext) -> bool:
 
 
 func execute(ctx: EncounterContext) -> void:
-	var t = ctx.random_of(_candidates(ctx))
+	var t = ctx.chosen_or(null)
+	if not _candidates(ctx).has(t):
+		t = ctx.random_of(_candidates(ctx))
 	if t == null:
 		ctx.note(String(TranslationServer.translate("LOG_HISTORY_NOBODY_REPEATS")))
 		return

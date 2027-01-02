@@ -80,6 +80,22 @@ static func at_next_turn(ctx: EncounterContext, targets: Array = [], kept = null
 		ctx.user.next_round.append([ctx.ability, ids, kept])
 
 
+## Sublimation: the user goes second next turn, right after whoever would otherwise be first.
+static func move_to_second(ctx: EncounterContext) -> void:
+	ctx.reached.append(ctx.user)
+	if ctx.timeline:
+		ctx.timeline.request_move_after(ctx.user, [ctx.timeline.next_first_besides(ctx.user)])
+	ctx.note(_tr("LOG_MOVED_SECOND") % ctx.user.display_name())
+
+
+## Sublimation: the user goes right after the last of its allies next turn.
+static func move_after_allies(ctx: EncounterContext) -> void:
+	ctx.reached.append(ctx.user)
+	if ctx.timeline:
+		ctx.timeline.request_move_after(ctx.user, ctx.allies())
+	ctx.note(_tr("LOG_MOVED_AFTER_ALLIES") % ctx.user.display_name())
+
+
 ## "Only usable by the first team member to act in a turn" (Banner, Dark Gambit, Dark Caroussel):
 ## whether none of the user's allies stands before it in the order.
 static func is_first_of_team(ctx: EncounterContext) -> bool:

@@ -49,6 +49,74 @@ msgstr "Target for %s? (%d/%d)"
 msgid "UI_ENCOUNTER_PICKED_SO_FAR"
 msgstr "Already picked: %s"
 
+# Questions asked one pick at a time by an ability whose picks are not all alike. %s = the ability.
+# Dark Gambit and Dark Caroussel trade two weaknesses; Gaslighting hides and changes those of a
+# teammate and a rival, then strikes a rival.
+msgid "UI_PICK_TRADE"
+msgstr "%s: whose weakness to trade?"
+
+msgid "UI_PICK_TRADE_WITH"
+msgstr "%s: trade it with whose?"
+
+msgid "UI_PICK_GASLIGHT_TEAMMATE"
+msgstr "%s: which teammate's weakness to hide and change?"
+
+msgid "UI_PICK_GASLIGHT_RIVAL"
+msgstr "%s: which rival's weakness to hide and change?"
+
+msgid "UI_PICK_GASLIGHT_TARGET"
+msgstr "%s: which rival to damage?"
+
+# What an ability lets its user choose besides its targets. Questions: %s = the ability, then the
+# individual concerned.
+msgid "UI_CHOICE_WEAKNESS_THIS_TURN"
+msgstr "%s: which weakness for %s this turn?"
+
+msgid "UI_CHOICE_WEAKNESS_TWO_TURNS"
+msgstr "%s: which weakness for %s this turn and the next?"
+
+msgid "UI_CHOICE_WEAKNESS_UNTIL_NEXT"
+msgstr "%s: which weakness for %s until its next turn?"
+
+msgid "UI_CHOICE_WEAKNESS_NEXT_TURN"
+msgstr "%s: which weakness for %s next turn?"
+
+msgid "UI_CHOICE_PLACE"
+msgstr "%s: when does %s act next turn?"
+
+msgid "UI_CHOICE_DEMAND"
+msgstr "%s: what to ask of %s?"
+
+# Options. %s = an energy.
+msgid "UI_CHOICE_WEAKNESS"
+msgstr "New weakness: %s"
+
+msgid "UI_CHOICE_KEEP_WEAKNESS"
+msgstr "Keep the current weakness: %s"
+
+# The same when the players cannot see which it is.
+msgid "UI_CHOICE_KEEP_WEAKNESS_UNSEEN"
+msgstr "Keep the current weakness"
+
+msgid "UI_CHOICE_GO_FIRST"
+msgstr "Go first"
+
+msgid "UI_CHOICE_GO_SECOND"
+msgstr "Go second"
+
+msgid "UI_CHOICE_GO_AFTER_ALLIES"
+msgstr "Go right after the last ally"
+
+# %s = who goes first, then who goes last.
+msgid "UI_CHOICE_FIRST_AND_LAST"
+msgstr "%s goes first, %s goes last"
+
+msgid "UI_CHOICE_ASK_TALK"
+msgstr "Ask for a Talk"
+
+msgid "UI_CHOICE_ASK_OBJECT"
+msgstr "Ask for an object"
+
 # The object's target. Using it on a character and giving it to a rival are two different
 # moves, and each option says which it is. %s = the object, then the target and its DEN.
 msgid "UI_ENCOUNTER_USE_OR_GIVE"
@@ -1587,6 +1655,19 @@ msgstr "%s will go last next turn."
 
 msgid "LOG_MOVED_FIRST"
 msgstr "%s will go first next turn."
+
+msgid "LOG_MOVED_SECOND"
+msgstr "%s will go second next turn."
+
+msgid "LOG_MOVED_AFTER_ALLIES"
+msgstr "%s will go right after its last ally next turn."
+
+# Emotional Blackmail. %s = the rival.
+msgid "LOG_REFUSES_TO_TALK"
+msgstr "%s refuses to Talk."
+
+msgid "LOG_REFUSES_TO_GIVE"
+msgstr "%s refuses to give an object."
 
 # Losing and regaining actions, being made to Talk. %s = who.
 msgid "LOG_ACTION_LOST"

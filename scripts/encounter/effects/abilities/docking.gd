@@ -9,27 +9,33 @@ const OneOffs := preload("res://scripts/encounter/effects/one_off_rules.gd")
 
 
 func targeting() -> Targeting:
-	return Targeting.AUTO
+	return Targeting.RIVAL
+
+
+func can_target(ctx: EncounterContext, target) -> bool:
+	return _neighbours(ctx).has(target)
 
 
 func is_usable(ctx: EncounterContext) -> bool:
-	return _neighbour(ctx) != null
+	return not _neighbours(ctx).is_empty()
 
 
 func execute(ctx: EncounterContext) -> void:
 	if not is_usable(ctx):
 		OneOffs.note_unmet(ctx)
 		return
-	var t = _neighbour(ctx)
+	var t = ctx.chosen_or(null)
+	if not can_target(ctx, t):
+		t = _neighbours(ctx)[0]
 	var shares := ctx.weakness_of(t) == ctx.weakness_of(ctx.user)
 	ctx.deal_damage(t, ctx.dmg(&"normal") if shares else ctx.dmg(&"small"))
 	ctx.set_weakness(t, ctx.weakness_of(ctx.user))
 	ctx.deal_damage(t, ctx.dmg(&"small"))
 
 
-## The rival just before the user in this turn's order, else the one just after; null when neither
-## is one.
-func _neighbour(ctx: EncounterContext):
+## The rivals just before and just after the user in this turn's order, in that order.
+func _neighbours(ctx: EncounterContext) -> Array:
+	var out: Array = []
 	var order: Array = ctx.timeline.order if ctx.timeline else ctx.all_individuals
 	var i := order.find(ctx.user)
 	for j in [i - 1, i + 1]:
@@ -39,5 +45,5 @@ func _neighbour(ctx: EncounterContext):
 			and order[j].is_player != ctx.user.is_player
 			and not order[j].is_dissolved()
 		):
-			return order[j]
-	return null
+			out.append(order[j])
+	return out

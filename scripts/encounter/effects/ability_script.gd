@@ -56,6 +56,30 @@ func target_count() -> int:
 	return 1
 
 
+## The player's picks, one entry each, in the order the menu asks for them: [method target_count]
+## times [method targeting] unless overridden. Overridden when they are not all alike (Gaslighting),
+## or when only the player picks (Dark Gambit): the automatic agents name one target at most, by
+## [method targeting], and the ability finds the others itself.
+func picks() -> Array:
+	var out: Array = []
+	if targeting() != Targeting.AUTO:
+		out.resize(target_count())
+		out.fill(targeting())
+	return out
+
+
+## Whether the picks are different individuals, in no particular order. With no more candidates
+## than picks, the menu takes them all without asking.
+func distinct_picks() -> bool:
+	return false
+
+
+## The menu's question for pick number `pick`, from 0: a translation key taking the ability's name,
+## or "" for the general one.
+func pick_prompt(_pick: int) -> String:
+	return ""
+
+
 ## Whether the ability takes its own user out of the encounter — Ghosting, Opening up Closing.
 ## Read by [AutoAgent], which is not meant to leave on its own; the effect itself still goes
 ## through [method EncounterContext.flee].
@@ -68,6 +92,20 @@ func takes_user_away() -> bool:
 ## agent pick none, and the ability then follows its own rule.
 func picks_object() -> bool:
 	return false
+
+
+## What the user chooses besides the targets, as the options of `ability_choices.gd`; none by
+## default. The menu asks for it last, so `ctx` has its targets, and puts the pick in
+## [member EncounterAction.choice]. It lists them more than once: nothing here may draw from
+## `ctx.rng`. [method execute] reads the pick with `AbilityChoices.taken`, which also covers an
+## ability played with none.
+func choices(_ctx: _EncounterContext) -> Array:
+	return []
+
+
+## The question those options answer, already translated.
+func choice_prompt(_ctx: _EncounterContext) -> String:
+	return ""
 
 
 ## Override for an ability that REACTS: one whose [method execute] calls

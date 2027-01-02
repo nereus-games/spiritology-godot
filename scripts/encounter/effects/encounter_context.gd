@@ -230,10 +230,16 @@ func recover_eth(target, amount: int) -> void:
 
 ## Swaps the target's exposed weakness for another, at random — never the same one. With
 ## `through_lock`, even if its weakness is locked (Social Capital); the lock stays on.
-func change_weakness(target, turns := EncounterIndividual.THIS_TURN, through_lock := false) -> void:
+func change_weakness(
+	target,
+	turns := EncounterIndividual.THIS_TURN,
+	through_lock := false,
+	energy := GameEnums.Energy.NONE
+) -> void:
 	reached.append(target)
 	if target is EncounterIndividual:
-		var energy := _random_energy_other_than(weakness_of(target))
+		if energy == GameEnums.Energy.NONE:
+			energy = _random_energy_other_than(weakness_of(target))
 		if not target.override_weakness(energy, _anchor(null), turns, through_lock):
 			note(_tr("LOG_WEAKNESS_LOCKED") % _name(target))
 			return

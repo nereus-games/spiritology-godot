@@ -381,85 +381,113 @@ func ability_label(ability: AbilityData) -> String:
 func _on_ability_chosen(
 	individual: EncounterIndividual, manager: EncounterManager, ability: AbilityData
 ) -> void:
+	var action := EncounterAction.use_ability(ability, [])
 	if EffectCatalog.script_for(ability).picks_object():
-		_show_sacrifice(individual, manager, ability)
+		_show_sacrifice(individual, manager, action)
 	else:
-		_aim_ability(individual, manager, ability)
+		_aim(individual, manager, action, func(): show_abilities(individual, manager))
 
 
 ## Altruism: "Destroys an item from inventory (user-picked)". The object comes first, then the
 ## target if there is a choice of one.
 func _show_sacrifice(
-	individual: EncounterIndividual, manager: EncounterManager, ability: AbilityData
+	individual: EncounterIndividual, manager: EncounterManager, action: EncounterAction
 ) -> void:
-	panel.set_prompt(tr("UI_ENCOUNTER_CHOOSE_SACRIFICE") % tr(ability.name_key()))
+	action.targets = []
+	panel.set_prompt(tr("UI_ENCOUNTER_CHOOSE_SACRIFICE") % tr(action.ability.name_key()))
 	panel.begin_submenu()
-	_list_inventory(func(id): _aim_ability(individual, manager, ability, id))
+	var on_pick := func(id):
+		action.object_id = id
+		_aim(individual, manager, action, func(): _show_sacrifice(individual, manager, action))
+	_list_inventory(on_pick)
 	panel.add_option(tr("UI_ENCOUNTER_BACK"), func(): show_abilities(individual, manager))
 	panel.focus_first_option()
 
 
-## Submits the ability, after a choice of target if there is one to make. `object_id` is the object
-## picked for an ability that destroys one.
-func _aim_ability(
+## Asks for the ability's picks from number `pick` on, one at a time, then for its choice, then
+## submits `action`, which collects the answers. What has a single answer is not asked: a single
+## candidate takes the pick. `on_back` opens the question before again.
+func _aim(
 	individual: EncounterIndividual,
 	manager: EncounterManager,
-	ability: AbilityData,
-	object_id: StringName = &""
+	action: EncounterAction,
+	on_back: Callable,
+	pick := 0
 ) -> void:
-	var make := func(chosen: Array) -> EncounterAction:
-		var action := EncounterAction.use_ability(ability, chosen)
-		action.object_id = object_id
-		return action
-	var targets := manager.candidate_targets(individual, ability)
-	var count := EffectCatalog.script_for(ability).target_count()
-	if targets.size() <= 1:
-		# One target, or none to pick: nothing to choose. A single candidate takes every pick.
-		var picks: Array = []
-		if targets.size() == 1:
-			for i in count:
-				picks.append(targets[0])
-		ui._submit(make.call(picks))
-		return
-	var back := func():
-		if object_id == &"":
-			show_abilities(individual, manager)
-		else:
-			_show_sacrifice(individual, manager, ability)
-	if count > 1:
-		_pick_several(ability, targets, count, [], make, back)
-		return
-	show_targets(tr(ability.name_key()), targets, func(t): return make.call([t]), back)
+	var script := EffectCatalog.script_for(action.ability)
+	var count: int = script.picks().size()
+	while pick < count:
+		var targets := manager.candidate_targets(individual, action.ability, pick)
+		var taking := 1
+		if script.distinct_picks():
+			targets = targets.filter(func(t): return not action.targets.has(t))
+			taking = count - pick
+		if targets.size() > taking:
+			_ask_target(individual, manager, action, on_back, pick, targets)
+			return
+		action.targets = action.targets + targets
+		pick += taking
+	_ask_choice(individual, manager, action, on_back)
 
 
-## Thermal Beam's picks, one at a time, with the count so far in the prompt. A pick may name the
-## same target again. Back undoes the last pick, and from the first one goes back to `on_back`.
-func _pick_several(
-	ability: AbilityData,
-	targets: Array,
-	count: int,
-	chosen: Array,
-	make: Callable,
+## One pick of a target, with the count so far in the prompt when there are several (Thermal Beam)
+## and the ability has no question of its own.
+func _ask_target(
+	individual: EncounterIndividual,
+	manager: EncounterManager,
+	action: EncounterAction,
+	on_back: Callable,
+	pick: int,
+	targets: Array
+) -> void:
+	var script := EffectCatalog.script_for(action.ability)
+	var name := tr(action.ability.name_key())
+	var count: int = script.picks().size()
+	var prompt := tr("UI_ENCOUNTER_CHOOSE_TARGET") % name
+	if script.pick_prompt(pick) != "":
+		prompt = tr(script.pick_prompt(pick)) % name
+	elif count > 1:
+		prompt = tr("UI_ENCOUNTER_PICK_COUNT") % [name, pick + 1, count]
+	var chosen := action.targets
+	var again := func():
+		action.targets = chosen
+		_ask_target(individual, manager, action, on_back, pick, targets)
+	var on_pick := func(t):
+		action.targets = chosen + [t]
+		_aim(individual, manager, action, again, pick + 1)
+	_show_target_list(prompt, targets, on_pick, on_back)
+	if not chosen.is_empty():
+		var names: Array = chosen.map(func(t): return t.display_name())
+		panel.set_description(tr("UI_ENCOUNTER_PICKED_SO_FAR") % ", ".join(names))
+
+
+## What the ability leaves to its user besides the targets ([method AbilityScript.choices]).
+func _ask_choice(
+	individual: EncounterIndividual,
+	manager: EncounterManager,
+	action: EncounterAction,
 	on_back: Callable
 ) -> void:
-	var title := tr("UI_ENCOUNTER_PICK_COUNT") % [tr(ability.name_key()), chosen.size() + 1, count]
-	var on_pick := func(t):
-		var more := chosen + [t]
-		if more.size() >= count:
-			ui._submit(make.call(more))
-		else:
-			_pick_several(ability, targets, count, more, make, on_back)
-	var undo := func():
-		if chosen.is_empty():
-			on_back.call()
-		else:
-			_pick_several(ability, targets, count, chosen.slice(0, -1), make, on_back)
-	_show_target_list(title, targets, on_pick, undo)
-	if not chosen.is_empty():
-		var names: Array = []
-		for t in chosen:
-			names.append(t.display_name())
-		panel.set_description(tr("UI_ENCOUNTER_PICKED_SO_FAR") % ", ".join(names))
+	var script := EffectCatalog.script_for(action.ability)
+	var ctx := manager._make_context(individual, action.ability, action.targets)
+	var options: Array = script.choices(ctx)
+	var take := func(option: Dictionary):
+		action.choice = option.value
+		ui._submit(action)
+	if options.size() == 1:
+		take.call(options[0])
+		return
+	if options.is_empty():
+		ui._submit(action)
+		return
+	panel.set_prompt(script.choice_prompt(ctx))
+	panel.begin_submenu()
+	for o in options:
+		var option: Dictionary = o
+		var btn := panel.add_option(option.text, func(): take.call(option))
+		panel.set_energy(btn, option.energy)
+	panel.add_option(tr("UI_ENCOUNTER_BACK"), on_back)
+	panel.focus_first_option()
 
 
 ## The generic targeting step. `make_action` builds the action for whichever target is

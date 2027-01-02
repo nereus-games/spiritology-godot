@@ -49,6 +49,74 @@ msgstr "Cible de %s ? (%d/%d)"
 msgid "UI_ENCOUNTER_PICKED_SO_FAR"
 msgstr "Déjà choisi : %s"
 
+# Questions asked one pick at a time by an ability whose picks are not all alike. %s = the ability.
+# Dark Gambit and Dark Caroussel trade two weaknesses; Gaslighting hides and changes those of a
+# teammate and a rival, then strikes a rival.
+msgid "UI_PICK_TRADE"
+msgstr "%s : quelle faiblesse échanger ?"
+
+msgid "UI_PICK_TRADE_WITH"
+msgstr "%s : l'échanger avec celle de qui ?"
+
+msgid "UI_PICK_GASLIGHT_TEAMMATE"
+msgstr "%s : de quel coéquipier masquer et changer la faiblesse ?"
+
+msgid "UI_PICK_GASLIGHT_RIVAL"
+msgstr "%s : de quel rival masquer et changer la faiblesse ?"
+
+msgid "UI_PICK_GASLIGHT_TARGET"
+msgstr "%s : à quel rival infliger des dégâts ?"
+
+# What an ability lets its user choose besides its targets. Questions: %s = the ability, then the
+# individual concerned.
+msgid "UI_CHOICE_WEAKNESS_THIS_TURN"
+msgstr "%s : quelle faiblesse pour %s ce tour-ci ?"
+
+msgid "UI_CHOICE_WEAKNESS_TWO_TURNS"
+msgstr "%s : quelle faiblesse pour %s ce tour-ci et le prochain ?"
+
+msgid "UI_CHOICE_WEAKNESS_UNTIL_NEXT"
+msgstr "%s : quelle faiblesse pour %s jusqu'à son prochain tour ?"
+
+msgid "UI_CHOICE_WEAKNESS_NEXT_TURN"
+msgstr "%s : quelle faiblesse pour %s au prochain tour ?"
+
+msgid "UI_CHOICE_PLACE"
+msgstr "%s : quand agit %s au prochain tour ?"
+
+msgid "UI_CHOICE_DEMAND"
+msgstr "%s : que demander à %s ?"
+
+# Options. %s = an energy.
+msgid "UI_CHOICE_WEAKNESS"
+msgstr "Nouvelle faiblesse : %s"
+
+msgid "UI_CHOICE_KEEP_WEAKNESS"
+msgstr "Garder la faiblesse actuelle : %s"
+
+# The same when the players cannot see which it is.
+msgid "UI_CHOICE_KEEP_WEAKNESS_UNSEEN"
+msgstr "Garder la faiblesse actuelle"
+
+msgid "UI_CHOICE_GO_FIRST"
+msgstr "Passer en premier"
+
+msgid "UI_CHOICE_GO_SECOND"
+msgstr "Passer en deuxième"
+
+msgid "UI_CHOICE_GO_AFTER_ALLIES"
+msgstr "Passer juste après le dernier de ses alliés"
+
+# %s = who goes first, then who goes last.
+msgid "UI_CHOICE_FIRST_AND_LAST"
+msgstr "%s passe en premier, %s en dernier"
+
+msgid "UI_CHOICE_ASK_TALK"
+msgstr "Demander de parler"
+
+msgid "UI_CHOICE_ASK_OBJECT"
+msgstr "Demander un objet"
+
 # The object's target. Using it on a character and giving it to a rival are two different
 # moves, and each option says which it is. %s = the object, then the target and its DEN.
 msgid "UI_ENCOUNTER_USE_OR_GIVE"
@@ -1591,6 +1659,19 @@ msgstr "%s passera en dernier au prochain tour."
 
 msgid "LOG_MOVED_FIRST"
 msgstr "%s passera en premier au prochain tour."
+
+msgid "LOG_MOVED_SECOND"
+msgstr "%s passera en deuxième au prochain tour."
+
+msgid "LOG_MOVED_AFTER_ALLIES"
+msgstr "%s passera juste après le dernier de ses alliés au prochain tour."
+
+# Emotional Blackmail. %s = the rival.
+msgid "LOG_REFUSES_TO_TALK"
+msgstr "%s refuse de parler."
+
+msgid "LOG_REFUSES_TO_GIVE"
+msgstr "%s refuse de donner un objet."
 
 # Losing and regaining actions, being made to Talk. %s = who.
 msgid "LOG_ACTION_LOST"

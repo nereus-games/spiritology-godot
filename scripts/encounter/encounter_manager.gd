@@ -11,7 +11,7 @@
 extends Node
 
 const ActionRules := preload("res://scripts/encounter/action_rules.gd")
-const AbilityScript := preload("res://scripts/encounter/effects/ability_script.gd")
+const AbilityChoices := preload("res://scripts/encounter/effects/ability_choices.gd")
 const AutoAgent := preload("res://scripts/encounter/agents/auto_agent.gd")
 const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.gd")
 const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
@@ -457,31 +457,12 @@ func is_offensive(ability: AbilityData) -> bool:
 
 ## Whom the player may pick for the ability, as its script declares
 ## ([method AbilityScript.targeting]). Empty when there is nothing to pick: the ability finds its
-## own targets, and the menu plays it at once.
+## own targets, and the menu plays it at once. `pick` is the number of the player's pick, for the
+## menu, which may ask for several ([method AbilityScript.picks]).
 ##
 ## One rule, shared by [AutoAgent] and the player's menu, so the two cannot drift.
-func candidate_targets(individual: EncounterIndividual, ability: AbilityData) -> Array:
-	var allies := allies_of(individual).filter(
-		func(f): return f != individual and not f.is_dissolved()
-	)
-	var foes := living_opponents(individual)
-	var script := EffectCatalog.script_for(ability)
-	var pool: Array = []
-	match script.targeting():
-		AbilityScript.Targeting.RIVAL:
-			pool = foes
-		AbilityScript.Targeting.TEAM:
-			pool = [individual] + allies
-		AbilityScript.Targeting.TEAMMATE:
-			pool = allies
-		AbilityScript.Targeting.OTHER:
-			pool = allies + foes
-		AbilityScript.Targeting.ANYONE:
-			pool = [individual] + allies + foes
-		AbilityScript.Targeting.TAGS:  # the scaffold of an ability not written yet
-			pool = foes if is_offensive(ability) else [individual]
-	var ctx := _make_context(individual, ability, [])
-	return pool.filter(func(f): return script.can_target(ctx, f))
+func candidate_targets(individual: EncounterIndividual, ability: AbilityData, pick := -1) -> Array:
+	return AbilityChoices.candidates(self, individual, ability, pick)
 
 
 func opponents_of(individual: EncounterIndividual) -> Array:
@@ -869,6 +850,7 @@ func _resolve_ability(individual: EncounterIndividual, action: EncounterAction) 
 		individual.pay_eth(ability.eth_cost())
 	var ctx := _make_context(individual, ability, action.targets)
 	ctx.chosen_object = action.object_id
+	ctx.choice = action.choice
 	if free:
 		ctx.note(_tr("LOG_ABILITY_FREE"))
 	EffectCatalog.script_for(ability).execute(ctx)
@@ -931,6 +913,8 @@ func _make_context(
 	ctx.inventory_view = inventory_view
 	ctx.page_percent = page_percent
 	ctx.recorded_abilities = recorded_abilities
+	var user_rank := (all_players + all_rivals).find(individual)
+	ctx.choice_seed = hash([rng.seed, round_number, user_rank, ability.id if ability else &""])
 	return ctx
 
 

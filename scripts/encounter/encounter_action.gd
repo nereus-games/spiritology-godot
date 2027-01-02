@@ -30,6 +30,9 @@ var targets: Array = []  ## The EncounterIndividuals it is aimed at
 ## The object used or given (USE_OBJECT), or picked to be destroyed (an ability that asks for one,
 ## see [method AbilityScript.picks_object]).
 var object_id: StringName = &""
+## What the user chose besides its targets, for an ability that asks (see
+## [method AbilityScript.choices]); null when it was not asked.
+var choice = null
 
 
 static func use_ability(p_ability: AbilityData, p_targets: Array) -> EncounterAction:

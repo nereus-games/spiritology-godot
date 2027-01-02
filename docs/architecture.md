@@ -114,9 +114,18 @@ reactions.
 targets, like Sneak Attack's last rival in the order), a rival, a member of the team, a teammate
 only, anyone else, or anyone; `target_count()` asks for several picks (Thermal Beam's three, made
 one at a time, Back undoing one), and `can_target()` rules some of them out for a while
-(Self-Denial). `EncounterManager.candidate_targets` reads it for the menu and
+(Self-Denial) or for good (Halo Effect, Docking). When the picks are not all alike, or only the
+player makes them, `picks()` lists them one by one (Gaslighting, Dark Gambit); the automatic agents
+name one target at most and the ability finds the others. `EncounterManager.candidate_targets` reads it for the menu and
 for the automatic agents alike, and `targeting_check.gd` fails on an implemented script that does
 not declare it. Only the scaffold of an unimplemented ability still guesses from the tags.
+
+**What else the sheet leaves to the user is listed by `AbilityScript.choices()`** — a weakness, a
+place in next turn's order, what to ask of a rival — with the helpers of `ability_choices.gd`. The
+menu asks for it after the targets and puts it in `EncounterAction.choice`; with none (a rival, an
+agent, a check) the ability takes one itself. "Randomly preselected" options come from a seed of
+their own for each ability, user and round, so opening a list again neither redraws them nor moves
+the encounter's dice. `player_choices_check.gd` presses all of them.
 
 **A Variable ability's energy is its user's current weakness**, read when it is played
 (`EncounterManager.ability_energy`); a Random one takes the round's energy, drawn once for

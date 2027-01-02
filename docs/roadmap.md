@@ -106,9 +106,11 @@ unblock.
     written anywhere.
   - **Validator rules not written**: that the edge falls drawn on the designers' maps match the
     ledges of the layout (the importer drops them), and the rules a second reading of the doc finds
-    (see *Waiting on Notion*). A linked lift serving a safe area (`LIFT_LINKED_SAFE`), a locked
-    gate's cost against its tier (`GATE_COST_TIER`, with an optional `cost=` on the gate), events
-    and Coal Vetch turns are checked now, and the three old `TODO(dungeon checker)` comments cite
+    (see *Waiting on Notion*). The rules of the doc's "Mechanisms" page on lift safeguards, teleport
+    gates, cracked walls and stairs, and the Coal Vetch's arrival points, are checked. A linked lift
+    serving a safe area (`LIFT_LINKED_SAFE`), a locked gate's cost against its tier
+    (`GATE_COST_TIER`, with an optional `cost=` on the gate), events and Coal Vetch turns are
+    checked now, and the three old `TODO(dungeon checker)` comments cite
     the codes that check them.
   - **The importer is a bootstrap** (`tools/import_mapper.py`): a second run overwrites hand edits;
     it reads stair directions, gate edges, cracked-wall axes and exit lines off the floor images

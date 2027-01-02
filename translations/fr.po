@@ -987,6 +987,9 @@ msgstr "l'escalier mène en %s, qui n'est pas du sol"
 msgid "UI_DEV_ISSUE_STAIRS_ABOVE"
 msgstr "la case juste au-dessus de l'escalier est du sol"
 
+msgid "UI_DEV_ISSUE_STAIRS_ABOVE_TAKEN"
+msgstr "la case juste au-dessus de l'escalier n'est pas vide : %s"
+
 msgid "UI_DEV_ISSUE_STAIRS_FACE"
 msgstr "un escalier a besoin de `face=N|E|S|W`"
 
@@ -1056,17 +1059,32 @@ msgstr "un ascenseur sans `path`"
 msgid "UI_DEV_ISSUE_LIFT_END_NOT_FLOOR"
 msgstr "l'autre bout de l'ascenseur (%s) n'est pas du sol"
 
+msgid "UI_DEV_ISSUE_LIFT_NO_SAFEGUARD"
+msgstr "seul cet ascenseur mène en %s : ajouter un autre chemin, une porte de téléportation pour en sortir, ou en faire une zone sûre"
+
 msgid "UI_DEV_ISSUE_GATE_NO_ARRIVAL"
 msgstr "une porte de téléportation sans `arrival`"
 
 msgid "UI_DEV_ISSUE_GATE_ARRIVAL_NOT_FLOOR"
 msgstr "la porte de téléportation arrive en %s, qui n'est pas du sol"
 
+msgid "UI_DEV_ISSUE_GATE_ARRIVAL_HAS_GATE"
+msgstr "la porte de téléportation arrive en %s, qui a sa propre porte de téléportation"
+
+msgid "UI_DEV_ISSUE_GATE_SIDE_NOT_FLOOR"
+msgstr "on entre dans la porte de téléportation depuis %s, qui n'est pas du sol"
+
+msgid "UI_DEV_ISSUE_GATE_NOT_AGAINST_WALL"
+msgstr "une porte de téléportation à une face s'adosse à un mur, et %s n'en est pas un (ou `two_sided=true`)"
+
 msgid "UI_DEV_ISSUE_GATE_NO_EDGE"
 msgstr "une porte ou un garde-corps a besoin de `edge=N|E|S|W`"
 
 msgid "UI_DEV_ISSUE_TELEPORT_INTO_RESTRICTED"
 msgstr "une téléportation arrive en %s, dans une zone no_teleport"
+
+msgid "UI_DEV_ISSUE_CRACKED_WALL_THICKNESS"
+msgstr "un mur fissuré fait une case d'épaisseur : il n'y a pas de sol des deux côtés"
 
 msgid "UI_DEV_ISSUE_SAFE_NO_FLOOR"
 msgstr "une case sûre sans sol"
@@ -1115,6 +1133,9 @@ msgstr "le custom.event_steps de la zone d'événement n'est pas un nombre entie
 
 msgid "UI_DEV_ISSUE_VETCH_TURNS_MISMATCH"
 msgstr "%d point(s) d'arrivée de la Coal Vetch mais %d tour(s) dans [coal_vetch]"
+
+msgid "UI_DEV_ISSUE_VETCH_ON_SPAWN_POINT"
+msgstr "%s : un point d'arrivée de la Coal Vetch sur un point d'apparition normal de rivaux"
 
 msgid "UI_DEV_ISSUE_ENTRY_TILES_SHORT"
 msgstr "%d décor(s) et piège(s) à tirer à l'entrée mais seulement %d case(s) libre(s)"

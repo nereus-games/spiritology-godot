@@ -984,6 +984,9 @@ msgstr "the stairs lead to %s, which is not floor"
 msgid "UI_DEV_ISSUE_STAIRS_ABOVE"
 msgstr "the tile directly above the stairs is floor"
 
+msgid "UI_DEV_ISSUE_STAIRS_ABOVE_TAKEN"
+msgstr "the tile directly above the stairs is not empty: %s"
+
 msgid "UI_DEV_ISSUE_STAIRS_FACE"
 msgstr "stairs need `face=N|E|S|W`"
 
@@ -1053,17 +1056,32 @@ msgstr "a lift with no `path`"
 msgid "UI_DEV_ISSUE_LIFT_END_NOT_FLOOR"
 msgstr "the lift's far end %s is not floor"
 
+msgid "UI_DEV_ISSUE_LIFT_NO_SAFEGUARD"
+msgstr "only this lift reaches %s: add another route, a teleport gate out, or make it a safe area"
+
 msgid "UI_DEV_ISSUE_GATE_NO_ARRIVAL"
 msgstr "a teleport gate with no `arrival`"
 
 msgid "UI_DEV_ISSUE_GATE_ARRIVAL_NOT_FLOOR"
 msgstr "the teleport gate arrives on %s, which is not floor"
 
+msgid "UI_DEV_ISSUE_GATE_ARRIVAL_HAS_GATE"
+msgstr "the teleport gate arrives on %s, which has a teleport gate of its own"
+
+msgid "UI_DEV_ISSUE_GATE_SIDE_NOT_FLOOR"
+msgstr "the teleport gate is entered from %s, which is not floor"
+
+msgid "UI_DEV_ISSUE_GATE_NOT_AGAINST_WALL"
+msgstr "a one-sided teleport gate stands against a wall, and %s is none (or `two_sided=true`)"
+
 msgid "UI_DEV_ISSUE_GATE_NO_EDGE"
 msgstr "a gate or guardrail needs `edge=N|E|S|W`"
 
 msgid "UI_DEV_ISSUE_TELEPORT_INTO_RESTRICTED"
 msgstr "a teleport lands on %s, in a no_teleport zone"
+
+msgid "UI_DEV_ISSUE_CRACKED_WALL_THICKNESS"
+msgstr "a cracked wall is one tile thick: no floor on both sides of it"
 
 msgid "UI_DEV_ISSUE_SAFE_NO_FLOOR"
 msgstr "a safe tile with no floor"
@@ -1112,6 +1130,9 @@ msgstr "the event area's custom.event_steps is not a whole number: %s"
 
 msgid "UI_DEV_ISSUE_VETCH_TURNS_MISMATCH"
 msgstr "%d Coal Vetch arrival point(s) but %d turn(s) in [coal_vetch]"
+
+msgid "UI_DEV_ISSUE_VETCH_ON_SPAWN_POINT"
+msgstr "%s: a Coal Vetch arrival point on a normal rival spawn point"
 
 msgid "UI_DEV_ISSUE_ENTRY_TILES_SHORT"
 msgstr "%d decor and trap(s) to draw at entry but only %d free tile(s)"

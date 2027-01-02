@@ -259,7 +259,6 @@ cost would *give* ETH back), never a particular balance.
 | `coal_vetch_agent_species` | 11 varieties | those linked to The Coal Vetch in the doc's *Special Encounters*, one drawn for each agent; empty: one of the varieties present |
 | `coal_vetch_delay_turns` | 20 | nothing: how long a bribe holds the agents still to arrive |
 | `coal_vetch_bribe_base` / `_step` | 1 / 1 | nothing: the price in objects, and what each bribe adds to the next |
-| `coal_vetch_catch_den` | 20 | nothing: the DEN an agent takes from each of the duo when it reaches them |
 | `mood_*` | see the file | rivals' moods: the axes, what shifts a starting mood, each event of an encounter (`mood_events`), the Talk factors. The doc's figures, all "to be tested" there |
 | `mood_offence_weight` / `mood_retreat_weight` / `rival_flee_score` | 2 / 2 / 0.6 | nothing: "hostile favours offensive Abilities, fearful favours Meditate or running away" has no figure |
 | `dialogue_refusal_drive` | -3 | the doc's, "to be tested": a fearful rival refuses from there down |

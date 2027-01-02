@@ -63,10 +63,6 @@ signal turn_advanced(turn: int)
 ## Emitted when a move lands on a tile held by an opposing individual.
 signal encounter_requested(rival: Node, initiated_by_rival: bool)
 
-## An agent of the Coal Vetch has reached the player, or the player walked into it. What follows
-## is the exploration scene's to say ([method Exploration._on_agent_caught_player]).
-signal agent_caught_player(agent: Node)
-
 ## The player chooses to leave the dungeon from the exit on `tile`.
 signal exit_requested(tile: Vector3i)
 
@@ -440,17 +436,9 @@ func post_message(text: String) -> void:
 	message_posted.emit(text)
 
 
-## An agent of the Coal Vetch is no group of spirimonsters, so meeting one opens no encounter.
+## Contact between the duo and a rival group, or an agent of the Coal Vetch.
 func request_encounter(rival: Node, initiated_by_rival: bool) -> void:
-	if _is_agent(rival):
-		agent_caught_player.emit(rival)
-		return
 	encounter_requested.emit(rival, initiated_by_rival)
-
-
-## An agent has met the player — on its own move, see [method request_encounter] for the player's.
-func agent_reached_player(agent: Node) -> void:
-	agent_caught_player.emit(agent)
 
 
 ## Two characters meet on the SAME narrow-bridge tile: both fall, per the design doc. The

@@ -450,10 +450,6 @@ msgstr "Le Pr Shadako te confie l'encyclopédie."
 msgid "UI_VETCH_ARRIVES"
 msgstr "Un agent de la Coal Vetch est arrivé."
 
-# %d = DEN taken from each of the duo.
-msgid "UI_VETCH_CAUGHT"
-msgstr "Un agent de la Coal Vetch vous a rattrapés et a pris %d DEN."
-
 # %d = the price in objects.
 msgid "UI_VETCH_BRIBE_POOR"
 msgstr "L'agent veut %d objet(s)."
@@ -1278,7 +1274,7 @@ msgid "SCENARIO_COAL_VETCH_TITLE"
 msgstr "La Coal Vetch en donjon"
 
 msgid "SCENARIO_COAL_VETCH_DESC"
-msgstr "Un couloir de 20 cases. Un agent arrive au fond au tour 8, un autre au tour 20, et chacun prend le plus court chemin vers toi et enlève 20 DEN à chacun du duo. L'agent corruptible se tient à côté du couloir : fais-lui face pour payer des objets et retarder les agents à venir ; le prix monte de un à chaque fois. En rencontre, examine plusieurs fois un même rival : un agent peut apparaître, divisant ton gain d'Examine par deux, et Voler peut échouer."
+msgstr "Un couloir de 20 cases. Un agent arrive au fond au tour 8, un autre au tour 20, et chacun prend le plus court chemin vers toi, puis ouvre une rencontre. L'agent corruptible se tient à côté du couloir : fais-lui face pour payer des objets et retarder les agents à venir ; le prix monte de un à chaque fois. En rencontre, examine plusieurs fois un même rival : un agent peut apparaître, divisant ton gain d'Examine par deux, et Voler peut échouer."
 
 msgid "SCENARIO_WORLD_FIRST_TITLE"
 msgstr "Carte principale : premier donjon"

@@ -704,8 +704,14 @@ func drop_to(target: Vector3i, levels: int, into_water := false) -> bool:
 func meet_duo() -> void:
 	if _dungeon == null or not _dungeon.is_duo_on(tile) or is_held_off():
 		return
-	if _dungeon.is_narrow_bridge(tile):
-		_dungeon.request_bridge_collision(self, tile)
+	_make_contact(tile)
+
+
+## Contact with the duo, on the tile `at` where it stands: an encounter or, on a plank, a fall for
+## both, per the design doc.
+func _make_contact(at: Vector3i) -> void:
+	if _dungeon.is_narrow_bridge(at):
+		_dungeon.request_bridge_collision(self, at)
 	else:
 		_dungeon.request_encounter(self, true)
 

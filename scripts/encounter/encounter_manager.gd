@@ -248,7 +248,7 @@ func setup(
 	result = &""
 	_refusing = null
 	_refuse_next = false
-	coal_vetch_present = false
+	coal_vetch_present = rival_individuals.any(func(r): return r.is_coal_vetch_agent)
 	_examine_counts.clear()
 	_ability_rolled = false
 	_pending_reactions.clear()
@@ -798,8 +798,8 @@ func pacify(individual: EncounterIndividual) -> void:
 ## is what exploration writes back onto the group on the map.
 ##
 ## `outcome` is &"dissolved", [constant FLED], [constant PACIFIED], or &"stayed" for a rival
-## still in the encounter when it ended — after a defeat, a flight or a timeout. The Coal Vetch's
-## agent is left out: it belongs to no group on the map, and goes with the encounter.
+## still in the encounter when it ended — after a defeat, a flight or a timeout. An agent
+## called in meanwhile is left out: it belongs to no group on the map, and goes with the encounter.
 func rival_report() -> Array:
 	return Departures.report(self)
 

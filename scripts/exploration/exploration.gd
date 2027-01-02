@@ -64,7 +64,6 @@ func _ready() -> void:
 	bridge = BridgeCrossing.new(self, _dungeon)
 	_dungeon.bridge_collision.connect(bridge.on_collision)
 	_dungeon.turn_advanced.connect(_on_turn_advanced)
-	_dungeon.agent_caught_player.connect(_on_agent_caught_player)
 	_dungeon.exit_requested.connect(leave_by_exit)
 	TransitionManager.encounter_finished.connect(_on_encounter_finished)
 	GameSession.party_wiped.connect(_on_party_wiped)
@@ -393,13 +392,6 @@ func _on_turn_advanced(turn: int) -> void:
 	# The Coal Vetch's agents, if the player has stayed long enough.
 	if _vetch != null and not _vetch.on_turn(turn).is_empty():
 		_dungeon.post_message(tr("UI_VETCH_ARRIVES"))
-
-
-## An agent of the Coal Vetch reached the player: it takes its toll and leaves.
-func _on_agent_caught_player(agent: Node) -> void:
-	if _vetch == null:
-		return
-	_dungeon.post_message(tr("UI_VETCH_CAUGHT") % _vetch.catch_player(agent))
 
 
 func _process(delta: float) -> void:

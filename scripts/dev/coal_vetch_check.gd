@@ -8,7 +8,8 @@
 ## dice are the agent's own.
 ##
 ## In a dungeon: the arrivals happen on their turns, on their tiles; an agent walks the shortest
-## path to the player, across floors by staircase; meeting it opens no encounter; the corruptible
+## path to the player, across floors by staircase; meeting it opens an encounter, which it is there
+## for from the start as the Coal Vetch's agent, and what is left of it hunts on; the corruptible
 ## agent delays the agents still to come, for a price that rises each time; the data round-trips.
 ##
 ## Runs the "stairs" scenario for its two floors; the dungeon config is built here, so no data file
@@ -26,6 +27,12 @@ const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd"
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const CoalVetch := preload("res://scripts/exploration/coal_vetch.gd")
+const EncounterVetch := preload("res://scripts/encounter/encounter_coal_vetch.gd")
+const Mood := preload("res://scripts/moods/mood.gd")
+const NarrowBridge := preload("res://scripts/exploration/mechanisms/narrow_bridge.gd")
+const Placer := preload("res://scripts/exploration/mechanism_placer.gd")
+const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
+const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 
 var _balance: BalanceData
 var _saved := {}
@@ -39,7 +46,6 @@ const BALANCE_FIELDS := [
 	"coal_vetch_delay_turns",
 	"coal_vetch_bribe_base",
 	"coal_vetch_bribe_step",
-	"coal_vetch_catch_den",
 	"coal_vetch_agent_species",
 ]
 ## A variety absent from the test encounter, listed as working for the Coal Vetch.
@@ -299,6 +305,7 @@ func _check_agent_is_a_rival() -> void:
 	_check(acted.has(agent), "it plays from the next round")
 	var report := m.rival_report()
 	_check(report.size() == 2, "it is left out of the report to the map (%d)" % report.size())
+	_check(agent.called_in, "...being called in")
 	m.free()
 	# The varieties that work for the Coal Vetch, once listed, are the only ones drawn.
 	_balance.coal_vetch_agent_species = [AGENT_VARIETY]
@@ -420,16 +427,17 @@ func _check_dungeon() -> void:
 	_balance.coal_vetch_delay_turns = 20
 	_balance.coal_vetch_bribe_base = 1
 	_balance.coal_vetch_bribe_step = 1
-	_balance.coal_vetch_catch_den = 20
 
 	await _check_config_roundtrip()
 	_check_arrivals(dm)
 	_check_shortest_path(dm)
 	await _check_pursuit(dm, player)
-	_check_contact(dm)
+	await _check_contact(dm, player)
+	_check_who_arrives(dm)
 	_check_bribes(dm)
 	scene.queue_free()
 	await get_tree().process_frame
+	await _check_encounter_with_an_agent()
 
 
 func _check_config_roundtrip() -> void:
@@ -512,22 +520,19 @@ func _check_pursuit(dm: DungeonManager, player) -> void:
 	_check(agent != null, "the agent is there on turn 2")
 	if agent == null:
 		return
-	var caught: Array = []
-	dm.agent_caught_player.connect(func(a): caught.append(a))
-	var encounters: Array = []
-	dm.encounter_requested.connect(func(r, _by): encounters.append(r))
+	var encounters := _record_encounters(dm)
 	var followed := true
 	var guard := 0
-	while caught.is_empty() and guard < 20:
+	while encounters.is_empty() and guard < 20:
 		guard += 1
 		var before: Vector3i = agent.tile
 		dm.advance_turn()
 		await _wait(0.3)
 		if agent.tile != before and route.find(agent.tile) != route.find(before) + 1:
 			followed = false
-	_check(not caught.is_empty(), "it reaches the player (%d turns)" % guard)
+	_check(encounters == [[agent, true]], "it reaches the player: an encounter (%d turns)" % guard)
 	_check(followed, "...every step along the shortest path, the staircase included")
-	_check(encounters.is_empty(), "...and no encounter opens")
+	_check(agent.tile != goal, "...from the tile it was on")
 	_check(
 		guard == route.size() - 1 + 1 or guard == route.size(),
 		(
@@ -536,47 +541,189 @@ func _check_pursuit(dm: DungeonManager, player) -> void:
 		)
 	)
 
-	# The toll.
-	GameSession.set_den(GameSession.PartySlot.MAIN, 100)
-	GameSession.set_den(GameSession.PartySlot.TEAMMATE, 10)
-	var taken := v.catch_player(agent)
-	_check(GameSession.get_den(GameSession.PartySlot.MAIN) == 80, "the toll is 20 DEN from each")
-	_check(
-		GameSession.get_den(GameSession.PartySlot.TEAMMATE) == 1,
-		"...but never takes anyone down to 0"
-	)
-	_check(taken == 20, "...reporting the larger toll")
-	await get_tree().process_frame
-	_check(dm.agents().is_empty(), "...and the agent leaves")
-	GameSession.set_den(GameSession.PartySlot.MAIN, 100)
-	GameSession.set_den(GameSession.PartySlot.TEAMMATE, 100)
-	for c in dm.agent_caught_player.get_connections():
-		dm.agent_caught_player.disconnect(c.callable)
-	for c in dm.encounter_requested.get_connections():
-		if c.callable.get_object() == null or c.callable.get_object() == self:
-			dm.encounter_requested.disconnect(c.callable)
+	agent.remove_from_dungeon()
 	player.teleport_to(Vector3i(3, 0, 0))
 
 
-func _check_contact(dm: DungeonManager) -> void:
-	print("[walking into an agent]")
-	var v := CoalVetch.new(_config([_arrival(Vector3i(5, 0, 5), 1)]), dm)
-	var agent: Node = v.on_turn(1)[0]
-	var caught: Array = []
-	var encounters: Array = []
-	dm.agent_caught_player.connect(func(a): caught.append(a))
-	dm.encounter_requested.connect(func(r, _by): encounters.append(r))
-	dm.request_encounter(agent, false)
+## Takes the scene's own handler off `dm`, and returns the list its encounters go to from now on, as
+## [rival, initiated_by_rival].
+func _record_encounters(dm: DungeonManager) -> Array:
+	for c in dm.encounter_requested.get_connections():
+		dm.encounter_requested.disconnect(c.callable)
+	var met: Array = []
+	dm.encounter_requested.connect(func(r, by) -> void: met.append([r, by]))
+	return met
+
+
+func _check_contact(dm: DungeonManager, player) -> void:
+	print("[contact with an agent]")
+	var at := Vector3i(3, 0, 5)
+	var v := CoalVetch.new(_config([_arrival(at, 1), _arrival(at, 1)]), dm)
+	var came := v.on_turn(1)
+	var agent: Node = came[0]
+	came[1].remove_from_dungeon()
+	var met := _record_encounters(dm)
+	player.teleport_to(at + Vector3i(0, 0, -1))
+	await player._step(Vector3i(0, 0, 1), false)
+	_check(met == [[agent, false]], "the player's step into it opens the encounter (%s)" % [met])
+	met.clear()
+
+	# It sees through a torment veil, on its own move as when it ends up on the duo's tile.
+	player.set_unpursued(3)
+	agent._fresh = false
+	agent.take_turn(player.tile)
+	_check(met == [[agent, true]], "a torment veil does not stop it")
+	met.clear()
+	player.teleport_to(at)
+	agent.meet_duo()
+	_check(met == [[agent, true]], "...nor when it ends up on the duo's tile")
+	met.clear()
+	player.unpursued_moves = 0
+
+	# After an encounter it pauses like a rival group, then hunts again.
+	player.teleport_to(at + Vector3i(0, 0, -3))
+	agent.rest(1)
+	agent.take_turn(player.tile)
+	_check(agent.tile == at, "it rests after an encounter")
+	agent.take_turn(player.tile)
+	_check(agent.tile == at + Vector3i(0, 0, -1), "...then hunts again (%s)" % agent.tile)
+	agent.remove_from_dungeon()
+
+	# On a plank, both fall, as with a rival.
+	var plank := Vector3i(40, 2, 40)
+	dm.layout.add_floor(plank)
+	dm.layout.add_floor(plank + Vector3i(0, 0, 1))
+	Placer.place(dm, NarrowBridge, plank)
+	var collisions: Array = []
+	for c in dm.bridge_collision.get_connections():
+		dm.bridge_collision.disconnect(c.callable)
+	dm.bridge_collision.connect(func(r, t) -> void: collisions.append([r, t]))
+	agent = CoalVetch.new(_config([_arrival(plank + Vector3i(0, 0, 1), 1)]), dm).on_turn(1)[0]
+	agent._fresh = false
+	player.teleport_to(plank)
+	agent.take_turn(plank)
 	_check(
-		caught == [agent] and encounters.is_empty(),
-		"the player's step into it catches them, no encounter"
+		collisions == [[agent, plank]] and met.is_empty(), "on a plank, it has both of them fall"
 	)
 	agent.remove_from_dungeon()
-	for c in dm.agent_caught_player.get_connections():
-		dm.agent_caught_player.disconnect(c.callable)
-	for c in dm.encounter_requested.get_connections():
-		if c.callable.get_object() == self:
-			dm.encounter_requested.disconnect(c.callable)
+	player.teleport_to(Vector3i(3, 0, 0))
+
+
+## An agent on the map is drawn as one called into an encounter is.
+func _check_who_arrives(dm: DungeonManager) -> void:
+	print("[who arrives]")
+	_balance.coal_vetch_agent_species = [AGENT_VARIETY]
+	var v := CoalVetch.new(_config([_arrival(Vector3i(0, 0, 0), 1)]), dm)
+	var agent: Node = v.on_turn(1)[0]
+	var member = agent.members[0]
+	_check(
+		agent.members.size() == 1 and agent.encounter_species() == [AGENT_VARIETY],
+		"one individual, of a variety that works for the Coal Vetch"
+	)
+	_check(
+		member.max_den == _balance.base_den and member.max_eth == _balance.base_eth,
+		"with no rival on the map, the base maximums (%d / %d)" % [member.max_den, member.max_eth]
+	)
+	var usual := Mood.starting(GameData.species(AGENT_VARIETY))
+	_check(member.mood.pack() == usual.pack(), "...and the mood an agent has in an encounter")
+	agent.remove_from_dungeon()
+
+	var group = RIVAL_SCENE.instantiate()
+	group.members = [RivalMember.new(&"ravbak", 73, 31)]
+	group.position = dm.tile_to_world(Vector3i(0, 0, 0))
+	dm.add_child(group)
+	v = CoalVetch.new(_config([_arrival(Vector3i(0, 0, 2), 1)]), dm)
+	agent = v.on_turn(1)[0]
+	member = agent.members[0]
+	_check(
+		member.den == 73 and member.max_den == 73 and member.eth == 31 and member.max_eth == 31,
+		"otherwise those of a rival there, at full (%d / %d)" % [member.den, member.eth]
+	)
+	agent.remove_from_dungeon()
+	group.remove_from_dungeon()
+	_balance.coal_vetch_agent_species = _saved["coal_vetch_agent_species"]
+
+
+## The whole way, in the scenario itself: an agent reaches the duo, the encounter opens, and its
+## outcome comes back to the map.
+func _check_encounter_with_an_agent() -> void:
+	print("[the encounter an agent opens]")
+	_balance.coal_vetch_examine_threshold = 2
+	_balance.coal_vetch_chance = 1.0
+	ScenarioCatalog.selected_id = &"coal_vetch"
+	var scene = EXPLORATION.instantiate()
+	get_tree().root.add_child(scene)
+	await get_tree().process_frame
+	var dm: DungeonManager = scene.get_node("DungeonManager")
+	var player = scene.get_node("Player")
+	var arrivals := [_arrival(Vector3i(1, 0, 1), 1), _arrival(Vector3i(1, 0, 2), 1)]
+	var came := CoalVetch.new(_config(arrivals), dm).on_turn(1)
+	var agent: Node = came[0]
+	var second: Node = came[1]
+	var den: int = agent.den
+	GameSession.set_den(GameSession.PartySlot.MAIN, 100)
+	GameSession.set_den(GameSession.PartySlot.TEAMMATE, 100)
+	dm.advance_turn()
+	_check(not player.is_held_by(&"encounter_approach"), "nothing on the turn it arrives")
+	dm.advance_turn()
+	_check(player.is_held_by(&"encounter_approach"), "then it comes at the duo, as a rival does")
+	while player.is_held_by(&"encounter_approach"):
+		await get_tree().process_frame
+	_check(GameSession.get_den(GameSession.PartySlot.MAIN) == 100, "it takes no toll")
+	var ui = TransitionManager._encounter
+	_check(ui != null, "the encounter opens")
+	if ui == null:
+		scene.queue_free()
+		return
+	var m: EncounterManager = ui._manager
+	var rival: EncounterIndividual = m.all_rivals[0]
+	_check(
+		m.all_rivals.size() == 1 and rival.is_coal_vetch_agent and m.coal_vetch_present,
+		"...with the agent as the one rival, the Coal Vetch's"
+	)
+	_check(
+		rival.species_id() == agent.species_id and rival.max_den == den,
+		"...the variety and the DEN it had on the map"
+	)
+	_check(
+		is_equal_approx(
+			m.talker_chance(rival) / _balance.coal_vetch_talk_factor, rival.species.talker_chance
+		),
+		"...talking half as much"
+	)
+	_check(
+		not EncounterVetch.may_appear_on_ability(m, m.all_players[0]),
+		"...and no other can be called"
+	)
+	var report := m.rival_report()
+	_check(report.size() == 1, "it is in the report to the map (%d)" % report.size())
+	report[0].den = 17
+	ui.finished.emit(&"fled", report)
+	await get_tree().process_frame
+	_check(
+		(
+			is_instance_valid(agent)
+			and agent.den == 17
+			and (agent.is_resting() or agent.is_withdrawing())
+		),
+		"the duo fled: it stays, with what it was left, and pauses like a rival group"
+	)
+
+	# The second one, devitalised.
+	_check(is_instance_valid(second), "the other agent was not part of it")
+	dm.request_encounter(second, false)
+	while player.is_held_by(&"encounter_approach"):
+		await get_tree().process_frame
+	ui = TransitionManager._encounter
+	report = ui._manager.rival_report()
+	report[0].outcome = &"dissolved"
+	report[0].den = 0
+	ui.finished.emit(&"victory", report)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(dm.agents() == [agent], "a devitalised agent is gone from the map")
+	scene.queue_free()
+	await get_tree().process_frame
 
 
 func _check_bribes(dm: DungeonManager) -> void:

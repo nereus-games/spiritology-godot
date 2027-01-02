@@ -9,6 +9,9 @@
 ## rival of a variety that works for the Coal Vetch (2026-12-11), with that variety's abilities,
 ## page and IFP; only its art will set it apart.
 ##
+## An agent hunting the duo on the map (`scripts/exploration/coal_vetch.gd`) is drawn the same way,
+## and is there from the start of the encounter it opens: no other comes then.
+##
 ## No `class_name` (the CLI class-cache trap): preloaded.
 extends RefCounted
 
@@ -58,6 +61,7 @@ static func appears(m, cause: StringName) -> String:
 	m.coal_vetch_present = true
 	var agent := make_agent(m.all_rivals, m._vetch_rng)
 	if agent != null:
+		agent.called_in = true
 		# It joins the rivals, and takes its turns from the end of the order, after everyone who
 		# was there.
 		m.rivals.append(agent)

@@ -254,6 +254,14 @@ func player_tile() -> Vector3i:
 	return world_to_tile(_player.global_position) if _player else Vector3i.ZERO
 
 
+## Whether the duo stands on `tile`, or is a step away from it on its way there. Not while a lift
+## carries it: its arrival settles who it meets (see `elevator.gd`).
+func is_duo_on(tile: Vector3i) -> bool:
+	return (
+		is_instance_valid(_player) and _player.tile == tile and not _player.is_held_by(&"elevator")
+	)
+
+
 ## The way the player faces, as a tile delta; ZERO without a player that faces any.
 func player_facing() -> Vector3i:
 	if _player == null or not _player.has_method("facing_delta"):
@@ -674,7 +682,7 @@ func teleport_actor(who: Node) -> Vector3i:
 ## back to a free neighbouring tile when the destination is occupied, and keeps occupancy
 ## straight (rivals occupy their tile, the player does not). Returns the tile it landed on,
 ## unchanged when the destination is not walkable. Does NOT fire the destination's mechanisms:
-## this is an instant relocation.
+## this is an instant relocation. A rival group that lands on the duo meets it.
 func teleport_actor_to(who: Node, dest: Vector3i) -> Vector3i:
 	var from: Vector3i = who.tile
 	if not is_floor(dest):
@@ -691,6 +699,8 @@ func teleport_actor_to(who: Node, dest: Vector3i) -> Vector3i:
 	if who.has_method("teleport_to"):
 		who.teleport_to(dest)
 	refresh_sight()
+	if who.has_method("meet_duo"):
+		who.meet_duo()
 	return dest
 
 

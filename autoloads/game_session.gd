@@ -594,11 +594,11 @@ func _is_party_wiped() -> bool:
 
 
 ## `amount` DEN off both characters — the player on the map is the whole duo — then the wipe
-## rule if that devitalised them both: a fall, poison, the dieverting.
-func hurt_duo(amount: int) -> void:
+## rule if that devitalised them both: a fall, poison, the dieverting. Returns whether it did.
+func hurt_duo(amount: int) -> bool:
 	apply_den_damage(PartySlot.MAIN, amount)
 	apply_den_damage(PartySlot.TEAMMATE, amount)
-	resolve_party_wipe()
+	return resolve_party_wipe()
 
 
 ## Applies the wipe rule: each member back to 1 DEN, then [signal party_wiped] so that

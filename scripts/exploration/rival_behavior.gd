@@ -18,6 +18,9 @@ const RivalConduct := preload("res://scripts/exploration/rival_conduct.gd")
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 const Gateway := preload("res://scripts/exploration/mechanisms/gateway.gd")
 
+## How long a fall takes to draw, in seconds, whatever its height: the player's own.
+const FALL_TIME := 0.35
+
 ## The individuals this silhouette stands for, as `rival_member.gd` instances. Set BEFORE the
 ## rival enters the tree. Left empty, the group is a single individual built from
 ## [member species_id], [member max_den] and [member max_eth] — the shorthand for placing one
@@ -77,6 +80,8 @@ var _dungeon: _DungeonManager
 var _busy := false
 ## The move being drawn, while [member _busy].
 var _move_tween: Tween
+## Whether that move is a fall.
+var _falling := false
 
 ## The DEN of the group's WEAKEST member, never displayed — the figure every decision about
 ## damage on the map is taken on. Each member keeps its own DEN: falls eat into all of them,
@@ -104,9 +109,9 @@ var _withdraw := 0
 var _level_target: Vector3i
 var _level_pursuit := 0
 
-## Lingering effects on the rival (poison, disarray), written by the traps. Poison has no DEN
-## to bite on the map — DEN lives in the encounter — so it is only counted down here, to be
-## picked up when an encounter opens once that wiring exists.
+## Lingering effects on the group (poison, disarray), written by the traps and shared by all its
+## members, as the player's is by the duo. Poison bites each turn on the map (see
+## [method on_turn_elapsed]), and the same object goes into encounters ([method encounter_states]).
 var affliction := AfflictionState.new()
 
 var _has_target := false
@@ -212,17 +217,19 @@ func take_turn(player_tile: Vector3i) -> void:
 		if pursuing_level and noticed
 		else conduct.next_step(self, noticed, _target_tile)
 	)
-	# Disarray: a share of the rival's moves is deflected at random.
-	if delta != Vector3i.ZERO and affliction.consume_move():
-		delta = _random_dir()
+	# Disarray: a share of the rival's moves is deflected into a DIFFERENT one, as the player's.
+	var deflected := delta != Vector3i.ZERO and affliction.consume_move()
+	if deflected:
+		delta = _random_dir_except(delta)
 	var next := tile + delta
 	if next == tile or (next == player_tile and not conduct.may_touch(self, noticed)):
 		return
-	await _move_by(delta, player_tile)
+	await _move_by(delta, player_tile, deflected)
 
 
-## Tries the step `delta`, whatever stands there: a gate, stairs, a plank, the player.
-func _move_by(delta: Vector3i, player_tile: Vector3i) -> void:
+## Tries the step `delta`, whatever stands there: a gate, stairs, a plank, the player. Past an
+## unprotected edge, only a step `deflected` by disarray goes over; a chosen one stops there.
+func _move_by(delta: Vector3i, player_tile: Vector3i, deflected := false) -> void:
 	var next := tile + delta
 
 	# A teleport gate, a closed gateway or a safe area in the way: no step, and no contact.
@@ -236,6 +243,10 @@ func _move_by(delta: Vector3i, player_tile: Vector3i) -> void:
 	if stairs != null:
 		if delta == stairs.face_dir:
 			await _use_level_link(stairs)
+		return
+
+	if deflected and (_is_open_drop(next) or _dungeon.layout.is_bottomless(next)):
+		fall_down(next)
 		return
 
 	# On a plank, meeting is not settled by contact: both fall, per the design doc.
@@ -441,6 +452,13 @@ func _random_dir() -> Vector3i:
 			return Vector3i(0, 0, -1)
 
 
+## A random direction other than `dir`: where disarray sends a move.
+func _random_dir_except(dir: Vector3i) -> Vector3i:
+	var dirs: Array = _dungeon.layout.NEIGHBOURS.duplicate()
+	dirs.erase(dir)
+	return dirs.pick_random()
+
+
 func _step_to(next: Vector3i) -> void:
 	tile = next
 	_busy = true
@@ -458,9 +476,20 @@ func finish_move() -> void:
 		_move_tween.custom_step(10.0)
 
 
+## How long the fall being drawn still has to go, in seconds; 0 when there is none.
+func fall_time_left() -> float:
+	if not _falling:
+		return 0.0
+	return maxf(FALL_TIME - _move_tween.get_total_elapsed_time(), 0.0)
+
+
 ## Instant relocation onto a tile (the teleport trap). Occupancy is handled by
-## [method DungeonManager.teleport_actor].
+## [method DungeonManager.teleport_actor]. A fall still being drawn is cut short.
 func teleport_to(to_tile: Vector3i) -> void:
+	if _falling:
+		_move_tween.kill()
+		_busy = false
+		_falling = false
 	tile = to_tile
 	global_position = _dungeon.tile_to_world(to_tile)
 
@@ -528,20 +557,26 @@ func _open_drop_edge(toward: Vector3i) -> Vector3i:
 	var best_score := 1 << 30
 	for d in _dungeon.layout.NEIGHBOURS:
 		var n: Vector3i = tile + d
-		if _dungeon.is_edge_blocked(tile, n) or _dungeon.is_floor(n):
+		if _dungeon.is_edge_blocked(tile, n) or not _is_open_drop(n):
 			continue
 		var landing: Vector3i = _dungeon.layout.fall_landing(n)
-		if landing == n:
-			continue  # solid wall, or a bottomless hole
-		if _dungeon.layout.drops_into_water(n):
-			continue  # nobody throws themselves into water on purpose
-		if _dungeon.safe_areas.has(landing):
-			continue  # nobody drops into a safe area either
 		var score: int = absi(landing.x - toward.x) + absi(landing.z - toward.z)
 		if score < best_score:
 			best_score = score
 			best = n
 	return best
+
+
+## Whether the tile `at` is open air over a floor a rival may land on. Not a wall or a bottomless
+## hole, nor anything a mechanism bars; not water, at that level or further down, which no rival
+## enters on foot; and not over a safe area.
+func _is_open_drop(at: Vector3i) -> bool:
+	if _dungeon.is_floor(at) or _dungeon.is_blocked_by_mechanism(at):
+		return false
+	if _dungeon.layout.is_open_water(at) or _dungeon.layout.drops_into_water(at):
+		return false
+	var landing: Vector3i = _dungeon.layout.fall_landing(at)
+	return landing != at and not _dungeon.safe_areas.has(landing)
 
 
 ## The chance, THIS TURN, of jumping off to give chase, once the cost of the fall is weighed.
@@ -630,6 +665,9 @@ func fall_down(from_tile: Vector3i) -> bool:
 ## tile invariant holds across the whole grid, and a fall is no reason to bend it. Returns
 ## false when the fall devitalises it.
 ##
+## Whoever survives a fall that ends on the duo meets it ([method meet_duo]), unless a trap on the
+## tile carries the group away first.
+##
 ## `into_water`: `target` is the surface of water, which adds no damage; the rival comes back up
 ## on that water's emerge tile instead, or the nearest free one to it, under the same rule.
 func drop_to(target: Vector3i, levels: int, into_water := false) -> bool:
@@ -645,21 +683,42 @@ func drop_to(target: Vector3i, levels: int, into_water := false) -> bool:
 	# the descent is ANIMATED: without that the rival vanishes off the plank and reappears below,
 	# and you never see that it fell.
 	_busy = true
+	_falling = true
 	_move_tween = create_tween()
-	_move_tween.tween_property(self, "global_position", _dungeon.tile_to_world(target), 0.35)
+	_move_tween.tween_property(self, "global_position", _dungeon.tile_to_world(target), FALL_TIME)
 	if dest != target:
-		_move_tween.tween_callback(func() -> void: global_position = _dungeon.tile_to_world(dest))
-	_move_tween.finished.connect(func() -> void: _busy = false)
+		var end: Vector3 = _dungeon.tile_to_world(dest)
+		_move_tween.tween_callback(func() -> void: global_position = end)
+	_move_tween.finished.connect(
+		func() -> void:
+			_busy = false
+			_falling = false
+	)
 	if not apply_map_damage(_DungeonManager.fall_damage(levels)):
 		return false
 	_dungeon.notify_entered(dest, self)
+	if tile == dest:
+		meet_duo()
 	return true
 
 
-## Applies damage taken ON THE MAP, from a fall. The whole group falls, so EVERY member takes
-## the full amount. The remaining DEN carries into the encounter that follows; a member at 0 is
-## devitalised where it stands and dissolved, with NO encounter, per the design doc, and the
-## group is gone once none is left. Returns true when the group survives.
+## The group has ended up on `tile` by something else than a step of its own: a fall, a teleport
+## trap, a lift. The player occupies no tile, so it may be theirs: that is an encounter (or, on a
+## plank, a fall for both), whatever the group's conduct, since it did not choose to. Only a torment
+## veil holds it off.
+func meet_duo() -> void:
+	if _dungeon == null or not _dungeon.is_duo_on(tile) or is_held_off():
+		return
+	if _dungeon.is_narrow_bridge(tile):
+		_dungeon.request_bridge_collision(self, tile)
+	else:
+		_dungeon.request_encounter(self, true)
+
+
+## Applies damage taken ON THE MAP, from a fall or from poison. It is the whole group's, so
+## EVERY member takes the full amount. The remaining DEN carries into the encounter that follows; a
+## member at 0 is devitalised where it stands and dissolved, with NO encounter, per the design doc,
+## and the group is gone once none is left. Returns true when the group survives.
 ##
 ## A devitalisation ON THE MAP does NOT count as an encounter devitalisation: it feeds neither
 ## the FDE counter nor PSY (design decision, 2026-08-12). `GameSession.register_encounter_end`
@@ -838,10 +897,13 @@ func _collide_with_rival(tile: Vector3i, other: Node) -> void:
 		drop_to(_dungeon.tile_search.free_tile_near(landing), levels)
 
 
-## End of turn: elapses poison. A rival has no DEN on the map, so the effect is only counted
-## down — the state will be handed to the encounter later on.
+## End of turn: poison takes its DEN off EVERY member, as it does off both characters of the duo,
+## and may dissolve the group. A group that made contact this turn is charged here, before its
+## encounter opens on what is left; the encounter then spends the turns that remain.
 func on_turn_elapsed() -> void:
-	affliction.tick_poison()
+	var dmg := affliction.tick_poison()
+	if dmg > 0:
+		apply_map_damage(dmg)
 
 
 func _exit_tree() -> void:

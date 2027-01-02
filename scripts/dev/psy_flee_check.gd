@@ -1,8 +1,8 @@
 ## Headless check of fleeing, by PSY. Above the first rung the group stays, never gives the duo
-## up, and the duo lands only 2 to 3 walkable steps off on a tile with nothing on it, turned to
-## face the group. At or under it the duo lands 3 to 5 steps off, and the group gives it up half
-## the time: it walks away for a while, then goes back to its ways. Above the first rung, every
-## rival's Talker chance is 10 % lower.
+## up, and the duo lands only 2 to 3 walkable steps off, turned to face the group. At or under it
+## the duo lands 3 to 5 steps off, and the group gives it up half the time: it walks away for a
+## while, then goes back to its ways. Whatever the PSY, never on a trap nor on a rival. Above the
+## first rung, every rival's Talker chance is 10 % lower.
 ##
 ## Run with: Godot --headless --path . res://scenes/dev/psy_flee_check.tscn
 ## As a start scene rather than --script; see geometry_check.gd.
@@ -15,6 +15,8 @@ const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd"
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const EXPLORATION := preload("res://scenes/exploration/exploration.tscn")
 const RIVAL_SCENE := preload("res://scenes/exploration/rival/rival.tscn")
+const Chest := preload("res://scripts/exploration/mechanisms/chest.gd")
+const Placer := preload("res://scripts/exploration/mechanism_placer.gd")
 const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
 const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 const Mood := preload("res://scripts/moods/mood.gd")
@@ -45,6 +47,7 @@ func _ready() -> void:
 func _run_all() -> void:
 	await get_tree().process_frame
 	await _check_flight()
+	await _check_landing_tile()
 	await _check_withdrawal()
 	await _check_talk_malus()
 	_finish()
@@ -146,6 +149,47 @@ func _check_flight() -> void:
 		"...and the group gives the duo up some of the time (%d/%d)" % [gone, FLIGHTS]
 	)
 	GameSession.psy_score = 0
+	scene.queue_free()
+	await get_tree().process_frame
+
+
+## Traps on every tile in range but one, which has a chest on it: that one is not as quiet as could
+## be wished, and is the only one to land on. Then on that one too: the duo stops short of them.
+func _check_landing_tile() -> void:
+	print("[never onto a trap, nor onto a rival]")
+	ScenarioCatalog.selected_id = &"movement"
+	var scene = EXPLORATION.instantiate()
+	get_tree().root.add_child(scene)
+	await get_tree().process_frame
+	var dm = scene.get_node("DungeonManager")
+	var player = scene.get_node("Player")
+	var balance := BalanceData.current()
+	var steps: Dictionary = dm.tile_search.walking_distances(START, balance.flee_distance_max)
+	var reach: Array = steps.keys().filter(func(t): return steps[t] >= balance.flee_distance_min)
+	var with_chest: Vector3i = reach[0]
+	for tile in reach:
+		if tile != with_chest:
+			Placer.place(dm, Trap, tile)
+	Placer.place(dm, Chest, with_chest)
+	_check(reach.size() > 5, "%d tiles in range, all trapped but one" % reach.size())
+	var landed := {}
+	for i in FLIGHTS:
+		landed[scene.flight_destination(START)] = true
+	_check(landed.keys() == [with_chest], "the duo lands on that one (%s)" % [landed.keys()])
+	GameSession.psy_score = balance.psy_rung_1
+	player.teleport_to(START)
+	scene._run_away(null)
+	_check(player.tile == with_chest, "...when it flees at low PSY (%s)" % player.tile)
+	GameSession.psy_score = 0
+	var rival = await _spawn_group(dm, with_chest)
+	landed.clear()
+	for i in FLIGHTS:
+		landed[scene.flight_destination(START)] = true
+	_check(
+		landed.keys().all(func(t): return steps[t] == balance.flee_distance_min - 1),
+		"with a rival on it, as far as it can short of the traps (%s)" % [landed.keys()]
+	)
+	rival.remove_from_dungeon()
 	scene.queue_free()
 	await get_tree().process_frame
 

@@ -331,15 +331,6 @@ func _take_stairs(stairs: Node, delta: Vector3i) -> bool:
 	var dest: Vector3i = stairs.stairs_destination(tile, delta)
 	if delta != stairs.face_dir or not _dungeon.is_floor(dest):
 		return false
-	# Someone waiting at the other end: the duo still climbs all the way up to them, and the
-	# encounter starts there — staying at the foot of the stairs looked as if the rival had
-	# been met from two tiles away. Contact costs no turn, so none passes: the rival stays put
-	# for the encounter rather than taking a turn on a tile it now shares.
-	var waiting := _dungeon.occupant_at(dest)
-	if waiting != null:
-		await _climb(dest)
-		_dungeon.request_encounter(waiting, false)
-		return true
 	await climb_to(dest)
 	return true
 
@@ -385,9 +376,16 @@ func _go_through_gate(gate: Node, toward: Vector3i) -> void:
 ## one when it is occupied), where the tile's mechanisms and the turn resolve instead.
 ## `come_up_on` overrides that tile, for a player who surfaces on a rival's.
 ##
+## Landing on a rival is contact ([method _meet_occupant]): the encounter takes the place of the
+## turn, as it does at the top of a staircase. Not for a duo the fall devitalises, nor for one a
+## trap on the tile has just carried off. `meets` false leaves it to the caller, who has an
+## encounter of its own to open.
+##
 ## Public because the narrow-bridge driver ([code]exploration.gd[/code]) uses it to make a fall
 ## off a bridge exactly an ordinary fall: same depth, same damage, same turn.
-func fall_to(landing: Vector3i, levels: int, into_water := false, come_up_on = null) -> void:
+func fall_to(
+	landing: Vector3i, levels: int, into_water := false, come_up_on = null, meets := true
+) -> void:
 	var dest := landing
 	if into_water:
 		dest = _dungeon.emerge_destination(landing, tile) if come_up_on == null else come_up_on
@@ -398,13 +396,29 @@ func fall_to(landing: Vector3i, levels: int, into_water := false, come_up_on = n
 	tween.tween_property(self, "global_position", _dungeon.tile_to_world(landing), 0.35)
 	await tween.finished
 	_busy = false
+	var devitalised := false
 	if not GameSession.party_has_talent(&"reconnaissance_glide"):  # no fall hurts either of them
-		GameSession.hurt_duo(DungeonManager.fall_damage(levels))
+		devitalised = GameSession.hurt_duo(DungeonManager.fall_damage(levels))
 	if dest != landing:
 		teleport_to(dest)  # back up out of the water
 	tick_hidden_on_move()
 	_dungeon.notify_entered(tile, self)
+	if meets and not devitalised and tile == dest and _meet_occupant():
+		return
 	_dungeon.advance_turn()
+
+
+## Contact with whoever stands on the tile the duo has just come down on: an encounter, or, on a
+## plank, a fall for both. False when nobody does.
+func _meet_occupant() -> bool:
+	var occupant := _dungeon.occupant_at(tile)
+	if occupant == null:
+		return false
+	if _dungeon.is_narrow_bridge(tile):
+		_dungeon.request_bridge_collision(occupant, tile)
+	else:
+		_dungeon.request_encounter(occupant, false)
+	return true
 
 
 ## A BOTTOMLESS fall, into an outright hole left by level design: the duo falls out of the
@@ -449,7 +463,17 @@ func teleport_to(to_tile: Vector3i) -> void:
 
 ## Takes a staircase: a SMOOTH climb or descent to `dest`, another floor two tiles away, then
 ## the usual resolution — the tile's mechanisms, then the turn.
+##
+## Someone waiting at the other end: the duo still climbs all the way up to them, and the
+## encounter starts there — staying at the foot of the stairs looked as if the rival had
+## been met from two tiles away. Contact costs no turn, so none passes: the rival stays put
+## for the encounter rather than taking a turn on a tile it now shares.
 func climb_to(dest: Vector3i) -> void:
+	var waiting := _dungeon.occupant_at(dest)
+	if waiting != null:
+		await _climb(dest)
+		_dungeon.request_encounter(waiting, false)
+		return
 	if dest.y != tile.y:
 		_dungeon.notify_level_change(self, tile, dest)  # watching rivals can follow
 	await _climb(dest)

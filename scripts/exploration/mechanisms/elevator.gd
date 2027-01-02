@@ -156,9 +156,27 @@ func _carry(who: Node, from: Vector3i, dest: Vector3i, route: Array, per_segment
 	var tween := _travel_tween(who, route, per_segment)
 	tween.finished.connect(
 		func() -> void:
-			if locked and is_instance_valid(who):
+			if not is_instance_valid(who):
+				return
+			_meet_on_arrival(who, dest)
+			if locked:
 				who.unlock_input(&"elevator")
 	)
+
+
+## The player has been carried onto a rival's tile, or a rival onto the player's: contact, as at the
+## top of a staircase. Asked once the platform is there, the turn being over by then: whoever was
+## waiting may have moved off, or onto the tile, in the meantime.
+func _meet_on_arrival(who: Node, dest: Vector3i) -> void:
+	if who.tile != dest:
+		return
+	if not _dungeon.is_player(who):
+		if who.has_method("meet_duo"):
+			who.meet_duo()
+		return
+	var occupant := _dungeon.occupant_at(dest)
+	if occupant != null:
+		_dungeon.request_encounter(occupant, false)
 
 
 # --- Floor changes (the common interface; see DungeonMechanism) ---

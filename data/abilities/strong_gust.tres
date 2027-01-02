@@ -7,5 +7,6 @@ script = ExtResource("1_njj1q")
 id = &"strong_gust"
 origin_species = &"podargolo"
 energy = 0
+cost = 2
 base_damage = 10
 tags = PackedStringArray("change next TO", "damage")

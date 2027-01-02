@@ -18,17 +18,25 @@ const EffectCatalog := preload("res://scripts/encounter/effects/effect_catalog.g
 const EncounterAction := preload("res://scripts/encounter/encounter_action.gd")
 const EncounterIndividual := preload("res://scripts/encounter/encounter_individual.gd")
 const EncounterManager := preload("res://scripts/encounter/encounter_manager.gd")
+const EncounterObjects := preload("res://scripts/encounter/encounter_objects.gd")
 const Mood := preload("res://scripts/moods/mood.gd")
 
 
 ## The chance the rival opens a dialogue this turn, before any ability's weighting: the default
 ## chance plus a share of its Talker chance ([method EncounterManager.talker_chance]), all of it
-## multiplied by its mood: open twice as much, closed never ([method Mood.talk_factor]).
+## multiplied by its mood: open twice as much, closed never ([method Mood.talk_factor]). The talents
+## of the other side then have their say (Slick Merchant), except on a closed rival.
 static func talk_chance(individual: EncounterIndividual, manager: EncounterManager) -> float:
 	var b := BalanceData.current()
 	var talker := manager.talker_chance(individual)
 	var factor := individual.mood.talk_factor() if individual.mood != null else 1.0
-	return clampf((b.rival_talk_chance_base + talker * b.rival_talker_weight) * factor, 0.0, 1.0)
+	if factor <= 0.0:
+		return 0.0
+	var chance := (b.rival_talk_chance_base + talker * b.rival_talker_weight) * factor
+	for t in manager._talents:
+		if t.owner.is_player != individual.is_player and not t.owner.has_left():
+			chance = t.modify_rival_talk_chance(manager, individual, chance)
+	return clampf(chance, 0.0, 1.0)
 
 
 ## How many times likelier the rival's mood makes this action ("Choosing an action"): hostile
@@ -55,9 +63,10 @@ static func _is_fearful(individual: EncounterIndividual) -> bool:
 
 
 ## Every action worth considering, as {action, score}: each usable ability on each legal target,
-## and Meditate. Abilities that take the user out of the encounter are left out, and so are all
-## of them while a talent has taken Use Ability off the menu (Slick Merchant on round 1). What the
-## restrictions and bans on the rival forbid is left out too; the list may then be empty.
+## the objects it carries ([method _object_options]) and Meditate. Abilities that take the user
+## out of the encounter are left out, and so are all of them while a talent has taken Use Ability
+## off the menu (Slick Merchant on round 1). What the restrictions and bans on the rival forbid is
+## left out too; the list may then be empty.
 static func options(individual: EncounterIndividual, manager: EncounterManager) -> Array:
 	var out: Array = []
 	var abilities: Array = []
@@ -88,6 +97,7 @@ static func options(individual: EncounterIndividual, manager: EncounterManager) 
 					frequency(individual, a)
 				)
 			)
+	out.append_array(_object_options(individual, manager))
 	var meditate := EncounterAction.of_kind(EncounterAction.Kind.MEDITATE, [individual])
 	if manager.action_allowed(individual, meditate):
 		out.append(_option(meditate, meditate_score(individual)))
@@ -102,6 +112,40 @@ static func options(individual: EncounterIndividual, manager: EncounterManager) 
 		out.append(_option(flee, BalanceData.current().rival_flee_score))
 	for o in out:
 		o.frequency *= mood_weight(individual, o.action, manager)
+	return out
+
+
+## "Rivals can use the following actions: [...] Use / Give Object" (design doc, "Pursuits +
+## Encounters"). Each kind of object the rival carries, used on itself, when it would do something
+## now: a rune stone is worth what a healing ability is, a tea drop what any useful ability is, and
+## a smoke bomb what running away is, for a fearful rival only. What it gives the players, it gives
+## in a dialogue.
+static func _object_options(individual: EncounterIndividual, manager: EncounterManager) -> Array:
+	var out: Array = []
+	if (
+		not manager.object_provider.is_valid()
+		or not manager.kind_allowed(individual, EncounterAction.Kind.USE_OBJECT)
+	):
+		return out
+	var b := BalanceData.current()
+	var seen: Array = []
+	for id in individual.carried_objects:
+		var obj: ObjectData = manager.object_provider.call(id)
+		if seen.has(id) or obj == null or not EncounterObjects.helps(obj, individual):
+			continue
+		seen.append(id)
+		var score := 0.0
+		match obj.effect:
+			GameEnums.ObjectEffect.HEAL_DEN:
+				score = _missing(individual.den, individual.max_den) * b.rival_support_need
+			GameEnums.ObjectEffect.CURE_POISON:
+				score = b.rival_utility_score
+			GameEnums.ObjectEffect.FLEE_ENCOUNTER when _is_fearful(individual):
+				score = b.rival_flee_score
+		if score > 0.0:
+			var use := EncounterAction.of_kind(EncounterAction.Kind.USE_OBJECT, [individual])
+			use.object_id = id
+			out.append(_option(use, score))
 	return out
 
 

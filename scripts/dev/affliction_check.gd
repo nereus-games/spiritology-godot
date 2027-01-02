@@ -41,6 +41,7 @@ func _ready() -> void:
 func _run_all() -> void:
 	await get_tree().process_frame
 	await _check_poison()
+	await _check_tea_drop()
 	await _check_disarray()
 	await _check_hand_over()
 	_finish()
@@ -122,6 +123,32 @@ func _check_poison() -> void:
 		f.p1.den == f.p1.max_den and f.r.den == f.r.max_den, "with no affliction, nothing is lost"
 	)
 	f.m.free()
+
+
+## "Cures from the poison mechanism" (design doc, "Tea drop"), in an encounter as on the map.
+func _check_tea_drop() -> void:
+	print("[tea drop]")
+	for mine in [true, false]:
+		var f := _field()
+		var who: EncounterIndividual = f.p2 if mine else f.r
+		var aff := _poison(5, 5)
+		for holder in [f.p1, f.p2] if mine else [f.r]:
+			holder.affliction = aff
+		f.m.object_provider = func(id): return load("res://data/objects/%s.tres" % id)
+		var heard: Array = []
+		f.m.turn_taken.connect(func(_who, _action, lines): heard.append_array(lines))
+		var use := EncounterAction.of_kind(EncounterAction.Kind.USE_OBJECT, [who])
+		use.object_id = &"tea_drop"
+		f.m.agent_for(f.p1).queued = [use]
+		var den: int = who.den
+		await f.m.run(1)
+		var key := "LOG_OBJECT_CURE_USED" if mine else "LOG_OBJECT_CURE_GIVEN"
+		var line := String(TranslationServer.translate(key))
+		var tea := String(TranslationServer.translate("OBJECT_TEA_DROP_NAME"))
+		_check(not aff.has_poison(), "%s: cured" % ("the duo" if mine else "a rival given one"))
+		_check(who.den == den, "...before the round's poison acts")
+		_check(heard.has(line % [tea, who.display_name()]), "...and the log says so")
+		f.m.free()
 
 
 func _disarray(moves: Array) -> AfflictionState:

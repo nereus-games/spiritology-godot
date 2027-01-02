@@ -16,6 +16,7 @@ const RivalMember := preload("res://scripts/exploration/rival_member.gd")
 const ScenarioCatalog := preload("res://scripts/dev/scenario_catalog.gd")
 const Stairs := preload("res://scripts/exploration/mechanisms/stairs.gd")
 const Trap := preload("res://scripts/exploration/mechanisms/trap.gd")
+const StartingDuo := preload("res://scripts/exploration/starting_duo.gd")
 
 ## Added to the "movement" scenario, away from its room: a lone tile two storeys above open floor,
 ## so that every step off it is a fall of two.
@@ -42,6 +43,8 @@ func _ready() -> void:
 
 func _run_all() -> void:
 	await get_tree().process_frame
+	# Not ravbak: Reconnaissance Glide would spare the duo the damage of its falls.
+	StartingDuo.main_species = &"erzelak"
 	await _check_rival_falls_on_duo()
 	await _check_duo_falls_on_rival()
 	await _check_teleported_onto_the_duo()

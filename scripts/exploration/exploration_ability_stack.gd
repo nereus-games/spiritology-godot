@@ -6,8 +6,9 @@
 ## [method submenu_options] as they stand. Not modal: movement stays possible while it is open.
 ##
 ## Decisions where the doc is silent (also recorded in the roadmap):
-## - every ability the duo knows is listed, a spent one included but greyed, never hidden, as the
-##   doc does for unusable encounter actions;
+## - while at least one ability is left to use, every one the duo knows is listed, the spent ones
+##   greyed, as the doc does for unusable encounter actions. Once all are spent there is no stack to
+##   open: the doc has the action button itself disappear ([method has_unspent]);
 ## - an ability is usable when it has not been used this visit and no Static Camouflage watch is
 ##   running (the watch's own choice is all there is while it lasts);
 ## - selecting a spent ability still opens its submenu, where USE is greyed and the cursor starts
@@ -65,9 +66,13 @@ func entries() -> Array:
 	return out
 
 
-## True when the duo knows at least one exploration ability: the HUD offers the stack only then.
-func has_abilities() -> bool:
-	return not _known_ids().is_empty()
+## True when the duo knows an exploration ability it has not used yet: the HUD offers the stack
+## only then. A refresh (litter's Recycle, a refresh crystal) brings it back.
+func has_unspent() -> bool:
+	for id in _known_ids():
+		if not GameSession.is_exploration_ability_used(id):
+			return true
+	return false
 
 
 func selected_id() -> StringName:

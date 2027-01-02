@@ -29,6 +29,9 @@ const MECH_COLOR := Color(0.90, 0.65, 0.20)
 ## map for crumbly ground already dug — but dulled.
 const MECH_SPENT_COLOR := Color(0.38, 0.33, 0.26)
 const PLAYER_COLOR := Color(0.40, 0.90, 0.55)
+## Where a rival group is known to stand, or to have stood (Serene Waves): a ring, which is no
+## tile's shape and no mechanism's colour.
+const RIVAL_MARK_COLOR := Color(0.95, 0.55, 0.90)
 const BG_COLOR := Color(0.05, 0.05, 0.07, 0.6)
 ## DEV rival-vision view: what a wandering rival sees, what a chasing one sees, and the rivals.
 const SEEN_COLOR := Color(0.95, 0.85, 0.30, 0.30)
@@ -82,6 +85,7 @@ func _view_state() -> Array:
 	var state: Array = [show_rival_vision, size]
 	if _dungeon != null:
 		state.append(_dungeon.turn_count)
+		state.append(_dungeon.sight.marked_tiles())
 	if is_instance_valid(_player):
 		state.append(_player.tile)
 		state.append(snappedf(_player.rotation.y, 0.01))
@@ -184,6 +188,11 @@ func _draw() -> void:
 		if e.y == level and mapped(e):
 			var corner := _tile_px(e, origin, minx, minz, tile_px)
 			draw_rect(Rect2(corner, Vector2(tile_px - 1.0, tile_px - 1.0)), EXIT_COLOR, false, 1.0)
+	for tile in mapped_rivals(level):
+		var middle := (
+			_tile_px(tile, origin, minx, minz, tile_px) + Vector2.ONE * (tile_px - 1.0) * 0.5
+		)
+		draw_arc(middle, tile_px * 0.3, 0.0, TAU, 20, RIVAL_MARK_COLOR, maxf(2.0, tile_px * 0.16))
 	if show_rival_vision:
 		_draw_rival_vision(level, origin, minx, minz)
 	# The player, as an arrow pointing the way they face.
@@ -214,6 +223,12 @@ func mapped_mechanisms(level: int) -> Array:
 	return out
 
 
+## The rival positions the map shows on storey `level`: those the duo knows (Serene Waves, see
+## `dungeon_sight.gd`), on a tile the map shows.
+func mapped_rivals(level: int) -> Array:
+	return _dungeon.sight.marked_tiles().filter(func(t): return t.y == level and mapped(t))
+
+
 ## Does the map show `tile`? In a dark dungeon only what the player sees or what is lit: the
 ## map would otherwise give away what the darkness hides.
 func mapped(tile: Vector3i) -> bool:
@@ -221,7 +236,8 @@ func mapped(tile: Vector3i) -> bool:
 
 
 ## DEV: every rival on this storey, and the tiles it sees — red when it is chasing the player.
-## Rivals are never on the map otherwise: this view is a test tool, not the game's minimap.
+## The game's own map only ever shows the positions Serene Waves gives ([method mapped_rivals]):
+## this view is a test tool.
 func _draw_rival_vision(level: int, origin: Vector2, minx: int, minz: int) -> void:
 	var square := Vector2(tile_px - 1.0, tile_px - 1.0)
 	for rival in _dungeon.rivals():

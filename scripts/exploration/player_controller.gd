@@ -396,7 +396,9 @@ func fall_to(
 	tween.tween_property(self, "global_position", _dungeon.tile_to_world(landing), 0.35)
 	await tween.finished
 	_busy = false
-	var devitalised := GameSession.hurt_duo(DungeonManager.fall_damage(levels))
+	var devitalised := false
+	if not GameSession.party_has_talent(&"reconnaissance_glide"):  # no fall hurts either of them
+		devitalised = GameSession.hurt_duo(DungeonManager.fall_damage(levels))
 	if dest != landing:
 		teleport_to(dest)  # back up out of the water
 	tick_hidden_on_move()

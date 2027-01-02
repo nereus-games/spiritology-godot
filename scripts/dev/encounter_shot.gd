@@ -63,6 +63,12 @@ func _run() -> void:
 	for _i in range(SETTLE_FRAMES):
 		await get_tree().process_frame
 
+	# The active name fades in and out with the clock: shown in full, for two shots to compare.
+	for cell in ui._timeline_row.get_children():
+		cell.set_process(false)
+		cell._name_label.modulate.a = 1.0
+	await get_tree().process_frame
+
 	var image := get_viewport().get_texture().get_image()
 	var err := image.save_png(out)
 	print("[shot] encounter -> %s (%s)" % [out, "OK" if err == OK else "err %d" % err])

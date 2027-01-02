@@ -158,6 +158,42 @@ msgstr "Random: this ability's energy is drawn anew each turn, the same for ever
 msgid "UI_ENERGY_NOW"
 msgstr "This turn: %s."
 
+# After an ability's name, beside its ETH: it also destroys an object, or it can be used only
+# once in the encounter.
+msgid "UI_ABILITY_COST_OBJECT"
+msgstr "1 object"
+
+msgid "UI_ABILITY_SINGLE_USE"
+msgstr "single use"
+
+# The sortings of the ability list. The five energies are the TERM_ENERGY_* names. %s = the sorting.
+msgid "UI_SORT_BY"
+msgstr "Sorting: %s"
+
+msgid "UI_SORT_ALL"
+msgstr "all"
+
+msgid "UI_SORT_DAMAGE"
+msgstr "damage"
+
+msgid "UI_SORT_RECOVERY"
+msgstr "recovery"
+
+msgid "UI_SORT_ETH_LOSS"
+msgstr "ETH loss"
+
+msgid "UI_SORT_ALTERATIONS"
+msgstr "alterations"
+
+msgid "UI_SORT_TALK"
+msgstr "Talk encouragements"
+
+msgid "UI_SORT_RESET"
+msgstr "Reset sorting"
+
+msgid "UI_SORT_EMPTY"
+msgstr "No ability in this sorting."
+
 # Top-left corner of the encounter screen.
 # The map's menu entry and the encounter's corner button.
 msgid "UI_ACTION_ENCYCLOPAEDIA"
@@ -206,7 +242,7 @@ msgid "UI_TITLE_SCENARIOS"
 msgstr "Test scenarios"
 
 msgid "UI_TITLE_OVERWRITE"
-msgstr "A saved game exists. Press New game again to replace it."
+msgstr "The automatic save will be replaced. Press New Game again to go on."
 
 msgid "UI_TITLE_LOAD_FAILED"
 msgstr "The saved game could not be read."
@@ -980,6 +1016,9 @@ msgstr "the stairs lead to %s, which is not floor"
 msgid "UI_DEV_ISSUE_STAIRS_ABOVE"
 msgstr "the tile directly above the stairs is floor"
 
+msgid "UI_DEV_ISSUE_STAIRS_ABOVE_TAKEN"
+msgstr "the tile directly above the stairs is not empty: %s"
+
 msgid "UI_DEV_ISSUE_STAIRS_FACE"
 msgstr "stairs need `face=N|E|S|W`"
 
@@ -1049,17 +1088,32 @@ msgstr "a lift with no `path`"
 msgid "UI_DEV_ISSUE_LIFT_END_NOT_FLOOR"
 msgstr "the lift's far end %s is not floor"
 
+msgid "UI_DEV_ISSUE_LIFT_NO_SAFEGUARD"
+msgstr "only this lift reaches %s: add another route, a teleport gate out, or make it a safe area"
+
 msgid "UI_DEV_ISSUE_GATE_NO_ARRIVAL"
 msgstr "a teleport gate with no `arrival`"
 
 msgid "UI_DEV_ISSUE_GATE_ARRIVAL_NOT_FLOOR"
 msgstr "the teleport gate arrives on %s, which is not floor"
 
+msgid "UI_DEV_ISSUE_GATE_ARRIVAL_HAS_GATE"
+msgstr "the teleport gate arrives on %s, which has a teleport gate of its own"
+
+msgid "UI_DEV_ISSUE_GATE_SIDE_NOT_FLOOR"
+msgstr "the teleport gate is entered from %s, which is not floor"
+
+msgid "UI_DEV_ISSUE_GATE_NOT_AGAINST_WALL"
+msgstr "a one-sided teleport gate stands against a wall, and %s is none (or `two_sided=true`)"
+
 msgid "UI_DEV_ISSUE_GATE_NO_EDGE"
 msgstr "a gate or guardrail needs `edge=N|E|S|W`"
 
 msgid "UI_DEV_ISSUE_TELEPORT_INTO_RESTRICTED"
 msgstr "a teleport lands on %s, in a no_teleport zone"
+
+msgid "UI_DEV_ISSUE_CRACKED_WALL_THICKNESS"
+msgstr "a cracked wall is one tile thick: no floor on both sides of it"
 
 msgid "UI_DEV_ISSUE_SAFE_NO_FLOOR"
 msgstr "a safe tile with no floor"
@@ -1100,6 +1154,9 @@ msgstr "a locked gate asks for %s, which has no rate at the %s tier"
 msgid "UI_DEV_ISSUE_GATE_COST_TIER"
 msgstr "a locked gate costs %d, but its tier asks %d"
 
+msgid "UI_DEV_ISSUE_GATE_BAD_PATTERN"
+msgstr "a gate's `pattern` lists `closed` and `open`, one per turn, `open` at least once: “%s”"
+
 msgid "UI_DEV_ISSUE_EVENT_UNDEFINED"
 msgstr "the event area names '%s', which has no [event.%s] in rules.cfg"
 
@@ -1108,6 +1165,9 @@ msgstr "the event area's custom.event_steps is not a whole number: %s"
 
 msgid "UI_DEV_ISSUE_VETCH_TURNS_MISMATCH"
 msgstr "%d Coal Vetch arrival point(s) but %d turn(s) in [coal_vetch]"
+
+msgid "UI_DEV_ISSUE_VETCH_ON_SPAWN_POINT"
+msgstr "%s: a Coal Vetch arrival point on a normal rival spawn point"
 
 msgid "UI_DEV_ISSUE_ENTRY_TILES_SHORT"
 msgstr "%d decor and trap(s) to draw at entry but only %d free tile(s)"
@@ -1145,7 +1205,7 @@ msgid "SCENARIO_TRAPS_TITLE"
 msgstr "Traps (poison · teleport · disarray)"
 
 msgid "SCENARIO_TRAPS_DESC"
-msgstr "Step on the plates. Purple = poison (DEN drops every turn). Blue = teleport (you change tile). Orange = disarray (your next steps sometimes set off sideways). A fourth trap is HIDDEN at the far end: invisible, unless razél is in the duo (Reveal Traps shows it from the start)."
+msgstr "Step on the plates. Purple = poison (DEN drops every turn). Blue = teleport (you change tile). Orange = disarray (your next steps sometimes set off sideways). The plate with a RING is the version that rearms between visits; the others work once. One more trap is HIDDEN at the far end: invisible, unless razél is in the duo (Reveal Traps shows it from the start)."
 
 msgid "SCENARIO_GATES_TITLE"
 msgstr "Gates (automatic · locked · meditation)"
@@ -1247,7 +1307,7 @@ msgid "SCENARIO_PSY_MID_TITLE"
 msgstr "PSY 35: the ladder up to 30"
 
 msgid "SCENARIO_PSY_MID_DESC"
-msgstr "The rival room with PSY forced to 35. Flight lands you off with the group facing you, and its Talk chance is lowered; a rival's density is hidden in the turn order. After an encounter an oddity may begin (swapped icons in the encyclopaedia, from the menu); on the assembly desk damaged fragments break more often and each batch brings an extra wrong fragment. The dungeon is not dark: that is above 40."
+msgstr "The rival room with PSY forced to 35. Flight lands you off with the group facing you, and its Talk chance is lowered; a rival's density is hidden in the turn order. After an encounter an oddity may begin (the icons of the encyclopaedia, from the menu, turn into the duo's, or those of the encounter's Ability list into the teammate's); on the assembly desk damaged fragments break more often and each batch brings an extra wrong fragment. The dungeon is not dark: that is above 40."
 
 msgid "SCENARIO_PSY_HIGH_TITLE"
 msgstr "PSY 45: everything above 40"
@@ -1271,7 +1331,7 @@ msgid "SCENARIO_COAL_VETCH_TITLE"
 msgstr "The Coal Vetch in a dungeon"
 
 msgid "SCENARIO_COAL_VETCH_DESC"
-msgstr "A corridor 20 tiles long. An agent arrives at the far end on turn 8, another on turn 20, and each walks the shortest path to you, then opens an encounter. The corruptible agent stands by the corridor: face it to pay objects and delay the agents still to come; the price rises by one each time. In an encounter, Examine one rival repeatedly: an agent may appear, halving your Examine yield, and Steal can fail."
+msgstr "A corridor 20 tiles long. An agent arrives at the far end on turn 8, another on turn 20, and each walks the shortest path to you, then opens an encounter. The corruptible agent stands by the corridor: face it to pay objects and delay the agents still to come; the price rises by one each time. In an encounter, Examine one rival repeatedly: an agent may appear, and Steal can fail."
 
 msgid "SCENARIO_WORLD_FIRST_TITLE"
 msgstr "World map: first dungeon"
@@ -1649,6 +1709,12 @@ msgstr "uses %s on %s: DEN %d -> %d."
 
 msgid "LOG_OBJECT_HEAL_GIVEN"
 msgstr "gives %s to %s: DEN %d -> %d."
+
+msgid "LOG_OBJECT_CURE_USED"
+msgstr "uses %s on %s: no more poison."
+
+msgid "LOG_OBJECT_CURE_GIVEN"
+msgstr "gives %s to %s: no more poison."
 
 # %s = the object, then the character it sends running.
 msgid "LOG_OBJECT_FLEE_USED"
@@ -2852,3 +2918,62 @@ msgstr "Cannot write %s"
 
 msgid "UI_DEV_3D_NO_ART"
 msgstr "The scene no longer has its Art node: add a Node3D named Art under the root."
+
+# The save slots (title screen, world map).
+
+msgid "UI_TITLE_LOAD"
+msgstr "Load"
+
+msgid "UI_TITLE_SHARE"
+msgstr "Play with the encyclopaedia your other games share?"
+
+msgid "UI_TITLE_SHARE_YES"
+msgstr "With the shared encyclopaedia"
+
+msgid "UI_TITLE_SHARE_NO"
+msgstr "With a new encyclopaedia"
+
+msgid "UI_TITLE_SHARE_CANCEL"
+msgstr "Cancel"
+
+msgid "UI_WORLD_MAP_SAVE"
+msgstr "Save"
+
+msgid "UI_SAVES_TITLE_LOAD"
+msgstr "Load a game"
+
+msgid "UI_SAVES_TITLE_SAVE"
+msgstr "Save the game"
+
+msgid "UI_SAVES_SHARED"
+msgstr "Shared encyclopaedia"
+
+msgid "UI_SAVES_SEPARATE"
+msgstr "Separate encyclopaedias"
+
+msgid "UI_SAVES_AUTOSAVE"
+msgstr "Autosave"
+
+msgid "UI_SAVES_SLOT"
+msgstr "Slot %d"
+
+msgid "UI_SAVES_EMPTY"
+msgstr "Empty"
+
+msgid "UI_SAVES_UNREADABLE"
+msgstr "Unreadable save"
+
+msgid "UI_SAVES_DUO"
+msgstr "%s and %s"
+
+msgid "UI_SAVES_DATE"
+msgstr "{year}-{month}-{day}, {hour}:{minute}"
+
+msgid "UI_SAVES_OVERWRITE"
+msgstr "This slot already holds a game. Press again to replace it."
+
+msgid "UI_SAVES_DONE"
+msgstr "Game saved."
+
+msgid "UI_SAVES_FAILED"
+msgstr "The game could not be saved."

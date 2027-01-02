@@ -325,6 +325,11 @@ func _can_see(player_tile: Vector3i) -> bool:
 	return _line_clear(player_tile)
 
 
+## Whether somebody standing at `at` has a clear line to the rival, on the same floor.
+func in_view_from(at: Vector3i) -> bool:
+	return at.y == tile.y and _line_clear(at)
+
+
 ## Whether the rival is turned towards `at`: a lookout sees the quarter it faces, until it has
 ## noticed the duo.
 func _looks_at(at: Vector3i) -> bool:

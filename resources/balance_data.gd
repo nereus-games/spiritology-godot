@@ -180,6 +180,10 @@ extends Resource
 @export var dark_hearing_range: int = 4
 @export var dark_reveal_moves: int = 2
 
+## Serene Waves: Meditating in a dungeon "reveals traps at X tiles or less". PLACEHOLDER: the doc
+## gives no X.
+@export var serene_waves_trap_range: int = 4
+
 ## Hardening: "info penalty on Talk". The doc gives no figure; the penalty reuses the step the
 ## game already applies per condition, so a hardened individual's Talk yields
 ## (1 - hardening_talk_penalty) of the IFP it would. Between 0 (no penalty) and 1 (nothing).
@@ -216,7 +220,8 @@ extends Resource
 ## PSY above the third rung: every time fragments are produced, this many wrong (parasitic)
 ## fragments come on top of the usual one per true fragment. The doc says "one more".
 @export var psy_extra_parasites: int = 1
-## PSY above the second rung: "temporary oddities, such as swapped icons". When an encounter
+## PSY above the second rung: "weird random but temporary oddities" (the icons of the encyclopaedia
+## or of the encounter's Ability list change: see `psy_oddity_icons.gd`). When an encounter
 ## ends, an oddity begins with this chance, picked among [member psy_oddity_ids], and lasts
 ## [member psy_oddity_encounters] further encounters. Chance and length are PLACEHOLDERS ("TBD").
 ## None begins before the story event [member psy_oddity_after_event] has happened
@@ -224,7 +229,8 @@ extends Resource
 ## in *Story + Characters / Dissociative Disorders*. Not built yet, so no oddity happens yet.
 @export_range(0.0, 1.0) var psy_oddity_chance: float = 0.3
 @export var psy_oddity_encounters: int = 3
-@export var psy_oddity_ids: PackedStringArray = PackedStringArray(["swapped_icons"])
+@export
+var psy_oddity_ids: PackedStringArray = PackedStringArray(["encyclopaedia_icons", "ability_icons"])
 @export var psy_oddity_after_event: StringName = &"event_3"
 ## The Coal Vetch in an encounter (design doc, "Rivals"): "if players use Examine twice on the same
 ## rival or Use Ability (even just once), there is a X % chance that an agent [...] appears".
@@ -346,6 +352,14 @@ extends Resource
 @export var rival_area_radius: int = 3
 @export var rival_wake_distance: int = 2
 @export var mechanism_noise_radius: int = 6
+
+@export_group("Exploration HUD")
+
+## The doc's "HUD is translucent (30% opacity)", and "almost transparent (5% opacity)" while the
+## duo moves or the camera turns. The mini-map keeps the first figure throughout. What the player is
+## reading or choosing in is not concerned: see `hud_exploration.gd`.
+@export_range(0.0, 1.0) var hud_opacity: float = 0.3
+@export_range(0.0, 1.0) var hud_opacity_moving: float = 0.05
 
 const PATH := "res://data/balance.tres"
 

@@ -239,6 +239,7 @@ cost would *give* ETH back), never a particular balance.
 | `modifier_per_condition` | +36 % | the one figure the doc does give |
 | `meditate_eth` / `meditate_damage_bonus` | 12 / +36 % | "recovers X ETH; damage +Y %" |
 | `ethos_talk_bonus` / `business_card_talk_bonus` | +5 % / +25 % | the doc's: points added to a rival's chance of Talking. The second is "to be tested" there |
+| `serene_waves_trap_range` | 4 | Serene Waves: Meditating "reveals traps at X tiles or less"; read as steps, on the same floor |
 | `object_heal_den` | 20 | "gives Y DEN to a target", Y = 20 (decided, from a simulation) |
 | `flee_distance_min` / `_max` | 3 / 5 | the doc's figures: "teleporting 3–5 tiles away" |
 | `psy_flee_distance_min` / `_max` | 2 / 3 | the doc's "2 to 3 tiles", read as walkable steps; above PSY rung 1 |
@@ -269,6 +270,7 @@ cost would *give* ETH back), never a particular balance.
 | `rival_approach_distance` / `rival_approach_rounds` | 2 / 2 | the doc's, "to be tested" there |
 | `rival_flight_distance` / `rival_shadow_distance` / `rival_area_radius` / `rival_wake_distance` / `mechanism_noise_radius` | 5 / 3 / 3 / 2 / 6 | nothing: the doc gives no distance |
 | `coal_vetch_agent_locked` | false | open: the doc says both that an agent's mood is locked on hostile and that it talks half as much as others |
+| `hud_opacity` / `hud_opacity_moving` | 30 % / 5 % | the doc's figures for the exploration HUD, at rest and while moving |
 | `psy_destroy_bonus` | +20 % | "20 % more risk of losing damaged fragments" above PSY 20 |
 | `puzzle_destroy_chance` | 25 % | "X % risk of being destroyed", for an already damaged fragment |
 | `puzzle_stain_rate` / `puzzle_stain_max` | 0.02 per s / 0.85 | "slowly spreads to almost the whole fragment"; a comment asks for a surface per minute |

@@ -74,6 +74,11 @@ the wall. Listed on the wall tile itself it would stop the wall from being drawn
 mechanism draws itself), so the validator refuses that (`DECOR_ON_WALL`), and a `wall=` side with
 no plain wall behind it (`DECOR_WALL_MISSING`). The decor drawn at entry hangs on walls too.
 
+A gate that opens on its own (`type=automated` or `teleport`) follows the cycle `closed, closed,
+open`, one state per turn, unless it has its own: `gate type=automated edge=N
+pattern=closed,open,open`. Starting the list elsewhere (`open,closed,closed`) is how two gates are put
+out of step. Any other word, or a gate that would never open, is refused (`GATE_BAD_PATTERN`).
+
 Water is never walked into on purpose; falling into it (off a bridge, or from a floor above)
 ends on the tile `rules.cfg` names for that body of water: its own in `[water] emerge_from`, or the
 default, `[water] emerge = "F25@0"`. A body is the water tiles that touch by a side, under planks
@@ -260,19 +265,29 @@ its config and returns a list of issues: a code, a severity (`error` / `warning`
 a translation key — it is a dev tool, but the rule on displayed text has no exception.
 First rules, all of them already written down above or in `data-model.md`:
 
-- **Geometry:** no bottomless hole; stairs land on floor with nothing above; a bridge spans
-  a floor and has a way back up; a guardrail edge actually protects a drop.
+- **Geometry:** no bottomless hole; stairs land on floor with nothing above, floor
+  (`STAIRS_ABOVE`) or anything else (`STAIRS_ABOVE_TAKEN`); a bridge spans a floor and has a way
+  back up, unless the fall would devitalise the whole duo at full DEN (20 storeys, more than the 11
+  a fall is looked for today); a cracked wall has floor on both sides (`CRACKED_WALL_THICKNESS`);
+  a guardrail edge actually protects a drop.
 - **Connectivity:** every tile and every chest is reachable from the entrance, through gates,
   stairs and linked lifts; an exit exists and is reachable; no lift or teleport gate points
   nowhere.
 - **Safe areas:** `safe_areas.violations()`, finally called.
-- **Spawns:** spawn points and fixed-group tiles are floor and outside safe areas (today
-  `geometry_check` does this for the dev scenario only).
+- **Spawns:** spawn points, fixed-group tiles and the Coal Vetch's arrival points, the map's and
+  the config's, are floor and outside safe areas (`SPAWN_IN_SAFE_AREA`); no arrival point of the
+  Coal Vetch is a normal spawn point (`VETCH_ON_SPAWN_POINT`).
 - **Lifts and gates** (added with the entry rules): a linked lift moves no platform serving a safe
   area (`LIFT_LINKED_SAFE`, the rule `safe_areas.violations()` applies at run time, through
   `SafeAreas.platform_serves`); a locked gate's currency has a rate at its tier
   (`GATE_COST_NO_RATE`) and a `cost=` written on the map is that rate (`GATE_COST_TIER`; the
   table is `Gateway.LOCKED_COSTS`).
+- **Areas reached by lift** (`LIFT_NO_SAFEGUARD`, in `lift_safeguards.gd`): each has another way in,
+  a teleport gate leading out, or is a safe area throughout. A second lift is another way in only
+  when the two are linked both ways and start at opposite ends.
+- **Teleport gates:** a one-sided one stands against a wall (`GATE_NOT_AGAINST_WALL`), a
+  `two_sided` one between two floor tiles (`GATE_SIDE_NOT_FLOOR`), and no teleport gate is entered
+  from the tile another arrives on (`GATE_ARRIVAL_HAS_GATE`).
 - **Entry rules and events:** every event area names an `[event.<id>]` (`EVENT_UNDEFINED`) and
   waits a whole number of steps (`EVENT_BAD_STEPS`); the Coal Vetch's points and turns match
   (`VETCH_TURNS_MISMATCH`, a warning when no turn is given at all); there are free tiles enough

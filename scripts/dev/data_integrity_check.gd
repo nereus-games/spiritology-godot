@@ -313,6 +313,11 @@ func _check_balance() -> void:
 	for field in ["coal_vetch_bribe_step", "dialogue_belittling_psy", "dialogue_second_chances"]:
 		if int(b.get(field)) < 0:
 			bad.append("%s = %s (must be >= 0)" % [field, b.get(field)])
+	# A HUD at 0 would be gone rather than translucent, and it fades when moving, not the reverse.
+	if not (0.0 < b.hud_opacity_moving and b.hud_opacity_moving <= b.hud_opacity):
+		bad.append("hud_opacity_moving = %s (must be > 0, <= hud_opacity)" % b.hud_opacity_moving)
+	if b.hud_opacity > 1.0:
+		bad.append("hud_opacity = %s (must be <= 1)" % b.hud_opacity)
 	if b.dialogue_trial_ease < 0.0:
 		bad.append("dialogue_trial_ease = %s (must be >= 0)" % b.dialogue_trial_ease)
 	bad.append_array(_mood_faults(b))
